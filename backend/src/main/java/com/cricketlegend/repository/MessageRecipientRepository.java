@@ -5,6 +5,7 @@ import com.cricketlegend.domain.MessageRecipientId;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -72,6 +73,24 @@ public interface MessageRecipientRepository extends JpaRepository<MessageRecipie
             where r.messageId = :messageId and r.playerProfileId = :playerId and r.readAt is null
             """)
     int markRead(@Param("messageId") UUID messageId, @Param("playerId") UUID playerId, @Param("now") Instant now);
+
+    /** Marks every unread, undeleted message of the player read; returns how many. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            update MessageRecipient r set r.readAt = :now
+            where r.playerProfileId = :playerId and r.readAt is null
+              and r.messageId in (select m.id from Message m where m.deletedAt is null)
+            """)
+    int markAllRead(@Param("playerId") UUID playerId, @Param("now") Instant now);
+
+    /** One undeleted message as the player's inbox row (with that player's readAt); empty when not a recipient or deleted. */
+    @Query("""
+            select m.id as id, m.subject as subject, m.body as body, m.audienceType as audienceType,
+                   m.audienceLabel as audienceLabel, m.sentAt as sentAt, r.readAt as readAt
+            from MessageRecipient r, Message m
+            where m.id = r.messageId and m.id = :messageId and r.playerProfileId = :playerId and m.deletedAt is null
+            """)
+    Optional<MyMessageView> findOneForPlayer(@Param("messageId") UUID messageId, @Param("playerId") UUID playerId);
 
     /**
      * One page of a message's recipients with their names, by last name, first name, then id. {@code readFilter} is

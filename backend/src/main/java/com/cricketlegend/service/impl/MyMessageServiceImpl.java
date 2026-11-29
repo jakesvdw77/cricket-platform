@@ -3,6 +3,7 @@ package com.cricketlegend.service.impl;
 import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.MessageAudienceType;
 import com.cricketlegend.dto.MyMessageDto;
+import com.cricketlegend.dto.MyMessagesMarkedDto;
 import com.cricketlegend.dto.MyMessagesSummaryDto;
 import com.cricketlegend.exception.MessageNotFoundException;
 import com.cricketlegend.exception.ValidationException;
@@ -80,6 +81,26 @@ class MyMessageServiceImpl implements MyMessageService {
             throw new MessageNotFoundException();
         }
         recipientRepository.markRead(messageId, playerId, ServerClock.now());
+    }
+
+    @Override
+    @Transactional
+    public MyMessagesMarkedDto markAllRead(Authentication authentication, String playerKey) {
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        int marked = recipientRepository.markAllRead(held.profile().getId(), ServerClock.now());
+        log.info("Messages marked read: playerId={}, count={}", held.profile().getId(), marked);
+        return new MyMessagesMarkedDto(marked);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyMessageDto get(Authentication authentication, String playerKey, UUID messageId) {
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        MyMessageView row = recipientRepository
+                .findOneForPlayer(messageId, held.profile().getId())
+                .orElseThrow(MessageNotFoundException::new);
+        String clubName = clubRepository.findById(held.profile().getClubId()).map(Club::getName).orElse(null);
+        return toDto(row, clubName);
     }
 
     private static boolean parseRecentOnly(String scope) {

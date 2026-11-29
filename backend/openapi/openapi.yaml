@@ -2890,6 +2890,52 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MyMessagesSummaryDto"
+  /api/v1/me/players/{playerKey}/messages/read-all:
+    post:
+      tags:
+      - me-player-messages-controller
+      description: "Marks every unread, undeleted message of the held player read (docs/specs/161 rule 4) and returns how many."
+      operationId: markAllMyMessagesRead
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        description: "The person link id, or self:<profileId> for the caller's own record."
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyMessagesMarkedDto"
+  /api/v1/me/players/{playerKey}/messages/{messageId}:
+    get:
+      tags:
+      - me-player-messages-controller
+      description: "One message as the Hub list shows it (docs/specs/161): same audience label and read flag. Cache-Control is private, no-store. 404 when the held player is not a recipient or the message is deleted, or for a key the caller does not hold; 403 for a suspended account."
+      operationId: getMyMessage
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        description: "The person link id, or self:<profileId> for the caller's own record."
+        schema:
+          type: string
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyMessageDto"
   /api/v1/me/players/{playerKey}/messages/{messageId}/read:
     post:
       tags:
@@ -18020,6 +18066,12 @@ components:
         readAt:
           type: string
           format: date-time
+    MyMessagesMarkedDto:
+      type: object
+      properties:
+        marked:
+          type: integer
+          format: int64
     PageMyMessageDto:
       type: object
       properties:

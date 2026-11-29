@@ -14,6 +14,7 @@ import { HubProfile } from './myPlayers/HubProfile'
 import type { ProfilePage } from './myPlayers/HubProfile'
 import { HubAvailability } from './myPlayers/HubAvailability'
 import { HubNotifications } from './myPlayers/HubNotifications'
+import { HubNotification } from './myPlayers/HubNotification'
 import { HubLeaveGuardProvider, useHubLeaveGuardController } from './myPlayers/hubLeaveGuard'
 import { HubMenu } from './myPlayers/HubMenu'
 import { HubPillStrip } from './myPlayers/HubPillStrip'
@@ -113,7 +114,7 @@ export default function MyPlayerPage() {
   const statsDrill = rawSection === 'stats' && sub === 'mine' && leaf === 'innings'
   const resultsScope = rawSection === 'results' || statsDrill ? resultsQuery(search) : undefined
   const origin = rawSection === 'results' ? (search.get('origin') ?? undefined) : undefined
-  const back = hubBack({ playerKey: key, layout, many, section: rawSection, item: sub, view: leaf, season: search.get('season') ?? undefined, extra, from, fromLabel: fromLeague, scope: resultsScope, origin })
+  const back = hubBack({ playerKey: key, layout, many, section: rawSection, item: sub, view: leaf, season: search.get('season') ?? undefined, extra, from, fromLabel: fromLeague, scope: resultsScope, origin, listPage: search.get('page') ?? undefined, listQ: search.get('q') ?? undefined })
   const goBack = () => {
     if (!back) return
     // A Profile sub view with unsaved input asks first (hubLeaveGuard); a clean one leaves at once.
@@ -199,7 +200,8 @@ export default function MyPlayerPage() {
       player && <HubAvailability playerKey={player.key} playerName={player.firstName} />
     )
   } else if (pageItem?.id === 'notifications.recent' || pageItem?.id === 'notifications.history') {
-    panel = <HubNotifications playerKey={key} scope={pageItem.id === 'notifications.history' ? 'history' : 'recent'} />
+    // docs/specs/161: a leaf under Recent or History is one message (its id), opened from the list.
+    panel = leaf ? <HubNotification playerKey={key} messageId={leaf} /> : <HubNotifications playerKey={key} scope={pageItem.id === 'notifications.history' ? 'history' : 'recent'} />
   } else if (section.id === 'profile' && pageItem) {
     panel = player && <HubProfile player={player} page={segmentOf(pageItem) as ProfilePage} />
   } else if (pageItem?.id === 'club.info') {

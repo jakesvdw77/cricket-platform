@@ -1,6 +1,7 @@
 package com.cricketlegend.controller;
 
 import com.cricketlegend.dto.MyMessageDto;
+import com.cricketlegend.dto.MyMessagesMarkedDto;
 import com.cricketlegend.dto.MyMessagesSummaryDto;
 import com.cricketlegend.service.MyMessageService;
 import java.util.UUID;
@@ -50,6 +51,16 @@ class MePlayerMessagesController {
     ResponseEntity<Void> read(Authentication authentication, @PathVariable String playerKey, @PathVariable UUID messageId) {
         myMessageService.markRead(authentication, playerKey, messageId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{playerKey}/messages/read-all")
+    ResponseEntity<MyMessagesMarkedDto> readAll(Authentication authentication, @PathVariable String playerKey) {
+        return noStore(myMessageService.markAllRead(authentication, playerKey));
+    }
+
+    @GetMapping("/{playerKey}/messages/{messageId}")
+    ResponseEntity<MyMessageDto> get(Authentication authentication, @PathVariable String playerKey, @PathVariable UUID messageId) {
+        return noStore(myMessageService.get(authentication, playerKey, messageId));
     }
 
     private <T> ResponseEntity<T> noStore(T body) {

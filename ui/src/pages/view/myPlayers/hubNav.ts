@@ -7,6 +7,7 @@
 
 import { hubLeaguePath } from './leagueFormat'
 import { matchPath, parseFrom } from './matchFormat'
+import { listPath } from './notificationPath'
 
 export type HubPillSource = 'openPolls' | 'invitations' | 'linkRequests' | 'unreadMessages'
 
@@ -264,6 +265,9 @@ export interface HubBackState {
   scope?: string
   // docs/specs/147: where a result page was opened from (`stats`: a My stats card, dot or drill row; `team-stats`: a Team stats card); its Back returns there.
   origin?: string
+  // docs/specs/161: the Notifications list's page (1-based, as in the address) and History search a message page was opened from; Back restores them.
+  listPage?: string
+  listQ?: string
 }
 
 export interface HubBackAction {
@@ -273,7 +277,7 @@ export interface HubBackAction {
 
 // The footer's one Back (Decision 15); Escape runs the same action. Null means no Back control at all.
 export function hubBack(state: HubBackState): HubBackAction | null {
-  const { playerKey, layout, many, section, item, view, season, extra, from, fromLabel, scope, origin } = state
+  const { playerKey, layout, many, section, item, view, season, extra, from, fromLabel, scope, origin, listPage, listQ } = state
   const main = hubPath(playerKey)
   const route = resolveRoute(section, item)
   // docs/specs/135: the match page goes back to where it was opened from, the Watch Live page back to the match, on every layout.
@@ -298,6 +302,10 @@ export function hubBack(state: HubBackState): HubBackAction | null {
   // docs/specs/145: a Hub result page (results/:matchId) goes back to the Results list with the same Season, Team and League.
   if (route.section.id === 'results' && item) {
     return { label: 'Back to Results', target: `${hubPath(playerKey, 'results')}${scope ? `?${scope}` : ''}` }
+  }
+  // docs/specs/161: a message page (notifications/<scope>/<messageId>) goes back to its list with the same page and search, on every layout.
+  if (route.section.id === 'notifications' && (item === 'recent' || item === 'history') && view) {
+    return { label: item === 'history' ? 'Back to History' : 'Back to Recent', target: listPath(playerKey, item, listPage, item === 'history' ? listQ : undefined) }
   }
   if (route.section.id === 'profile' && isProfileSubView(item, view)) {
     return { label: 'Back to Profile', target: hubPath(playerKey, 'profile', item) }
