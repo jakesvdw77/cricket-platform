@@ -3,7 +3,6 @@ package com.cricketlegend.service.support;
 import com.cricketlegend.domain.InningsKind;
 import com.cricketlegend.domain.ResultDecidedBy;
 import com.cricketlegend.domain.ResultMarginType;
-import com.cricketlegend.domain.ResultOutcomeType;
 import com.cricketlegend.domain.ResultSide;
 import com.cricketlegend.dto.InningsDto;
 import com.cricketlegend.dto.MatchResultDto;
@@ -22,29 +21,22 @@ public final class LeagueResultText {
 
     /** "Irene Villagers 1 won by 24 runs", "Tied · X won in the super over", "Abandoned". */
     public static String resultLine(MatchResultDto result, String homeName, String awayName) {
-        return resultLine(result.outcomeType(), result.winningSide(), result.decidedBy(), result.marginType(),
-                result.marginValue(), homeName, awayName);
-    }
-
-    /** The same line from the stored fields, for callers that hold the entity and not the DTO. */
-    public static String resultLine(ResultOutcomeType outcomeType, ResultSide winningSide, ResultDecidedBy decidedBy,
-            ResultMarginType marginType, Integer marginValue, String homeName, String awayName) {
-        String winner = winningSide == ResultSide.HOME ? homeName
-                : winningSide == ResultSide.AWAY ? awayName : null;
-        if (outcomeType == null) {
+        String winner = result.winningSide() == ResultSide.HOME ? homeName
+                : result.winningSide() == ResultSide.AWAY ? awayName : null;
+        if (result.outcomeType() == null) {
             return "Result not entered yet";
         }
-        return switch (outcomeType) {
+        return switch (result.outcomeType()) {
             case WON -> {
                 if (winner == null) {
                     yield "Won";
                 }
-                if (decidedBy == ResultDecidedBy.SUPER_OVER) {
+                if (result.decidedBy() == ResultDecidedBy.SUPER_OVER) {
                     yield "Tied · " + winner + " won in the super over";
                 }
-                String margin = margin(marginType, marginValue);
+                String margin = margin(result.marginType(), result.marginValue());
                 String base = margin.isEmpty() ? winner + " won" : winner + " won " + margin;
-                yield decidedBy == ResultDecidedBy.DLS ? base + " (DLS)" : base;
+                yield result.decidedBy() == ResultDecidedBy.DLS ? base + " (DLS)" : base;
             }
             case TIE -> "Match tied";
             case DRAW -> "Match drawn";

@@ -74,7 +74,7 @@ class ManagerOverviewServiceImplTest {
     private MatchRepository matchRepository;
 
     @Mock
-    private com.cricketlegend.repository.MatchResultRepository matchResultRepository;
+    private com.cricketlegend.service.ResultService resultService;
 
     @Mock
     private MatchSideRepository matchSideRepository;
@@ -111,7 +111,7 @@ class ManagerOverviewServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new ManagerOverviewServiceImpl(
-                matchRepository, matchResultRepository, matchSideRepository, matchSidePlayerRepository, teamRepository,
+                matchRepository, resultService, matchSideRepository, matchSidePlayerRepository, teamRepository,
                 playerProfileRepository, playerSectionRepository, selectionLimitsResolver, overviewPolls,
                 accessService);
         today = ServerClock.startOfToday();
@@ -327,15 +327,13 @@ class ManagerOverviewServiceImplTest {
         Match played = match(seniors1, null, today.minus(Duration.ofDays(2)));
         Match drafted = match(seniors1, juniors1, today.minus(Duration.ofDays(1)));
         matches(List.of(), List.of(played, drafted));
-        when(matchResultRepository.findAllByMatchIdIn(anyCollection())).thenReturn(List.of(
-                com.cricketlegend.domain.MatchResult.builder().matchId(played.getId())
-                        .status(com.cricketlegend.domain.ResultStatus.PUBLISHED)
-                        .outcomeType(com.cricketlegend.domain.ResultOutcomeType.WON)
-                        .decidedBy(com.cricketlegend.domain.ResultDecidedBy.REGULAR)
-                        .winningSide(com.cricketlegend.domain.ResultSide.HOME)
-                        .marginType(com.cricketlegend.domain.ResultMarginType.WICKETS).marginValue(9).build(),
-                com.cricketlegend.domain.MatchResult.builder().matchId(drafted.getId())
-                        .status(com.cricketlegend.domain.ResultStatus.DRAFT).build()));
+        when(resultService.publishedResults(eq(CLUB_ID), anyCollection())).thenReturn(java.util.Map.of(
+                played.getId(), new com.cricketlegend.dto.MatchResultDto(
+                        UUID.randomUUID(), CLUB_ID, played.getId(), com.cricketlegend.domain.ResultStatus.PUBLISHED, null,
+                        com.cricketlegend.domain.ResultOutcomeType.WON, com.cricketlegend.domain.ResultDecidedBy.REGULAR,
+                        com.cricketlegend.domain.ResultSide.HOME, com.cricketlegend.domain.ResultMarginType.WICKETS, 9,
+                        null, null, null, 6, null, null, null, null, null, "MANUAL", null, null, null, false, null, null,
+                        null, List.of(), false, false)));
 
         ManagerOverviewDto dto = service.overview(caller, CLUB_ID);
 
