@@ -74,6 +74,9 @@ class ManagerOverviewServiceImplTest {
     private MatchRepository matchRepository;
 
     @Mock
+    private com.cricketlegend.service.ResultService resultService;
+
+    @Mock
     private MatchSideRepository matchSideRepository;
 
     @Mock
@@ -108,7 +111,7 @@ class ManagerOverviewServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new ManagerOverviewServiceImpl(
-                matchRepository, matchSideRepository, matchSidePlayerRepository, teamRepository,
+                matchRepository, resultService, matchSideRepository, matchSidePlayerRepository, teamRepository,
                 playerProfileRepository, playerSectionRepository, selectionLimitsResolver, overviewPolls,
                 accessService);
         today = ServerClock.startOfToday();
@@ -316,6 +319,28 @@ class ManagerOverviewServiceImplTest {
         assertThat(dto.recentResults()).isEmpty();
         assertThat(dto.quickActions().createMatch()).isFalse();
         verifyNoInteractions(matchRepository, overviewPolls, playerProfileRepository, playerSectionRepository);
+    }
+
+    @Test
+    void recentResultsListsPublishedResultsAsAMatchLineAndSkipsDrafts() {
+        unrestricted();
+        Match played = match(seniors1, null, today.minus(Duration.ofDays(2)));
+        Match drafted = match(seniors1, juniors1, today.minus(Duration.ofDays(1)));
+        matches(List.of(), List.of(played, drafted));
+        when(resultService.publishedResults(eq(CLUB_ID), anyCollection())).thenReturn(java.util.Map.of(
+                played.getId(), new com.cricketlegend.dto.MatchResultDto(
+                        UUID.randomUUID(), CLUB_ID, played.getId(), com.cricketlegend.domain.ResultStatus.PUBLISHED, null,
+                        com.cricketlegend.domain.ResultOutcomeType.WON, com.cricketlegend.domain.ResultDecidedBy.REGULAR,
+                        com.cricketlegend.domain.ResultSide.HOME, com.cricketlegend.domain.ResultMarginType.WICKETS, 9,
+                        null, null, null, 6, null, null, null, null, null, "MANUAL", null, null, null, false, null, null,
+                        null, List.of(), false, false)));
+
+        ManagerOverviewDto dto = service.overview(caller, CLUB_ID);
+
+        assertThat(dto.recentResults()).hasSize(1);
+        assertThat(dto.recentResults().get(0).matchId()).isEqualTo(played.getId());
+        assertThat(dto.recentResults().get(0).summary())
+                .isEqualTo("Villagers 1 v Occasionals: Villagers 1 won by 9 wickets");
     }
 
     @Test
