@@ -34,7 +34,7 @@ Managers have no way to tell people anything inside the platform. `/manage/commu
 - As a **manager**, I can see for each message how many of its players have read it, so that I know whether it landed.
 - As a **manager**, I can delete a message after confirming, and it disappears for everyone, so that a mistake or an out-of-date notice does not linger.
 - As an **agent or parent**, I can open a player's Notifications in the Hub and read everything that applies to that player (club, section, team and direct messages), so that I miss nothing.
-- As an **agent, parent or player**, I see unread messages in bold with a dot, can filter to Unread, and can mark all read, so that I can tell what is new.
+- As an **agent, parent or player**, I see unread messages in bold with a dot, can mark all read, and can search the full history of messages, so that I can tell what is new.
 - As a **player with my own login**, I see the same messages for myself, so that I can manage them myself.
 
 ## Rules (decided)
@@ -112,7 +112,7 @@ All paths are under `/api/v1`. Lists return a Spring Data `Page<T>` with `page` 
 
 | Endpoint | Access | Purpose |
 |---|---|---|
-| `GET /me/players/{playerKey}/messages?filter=all\|unread&page=&size=` | held player | `Page<MyMessageDto>`: `id`, `subject`, `body`, `audienceLabel`, `sentAt`, `read`. Newest first. `filter=unread` is applied in the query. Bodies are included (they are at most 2,000 characters and a page is 20). |
+| `GET /me/players/{playerKey}/messages?scope=recent\|history&q=&page=&size=` | held player | `Page<MyMessageDto>`: `id`, `subject`, `body`, `audienceLabel`, `sentAt`, `read`. Newest first. `scope=recent` (the default) returns every unread message of any age plus everything sent in the last 30 days; `scope=history` returns every message. `q` (history only, optional, up to 100 characters) matches the subject or the text, case-insensitively. Both are applied in the query. (Amended 2026-11-29: replaces the All \| Unread filter, see the Hub UI section.) Bodies are included (they are at most 2,000 characters and a page is 20). |
 | `GET /me/players/{playerKey}/messages/summary` | held player | `{ unreadCount }`, for the filter chip and, later, the menu pill and the bell. |
 | `POST /me/players/{playerKey}/messages/{messageId}/read` | held player | Sets `read_at` if null (idempotent, 204). 404 when this player is not a recipient or the message is deleted. |
 | `POST /me/players/{playerKey}/messages/read-all` | held player | Marks every unread, undeleted message of this player read. Returns `{ marked }`. |
@@ -150,14 +150,14 @@ Composed from shared components only (`docs/standards/design-system.md`, the rec
 **Hub menu restructure (owner, 2026-11-29).** `HUB_NAV` is capped at seven top-level items, so the menu becomes: **Polls**, Schedule, Results, Stats, **Notifications**, Club, Profile (Account stays route-only).
 - **Polls** replaces Availability as a top-level item, with one child **Availability** (id `polls.availability`, carries the open-polls pill, which bubbles up to Polls); more poll types can be added later.
 - **Media is removed as a top-level item**; its two children move into **Club** as Gallery (`club.gallery`) and Social Media (`club.social`), after Club info.
-- **Notifications** is a new top-level leaf (id `notifications`) that opens this page and carries an unread pill. The menu and page header say "Notifications"; the API paths and tables keep the name `messages`.
+- **Notifications** is a new top-level **group** (id `notifications`) with two children, **Recent** (`notifications.recent`, carries the unread pill, which bubbles up to Notifications) and **History** (`notifications.history`); it opens on Recent. (Amended 2026-11-29, owner: the in-page buttons looked untidy.) The menu and page header say "Notifications"; the API paths and tables keep the name `messages`.
 - The paths change (`/availability` to `/polls/availability`, `/media/gallery` to `/club/gallery`, `/media/social` to `/club/social`). The three old paths redirect (query and hash kept, e.g. `#poll-p1`) and every in-app link is updated.
 
 
-- Title row in the Hub's own page header (`HubPageHeader`), then a toolbar row: an **All | Unread (n)** `CompactToggleGroup` and a **Mark All Read** button (disabled when nothing is unread).
+- Title row in the Hub's own page header (`HubPageHeader`), with no toggle row. **Recent** shows `scope=recent` and a **Mark All Read** button (disabled when nothing is unread). **History** shows `scope=history` with a flat search field ("Search Messages", debounced, not kept in the address) and no Mark All Read. Both use the same rows and pager.
 - **Rows** (`HubPlayerCard`-style flat cards, one per message): a dot (filled when unread), the subject (bold when unread), the audience chip, the date, and a one-line snippet. Tapping a row **expands it in place** to the full text (line breaks kept) and marks it read (optimistic, then the `POST`); tapping again collapses it. The unread count and menu pill update from the query cache.
 - **Server paging:** the same pager as the manager list (Previous, "Page n of m", Next), page in the address (`?page=`). Switching the filter resets to page 1.
-- **Empty state:** "No messages yet" with the line "Messages from the club will appear here."; filtered: "No unread messages."
+- **Empty state:** "No messages yet" with the line "Messages from the club will appear here."; Recent with nothing: "No recent messages." with the line "Older messages are in History."; History search with no match: "No messages match your search."
 - Hub copy follows the standing rule: no "you"; first names only if a name is ever shown (none is in this version).
 - **A player on a phone** gets the same page inside the Hub shell; the `Notifications` item sits in the phone Menu sheet like the others and shows an unread pill (`unreadCount`) the way `openPolls` does for Polls.
 
@@ -193,9 +193,9 @@ Per `docs/standards/testing.md`. The paged-list and permission rules are where t
 3. The subject (1 to 120) and message (1 to 2,000) are required and stored as plain text; markup or a URL in the text appears literally in the Hub and manager screens and is never rendered or linked.
 4. Sending to an audience with no players is refused with "There is nobody to send this to" and writes nothing.
 5. A player added to a team after a team message was sent does not receive it; a player who leaves still has it.
-6. On a player's Notifications page an agent, a parent and the player themselves (each with access) see the same messages, newest first, 20 per page, with unread ones in bold with a dot.
+6. On a player's Notifications page an agent, a parent and the player themselves (each with access) see the same messages, newest first, 20 per page, Recent (unread plus the last 30 days) and History (everything, searchable by subject or text), with unread ones in bold with a dot.
 7. Opening a message marks it read for that player: after one parent opens it, the second parent sees it as read, and the manager's count rises by one. Opening it again changes nothing.
-8. "Mark All Read" marks every unread message of that player and the unread count and the All | Unread (n) chip drop to zero.
+8. "Mark All Read" marks every unread message of that player and the unread count and the menu pill drop to zero.
 9. Deleting a message asks for confirmation, then it vanishes from the manager list and from every player's Messages and unread count; a section manager cannot delete a club-wide message they did not send.
 10. Another club's message, and any message outside a manager's area, is never returned (404 on a direct fetch).
 11. Both lists are paged by the server: no response ever returns more than the requested `size` (max 50) rows, and the browser never slices a larger list.
