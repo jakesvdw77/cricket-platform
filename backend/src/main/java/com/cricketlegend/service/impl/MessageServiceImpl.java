@@ -62,6 +62,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class MessageServiceImpl implements MessageService {
 
+    /** How a section or team audience label begins when stored; the Hub drops the prefix (see {@code MyMessageServiceImpl}). */
+    static final String SECTION_PREFIX = "Section: ";
+    static final String TEAM_PREFIX = "Team: ";
+
     static final int MAX_SUBJECT = 120;
     static final int MAX_BODY = 2000;
     static final int MAX_LABEL = 160;
@@ -315,7 +319,7 @@ class MessageServiceImpl implements MessageService {
                         .filter(s -> clubId.equals(s.getClubId()))
                         .orElseThrow(() -> new NotFoundException("Section not found: " + sectionId));
                 accessService.assertCan(authentication, clubId, Permission.COMMUNICATION_SEND, sectionId);
-                yield new Audience(sectionId, null, null, label("Section: ", section.getName()));
+                yield new Audience(sectionId, null, null, label(SECTION_PREFIX, section.getName()));
             }
             case TEAM -> {
                 UUID teamId = require(request.teamId(), "Choose a team");
@@ -328,7 +332,7 @@ class MessageServiceImpl implements MessageService {
                         clubId,
                         Permission.COMMUNICATION_SEND,
                         team.getSectionId() == null ? List.of() : List.of(team.getSectionId()));
-                yield new Audience(null, teamId, null, label("Team: ", team.getName()));
+                yield new Audience(null, teamId, null, label(TEAM_PREFIX, team.getName()));
             }
             case PLAYER -> {
                 UUID playerId = require(request.playerProfileId(), "Choose a player");

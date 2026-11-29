@@ -107,13 +107,26 @@ class MyMessageServiceImpl implements MyMessageService {
     /**
      * The one place the Hub read model is built. A player's own name is never shown back, so a direct message says
      * "Direct"; a club-wide message names the club (not "Whole club", which reads oddly to a parent); a section or team
-     * message keeps the label it was sent with.
+     * message shows its section or team name without the "Section: " or "Team: " prefix the manager screens use.
      */
     private MyMessageDto toDto(MyMessageView row, String clubName) {
         MessageAudienceType type = row.getAudienceType();
         String label = type == MessageAudienceType.PLAYER
                 ? DIRECT_LABEL
-                : type == MessageAudienceType.CLUB && clubName != null && !clubName.isBlank() ? clubName : row.getAudienceLabel();
+                : type == MessageAudienceType.CLUB && clubName != null && !clubName.isBlank() ? clubName
+                : withoutPrefix(row.getAudienceLabel());
         return new MyMessageDto(row.getId(), row.getSubject(), row.getBody(), label, row.getSentAt(), row.getReadAt() != null);
+    }
+
+    private static String withoutPrefix(String label) {
+        if (label == null) {
+            return null;
+        }
+        for (String prefix : new String[] {MessageServiceImpl.SECTION_PREFIX, MessageServiceImpl.TEAM_PREFIX}) {
+            if (label.startsWith(prefix) && label.length() > prefix.length()) {
+                return label.substring(prefix.length());
+            }
+        }
+        return label;
     }
 }
