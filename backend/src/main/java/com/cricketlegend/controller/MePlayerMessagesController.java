@@ -35,10 +35,11 @@ class MePlayerMessagesController {
     ResponseEntity<Page<MyMessageDto>> list(
             Authentication authentication,
             @PathVariable String playerKey,
-            @RequestParam(required = false) String filter,
+            @RequestParam(required = false) String scope,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
-        return noStore(myMessageService.list(authentication, playerKey, filter, page, size));
+        return noStore(myMessageService.list(authentication, playerKey, scope, q, page, size));
     }
 
     @GetMapping("/{playerKey}/messages/summary")

@@ -13,6 +13,9 @@ import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MessagePaging;
 import com.cricketlegend.service.support.MyPlayerAccess;
 import com.cricketlegend.service.support.ServerClock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,8 +32,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class MyMessageServiceImpl implements MyMessageService {
 
-    static final String FILTER_UNREAD = "unread";
-    static final String FILTER_ALL = "all";
+    static final String SCOPE_RECENT = "recent";
+    static final String SCOPE_HISTORY = "history";
+    static final int RECENT_DAYS = 30;
+    static final int MAX_QUERY_LENGTH = 100;
+    static final char LIKE_ESCAPE = '!';
     static final String DIRECT_LABEL = "Direct";
     private static final Logger log = LoggerFactory.getLogger(MyMessageServiceImpl.class);
 
@@ -44,11 +50,13 @@ class MyMessageServiceImpl implements MyMessageService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<MyMessageDto> list(Authentication authentication, String playerKey, String filter, Integer page, Integer size) {
+    public Page<MyMessageDto> list(Authentication authentication, String playerKey, String scope, String q, Integer page, Integer size) {
         HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
-        boolean unreadOnly = parseUnreadOnly(filter);
+        boolean recentOnly = parseRecentOnly(scope);
+        String pattern = toPattern(q);
+        Instant since = ServerClock.now().minus(RECENT_DAYS, ChronoUnit.DAYS);
         return recipientRepository
-                .findInbox(held.profile().getId(), unreadOnly, MessagePaging.of(page, size))
+                .findInbox(held.profile().getId(), recentOnly, since, pattern, MessagePaging.of(page, size))
                 .map(this::toDto);
     }
 
@@ -79,14 +87,30 @@ class MyMessageServiceImpl implements MyMessageService {
         return new MyMessagesMarkedDto(marked);
     }
 
-    private static boolean parseUnreadOnly(String filter) {
-        if (filter == null || filter.isBlank() || FILTER_ALL.equals(filter)) {
-            return false;
-        }
-        if (FILTER_UNREAD.equals(filter)) {
+    private static boolean parseRecentOnly(String scope) {
+        if (scope == null || scope.isBlank() || SCOPE_RECENT.equals(scope)) {
             return true;
         }
-        throw new ValidationException("filter must be all or unread");
+        if (SCOPE_HISTORY.equals(scope)) {
+            return false;
+        }
+        throw new ValidationException("scope must be recent or history");
+    }
+
+    /** A lower-cased LIKE pattern with the user's text literal ({@code %}, {@code _} and the escape char escaped); blank matches all. */
+    private static String toPattern(String q) {
+        String text = q == null ? "" : q.strip();
+        if (text.isEmpty()) {
+            return "%";
+        }
+        if (text.length() > MAX_QUERY_LENGTH) {
+            throw new ValidationException("q must be at most " + MAX_QUERY_LENGTH + " characters");
+        }
+        String escaped = text.toLowerCase(Locale.ROOT)
+                .replace("" + LIKE_ESCAPE, "" + LIKE_ESCAPE + LIKE_ESCAPE)
+                .replace("%", LIKE_ESCAPE + "%")
+                .replace("_", LIKE_ESCAPE + "_");
+        return "%" + escaped + "%";
     }
 
     /** The one place the Hub read model is built: a player's own name is never shown back, so a direct message says "Direct". */

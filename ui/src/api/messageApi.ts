@@ -60,6 +60,23 @@ export interface MessageListParams {
   q: string
 }
 
+// One row of the Read By list (docs/specs/161): read is per player, so this is which players have read it.
+export interface MessageRecipient {
+  playerProfileId: string
+  playerName: string
+  read: boolean
+  readAt: string | null
+}
+
+export type RecipientStatus = 'all' | 'read' | 'unread'
+
+export interface MessageRecipientParams {
+  status: RecipientStatus
+  // 0-based.
+  page: number
+  size: number
+}
+
 export const MESSAGE_PAGE_SIZE = 20
 export const MESSAGE_SUBJECT_MAX = 120
 export const MESSAGE_BODY_MAX = 2000
@@ -71,6 +88,8 @@ export const messageKeys = {
   list: (clubId: string, params: MessageListParams) =>
     [...messageKeys.all(clubId), 'list', params.page, params.size, params.audienceType, params.q] as const,
   detail: (clubId: string, messageId: string) => [...messageKeys.all(clubId), 'detail', messageId] as const,
+  recipients: (clubId: string, messageId: string, params: MessageRecipientParams) =>
+    [...messageKeys.all(clubId), 'recipients', messageId, params.status, params.page, params.size] as const,
   audiences: (clubId: string) => [...messageKeys.all(clubId), 'audiences'] as const,
 }
 
@@ -84,6 +103,17 @@ export async function listMessages(clubId: string, params: MessageListParams): P
 
 export async function getMessage(clubId: string, messageId: string): Promise<Message> {
   const { data } = await api.get<Message>(`${messagesPath(clubId)}/${messageId}`)
+  return data
+}
+
+export async function listMessageRecipients(
+  clubId: string,
+  messageId: string,
+  params: MessageRecipientParams,
+): Promise<SpringPage<MessageRecipient>> {
+  const { data } = await api.get<SpringPage<MessageRecipient>>(`${messagesPath(clubId)}/${messageId}/recipients`, {
+    params: { status: params.status, page: params.page, size: params.size },
+  })
   return data
 }
 
@@ -117,6 +147,16 @@ export function useMessage(clubId: string | undefined, messageId: string | null)
     queryKey: messageKeys.detail(clubId ?? '', messageId ?? ''),
     queryFn: () => getMessage(clubId as string, messageId as string),
     enabled: Boolean(clubId) && Boolean(messageId),
+    retry: false,
+  })
+}
+
+export function useMessageRecipients(clubId: string | undefined, messageId: string | undefined, params: MessageRecipientParams) {
+  return useQuery({
+    queryKey: messageKeys.recipients(clubId ?? '', messageId ?? '', params),
+    queryFn: () => listMessageRecipients(clubId as string, messageId as string, params),
+    enabled: Boolean(clubId) && Boolean(messageId),
+    placeholderData: keepPreviousData,
     retry: false,
   })
 }

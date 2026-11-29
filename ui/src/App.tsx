@@ -32,6 +32,7 @@ import ClubOverviewPage from './pages/manage/ClubOverviewPage'
 import GalleryPage from './pages/manage/GalleryPage'
 import CommunicationPage from './pages/manage/communication/CommunicationPage'
 import ComposeMessagePage from './pages/manage/communication/ComposeMessagePage'
+import MessageDetailPage from './pages/manage/communication/MessageDetailPage'
 import ClubContactList from './pages/manage/ClubContactList'
 import ClubContactFormPage from './pages/manage/ClubContactFormPage'
 import ClubContactDetailPage from './pages/manage/ClubContactDetailPage'
@@ -334,6 +335,7 @@ function App() {
               {/* docs/specs/161-communication.md: messages from managers to players (replaces the Notifications and Communication placeholders). */}
               <Route path="communication" element={<CommunicationPage />} />
               <Route path="communication/new" element={<ComposeMessagePage />} />
+              <Route path="communication/:messageId" element={<MessageDetailPage />} />
               {/* docs/specs/034-availability-polls-dashboard.md: a real, club-wide list of every
                   currently-open availability poll, replacing the earlier "go find the match
                   yourself" stub. */}

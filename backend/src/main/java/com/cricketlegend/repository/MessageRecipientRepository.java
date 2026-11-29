@@ -28,22 +28,28 @@ public interface MessageRecipientRepository extends JpaRepository<MessageRecipie
             """)
     List<MessageReadCountView> countByMessageIds(@Param("messageIds") Collection<UUID> messageIds);
 
-    /** One page of a player's inbox, newest first; {@code unreadOnly} keeps only the messages not yet read. */
+    /** One page of a player's inbox, newest first; when {@code recentOnly}, only
+     * unread messages (any age) or those sent at or after {@code since}; {@code pattern} is a lower-cased LIKE pattern
+     * ({@code !} escapes) matched against subject or body ("%" matches all). Served by ix_message_recipient_player
+     * (player, message) with the unread partial index ix_message_recipient_unread for the unread arm. */
     @Query(value = """
             select m.id as id, m.subject as subject, m.body as body, m.audienceType as audienceType,
                    m.audienceLabel as audienceLabel, m.sentAt as sentAt, r.readAt as readAt
             from MessageRecipient r, Message m
             where m.id = r.messageId and r.playerProfileId = :playerId and m.deletedAt is null
-              and (:unreadOnly = false or r.readAt is null)
+              and (:recentOnly = false or r.readAt is null or m.sentAt >= :since)
+              and (lower(m.subject) like :pattern escape '!' or lower(m.body) like :pattern escape '!')
             order by m.sentAt desc, m.id
             """,
             countQuery = """
             select count(r) from MessageRecipient r, Message m
             where m.id = r.messageId and r.playerProfileId = :playerId and m.deletedAt is null
-              and (:unreadOnly = false or r.readAt is null)
+              and (:recentOnly = false or r.readAt is null or m.sentAt >= :since)
+              and (lower(m.subject) like :pattern escape '!' or lower(m.body) like :pattern escape '!')
             """)
     Page<MyMessageView> findInbox(
-            @Param("playerId") UUID playerId, @Param("unreadOnly") boolean unreadOnly, Pageable pageable);
+            @Param("playerId") UUID playerId, @Param("recentOnly") boolean recentOnly,
+            @Param("since") Instant since, @Param("pattern") String pattern, Pageable pageable);
 
     /** Unread, undeleted messages of one player. */
     @Query("""
@@ -75,4 +81,25 @@ public interface MessageRecipientRepository extends JpaRepository<MessageRecipie
               and r.messageId in (select m.id from Message m where m.deletedAt is null)
             """)
     int markAllRead(@Param("playerId") UUID playerId, @Param("now") Instant now);
+
+    /**
+     * One page of a message's recipients with their names, by last name, first name, then id. {@code readFilter} is
+     * {@code ALL}, {@code READ} (read_at set) or {@code UNREAD} (read_at null); the filter is applied here, not in memory.
+     */
+    @Query(value = """
+            select r.playerProfileId as playerProfileId, p.firstName as firstName, p.lastName as lastName, r.readAt as readAt
+            from MessageRecipient r, PlayerProfile pp, Person p
+            where r.messageId = :messageId and pp.id = r.playerProfileId and p.id = pp.personId
+              and (:readFilter = 'ALL' or (:readFilter = 'READ' and r.readAt is not null)
+                   or (:readFilter = 'UNREAD' and r.readAt is null))
+            order by lower(p.lastName), lower(p.firstName), r.playerProfileId
+            """,
+            countQuery = """
+            select count(r) from MessageRecipient r, PlayerProfile pp, Person p
+            where r.messageId = :messageId and pp.id = r.playerProfileId and p.id = pp.personId
+              and (:readFilter = 'ALL' or (:readFilter = 'READ' and r.readAt is not null)
+                   or (:readFilter = 'UNREAD' and r.readAt is null))
+            """)
+    Page<MessageRecipientView> findRecipients(
+            @Param("messageId") UUID messageId, @Param("readFilter") String readFilter, Pageable pageable);
 }

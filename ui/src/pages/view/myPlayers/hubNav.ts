@@ -3,7 +3,7 @@
 // item is added in this list and nowhere else. At most seven top-level items and two levels (a unit test pins both).
 // Ids, labels and order are binding on routes, tests and copy. Owner, 2026-11-29 (docs/specs/161): the top level is Polls, Schedule,
 // Results, Stats, Notifications, Club, Profile; Polls holds Availability (more poll types later), Media is gone and its Gallery and
-// Social Media sit in Club after Club info, and Notifications is a leaf with an unread pill.
+// Social Media sit in Club after Club info, and Notifications is a group, Recent (with the unread pill) and History.
 
 import { hubLeaguePath } from './leagueFormat'
 import { matchPath, parseFrom } from './matchFormat'
@@ -74,8 +74,15 @@ export const HUB_NAV: HubNavItem[] = [
       { id: 'stats.boards', label: 'Leaderboards' },
     ],
   },
-  // docs/specs/161: Notifications is a leaf; its pill is the unread count.
-  { id: 'notifications', label: 'Notifications', pill: 'unreadMessages' },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    // docs/specs/161: Notifications is a group that opens on Recent. The unread pill sits on Recent and bubbles up to Notifications.
+    children: [
+      { id: 'notifications.recent', label: 'Recent', pill: 'unreadMessages' },
+      { id: 'notifications.history', label: 'History' },
+    ],
+  },
   {
     id: 'club',
     label: 'Club',

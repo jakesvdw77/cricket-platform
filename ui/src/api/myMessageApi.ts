@@ -21,7 +21,8 @@ export interface MyMessagesMarkedDto {
   marked: number
 }
 
-export type MyMessageFilter = 'all' | 'unread'
+// Recent is the short list the server picks (docs/specs/161); History is every message, searchable.
+export type MyMessageScope = 'recent' | 'history'
 
 // A Spring Data Page: `number` is the 0-based page.
 export interface MyMessagesPage {
@@ -33,7 +34,8 @@ export interface MyMessagesPage {
 }
 
 export interface MyMessageListParams {
-  filter: MyMessageFilter
+  scope: MyMessageScope
+  q?: string
   page: number
   size: number
 }
@@ -44,12 +46,13 @@ const base = (playerKey: string) => `/me/players/${playerKey}/messages`
 
 export const myMessageKeys = {
   all: (playerKey: string) => ['me', 'players', playerKey, 'messages'] as const,
-  list: (playerKey: string, params: MyMessageListParams) => ['me', 'players', playerKey, 'messages', 'list', params.filter, params.page, params.size] as const,
+  list: (playerKey: string, params: MyMessageListParams) => ['me', 'players', playerKey, 'messages', 'list', params.scope, params.q ?? '', params.page, params.size] as const,
   summary: (playerKey: string) => ['me', 'players', playerKey, 'messages', 'summary'] as const,
 }
 
 export async function listMyMessages(playerKey: string, params: MyMessageListParams): Promise<MyMessagesPage> {
-  const { data } = await api.get<MyMessagesPage>(base(playerKey), { params })
+  const q = params.q?.trim()
+  const { data } = await api.get<MyMessagesPage>(base(playerKey), { params: { scope: params.scope, ...(q ? { q } : {}), page: params.page, size: params.size } })
   return data
 }
 
@@ -77,7 +80,7 @@ export function useMyMessages(playerKey: string | undefined, params: MyMessageLi
   })
 }
 
-// The menu pill and the Unread (n) toggle read this one count.
+// The menu pill and the Mark All Read button read this one count.
 export function useMyMessagesSummary(playerKey: string | undefined) {
   return useQuery({
     queryKey: myMessageKeys.summary(playerKey ?? ''),

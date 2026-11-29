@@ -6,7 +6,7 @@ import type { MessageSummary } from '../../../api/messageApi'
 
 export interface MessageRowMenuProps {
   message: MessageSummary
-  // The address that opens this message in its dialog.
+  // The address of this message's page (already carrying returnTo).
   viewTo: string
   onDelete: (message: MessageSummary) => void
   testId?: string

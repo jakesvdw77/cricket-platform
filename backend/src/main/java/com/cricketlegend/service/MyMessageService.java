@@ -13,8 +13,13 @@ import org.springframework.security.core.Authentication;
  */
 public interface MyMessageService {
 
-    /** {@code filter} is {@code all} (default) or {@code unread}; anything else is a 400. */
-    Page<MyMessageDto> list(Authentication authentication, String playerKey, String filter, Integer page, Integer size);
+    /**
+     * {@code scope} is {@code recent} (default: unread of any age plus the last 30 days) or {@code history} (everything);
+     * anything else is a 400. {@code q} is an optional case-insensitive subject/body search (blank = none, over 100
+     * characters is a 400) applied to both scopes.
+     */
+    Page<MyMessageDto> list(
+            Authentication authentication, String playerKey, String scope, String q, Integer page, Integer size);
 
     MyMessagesSummaryDto summary(Authentication authentication, String playerKey);
 

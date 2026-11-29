@@ -3,6 +3,7 @@ package com.cricketlegend.controller;
 import com.cricketlegend.domain.MessageAudienceType;
 import com.cricketlegend.dto.MessageAudiencesDto;
 import com.cricketlegend.dto.MessageDto;
+import com.cricketlegend.dto.MessageRecipientDto;
 import com.cricketlegend.dto.MessageSummaryDto;
 import com.cricketlegend.dto.SendMessageRequest;
 import com.cricketlegend.service.MessageService;
@@ -62,6 +63,18 @@ class MessageController {
     @GetMapping("/{messageId}")
     ResponseEntity<MessageDto> get(Authentication authentication, @PathVariable UUID clubId, @PathVariable UUID messageId) {
         return noStore(messageService.get(authentication, clubId, messageId));
+    }
+
+    @PreAuthorize("@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).COMMUNICATION_VIEW)")
+    @GetMapping("/{messageId}/recipients")
+    ResponseEntity<Page<MessageRecipientDto>> recipients(
+            Authentication authentication,
+            @PathVariable UUID clubId,
+            @PathVariable UUID messageId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return noStore(messageService.recipients(authentication, clubId, messageId, status, page, size));
     }
 
     @PreAuthorize("@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).COMMUNICATION_SEND)")

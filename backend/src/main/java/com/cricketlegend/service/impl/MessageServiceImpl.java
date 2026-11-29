@@ -14,6 +14,7 @@ import com.cricketlegend.dto.MessageAudienceSectionDto;
 import com.cricketlegend.dto.MessageAudienceTeamDto;
 import com.cricketlegend.dto.MessageAudiencesDto;
 import com.cricketlegend.dto.MessageDto;
+import com.cricketlegend.dto.MessageRecipientDto;
 import com.cricketlegend.dto.MessageSummaryDto;
 import com.cricketlegend.dto.SendMessageRequest;
 import com.cricketlegend.exception.MessageNotFoundException;
@@ -137,6 +138,30 @@ class MessageServiceImpl implements MessageService {
                 recipientCountOf(counts),
                 readCountOf(counts),
                 deletableIds(single, caller, sendReach).contains(message.getId()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<MessageRecipientDto> recipients(
+            Authentication authentication, UUID clubId, UUID messageId, String status, Integer page, Integer size) {
+        String readFilter = parseStatus(status);
+        Message message = findVisible(authentication, clubId, messageId);
+        return recipientRepository
+                .findRecipients(message.getId(), readFilter, MessagePaging.of(page, size))
+                .map(r -> mapper.toRecipientDto(r, fullName(r.getFirstName(), r.getLastName())));
+    }
+
+    private static String parseStatus(String status) {
+        if (status == null || status.isBlank() || "all".equals(status)) {
+            return "ALL";
+        }
+        if ("read".equals(status)) {
+            return "READ";
+        }
+        if ("unread".equals(status)) {
+            return "UNREAD";
+        }
+        throw new ValidationException("status must be all, read or unread");
     }
 
     @Override
@@ -380,8 +405,12 @@ class MessageServiceImpl implements MessageService {
         if (person == null) {
             return "";
         }
-        String first = person.getFirstName() == null ? "" : person.getFirstName();
-        String last = person.getLastName() == null ? "" : person.getLastName();
+        return fullName(person.getFirstName(), person.getLastName());
+    }
+
+    private static String fullName(String firstName, String lastName) {
+        String first = firstName == null ? "" : firstName;
+        String last = lastName == null ? "" : lastName;
         return (first + " " + last).strip();
     }
 

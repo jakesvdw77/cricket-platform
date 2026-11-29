@@ -3,6 +3,7 @@ package com.cricketlegend.service;
 import com.cricketlegend.domain.MessageAudienceType;
 import com.cricketlegend.dto.MessageAudiencesDto;
 import com.cricketlegend.dto.MessageDto;
+import com.cricketlegend.dto.MessageRecipientDto;
 import com.cricketlegend.dto.MessageSummaryDto;
 import com.cricketlegend.dto.SendMessageRequest;
 import java.util.UUID;
@@ -30,4 +31,11 @@ public interface MessageService {
 
     /** Soft delete; 404 when already deleted or out of reach, 403 when rule 7 refuses. */
     void delete(Authentication authentication, UUID clubId, UUID messageId);
+
+    /**
+     * One page of a message's recipients with who has read it; {@code status} is all (default), read or unread (400 on
+     * anything else). 404 for a deleted, other-club or out-of-reach message (rule 6).
+     */
+    Page<MessageRecipientDto> recipients(
+            Authentication authentication, UUID clubId, UUID messageId, String status, Integer page, Integer size);
 }

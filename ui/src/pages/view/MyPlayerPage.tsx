@@ -198,8 +198,8 @@ export default function MyPlayerPage() {
     panel = (
       player && <HubAvailability playerKey={player.key} playerName={player.firstName} />
     )
-  } else if (section.id === 'notifications') {
-    panel = <HubNotifications playerKey={key} />
+  } else if (pageItem?.id === 'notifications.recent' || pageItem?.id === 'notifications.history') {
+    panel = <HubNotifications playerKey={key} scope={pageItem.id === 'notifications.history' ? 'history' : 'recent'} />
   } else if (section.id === 'profile' && pageItem) {
     panel = player && <HubProfile player={player} page={segmentOf(pageItem) as ProfilePage} />
   } else if (pageItem?.id === 'club.info') {

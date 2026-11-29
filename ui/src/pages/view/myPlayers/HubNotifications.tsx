@@ -1,18 +1,19 @@
-import { useState } from 'react'
-import { Alert, Box, Skeleton, ToggleButton, Typography } from '@mui/material'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Alert, Box, IconButton, InputAdornment, Skeleton, TextField, Typography } from '@mui/material'
+import ClearIcon from '@mui/icons-material/Clear'
+import SearchIcon from '@mui/icons-material/Search'
 import { Button } from '../../../components/Button'
-import { CompactToggleGroup } from '../../../components/CompactToggleGroup'
 import { ServerPager } from '../../../components/ServerPager'
 import { MY_MESSAGES_PAGE_SIZE, useMarkAllMyMessagesRead, useMarkMyMessageRead, useMyMessages, useMyMessagesSummary } from '../../../api/myMessageApi'
-import type { MyMessageDto, MyMessageFilter } from '../../../api/myMessageApi'
+import type { MyMessageDto, MyMessageScope } from '../../../api/myMessageApi'
 import { creamAlpha } from '../../../brandTokens'
 import { formatInstantDate } from '../../../utils/formatInstantDate'
 import { HubPageHeader } from './HubPageHeader'
-import { HUB } from './hubStyle'
+import { useUrlPage } from '../../../hooks/useUrlPage'
+import { HUB, darkFieldSx } from './hubStyle'
 
 // docs/specs/161-communication.md, Hub: Notifications. The messages managers sent to the held player's club, one server page at a time
-// (the page and the All or Unread filter live in the address: ?page= is 1-based there, ?filter=unread). A row is a flat card: a dot
+// (the page lives in the address, ?page= 1-based; Recent and History are two Hub pages, History has a search kept in local state). A row is a flat card: a dot
 // (filled while unread), the subject, the audience chip, the date and a one line snippet. Tapping it opens the full text in place and
 // marks it read; tapping again closes it. The text is shown as plain text only (never HTML, never links).
 function MessageRow({ message, open, onToggle }: { message: MyMessageDto; open: boolean; onToggle: () => void }) {
@@ -72,32 +73,38 @@ function MessageRow({ message, open, onToggle }: { message: MyMessageDto; open: 
   )
 }
 
-export function HubNotifications({ playerKey }: { playerKey: string }) {
-  const [search, setSearch] = useSearchParams()
-  const filter: MyMessageFilter = search.get('filter') === 'unread' ? 'unread' : 'all'
-  const urlPage = Number.parseInt(search.get('page') ?? '', 10)
-  const page = Number.isFinite(urlPage) && urlPage > 0 ? urlPage - 1 : 0
-  const messages = useMyMessages(playerKey, { filter, page, size: MY_MESSAGES_PAGE_SIZE })
+export function HubNotifications({ playerKey, scope }: { playerKey: string; scope: MyMessageScope }) {
+  const [page, setPage] = useUrlPage()
+  const [text, setText] = useState('')
+  const [q, setQ] = useState('')
+  const history = scope === 'history'
+  const messages = useMyMessages(playerKey, { scope, q: history ? q : undefined, page, size: MY_MESSAGES_PAGE_SIZE })
   const summary = useMyMessagesSummary(playerKey)
   const markRead = useMarkMyMessageRead(playerKey)
   const markAll = useMarkAllMyMessagesRead(playerKey)
   const [openId, setOpenId] = useState<string | null>(null)
   const unreadCount = summary.data?.unreadCount ?? 0
 
-  const update = (next: { filter?: MyMessageFilter; page?: number }) => {
-    const params = new URLSearchParams(search)
-    if (next.filter !== undefined) {
-      if (next.filter === 'unread') params.set('filter', 'unread')
-      else params.delete('filter')
-      params.delete('page')
-    }
-    if (next.page !== undefined) {
-      if (next.page > 0) params.set('page', String(next.page + 1))
-      else params.delete('page')
-    }
+  // The search is debounced (300 ms) and starts a fresh search at page 1; a switch between Recent and History drops it.
+  useEffect(() => {
+    const timer = setTimeout(() => setQ(text.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [text])
+  useEffect(() => {
+    setText('')
+    setQ('')
     setOpenId(null)
-    setSearch(params, { replace: next.filter !== undefined })
-  }
+  }, [scope, playerKey])
+  const firstRun = useRef(true)
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false
+      return
+    }
+    setPage(0)
+    setOpenId(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q])
 
   const toggle = (message: MyMessageDto) => {
     const opening = openId !== message.id
@@ -105,20 +112,53 @@ export function HubNotifications({ playerKey }: { playerKey: string }) {
     if (opening && !message.read) markRead.mutate(message.id)
   }
 
-  const data = messages.data
-  return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
-      <HubPageHeader title="Notifications" />
-
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, flexWrap: 'wrap' }}>
-        <CompactToggleGroup<MyMessageFilter> value={filter} onChange={(next) => update({ filter: next })} ariaLabel="Show messages" tone="dark">
-          <ToggleButton value="all">All</ToggleButton>
-          <ToggleButton value="unread">{`Unread (${unreadCount})`}</ToggleButton>
-        </CompactToggleGroup>
+  const header = history ? (
+    <HubPageHeader
+      title="History"
+      actions={
+        <TextField
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            // Escape clears the text first; the page-level Escape (footer Back) only runs on an empty box.
+            if (event.key === 'Escape' && text) {
+              event.preventDefault()
+              setText('')
+            }
+          }}
+          placeholder="Search Messages"
+          size="small"
+          inputProps={{ 'aria-label': 'Search Messages', 'data-hub-escape': true }}
+          InputProps={{
+            startAdornment: <InputAdornment position="start"><SearchIcon sx={{ color: HUB.muted }} /></InputAdornment>,
+            endAdornment: text ? (
+              <InputAdornment position="end">
+                <IconButton size="small" aria-label="Clear search" onClick={() => setText('')} sx={{ color: HUB.muted }}>
+                  <ClearIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            ) : undefined,
+          }}
+          sx={{ ...darkFieldSx, width: { xs: 200, sm: 280 } }}
+        />
+      }
+    />
+  ) : (
+    <HubPageHeader
+      title="Recent"
+      actions={
         <Button size="compact" variant="secondary" disabled={unreadCount <= 0 || markAll.isPending} onClick={() => markAll.mutate()}>
           Mark All Read
         </Button>
-      </Box>
+      }
+    />
+  )
+
+  const data = messages.data
+  const searching = history && q !== ''
+  return (
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
+      {header}
 
       {messages.isError && (
         <Alert severity="error" action={<Button variant="secondary" size="compact" onClick={() => messages.refetch()}>Retry</Button>}>
@@ -130,12 +170,17 @@ export function HubNotifications({ playerKey }: { playerKey: string }) {
       {messages.isLoading && <Skeleton variant="rounded" height={160} sx={{ bgcolor: creamAlpha(0.12) }} />}
       {data && data.content.length === 0 && (
         <Box data-testid="notifications-empty" sx={{ border: 1, borderStyle: 'dashed', borderColor: HUB.line, borderRadius: '4px', p: 2, color: HUB.muted }}>
-          {filter === 'unread' ? (
-            'No unread messages.'
-          ) : (
+          {searching ? (
+            'No messages match your search.'
+          ) : history ? (
             <>
               <Typography sx={{ fontWeight: 700, color: HUB.cream }}>No messages yet</Typography>
               <Typography sx={{ fontSize: 14 }}>Messages from the club will appear here.</Typography>
+            </>
+          ) : (
+            <>
+              <Typography sx={{ fontWeight: 700, color: HUB.cream }}>No recent messages</Typography>
+              <Typography sx={{ fontSize: 14 }}>Older messages are in History.</Typography>
             </>
           )}
         </Box>
@@ -148,7 +193,7 @@ export function HubNotifications({ playerKey }: { playerKey: string }) {
         </Box>
       )}
       {data && (
-        <ServerPager page={data.number} totalPages={data.totalPages} totalElements={data.totalElements} size={data.size} onPageChange={(next) => update({ page: next })} />
+        <ServerPager page={data.number} totalPages={data.totalPages} totalElements={data.totalElements} size={data.size} onPageChange={(next) => { setOpenId(null); setPage(next) }} />
       )}
     </Box>
   )
