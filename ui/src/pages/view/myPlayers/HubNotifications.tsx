@@ -154,6 +154,11 @@ export function HubNotifications({ playerKey, scope }: { playerKey: string; scop
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
       {header}
 
+      {/* Owner, 2026-11-29: the paging sits in the first row, above the messages, so long messages do not push it down. Nothing is shown when everything fits on one page. */}
+      {data && data.totalPages > 1 && (
+        <ServerPager page={data.number} totalPages={data.totalPages} totalElements={data.totalElements} size={data.size} onPageChange={setPage} />
+      )}
+
       {messages.isError && (
         <Alert severity="error" action={<Button variant="secondary" size="compact" onClick={() => messages.refetch()}>Retry</Button>}>
           The messages could not be loaded. Please try again.
@@ -184,9 +189,6 @@ export function HubNotifications({ playerKey, scope }: { playerKey: string; scop
             <MessageRow key={message.id} message={message} to={messagePath(playerKey, scope, message.id, page, history ? q : '')} />
           ))}
         </Box>
-      )}
-      {data && (
-        <ServerPager page={data.number} totalPages={data.totalPages} totalElements={data.totalElements} size={data.size} onPageChange={setPage} />
       )}
     </Box>
   )
