@@ -7,9 +7,9 @@ import { useNow } from './useNow'
 
 // docs/specs/146 section 5: results are refetched at most every 5 minutes, polls every 2; the matches read keeps its own refresh (60
 // seconds while a match is live). The ticker adds no query key and no refetch interval of its own.
-const RESULTS_STALE_MS = 5 * 60_000
-const POLLS_STALE_MS = 2 * 60_000
-const DEFAULT_SCOPE: MyResultScope = {}
+export const RESULTS_STALE_MS = 5 * 60_000
+export const POLLS_STALE_MS = 2 * 60_000
+export const DEFAULT_SCOPE: MyResultScope = {}
 
 export interface TickerDataOptions {
   // False when the preference is off, on a route with no player, or on Watch Live: no request is made at all.

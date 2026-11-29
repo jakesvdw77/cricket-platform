@@ -1,8 +1,8 @@
 // docs/specs/121-player-hub-menu-and-fields.md: the one source for the Player Hub's menu, in the shape of
 // components/ManagerShell/managerNav.ts. The menu, the routes, the footer Back and the Escape key all read it, so a Hub
-// item is added in this list and nowhere else. At most seven top-level items and two levels (a unit test pins both).
+// item is added in this list and nowhere else. At most eight top-level items and two levels (a unit test pins both).
 // Ids, labels and order are binding on routes, tests and copy. Owner, 2026-11-29 (docs/specs/161): the top level is Polls, Schedule,
-// Results, Stats, Notifications, Club, Profile; Polls holds Availability (more poll types later), Media is gone and its Gallery and
+// Results, Stats, Notifications, Club, Profile; docs/specs/162 (owner, 2026-11-29) puts Home first (a leaf, no pill, the default page), eight items, and adds the route-only `menu` (the phone's full menu screen); Polls holds Availability (more poll types later), Media is gone and its Gallery and
 // Social Media sit in Club after Club info, and Notifications is a group, Recent (with the unread pill) and History.
 
 import { hubLeaguePath } from './leagueFormat'
@@ -46,6 +46,8 @@ export interface HubNavItem {
 }
 
 export const HUB_NAV: HubNavItem[] = [
+  // docs/specs/162: Home is the Hub's default page; its cards carry the attention, so the row has no pill.
+  { id: 'home', label: 'Home' },
   {
     id: 'polls',
     label: 'Polls',
@@ -108,6 +110,8 @@ export const HUB_NAV: HubNavItem[] = [
       { id: 'profile.agents', label: 'Agents' },
     ],
   },
+  // docs/specs/162: the phone's full menu screen, /account/players/:key/menu (the bare address is Home now). Route-only: never a row of itself.
+  { id: 'menu', label: 'Menu', inMenu: false },
   {
     id: 'account',
     label: 'Account',
@@ -207,19 +211,21 @@ export function defaultChild(item: HubNavItem): HubNavItem | undefined {
 }
 
 export interface ResolvedRoute {
-  // True when no section was given: the main menu (a phone) or Polls (desktop and tablet).
+  // True on the phone's full menu screen (/menu, docs/specs/162); the bare address is Home and never reaches here as a root.
   root: boolean
   section: HubNavItem
   // The chosen child of a parent section, when the URL names a real one.
   item?: HubNavItem
 }
 
-// An unknown section or item means Polls (was Availability) (a known section with an unknown item is just that section).
+// An unknown section or item means Home (docs/specs/162; it was Polls) (a known section with an unknown item is just that section).
 export function resolveRoute(section: string | undefined, item: string | undefined, items: HubNavItem[] = HUB_NAV): ResolvedRoute {
-  const fallback = items.find((entry) => entry.id === 'polls') ?? items[0]
-  if (!section) return { root: true, section: fallback }
+  const fallback = items.find((entry) => entry.id === 'home') ?? items[0]
+  if (!section) return { root: false, section: fallback }
   const found = items.find((entry) => segmentOf(entry) === section)
   if (!found) return { root: false, section: fallback }
+  // The route-only menu item is the root: the phone's full menu screen.
+  if (found.id === 'menu') return { root: true, section: found }
   const child = found.children?.find((entry) => segmentOf(entry) === item)
   return { root: false, section: found, item: child }
 }
@@ -278,8 +284,11 @@ export interface HubBackAction {
 // The footer's one Back (Decision 15); Escape runs the same action. Null means no Back control at all.
 export function hubBack(state: HubBackState): HubBackAction | null {
   const { playerKey, layout, many, section, item, view, season, extra, from, fromLabel, scope, origin, listPage, listQ } = state
-  const main = hubPath(playerKey)
   const route = resolveRoute(section, item)
+  // docs/specs/162: a page opened from a Home card goes back to Home on every layout (before the match and result rules, which read their own
+  // `from` and `origin`). Home itself and the menu screen are never opened from a card, and the Watch Live page
+  // (opened from the match page, which carries the same `from`) still goes back to the match.
+  if (from === 'home' && extra !== 'watch' && route.section.id !== 'home' && route.section.id !== 'menu') return { label: 'Back to Home', target: hubPath(playerKey, 'home') }
   // docs/specs/135: the match page goes back to where it was opened from, the Watch Live page back to the match, on every layout.
   if (route.section.id === 'schedule' && item === 'matches' && view) {
     if (extra === 'watch') return { label: 'Back to Match', target: matchPath(playerKey, view, from) }
@@ -317,12 +326,14 @@ export function hubBack(state: HubBackState): HubBackAction | null {
   }
   const toPlayers = many ? { label: 'Back to players', target: '/account' } : null
   if (layout === 'phone') {
-    // Every page, parent or leaf, goes back to the main menu (the sub menu is a pill row on the page itself).
-    if (route.root) return toPlayers
-    return { label: 'Back to menu', target: main }
+    // docs/specs/162: the full menu screen has no Back (its top bar shows the Home button); Home itself goes up to the players picker when
+    // there is one. Every other page, parent or leaf, goes back to the menu (the sub menu is a pill row on the page itself).
+    if (route.root) return null
+    if (route.section.id === 'home') return toPlayers
+    return { label: 'Back to menu', target: hubPath(playerKey, 'menu') }
   }
-  // Tablet and desktop: while a sub menu is open the footer goes up to the main menu (the column swaps back to the main
-  // list, here with Results beside it: Polls is a parent now, so the landing page must be a leaf, docs/specs/161); with the main menu showing it goes to the picker.
-  if (!route.root && isParent(route.section)) return { label: 'Back to menu', target: hubPath(playerKey, 'results') }
+  // Tablet and desktop: while a sub menu is open the footer goes up to the main menu (the column swaps back to the main list, here with Home
+  // beside it, docs/specs/162: Home is the landing page and a leaf); with the main menu showing it goes to the picker.
+  if (!route.root && isParent(route.section)) return { label: 'Back to menu', target: hubPath(playerKey, 'home') }
   return toPlayers
 }

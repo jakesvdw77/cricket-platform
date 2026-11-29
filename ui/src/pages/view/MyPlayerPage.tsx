@@ -16,7 +16,9 @@ import { HubAvailability } from './myPlayers/HubAvailability'
 import { HubNotifications } from './myPlayers/HubNotifications'
 import { HubNotification } from './myPlayers/HubNotification'
 import { HubLeaveGuardProvider, useHubLeaveGuardController } from './myPlayers/hubLeaveGuard'
+import { HubHome } from './myPlayers/HubHome'
 import { HubMenu } from './myPlayers/HubMenu'
+import { HubPhoneBarButtons } from './myPlayers/HubPhoneBarButtons'
 import { HubPillStrip } from './myPlayers/HubPillStrip'
 import { HubPlayerCard } from './myPlayers/HubPlayerCard'
 import { HubSoonPanel } from './myPlayers/HubSoonPanel'
@@ -50,9 +52,10 @@ import { creamAlpha } from '../../brandTokens'
 // docs/specs/121 (builds on 119 3C): the Player Hub, /account/players/:key[/:section[/:item]]. A thin composer: the menu is
 // defined once in myPlayers/hubNav.ts; this reads the URL (the only navigation state), picks the layout and renders the
 // menu column, the page and the footer's one Back (hubBack, also run by Escape).
-//   phone (below 600 px): the main menu, then a page; a parent opens its default page with a pill row as its sub menu;
+//   docs/specs/162: the bare address is Home on every layout; the phone's full menu screen is /menu (reached by the top bar's Menu button);
+//   phone (below 600 px): Home or a page, with the menu screen one tap away; a parent opens its default page with a pill row as its sub menu;
 //   tablet (600 to 899 px) and desktop: the menu column (220 px or 300 px) beside the page.
-// An unknown section or item means Polls. Old URLs redirect (LEGACY_REDIRECTS, LegacyDetailsRedirect).
+// An unknown section or item means Home. Old URLs redirect (LEGACY_REDIRECTS, LegacyDetailsRedirect).
 
 // The old separate details route now lives in the Profile section.
 export function LegacyDetailsRedirect() {
@@ -149,8 +152,9 @@ export default function MyPlayerPage() {
   // docs/specs/161: the old Availability and Media paths (before 2026-11-29) land on their new homes, keeping the query and hash (#poll-p1).
   const moved = LEGACY_PATH_MOVES[`${rawSection}/${sub}`] ?? LEGACY_PATH_MOVES[rawSection ?? '']
   if (moved && !leaf) return <Navigate to={{ pathname: `/account/players/${key}/${moved}`, search: location.search, hash: location.hash }} replace />
-  // Desktop and tablet: the bare player URL means Polls (a phone shows the main menu there).
-  if (!phone && !rawSection && key) return <Navigate to={hubPath(key, 'polls')} replace />
+  // docs/specs/162: the bare player URL means Home on every layout; the full menu screen is a phone's /menu, and a wide screen (the menu column is always there) shows Home instead.
+  if (!rawSection && key) return <Navigate to={hubPath(key, 'home')} replace />
+  if (!phone && rawSection === 'menu' && key) return <Navigate to={hubPath(key, 'home')} replace />
 
   const select = (item: HubNavItem) => {
     if (item.action === 'signOut') {
@@ -175,7 +179,7 @@ export default function MyPlayerPage() {
 
   // The page ----------------------------------------------------------------------------------------------------------
   const pageLabel = pageItem?.label ?? section.label
-  const needsPlayer = !parentOpen || section.id === 'profile'
+  const needsPlayer = (!parentOpen && section.id !== 'home') || section.id === 'profile'
   let panel
   if (subView && leaf === 'leave') {
     panel = player && <RemoveLinkView player={player} kind="leave" linkId={player.myLinkId} onDone={() => navigate('/account')} />
@@ -195,6 +199,9 @@ export default function MyPlayerPage() {
         <MyPlayerEditForm key={`${player.key}-${leaf}-${sub}`} player={player} dark section={cardEdit ? 'photo' : (sub as EditSection)} onDone={() => navigate(hubPath(key, 'profile', sub))} />
       </Box>
     )
+  } else if (section.id === 'home') {
+    // docs/specs/162: Home reads its own data; the key re-points it (and its last visit) when the header switches player.
+    panel = <HubHome key={key} playerKey={key} />
   } else if (pageItem?.id === 'polls.availability') {
     panel = (
       player && <HubAvailability playerKey={player.key} playerName={player.firstName} />
@@ -296,6 +303,7 @@ export default function MyPlayerPage() {
       menu={menu}
       hideContent={phoneMenuScreen}
       footer={footer}
+      barButtons={<HubPhoneBarButtons playerKey={key} hasBack={Boolean(back)} onHome={section.id === 'home'} onMenuScreen={phoneMenuScreen} go={(to) => attempt(() => navigate(to))} />}
       testId="my-player-page"
     >
       {playerQuery.isError && <Alert severity="error">We could not load this player. Please try again.</Alert>}
