@@ -13,7 +13,7 @@ const card = (over: Partial<HomeCardModel> = {}): HomeCardModel => ({
   chip: '2 to answer',
   headline: 'Villagers v Eagles',
   detail: 'Closes Tue 17:00 · 1 more',
-  accent: 'gold',
+  accent: 'message',
   to: '/account/players/k1/polls/availability?from=home#poll-p1',
   action: { label: 'Answer Now', to: '/account/players/k1/polls/availability?from=home#poll-p1' },
   ...over,
