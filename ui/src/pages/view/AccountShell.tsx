@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Avatar, Badge, Box, ButtonBase, IconButton, Menu, MenuItem, Typography, useMediaQuery, useTheme } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
 import { BrandMark } from '../../components/BrandMark'
 import { useClubHome } from './myPlayers/useClubHome'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
@@ -71,11 +70,6 @@ export function AccountShell({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {/* display: contents keeps the slot out of the row's spacing when a page puts nothing in it. */}
             {small && <Box ref={setMenuSlot} sx={{ display: 'contents' }} />}
-            {backTo && small && (
-              <IconButton aria-label="Club Home" onClick={() => navigate(backTo)} sx={{ width: 36, height: 36, borderRadius: '8px', border: `1px solid ${creamAlpha(0.28)}`, color: BACKDROP_COLOURS.cream }}>
-                <HomeOutlinedIcon sx={{ fontSize: 20 }} />
-              </IconButton>
-            )}
             <IconButton aria-label="Account menu" onClick={(event) => setAnchor(event.currentTarget)} sx={{ p: 0.5 }}>
               <Badge badgeContent={pending} sx={badgeSx} invisible={pending === 0} data-testid="account-pending">
                 <Avatar sx={{ width: 32, height: 32, fontSize: 13, fontWeight: 700, bgcolor: creamAlpha(0.2), color: BACKDROP_COLOURS.cream }}>{initials}</Avatar>
@@ -95,6 +89,17 @@ export function AccountShell({
               >
                 {pending > 0 ? `Account (${pending})` : 'Account'}
               </MenuItem>
+              {/* Owner, 2026-11-29: the house icon beside Menu read as the Hub's Home; a manager's way back to the club lives here instead. */}
+              {backTo && small && (
+                <MenuItem
+                  onClick={() => {
+                    setAnchor(null)
+                    navigate(backTo)
+                  }}
+                >
+                  Back to Club
+                </MenuItem>
+              )}
               <MenuItem
                 onClick={() => {
                   setAnchor(null)
