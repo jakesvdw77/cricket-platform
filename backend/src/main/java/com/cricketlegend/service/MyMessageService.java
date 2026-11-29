@@ -1,7 +1,6 @@
 package com.cricketlegend.service;
 
 import com.cricketlegend.dto.MyMessageDto;
-import com.cricketlegend.dto.MyMessagesMarkedDto;
 import com.cricketlegend.dto.MyMessagesSummaryDto;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -25,6 +24,4 @@ public interface MyMessageService {
 
     /** Idempotent; 404 when the player is not a recipient or the message is deleted. */
     void markRead(Authentication authentication, String playerKey, UUID messageId);
-
-    MyMessagesMarkedDto markAllRead(Authentication authentication, String playerKey);
 }

@@ -2,7 +2,6 @@ package com.cricketlegend.service.impl;
 
 import com.cricketlegend.domain.MessageAudienceType;
 import com.cricketlegend.dto.MyMessageDto;
-import com.cricketlegend.dto.MyMessagesMarkedDto;
 import com.cricketlegend.dto.MyMessagesSummaryDto;
 import com.cricketlegend.exception.MessageNotFoundException;
 import com.cricketlegend.exception.ValidationException;
@@ -11,11 +10,11 @@ import com.cricketlegend.repository.MyMessageView;
 import com.cricketlegend.service.MyMessageService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MessagePaging;
+import com.cricketlegend.service.support.MessageSearchPattern;
 import com.cricketlegend.service.support.MyPlayerAccess;
 import com.cricketlegend.service.support.ServerClock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +35,6 @@ class MyMessageServiceImpl implements MyMessageService {
     static final String SCOPE_HISTORY = "history";
     static final int RECENT_DAYS = 30;
     static final int MAX_QUERY_LENGTH = 100;
-    static final char LIKE_ESCAPE = '!';
     static final String DIRECT_LABEL = "Direct";
     private static final Logger log = LoggerFactory.getLogger(MyMessageServiceImpl.class);
 
@@ -78,15 +76,6 @@ class MyMessageServiceImpl implements MyMessageService {
         recipientRepository.markRead(messageId, playerId, ServerClock.now());
     }
 
-    @Override
-    @Transactional
-    public MyMessagesMarkedDto markAllRead(Authentication authentication, String playerKey) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
-        int marked = recipientRepository.markAllRead(held.profile().getId(), ServerClock.now());
-        log.info("Messages marked read: playerId={}, count={}", held.profile().getId(), marked);
-        return new MyMessagesMarkedDto(marked);
-    }
-
     private static boolean parseRecentOnly(String scope) {
         if (scope == null || scope.isBlank() || SCOPE_RECENT.equals(scope)) {
             return true;
@@ -106,11 +95,7 @@ class MyMessageServiceImpl implements MyMessageService {
         if (text.length() > MAX_QUERY_LENGTH) {
             throw new ValidationException("q must be at most " + MAX_QUERY_LENGTH + " characters");
         }
-        String escaped = text.toLowerCase(Locale.ROOT)
-                .replace("" + LIKE_ESCAPE, "" + LIKE_ESCAPE + LIKE_ESCAPE)
-                .replace("%", LIKE_ESCAPE + "%")
-                .replace("_", LIKE_ESCAPE + "_");
-        return "%" + escaped + "%";
+        return MessageSearchPattern.contains(text);
     }
 
     /** The one place the Hub read model is built: a player's own name is never shown back, so a direct message says "Direct". */

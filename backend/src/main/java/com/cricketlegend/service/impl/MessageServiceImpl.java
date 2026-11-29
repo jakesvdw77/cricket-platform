@@ -32,6 +32,7 @@ import com.cricketlegend.repository.TeamRepository;
 import com.cricketlegend.service.MessageService;
 import com.cricketlegend.service.support.MessageAudienceResolver;
 import com.cricketlegend.service.support.MessagePaging;
+import com.cricketlegend.service.support.MessageSearchPattern;
 import com.cricketlegend.service.support.ServerClock;
 import java.util.Collection;
 import java.util.Comparator;
@@ -106,7 +107,7 @@ class MessageServiceImpl implements MessageService {
     public Page<MessageSummaryDto> list(
             Authentication authentication, UUID clubId, MessageAudienceType audienceType, String q, Integer page, Integer size) {
         Optional<Set<UUID>> viewReach = accessService.sectionIdsFor(authentication, clubId, Permission.COMMUNICATION_VIEW);
-        String pattern = q == null || q.isBlank() ? "%" : "%" + q.strip().toLowerCase(Locale.ROOT) + "%";
+        String pattern = MessageSearchPattern.contains(q);
         Page<Message> messages = messageRepository.findPageForManager(
                 clubId,
                 audienceType != null,

@@ -34,13 +34,13 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
 
     /**
      * One page of the manager list. {@code filterType} false ignores {@code audienceType}; {@code pattern} is a
-     * lower-case {@code %text%} on the subject (or {@code %} for no search).
+     * lower-case {@code %text%} on the subject ({@code !} escapes) (or {@code %} for no search).
      */
     @Query(value = """
             select m from Message m
             where m.clubId = :clubId and m.deletedAt is null
               and (:filterType = false or m.audienceType = :audienceType)
-              and lower(m.subject) like :pattern
+              and lower(m.subject) like :pattern escape '!'
               and """ + VISIBLE + """
             order by m.sentAt desc, m.id
             """,
@@ -48,7 +48,7 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
             select count(m) from Message m
             where m.clubId = :clubId and m.deletedAt is null
               and (:filterType = false or m.audienceType = :audienceType)
-              and lower(m.subject) like :pattern
+              and lower(m.subject) like :pattern escape '!'
               and """ + VISIBLE)
     Page<Message> findPageForManager(
             @Param("clubId") UUID clubId,

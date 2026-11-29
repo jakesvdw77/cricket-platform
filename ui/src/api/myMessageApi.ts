@@ -17,10 +17,6 @@ export interface MyMessagesSummaryDto {
   unreadCount: number
 }
 
-export interface MyMessagesMarkedDto {
-  marked: number
-}
-
 // Recent is the short list the server picks (docs/specs/161); History is every message, searchable.
 export type MyMessageScope = 'recent' | 'history'
 
@@ -65,11 +61,6 @@ export async function markMyMessageRead(playerKey: string, messageId: string): P
   await api.post(`${base(playerKey)}/${messageId}/read`)
 }
 
-export async function markAllMyMessagesRead(playerKey: string): Promise<MyMessagesMarkedDto> {
-  const { data } = await api.post<MyMessagesMarkedDto>(`${base(playerKey)}/read-all`)
-  return data
-}
-
 export function useMyMessages(playerKey: string | undefined, params: MyMessageListParams) {
   return useQuery({
     queryKey: myMessageKeys.list(playerKey ?? '', params),
@@ -80,7 +71,7 @@ export function useMyMessages(playerKey: string | undefined, params: MyMessageLi
   })
 }
 
-// The menu pill and the Mark All Read button read this one count.
+// The menu pill reads this count; it drops as soon as a message is seen (the optimistic update in useMarkMyMessageRead).
 export function useMyMessagesSummary(playerKey: string | undefined) {
   return useQuery({
     queryKey: myMessageKeys.summary(playerKey ?? ''),
@@ -123,13 +114,5 @@ export function useMarkMyMessageRead(playerKey: string) {
       if (snapshot) restore(queryClient, playerKey, snapshot)
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: myMessageKeys.summary(playerKey) }),
-  })
-}
-
-export function useMarkAllMyMessagesRead(playerKey: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: () => markAllMyMessagesRead(playerKey),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: myMessageKeys.all(playerKey) }),
   })
 }

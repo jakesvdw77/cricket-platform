@@ -73,15 +73,6 @@ public interface MessageRecipientRepository extends JpaRepository<MessageRecipie
             """)
     int markRead(@Param("messageId") UUID messageId, @Param("playerId") UUID playerId, @Param("now") Instant now);
 
-    /** Marks every unread, undeleted message of the player read; returns how many. */
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            update MessageRecipient r set r.readAt = :now
-            where r.playerProfileId = :playerId and r.readAt is null
-              and r.messageId in (select m.id from Message m where m.deletedAt is null)
-            """)
-    int markAllRead(@Param("playerId") UUID playerId, @Param("now") Instant now);
-
     /**
      * One page of a message's recipients with their names, by last name, first name, then id. {@code readFilter} is
      * {@code ALL}, {@code READ} (read_at set) or {@code UNREAD} (read_at null); the filter is applied here, not in memory.
