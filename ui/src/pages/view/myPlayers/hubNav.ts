@@ -1,18 +1,20 @@
 // docs/specs/121-player-hub-menu-and-fields.md: the one source for the Player Hub's menu, in the shape of
 // components/ManagerShell/managerNav.ts. The menu, the routes, the footer Back and the Escape key all read it, so a Hub
 // item is added in this list and nowhere else. At most seven top-level items and two levels (a unit test pins both).
-// Ids, labels and order are binding on routes, tests and copy; the Club order is Club info, Bookings, Field Directory,
-// Other Services, and Media holds Gallery and Social Media (owner, 2026-10-24; renamed from Updates and Messages left out until the messages bell is specified, 2026-11-16).
+// Ids, labels and order are binding on routes, tests and copy. Owner, 2026-11-29 (docs/specs/161): the top level is Polls, Schedule,
+// Results, Stats, Notifications, Club, Profile; Polls holds Availability (more poll types later), Media is gone and its Gallery and
+// Social Media sit in Club after Club info, and Notifications is a leaf with an unread pill.
 
 import { hubLeaguePath } from './leagueFormat'
 import { matchPath, parseFrom } from './matchFormat'
 
-export type HubPillSource = 'openPolls' | 'invitations' | 'linkRequests'
+export type HubPillSource = 'openPolls' | 'invitations' | 'linkRequests' | 'unreadMessages'
 
 export interface HubPillCounts {
   openPolls: number
   invitations: number
   linkRequests: number
+  unreadMessages: number
 }
 
 // What `visibleWhen` can read. `clubSwitches` is keyed by switch id; empty for now (Decision 13).
@@ -43,7 +45,12 @@ export interface HubNavItem {
 }
 
 export const HUB_NAV: HubNavItem[] = [
-  { id: 'availability', label: 'Availability', pill: 'openPolls' },
+  {
+    id: 'polls',
+    label: 'Polls',
+    // The open-polls pill sits on the child and bubbles up to Polls (bubblePill). Room for more poll types later.
+    children: [{ id: 'polls.availability', label: 'Availability', pill: 'openPolls' }],
+  },
   {
     id: 'schedule',
     label: 'Schedule',
@@ -67,21 +74,17 @@ export const HUB_NAV: HubNavItem[] = [
       { id: 'stats.boards', label: 'Leaderboards' },
     ],
   },
-  {
-    id: 'media',
-    label: 'Media',
-    children: [
-      // docs/specs/157: the club photo gallery is live.
-      { id: 'media.gallery', label: 'Gallery' },
-      // The club's social pages as link cards (nothing embedded: embeds are blocked by many browsers and ad blockers).
-      { id: 'media.social', label: 'Social Media' },
-    ],
-  },
+  // docs/specs/161: Notifications is a leaf; its pill is the unread count.
+  { id: 'notifications', label: 'Notifications', pill: 'unreadMessages' },
   {
     id: 'club',
     label: 'Club',
     children: [
       { id: 'club.info', label: 'Club info' },
+      // docs/specs/157: the club photo gallery is live (moved here from Media, 2026-11-29).
+      { id: 'club.gallery', label: 'Gallery' },
+      // The club's social pages as link cards (nothing embedded: embeds are blocked by many browsers and ad blockers).
+      { id: 'club.social', label: 'Social Media' },
       // Club info and Field Directory are live; Club opens on the first, Club info.
       { id: 'club.fields', label: 'Field Directory' },
       { id: 'club.bookings', label: 'Bookings', soon: true, soonCopy: 'Nets and facility bookings.' },
@@ -157,6 +160,15 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   'schedule/results': 'results',
 }
 
+// docs/specs/161: the pre-2026-11-29 Hub paths (Availability top level, Media section). Matched on `section` or `section/sub`; the
+// page keeps the query string and hash when it redirects (a `#poll-p1` link still lands on the poll).
+export const LEGACY_PATH_MOVES: Record<string, string> = {
+  availability: 'polls/availability',
+  media: 'club/gallery',
+  'media/gallery': 'club/gallery',
+  'media/social': 'club/social',
+}
+
 // The part of an id after the dot: the URL segment (`club.fields` is `club/fields`).
 export const segmentOf = (item: HubNavItem): string => item.id.split('.').pop() ?? item.id
 
@@ -187,16 +199,16 @@ export function defaultChild(item: HubNavItem): HubNavItem | undefined {
 }
 
 export interface ResolvedRoute {
-  // True when no section was given: the main menu (a phone) or Availability (desktop and tablet).
+  // True when no section was given: the main menu (a phone) or Polls (desktop and tablet).
   root: boolean
   section: HubNavItem
   // The chosen child of a parent section, when the URL names a real one.
   item?: HubNavItem
 }
 
-// An unknown section or item means Availability, as before (a known section with an unknown item is just that section).
+// An unknown section or item means Polls (was Availability) (a known section with an unknown item is just that section).
 export function resolveRoute(section: string | undefined, item: string | undefined, items: HubNavItem[] = HUB_NAV): ResolvedRoute {
-  const fallback = items.find((entry) => entry.id === 'availability') ?? items[0]
+  const fallback = items.find((entry) => entry.id === 'polls') ?? items[0]
   if (!section) return { root: true, section: fallback }
   const found = items.find((entry) => segmentOf(entry) === section)
   if (!found) return { root: false, section: fallback }
@@ -217,7 +229,8 @@ export function bubblePill(item: HubNavItem, counts: HubPillCounts): string | nu
   if (!item.pill) return null
   const count = counts[item.pill]
   if (count <= 0) return null
-  return item.pill === 'openPolls' ? `${count} open` : `${count}`
+  if (item.pill === 'openPolls') return `${count} open`
+  return item.pill === 'unreadMessages' ? `${count} unread` : `${count}`
 }
 
 export type HubLayout = 'phone' | 'wide'
@@ -294,7 +307,7 @@ export function hubBack(state: HubBackState): HubBackAction | null {
     return { label: 'Back to menu', target: main }
   }
   // Tablet and desktop: while a sub menu is open the footer goes up to the main menu (the column swaps back to the main
-  // list, here with Availability beside it); with the main menu showing it goes to the picker.
-  if (!route.root && isParent(route.section)) return { label: 'Back to menu', target: hubPath(playerKey, 'availability') }
+  // list, here with Results beside it: Polls is a parent now, so the landing page must be a leaf, docs/specs/161); with the main menu showing it goes to the picker.
+  if (!route.root && isParent(route.section)) return { label: 'Back to menu', target: hubPath(playerKey, 'results') }
   return toPlayers
 }

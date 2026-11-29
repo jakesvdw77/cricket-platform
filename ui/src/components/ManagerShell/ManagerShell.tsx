@@ -51,7 +51,7 @@ export function ManagerShell({ brand, user, onLogout, profileTo, homeTo, logoUrl
         onLogout={onLogout}
         profileTo={profileTo}
         homeTo={homeTo}
-        notificationsTo="/manage/notifications"
+        notificationsTo="/manage/communication"
         logoUrl={logoUrl}
         myPlayersTo={myPlayersTo}
         profileItems={profileItems}

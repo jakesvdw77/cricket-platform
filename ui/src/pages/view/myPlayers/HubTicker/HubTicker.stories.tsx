@@ -14,7 +14,7 @@ const built: TickerItem[] = [
   item('live', 'm1', { pinned: true, to: `${BASE}/schedule/matches/m1`, parts: [{ type: 'strong', text: 'Villagers v Rovers' }, { type: 'muted', text: 'Started 1h 20m ago' }] }),
   item('result', 'r1', { to: `${BASE}/results/r1`, parts: [{ type: 'strong', text: 'Villagers' }, { type: 'text', text: ' beat ' }, { type: 'strong', text: 'Rovers' }, { type: 'text', text: ' by 24 runs' }, { type: 'muted', text: 'Over 40, Sat' }] }),
   item('upcoming', 'u1', { to: `${BASE}/schedule/matches/u1`, parts: [{ type: 'text', text: 'Sat 14:00 ' }, { type: 'strong', text: 'Villagers v Eagles' }, { type: 'muted', text: 'Main Oval, starts in 3h 10m' }] }),
-  item('poll', 'p1', { to: `${BASE}/availability`, parts: [{ type: 'text', text: 'Availability for ' }, { type: 'strong', text: 'Saturday' }, { type: 'text', text: ' closes ' }, { type: 'strong', text: 'tonight' }] }),
+  item('poll', 'p1', { to: `${BASE}/polls/availability`, parts: [{ type: 'text', text: 'Availability for ' }, { type: 'strong', text: 'Saturday' }, { type: 'text', text: ' closes ' }, { type: 'strong', text: 'tonight' }] }),
 ]
 
 const meta: Meta<typeof HubTicker> = {
@@ -50,7 +50,7 @@ export const LivePinned: Story = { args: { items: [built[0], built[2]] } }
 export const ReducedMotion: Story = { args: { reducedMotion: true } }
 
 // A single short item fits the strip, so it does not scroll: it sits centred.
-export const SingleItemFits: Story = { args: { items: [item('poll', 'p1', { to: `${BASE}/availability`, parts: [{ type: 'strong', text: 'Poll closes tonight' }] })] } }
+export const SingleItemFits: Story = { args: { items: [item('poll', 'p1', { to: `${BASE}/polls/availability`, parts: [{ type: 'strong', text: 'Poll closes tonight' }] })] } }
 
 export const LongItem: Story = {
   args: {

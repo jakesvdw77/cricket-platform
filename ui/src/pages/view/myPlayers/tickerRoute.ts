@@ -4,7 +4,7 @@ import { isProfileSubView } from './hubNav'
 export interface TickerRoute {
   // The held player of /account/players/:key/...; null on the chooser, Find Players, Welcome, Account and the like.
   playerKey: string | null
-  // The pathname's section ("availability", "results", ""); a change of it draws a new seed.
+  // The pathname's section ("polls", "results", ""); a change of it draws a new seed.
   routeKey: string
   // False on Watch Live and on an edit sub-view (a form is never next to moving text).
   visible: boolean

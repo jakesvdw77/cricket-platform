@@ -32,7 +32,7 @@ export interface ShellHeaderProps {
   logoUrl?: string | null
   // Renders a bell icon button (aria-label "Notifications") linking here, just before the profile
   // icon. Undefined renders no bell, so only the shell that passes it (the manager shell) has one.
-  // For now it opens the sending page; receiving notifications is a later feature.
+  // For now it opens Communication (the manager's sent messages); a real unread inbox in the bell is a later feature.
   notificationsTo?: string
   // Passed to AvatarMenu: shows a "Player Hub" item when set.
   myPlayersTo?: string

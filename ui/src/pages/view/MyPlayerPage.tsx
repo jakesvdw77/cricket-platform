@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Box, Skeleton, useMediaQuery, useTheme } from '@mui/material'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MyLinkRequests } from './MyLinkRequests'
 import { InvitationsList } from './MyInvitationsPage'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
+import { useMyMessagesSummary } from '../../api/myMessageApi'
 import { useMyPlayer, useMyPlayerMatch, useMyPlayerPolls, useMyPlayers } from '../../api/myPlayersApi'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
 import { EditAgentsView, RemoveLinkView } from './myPlayers/AgentViews'
@@ -12,6 +13,7 @@ import type { EditSection } from './myPlayers/MyPlayerEditForm'
 import { HubProfile } from './myPlayers/HubProfile'
 import type { ProfilePage } from './myPlayers/HubProfile'
 import { HubAvailability } from './myPlayers/HubAvailability'
+import { HubNotifications } from './myPlayers/HubNotifications'
 import { HubLeaveGuardProvider, useHubLeaveGuardController } from './myPlayers/hubLeaveGuard'
 import { HubMenu } from './myPlayers/HubMenu'
 import { HubPillStrip } from './myPlayers/HubPillStrip'
@@ -36,7 +38,7 @@ import { resultsQuery } from './myPlayers/resultsFormat'
 import { HubWatchLive } from './myPlayers/HubWatchLive'
 import { hubLeaguePath, parseLeagueTab } from './myPlayers/leagueFormat'
 import { HubPageHeader } from './myPlayers/HubPageHeader'
-import { HUB_NAV, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
+import { HUB_NAV, LEGACY_PATH_MOVES, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
 import type { HubLayout, HubNavContext, HubNavItem, HubPillCounts } from './myPlayers/hubNav'
 import { useProfileSwitch } from '../../hooks/useProfileSwitch'
 import { useClubHome } from './myPlayers/useClubHome'
@@ -49,7 +51,7 @@ import { creamAlpha } from '../../brandTokens'
 // menu column, the page and the footer's one Back (hubBack, also run by Escape).
 //   phone (below 600 px): the main menu, then a page; a parent opens its default page with a pill row as its sub menu;
 //   tablet (600 to 899 px) and desktop: the menu column (220 px or 300 px) beside the page.
-// An unknown section or item means Availability. Old URLs redirect (LEGACY_REDIRECTS, LegacyDetailsRedirect).
+// An unknown section or item means Polls. Old URLs redirect (LEGACY_REDIRECTS, LegacyDetailsRedirect).
 
 // The old separate details route now lives in the Profile section.
 export function LegacyDetailsRedirect() {
@@ -62,12 +64,14 @@ export default function MyPlayerPage() {
   const { key = '', section: rawSection, sub, leaf, extra } = useParams<{ key: string; section?: string; sub?: string; leaf?: string; extra?: string }>()
   const navigate = useNavigate()
   const [search, setSearch] = useSearchParams()
+  const location = useLocation()
   const playerQuery = useMyPlayer(key)
   const player = playerQuery.data
   const polls = useMyPlayerPolls(key)
   const many = (useMyPlayers().data?.length ?? 0) > 1
   const invitations = useMyInvitations()
   const requests = useMyLinkRequests()
+  const unreadMessages = useMyMessagesSummary(key)
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'), { noSsr: true })
   const layout: HubLayout = phone ? 'phone' : 'wide'
@@ -87,6 +91,7 @@ export default function MyPlayerPage() {
     openPolls: polls.data?.length ?? 0,
     invitations: invitations.data?.length ?? 0,
     linkRequests: (requests.data ?? []).filter((request) => request.status === 'PENDING').length,
+    unreadMessages: unreadMessages.data?.unreadCount ?? 0,
   }
 
   const route = resolveRoute(rawSection, sub, routable)
@@ -140,8 +145,11 @@ export default function MyPlayerPage() {
   if (profileTarget) return <Navigate to={`/account/players/${key}/${profileTarget}`} replace />
   const legacyTarget = LEGACY_REDIRECTS[`${rawSection}/${sub}`] ?? LEGACY_REDIRECTS[rawSection ?? '']
   if (legacyTarget) return <Navigate to={`/account/players/${key}/${legacyTarget}`} replace />
-  // Desktop and tablet: the bare player URL means Availability (a phone shows the main menu there).
-  if (!phone && !rawSection && key) return <Navigate to={hubPath(key, 'availability')} replace />
+  // docs/specs/161: the old Availability and Media paths (before 2026-11-29) land on their new homes, keeping the query and hash (#poll-p1).
+  const moved = LEGACY_PATH_MOVES[`${rawSection}/${sub}`] ?? LEGACY_PATH_MOVES[rawSection ?? '']
+  if (moved && !leaf) return <Navigate to={{ pathname: `/account/players/${key}/${moved}`, search: location.search, hash: location.hash }} replace />
+  // Desktop and tablet: the bare player URL means Polls (a phone shows the main menu there).
+  if (!phone && !rawSection && key) return <Navigate to={hubPath(key, 'polls')} replace />
 
   const select = (item: HubNavItem) => {
     if (item.action === 'signOut') {
@@ -186,17 +194,19 @@ export default function MyPlayerPage() {
         <MyPlayerEditForm key={`${player.key}-${leaf}-${sub}`} player={player} dark section={cardEdit ? 'photo' : (sub as EditSection)} onDone={() => navigate(hubPath(key, 'profile', sub))} />
       </Box>
     )
-  } else if (section.id === 'availability') {
+  } else if (pageItem?.id === 'polls.availability') {
     panel = (
       player && <HubAvailability playerKey={player.key} playerName={player.firstName} />
     )
+  } else if (section.id === 'notifications') {
+    panel = <HubNotifications playerKey={key} />
   } else if (section.id === 'profile' && pageItem) {
     panel = player && <HubProfile player={player} page={segmentOf(pageItem) as ProfilePage} />
   } else if (pageItem?.id === 'club.info') {
     panel = <HubClubInfo playerKey={player?.key} />
-  } else if (pageItem?.id === 'media.gallery') {
+  } else if (pageItem?.id === 'club.gallery') {
     panel = <HubGallery playerKey={player?.key} />
-  } else if (pageItem?.id === 'media.social') {
+  } else if (pageItem?.id === 'club.social') {
     panel = <HubSocial playerKey={player?.key} />
   } else if (pageItem?.id === 'club.fields') {
     panel = <HubFields playerKey={player?.key} />
@@ -228,7 +238,7 @@ export default function MyPlayerPage() {
     ) : extra === 'watch' ? (
       <HubWatchLive playerKey={key} matchId={leaf} onBack={back ? goBack : undefined} backLabel={back?.label} />
     ) : (
-      <HubMatch playerKey={key} matchId={leaf} from={from} onAnswerAvailability={() => navigate(hubPath(key, 'availability'))} />
+      <HubMatch playerKey={key} matchId={leaf} from={from} onAnswerAvailability={() => navigate(hubPath(key, 'polls', 'availability'))} />
     )
   } else if (section.id === 'results') {
     panel = sub ? <HubResult playerKey={key} matchId={sub} /> : <HubResults playerKey={key} />

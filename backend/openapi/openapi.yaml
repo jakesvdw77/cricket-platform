@@ -2640,6 +2640,245 @@ paths:
       responses:
         "204":
           description: No Content
+  /api/v1/manage/clubs/{clubId}/messages:
+    get:
+      tags:
+      - message-controller
+      description: "Manager Communication list (docs/specs/161): one page of the messages in the caller's reach (rule 6), newest first then id, a real LIMIT and OFFSET. Needs COMMUNICATION_VIEW. Cache-Control is private, no-store."
+      operationId: listMessages
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: audienceType
+        in: query
+        required: false
+        schema:
+          $ref: "#/components/schemas/MessageAudienceType"
+      - name: q
+        in: query
+        required: false
+        description: "Case-insensitive match on the subject."
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: "0-based, default 0."
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        description: "1 to 50, default 20; above 50 is capped at 50."
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageMessageSummaryDto"
+    post:
+      tags:
+      - message-controller
+      description: "Send a message (docs/specs/161). Needs COMMUNICATION_SEND over the audience (rule 5; 403 otherwise). 400 for a missing or over-long subject (120) or body (2,000), a missing audience id, or an audience with nobody in it. 404 for a section, team or player of another club. Recipients are fixed in the same transaction."
+      operationId: sendMessage
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessageSummaryDto"
+  /api/v1/manage/clubs/{clubId}/messages/audiences:
+    get:
+      tags:
+      - message-controller
+      description: "What the caller may send to (docs/specs/161): club is true only for a club-wide Send grant; sections and teams are narrowed to the caller's reach. Players come from the existing players list. Needs COMMUNICATION_SEND."
+      operationId: messageAudiences
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessageAudiencesDto"
+  /api/v1/manage/clubs/{clubId}/messages/{messageId}:
+    get:
+      tags:
+      - message-controller
+      description: "One message with its full body (docs/specs/161). 404 when deleted, of another club, or outside the caller's reach. Needs COMMUNICATION_VIEW."
+      operationId: getMessage
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessageDto"
+    delete:
+      tags:
+      - message-controller
+      description: "Soft delete (docs/specs/161 rule 7): the sender, or a Send holder over the whole audience. 404 when already deleted or out of reach, 403 when rule 7 refuses."
+      operationId: deleteMessage
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/v1/me/players/{playerKey}/messages:
+    get:
+      tags:
+      - me-player-messages-controller
+      description: "Hub Notifications (docs/specs/161): one page of the held player's messages, newest first then id (a real LIMIT and OFFSET). filter is all (default) or unread, applied in the query; anything else is 400. Cache-Control is private, no-store. 404 for a key the caller does not hold; 403 for a suspended account."
+      operationId: listMyMessages
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        description: "The person link id, or self:<profileId> for the caller's own record."
+        schema:
+          type: string
+      - name: filter
+        in: query
+        required: false
+        description: "all (default) or unread."
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: "0-based, default 0."
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        description: "1 to 50, default 20; above 50 is capped at 50."
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageMyMessageDto"
+  /api/v1/me/players/{playerKey}/messages/summary:
+    get:
+      tags:
+      - me-player-messages-controller
+      description: "The held player's unread message count (docs/specs/161). Cache-Control is private, no-store."
+      operationId: getMyMessagesSummary
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        description: "The person link id, or self:<profileId> for the caller's own record."
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyMessagesSummaryDto"
+  /api/v1/me/players/{playerKey}/messages/read-all:
+    post:
+      tags:
+      - me-player-messages-controller
+      description: "Marks every unread, undeleted message of the held player read (docs/specs/161 rule 4) and returns how many."
+      operationId: markAllMyMessagesRead
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        description: "The person link id, or self:<profileId> for the caller's own record."
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyMessagesMarkedDto"
+  /api/v1/me/players/{playerKey}/messages/{messageId}/read:
+    post:
+      tags:
+      - me-player-messages-controller
+      description: "Marks one message read for the held player (docs/specs/161 rule 4); idempotent, first open wins. 404 when the player is not a recipient or the message is deleted."
+      operationId: markMyMessageRead
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        description: "The person link id, or self:<profileId> for the caller's own record."
+        schema:
+          type: string
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
   /api/v1/me/players/{playerKey}/team-links:
     get:
       tags:
@@ -17528,6 +17767,217 @@ components:
           type: integer
           format: int64
         hasMore:
+          type: boolean
+    MessageAudienceType:
+      type: string
+      enum:
+      - CLUB
+      - SECTION
+      - TEAM
+      - PLAYER
+    SendMessageRequest:
+      type: object
+      description: "docs/specs/161: send a message. The id matching audienceType is required; subject 1 to 120 and body 1 to 2,000 characters after trimming, plain text."
+      properties:
+        audienceType:
+          $ref: "#/components/schemas/MessageAudienceType"
+        sectionId:
+          type: string
+          format: uuid
+        teamId:
+          type: string
+          format: uuid
+        playerProfileId:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        body:
+          type: string
+      required:
+      - audienceType
+    MessageSummaryDto:
+      type: object
+      description: "docs/specs/161: one row of the manager Communication list. snippet is the first line of the body (at most 140 characters); canDelete applies rule 7."
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        audienceType:
+          $ref: "#/components/schemas/MessageAudienceType"
+        audienceLabel:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        sentByName:
+          type: string
+        recipientCount:
+          type: integer
+          format: int64
+        readCount:
+          type: integer
+          format: int64
+        canDelete:
+          type: boolean
+        snippet:
+          type: string
+    MessageDto:
+      type: object
+      description: "docs/specs/161: one message with its full body."
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        body:
+          type: string
+        audienceType:
+          $ref: "#/components/schemas/MessageAudienceType"
+        audienceLabel:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        sentByName:
+          type: string
+        recipientCount:
+          type: integer
+          format: int64
+        readCount:
+          type: integer
+          format: int64
+        canDelete:
+          type: boolean
+    MessageAudienceSectionDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    MessageAudienceTeamDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sectionId:
+          type: string
+          format: uuid
+    MessageAudiencesDto:
+      type: object
+      description: "docs/specs/161: what the caller may send to; club is true only for a club-wide Send grant."
+      properties:
+        club:
+          type: boolean
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageAudienceSectionDto"
+        teams:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageAudienceTeamDto"
+    MyMessageDto:
+      type: object
+      description: "docs/specs/161: one message in a held player's Notifications. No sender name; audienceLabel is Direct for a message sent to this player alone."
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        body:
+          type: string
+        audienceLabel:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+    MyMessagesSummaryDto:
+      type: object
+      properties:
+        unreadCount:
+          type: integer
+          format: int64
+    MyMessagesMarkedDto:
+      type: object
+      properties:
+        marked:
+          type: integer
+          format: int64
+    PageMessageSummaryDto:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageSummaryDto"
+        number:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
+          type: boolean
+    PageMyMessageDto:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/MyMessageDto"
+        number:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
           type: boolean
     MyTeamLinksDto:
       type: object

@@ -62,6 +62,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   { title: 'People and Teams', keys: ['PLAYERS', 'TEAMS', 'PLAYER_ACCOUNTS'] },
   { title: 'Matches and Results', keys: ['MATCHES', 'RESULTS', 'STATS'] },
   { title: 'Selection and Availability', keys: ['SELECTION', 'AVAILABILITY'] },
+  { title: 'Communication', keys: ['COMMUNICATION'] },
   { title: 'Club Setup', keys: ['LEAGUES', 'CLUB_SETUP', 'IMPORTS'] },
   { title: 'Access', keys: ['ACCESS_VIEW_ROW', 'ACCESS'] },
 ]
@@ -75,6 +76,7 @@ export const ROW_LABELS: Record<string, string> = {
   STATS: 'Stats and Leaderboards',
   SELECTION: 'Team Selection and Playing XI',
   AVAILABILITY: 'Availability Polls and Rounds',
+  COMMUNICATION: 'Messages to Players',
   LEAGUES: 'Leagues and Seasons',
   CLUB_SETUP: 'Club Profile, Structure, Sponsors, Contacts',
   IMPORTS: 'Imports',
@@ -92,6 +94,7 @@ const ROW_KEYS: Record<string, { view?: string; edit?: string }> = {
   STATS: { view: 'STATS_VIEW' },
   SELECTION: { view: 'SELECTION_VIEW', edit: 'SELECTION_MANAGE' },
   AVAILABILITY: { view: 'AVAILABILITY_VIEW', edit: 'AVAILABILITY_MANAGE' },
+  COMMUNICATION: { view: 'COMMUNICATION_VIEW', edit: 'COMMUNICATION_SEND' },
   LEAGUES: { edit: 'LEAGUES_EDIT' },
   CLUB_SETUP: { edit: 'CLUB_SETUP_EDIT' },
   IMPORTS: { edit: 'IMPORTS_RUN' },

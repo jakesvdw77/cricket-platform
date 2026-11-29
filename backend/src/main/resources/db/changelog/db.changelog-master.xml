@@ -77,5 +77,6 @@
     <include file="db/changelog/v1/070-match-stage-and-placeholders.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/071-photo-gallery.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/072-team-sponsor-main.sql" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/073-communication.sql" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

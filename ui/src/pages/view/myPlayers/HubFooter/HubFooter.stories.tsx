@@ -16,7 +16,7 @@ const BASE = '/account/players/k1'
 const items: TickerItem[] = [
   item('live', 'm1', { pinned: true, to: `${BASE}/schedule/matches/m1`, parts: [{ type: 'strong', text: 'Villagers v Rovers' }, { type: 'muted', text: 'Started 1h 20m ago' }] }),
   item('result', 'r1', { to: `${BASE}/results/r1`, parts: [{ type: 'strong', text: 'Villagers' }, { type: 'text', text: ' beat ' }, { type: 'strong', text: 'Rovers' }, { type: 'text', text: ' by 24 runs' }, { type: 'muted', text: 'Over 40, Sat' }] }),
-  item('poll', 'p1', { to: `${BASE}/availability`, parts: [{ type: 'text', text: 'Availability for ' }, { type: 'strong', text: 'Saturday' }, { type: 'text', text: ' closes ' }, { type: 'strong', text: 'tonight' }] }),
+  item('poll', 'p1', { to: `${BASE}/polls/availability`, parts: [{ type: 'text', text: 'Availability for ' }, { type: 'strong', text: 'Saturday' }, { type: 'text', text: ' closes ' }, { type: 'strong', text: 'tonight' }] }),
 ]
 
 function AtPath({ path, children }: { path: string; children: ReactNode }) {
@@ -34,7 +34,7 @@ const meta: Meta<typeof HubFooter> = {
   decorators: [
     (StoryComponent) => (
       <QueryClientProvider client={new QueryClient()}>
-        <AtPath path={`${BASE}/availability`}>
+        <AtPath path={`${BASE}/polls/availability`}>
           <Box sx={{ bgcolor: HUB_GROUND, pt: 4, display: 'grid' }}>
             <StoryComponent />
           </Box>
