@@ -1,10 +1,12 @@
 package com.cricketlegend.service.impl;
 
+import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.MessageAudienceType;
 import com.cricketlegend.dto.MyMessageDto;
 import com.cricketlegend.dto.MyMessagesSummaryDto;
 import com.cricketlegend.exception.MessageNotFoundException;
 import com.cricketlegend.exception.ValidationException;
+import com.cricketlegend.repository.ClubRepository;
 import com.cricketlegend.repository.MessageRecipientRepository;
 import com.cricketlegend.repository.MyMessageView;
 import com.cricketlegend.service.MyMessageService;
@@ -40,10 +42,13 @@ class MyMessageServiceImpl implements MyMessageService {
 
     private final MyPlayerAccess myPlayerAccess;
     private final MessageRecipientRepository recipientRepository;
+    private final ClubRepository clubRepository;
 
-    MyMessageServiceImpl(MyPlayerAccess myPlayerAccess, MessageRecipientRepository recipientRepository) {
+    MyMessageServiceImpl(
+            MyPlayerAccess myPlayerAccess, MessageRecipientRepository recipientRepository, ClubRepository clubRepository) {
         this.myPlayerAccess = myPlayerAccess;
         this.recipientRepository = recipientRepository;
+        this.clubRepository = clubRepository;
     }
 
     @Override
@@ -53,9 +58,10 @@ class MyMessageServiceImpl implements MyMessageService {
         boolean recentOnly = parseRecentOnly(scope);
         String pattern = toPattern(q);
         Instant since = ServerClock.now().minus(RECENT_DAYS, ChronoUnit.DAYS);
+        String clubName = clubRepository.findById(held.profile().getClubId()).map(Club::getName).orElse(null);
         return recipientRepository
                 .findInbox(held.profile().getId(), recentOnly, since, pattern, MessagePaging.of(page, size))
-                .map(this::toDto);
+                .map(row -> toDto(row, clubName));
     }
 
     @Override
@@ -98,9 +104,16 @@ class MyMessageServiceImpl implements MyMessageService {
         return MessageSearchPattern.contains(text);
     }
 
-    /** The one place the Hub read model is built: a player's own name is never shown back, so a direct message says "Direct". */
-    private MyMessageDto toDto(MyMessageView row) {
-        String label = row.getAudienceType() == MessageAudienceType.PLAYER ? DIRECT_LABEL : row.getAudienceLabel();
+    /**
+     * The one place the Hub read model is built. A player's own name is never shown back, so a direct message says
+     * "Direct"; a club-wide message names the club (not "Whole club", which reads oddly to a parent); a section or team
+     * message keeps the label it was sent with.
+     */
+    private MyMessageDto toDto(MyMessageView row, String clubName) {
+        MessageAudienceType type = row.getAudienceType();
+        String label = type == MessageAudienceType.PLAYER
+                ? DIRECT_LABEL
+                : type == MessageAudienceType.CLUB && clubName != null && !clubName.isBlank() ? clubName : row.getAudienceLabel();
         return new MyMessageDto(row.getId(), row.getSubject(), row.getBody(), label, row.getSentAt(), row.getReadAt() != null);
     }
 }
