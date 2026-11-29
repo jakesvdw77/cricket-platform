@@ -4,7 +4,9 @@ import com.cricketlegend.config.AccessService;
 import com.cricketlegend.domain.Permission;
 import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.MatchSide;
+import com.cricketlegend.domain.MatchResult;
 import com.cricketlegend.domain.MatchSidePlayer;
+import com.cricketlegend.domain.ResultStatus;
 import com.cricketlegend.domain.PlayerSection;
 import com.cricketlegend.domain.Team;
 import com.cricketlegend.dto.ManagerOverviewDto;
@@ -12,8 +14,10 @@ import com.cricketlegend.dto.OverviewMatchDto;
 import com.cricketlegend.dto.OverviewMatchSideDto;
 import com.cricketlegend.dto.OverviewPollDto;
 import com.cricketlegend.dto.OverviewQuickActionsDto;
+import com.cricketlegend.dto.OverviewResultDto;
 import com.cricketlegend.dto.SelectionLimitsDto;
 import com.cricketlegend.repository.MatchRepository;
+import com.cricketlegend.repository.MatchResultRepository;
 import com.cricketlegend.repository.MatchSidePlayerRepository;
 import com.cricketlegend.repository.MatchSideRepository;
 import com.cricketlegend.repository.MatchSpecifications;
@@ -21,6 +25,7 @@ import com.cricketlegend.repository.PlayerProfileRepository;
 import com.cricketlegend.repository.PlayerSectionRepository;
 import com.cricketlegend.repository.TeamRepository;
 import com.cricketlegend.service.ManagerOverviewService;
+import com.cricketlegend.service.support.LeagueResultText;
 import com.cricketlegend.service.support.MatchSideNames;
 import com.cricketlegend.service.support.OverviewPolls;
 import com.cricketlegend.service.support.SelectionLimitsResolver;
@@ -58,9 +63,11 @@ public class ManagerOverviewServiceImpl implements ManagerOverviewService {
 
     static final int UPCOMING_LIMIT = 5;
     static final int OPEN_POLLS_LIMIT = 5;
+    static final int RECENT_RESULTS_LIMIT = 5;
     static final int WEEK_DAYS = 7;
 
     private final MatchRepository matchRepository;
+    private final MatchResultRepository matchResultRepository;
     private final MatchSideRepository matchSideRepository;
     private final MatchSidePlayerRepository matchSidePlayerRepository;
     private final TeamRepository teamRepository;
@@ -72,6 +79,7 @@ public class ManagerOverviewServiceImpl implements ManagerOverviewService {
 
     public ManagerOverviewServiceImpl(
             MatchRepository matchRepository,
+            MatchResultRepository matchResultRepository,
             MatchSideRepository matchSideRepository,
             MatchSidePlayerRepository matchSidePlayerRepository,
             TeamRepository teamRepository,
@@ -81,6 +89,7 @@ public class ManagerOverviewServiceImpl implements ManagerOverviewService {
             OverviewPolls overviewPolls,
             AccessService accessService) {
         this.matchRepository = matchRepository;
+        this.matchResultRepository = matchResultRepository;
         this.matchSideRepository = matchSideRepository;
         this.matchSidePlayerRepository = matchSidePlayerRepository;
         this.teamRepository = teamRepository;
@@ -179,8 +188,43 @@ public class ManagerOverviewServiceImpl implements ManagerOverviewService {
                 activePlayers(clubId, accessible),
                 upcomingDtos,
                 openPolls,
-                List.of(),
+                recentResults(clubId, accessible),
                 quickActions);
+    }
+
+    /**
+     * The latest published results of the matches the caller can see, newest match first. A draft never shows. The line
+     * reads "Home v Away: Home won by 9 wickets" and links to the match. Two queries whatever the count: the matches
+     * with a published result, then their results and teams.
+     */
+    private List<OverviewResultDto> recentResults(UUID clubId, Optional<Set<UUID>> accessible) {
+        Specification<Match> spec = MatchSpecifications.forList(clubId, accessible, null, null, null, null)
+                .and(MatchSpecifications.active())
+                .and(MatchSpecifications.hasResult(ResultStatus.PUBLISHED));
+        List<Match> matches = matchRepository.findBy(
+                spec, query -> query.sortBy(Sort.by(Sort.Direction.DESC, "matchDate").and(Sort.by("id")))
+                        .limit(RECENT_RESULTS_LIMIT).all());
+        if (matches.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, MatchResult> resultsByMatchId = matchResultRepository
+                .findAllByMatchIdIn(matches.stream().map(Match::getId).toList()).stream()
+                .filter(result -> result.getStatus() == ResultStatus.PUBLISHED)
+                .collect(Collectors.toMap(MatchResult::getMatchId, result -> result, (first, second) -> first));
+        Map<UUID, Team> teamsById = loadTeams(matches);
+        List<OverviewResultDto> out = new ArrayList<>();
+        for (Match match : matches) {
+            MatchResult result = resultsByMatchId.get(match.getId());
+            if (result == null) {
+                continue;
+            }
+            String home = MatchSideNames.home(match, teamsById);
+            String away = MatchSideNames.away(match, teamsById);
+            String line = LeagueResultText.resultLine(result.getOutcomeType(), result.getWinningSide(),
+                    result.getDecidedBy(), result.getMarginType(), result.getMarginValue(), home, away);
+            out.add(new OverviewResultDto(match.getId(), home + " v " + away + ": " + line));
+        }
+        return out;
     }
 
     /**

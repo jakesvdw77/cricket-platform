@@ -74,6 +74,9 @@ class ManagerOverviewServiceImplTest {
     private MatchRepository matchRepository;
 
     @Mock
+    private com.cricketlegend.repository.MatchResultRepository matchResultRepository;
+
+    @Mock
     private MatchSideRepository matchSideRepository;
 
     @Mock
@@ -108,7 +111,7 @@ class ManagerOverviewServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new ManagerOverviewServiceImpl(
-                matchRepository, matchSideRepository, matchSidePlayerRepository, teamRepository,
+                matchRepository, matchResultRepository, matchSideRepository, matchSidePlayerRepository, teamRepository,
                 playerProfileRepository, playerSectionRepository, selectionLimitsResolver, overviewPolls,
                 accessService);
         today = ServerClock.startOfToday();
@@ -316,6 +319,30 @@ class ManagerOverviewServiceImplTest {
         assertThat(dto.recentResults()).isEmpty();
         assertThat(dto.quickActions().createMatch()).isFalse();
         verifyNoInteractions(matchRepository, overviewPolls, playerProfileRepository, playerSectionRepository);
+    }
+
+    @Test
+    void recentResultsListsPublishedResultsAsAMatchLineAndSkipsDrafts() {
+        unrestricted();
+        Match played = match(seniors1, null, today.minus(Duration.ofDays(2)));
+        Match drafted = match(seniors1, juniors1, today.minus(Duration.ofDays(1)));
+        matches(List.of(), List.of(played, drafted));
+        when(matchResultRepository.findAllByMatchIdIn(anyCollection())).thenReturn(List.of(
+                com.cricketlegend.domain.MatchResult.builder().matchId(played.getId())
+                        .status(com.cricketlegend.domain.ResultStatus.PUBLISHED)
+                        .outcomeType(com.cricketlegend.domain.ResultOutcomeType.WON)
+                        .decidedBy(com.cricketlegend.domain.ResultDecidedBy.REGULAR)
+                        .winningSide(com.cricketlegend.domain.ResultSide.HOME)
+                        .marginType(com.cricketlegend.domain.ResultMarginType.WICKETS).marginValue(9).build(),
+                com.cricketlegend.domain.MatchResult.builder().matchId(drafted.getId())
+                        .status(com.cricketlegend.domain.ResultStatus.DRAFT).build()));
+
+        ManagerOverviewDto dto = service.overview(caller, CLUB_ID);
+
+        assertThat(dto.recentResults()).hasSize(1);
+        assertThat(dto.recentResults().get(0).matchId()).isEqualTo(played.getId());
+        assertThat(dto.recentResults().get(0).summary())
+                .isEqualTo("Villagers 1 v Occasionals: Villagers 1 won by 9 wickets");
     }
 
     @Test
