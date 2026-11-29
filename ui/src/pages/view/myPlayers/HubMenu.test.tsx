@@ -7,7 +7,7 @@ import { HUB_NAV } from './hubNav'
 import type { HubNavItem } from './hubNav'
 
 // docs/specs/121: one level of the menu, a roving tab stop, and names that carry the state.
-const counts = { openPolls: 0, invitations: 0, linkRequests: 0 }
+const counts = { openPolls: 0, invitations: 0, linkRequests: 0, unreadMessages: 0 }
 const club = HUB_NAV.find((item) => item.id === 'club') as HubNavItem
 
 function renderMenu(props: Partial<HubMenuProps> = {}) {
@@ -19,15 +19,15 @@ function renderMenu(props: Partial<HubMenuProps> = {}) {
 const rows = () => within(screen.getByRole('navigation', { name: 'Player sections' })).getAllByRole('button')
 
 describe('HubMenu', () => {
-  it('renders exactly one level: the seven main rows, or a parent\'s children, never both', () => {
+  it('renders exactly one level: the eight main rows, or a parent\'s children, never both', () => {
     const first = render(<HubMenu items={HUB_NAV} counts={counts} onSelect={vi.fn()} levelKey="root" />)
-    expect(rows()).toHaveLength(7)
+    expect(rows()).toHaveLength(8)
     expect(screen.queryByRole('button', { name: /Field Directory/ })).not.toBeInTheDocument()
     first.unmount()
 
     renderMenu({ items: club.children, levelKey: 'club' })
-    expect(rows().map((row) => row.getAttribute('data-hub-item'))).toEqual(['club.info', 'club.fields', 'club.bookings', 'club.services'])
-    expect(screen.queryByRole('button', { name: /^Availability/ })).not.toBeInTheDocument()
+    expect(rows().map((row) => row.getAttribute('data-hub-item'))).toEqual(['club.info', 'club.gallery', 'club.social', 'club.fields', 'club.bookings', 'club.services'])
+    expect(screen.queryByRole('button', { name: /^Polls/ })).not.toBeInTheDocument()
   })
 
   it('has one tab stop, on the selected row or else the first', () => {
@@ -37,7 +37,7 @@ describe('HubMenu', () => {
 
   it('first row is the tab stop without a selection', () => {
     renderMenu()
-    expect(rows().filter((row) => row.tabIndex === 0).map((row) => row.getAttribute('data-hub-item'))).toEqual(['availability'])
+    expect(rows().filter((row) => row.tabIndex === 0).map((row) => row.getAttribute('data-hub-item'))).toEqual(['home'])
   })
 
   it('moves focus with Down, Up, Home and End, stopping at the ends, and the tab stop follows focus', async () => {
@@ -53,9 +53,9 @@ describe('HubMenu', () => {
     await user.keyboard('{ArrowDown}{ArrowUp}{ArrowUp}{ArrowUp}')
     expect(all[0]).toHaveFocus()
     await user.keyboard('{End}')
-    expect(all[6]).toHaveFocus()
+    expect(all[7]).toHaveFocus()
     await user.keyboard('{ArrowDown}')
-    expect(all[6]).toHaveFocus()
+    expect(all[7]).toHaveFocus()
     await user.keyboard('{Home}')
     expect(all[0]).toHaveFocus()
   })
@@ -66,14 +66,14 @@ describe('HubMenu', () => {
 
     await user.tab()
     await user.keyboard('{ArrowDown}{Enter}')
-    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'schedule' }))
+    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'polls' }))
     await user.click(screen.getByRole('button', { name: /^Profile/ }))
     expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'profile' }))
   })
 
   it('marks only a selected leaf with aria-current, never a parent', () => {
-    const first = render(<HubMenu items={HUB_NAV} counts={counts} onSelect={vi.fn()} levelKey="root" selectedId="availability" />)
-    expect(rows().filter((row) => row.getAttribute('aria-current') === 'page').map((row) => row.getAttribute('data-hub-item'))).toEqual(['availability'])
+    const first = render(<HubMenu items={HUB_NAV} counts={counts} onSelect={vi.fn()} levelKey="root" selectedId="home" />)
+    expect(rows().filter((row) => row.getAttribute('aria-current') === 'page').map((row) => row.getAttribute('data-hub-item'))).toEqual(['home'])
     first.unmount()
 
     renderMenu({ selectedId: 'club' })
@@ -83,7 +83,7 @@ describe('HubMenu', () => {
   it('names a parent "..., opens sub menu"', () => {
     renderMenu()
     expect(screen.getByRole('button', { name: 'Club, opens sub menu' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Availability' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument()
   })
 
   it('keeps Soon items focusable and names them "..., Soon, not available yet"', async () => {
@@ -100,14 +100,17 @@ describe('HubMenu', () => {
   })
 
   it('shows a count as just the number, with the full wording in the accessible name', () => {
-    renderMenu({ counts: { openPolls: 2, invitations: 1, linkRequests: 2 } })
+    renderMenu({ counts: { openPolls: 2, invitations: 1, linkRequests: 2, unreadMessages: 3 } })
 
-    const availability = screen.getByRole('button', { name: 'Availability, 2 open' })
-    expect(availability).toHaveTextContent('2Availability')
-    expect(availability).not.toHaveTextContent('open')
+    // Polls and Notifications are parents: their children's counts bubble up as "N new". Home carries no pill.
+    const polls = screen.getByRole('button', { name: 'Polls, 2 new, opens sub menu' })
+    expect(polls).toHaveTextContent('2Polls')
+    expect(polls).not.toHaveTextContent('new')
+    expect(screen.getByRole('button', { name: 'Notifications, 3 new, opens sub menu' })).toHaveTextContent('3Notifications')
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveTextContent(/^Home$/)
     // Account is route-only now (the avatar menu carries its counts); its pages still bubble their own pill.
     const account = HUB_NAV.find((item) => item.id === 'account') as HubNavItem
-    render(<HubMenu items={account.children as HubNavItem[]} counts={{ openPolls: 2, invitations: 1, linkRequests: 2 }} onSelect={vi.fn()} levelKey="account" />)
+    render(<HubMenu items={account.children as HubNavItem[]} counts={{ openPolls: 2, invitations: 1, linkRequests: 2, unreadMessages: 0 }} onSelect={vi.fn()} levelKey="account" />)
     expect(screen.getByRole('button', { name: 'Invitations, 1' })).toHaveTextContent('1Invitations')
   })
 

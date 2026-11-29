@@ -114,8 +114,15 @@ describe('managerNav', () => {
     }
   })
 
-  it('highlights nothing on the Notifications page (reached from the header bell)', () => {
+  it('lights Communication on its pages (the header bell opens it), and nothing on the removed Notifications route', () => {
+    expect(activeNavId(MANAGER_NAV, '/manage/communication')).toBe('communication')
     expect(activeNavId(MANAGER_NAV, '/manage/notifications')).toBeUndefined()
+  })
+
+  it('gates Communication on COMMUNICATION_VIEW alone', () => {
+    const communication = items.find((item) => item.id === 'communication')
+    expect(communication?.needs).toEqual(['COMMUNICATION_VIEW'])
+    expect(communication?.to).toBe('/manage/communication')
   })
 
   it('the bottom bar lights Availability for the whole availability hub', () => {

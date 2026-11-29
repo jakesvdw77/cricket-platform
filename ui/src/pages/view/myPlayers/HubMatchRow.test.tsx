@@ -40,7 +40,7 @@ describe('HubMatchRow availability tag', () => {
 
     const tag = screen.getByRole('link', { name: 'Availability: Answer Availability' })
     expect(tag).toHaveTextContent('Answer Availability')
-    expect(tag).toHaveAttribute('href', '/account/players/k1/availability')
+    expect(tag).toHaveAttribute('href', '/account/players/k1/polls/availability')
   })
 
   it('shows No Answer, not a link, for a closed poll without an answer', () => {

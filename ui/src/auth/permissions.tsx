@@ -26,6 +26,8 @@ export type PermissionKey =
   | 'CLUB_SETUP_EDIT'
   | 'IMPORTS_RUN'
   | 'PLAYER_ACCOUNTS_MANAGE'
+  | 'COMMUNICATION_VIEW'
+  | 'COMMUNICATION_SEND'
 
 export interface Permissions {
   /** Holds the permission anywhere in the club (or for one section when `sectionId` is given). */

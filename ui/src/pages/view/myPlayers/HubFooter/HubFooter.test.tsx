@@ -155,7 +155,7 @@ describe('reading the three Hub reads', () => {
     renderWithProviders(<HubFooter back={back} fill />, HUB)
     const list = await screen.findByRole('list', { name: 'Scoreboard ticker' })
     const hrefs = within(list).getAllByRole('link').map((link) => link.getAttribute('data-to')).sort()
-    expect(hrefs).toEqual(['/account/players/k1/availability#poll-p1', '/account/players/k1/results/r9'])
+    expect(hrefs).toEqual(['/account/players/k1/polls/availability#poll-p1', '/account/players/k1/results/r9'])
     expect(calls(http.get, '/me/players/k1/matches')).toHaveLength(1)
     expect(calls(http.get, '/me/players/k1/results')[0][1]).toMatchObject({ params: { page: 0 } })
   })

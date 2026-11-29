@@ -69,5 +69,5 @@ export const BrandTone: Story = {
 
 // The manager shell passes `notificationsTo`: a bell link beside the account button.
 export const WithNotificationsBell: Story = {
-  args: { ...BrandTone.args, notificationsTo: '/manage/notifications' },
+  args: { ...BrandTone.args, notificationsTo: '/manage/communication' },
 }

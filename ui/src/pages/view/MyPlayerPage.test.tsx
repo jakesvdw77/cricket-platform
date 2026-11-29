@@ -14,7 +14,7 @@ import { STREAM, matchDto, matchList, summary as matchSummary } from '../../test
 vi.mock('../../auth/keycloak', () => ({ keycloak: { tokenParsed: { name: 'Priya Naidoo' }, logout: vi.fn() } }))
 vi.mock('../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 
-// docs/specs/121: the player hub. Seven menu items; a parent opens its first page with its sub menu in the column (a pill row on a
+// docs/specs/121 (menu changed by 161 and 162): the player hub. Eight menu items, Home first; a parent opens its first page with its sub menu in the column (a pill row on a
 // phone); the footer has one Back (hubBack); Profile is Contact, Cricket and Agents with one Edit per page.
 const http = api as unknown as ApiMock
 const summary = (key: string): MyPlayerSummary => ({ key, firstName: 'A', lastName: 'B', photoUrl: null, clubId: 'c1', clubName: 'Riverside CC', groupLabel: null, self: false, main: true })
@@ -57,18 +57,28 @@ const findMenu = () => screen.findByRole('navigation', { name: 'Player sections'
 beforeEach(() => vi.clearAllMocks())
 afterEach(clearViewport)
 
-const ROOT_BARS = ['Availability', 'Schedule', 'Results', 'Stats', 'Media', 'Club', 'Profile']
+const ROOT_BARS = ['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Profile']
 
 describe('MyPlayerPage on a desktop', () => {
-  it('opens on Availability with the seven-item menu, the player card and the open polls', async () => {
+  it('opens on Home with the eight-item menu, the player card and the Polls pill', async () => {
     setup('/account/players/k1', { polls: [poll('a'), poll('b')] })
 
     expect(await screen.findByText('Aman Naidoo', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByText('Riverside CC · Under 14')).toBeInTheDocument()
     const bars = within(menu()).getAllByRole('button')
-    expect(bars.map((bar) => bar.textContent)).toEqual(['2Availability', ...ROOT_BARS.slice(1)])
-    expect(within(menu()).getByRole('button', { name: /^Availability/ })).toHaveAttribute('aria-current', 'page')
-    expect(await screen.findByRole('heading', { name: 'Availability' })).toBeInTheDocument()
+    expect(bars.map((bar) => bar.textContent)).toEqual([ROOT_BARS[0], `2${ROOT_BARS[1]}`, ...ROOT_BARS.slice(2)])
+    expect(within(menu()).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+  })
+
+  it('redirects the legacy Availability and Media paths to their new homes', async () => {
+    const first = setup('/account/players/k1/availability')
+    expect(await screen.findByText(/No open availability polls for Aman right now/)).toBeInTheDocument()
+    expect(within(menu()).getByRole('button', { name: 'Availability' })).toHaveAttribute('aria-current', 'page')
+    first.unmount()
+
+    setup('/account/players/k1/media/social')
+    expect(await within(await findMenu()).findByRole('button', { name: 'Social Media' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows no open pill when there are no polls', async () => {
@@ -81,7 +91,7 @@ describe('MyPlayerPage on a desktop', () => {
 
   it('the section lives in the URL: choosing Profile opens Contact with the Profile sub menu', async () => {
     const user = userEvent.setup()
-    setup('/account/players/k1/availability')
+    setup('/account/players/k1')
 
     await user.click(await within(await findMenu()).findByRole('button', { name: /^Profile/ }))
 
@@ -95,11 +105,11 @@ describe('MyPlayerPage on a desktop', () => {
     expect(screen.getByRole('heading', { name: 'Cricket' })).toBeInTheDocument()
   })
 
-  it('an unknown section means Availability', async () => {
+  it('an unknown section means Home', async () => {
     setup('/account/players/k1/nonsense')
 
-    expect(await screen.findByText(/No open availability polls/)).toBeInTheDocument()
-    expect(within(menu()).getByRole('button', { name: /^Availability/ })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(within(menu()).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each([
@@ -210,28 +220,28 @@ describe('MyPlayerPage on a desktop', () => {
   describe('the footer Back', () => {
     it('is Back to players on the main menu for a person with several players', async () => {
       const user = userEvent.setup()
-      setup('/account/players/k1/availability')
+      setup('/account/players/k1')
 
       await user.click(await screen.findByRole('button', { name: 'Back to players' }))
 
       expect(await screen.findByTestId('location')).toHaveTextContent('/account')
     })
 
-    it('is Back to menu inside a section, returning to Availability with the main menu', async () => {
+    it('is Back to menu inside a section, returning to Home with the main menu', async () => {
       const user = userEvent.setup()
       setup('/account/players/k1/profile/contact')
 
       await user.click(await screen.findByRole('button', { name: 'Back to menu' }))
 
-      expect(await within(await findMenu()).findByRole('button', { name: /^Availability/ })).toHaveAttribute('aria-current', 'page')
+      expect(await within(await findMenu()).findByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
       expect(screen.queryByTestId('hub-profile')).not.toBeInTheDocument()
     })
 
     it('is hidden for a single player, who reaches Account from the corner link', async () => {
       const user = userEvent.setup()
-      setup('/account/players/k1/availability', { players: [summary('k1')] })
+      setup('/account/players/k1', { players: [summary('k1')] })
 
-      await within(await findMenu()).findByRole('button', { name: /^Availability/ })
+      await within(await findMenu()).findByRole('button', { name: 'Home' })
       expect(screen.queryByRole('button', { name: 'Back to players' })).not.toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Account' }))
       expect(await screen.findByTestId('location')).toHaveTextContent('/account/options')
@@ -307,21 +317,30 @@ describe('MyPlayerPage on a desktop', () => {
 describe('MyPlayerPage on a phone (menu first, then a page)', () => {
   beforeEach(() => setPhone(true))
 
-  it('the base URL is the menu screen: the player card and the seven bars, with no page', async () => {
+  it('the base URL is Home, not the menu screen: no menu column and no Back to menu', async () => {
     setup('/account/players/k1', { polls: [poll('a')] })
 
-    await within(await findMenu()).findByRole('button', { name: /^Availability, 1 open/ })
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Player sections' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Back to menu' })).not.toBeInTheDocument()
+  })
+
+  it('the menu screen (/menu) is the player card and the eight bars, with no page and no Back', async () => {
+    setup('/account/players/k1/menu', { polls: [poll('a')] })
+
+    await within(await findMenu()).findByRole('button', { name: /^Polls, 1 new/ })
     const bars = within(menu()).getAllByRole('button')
-    expect(bars.map((bar) => bar.textContent)).toEqual(['1Availability', ...ROOT_BARS.slice(1)])
+    expect(bars.map((bar) => bar.textContent)).toEqual([ROOT_BARS[0], `1${ROOT_BARS[1]}`, ...ROOT_BARS.slice(2)])
     expect(bars.some((bar) => bar.getAttribute('aria-current') === 'page')).toBe(false)
-    expect(screen.queryByRole('heading', { name: 'Availability' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Home' })).not.toBeInTheDocument()
     expect(await screen.findByTestId('hub-player-card')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back to menu' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Back to players' })).not.toBeInTheDocument()
   })
 
   it('choosing a bar opens its first page with a pill row, and Back to menu returns to the menu', async () => {
     const user = userEvent.setup()
-    setup('/account/players/k1')
+    setup('/account/players/k1/menu')
 
     await user.click(await within(await findMenu()).findByRole('button', { name: /^Profile/ }))
 

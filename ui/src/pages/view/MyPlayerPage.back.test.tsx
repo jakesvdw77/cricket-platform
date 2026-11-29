@@ -83,9 +83,9 @@ describe.each([
     expect(backControls()[0].closest(phone ? 'header' : 'footer')).not.toBeNull()
   })
 
-  it('the main menu has one Back, to players, and it is the footer\'s (the shell\'s top bar on a phone)', async () => {
-    setup(phone ? '/account/players/k1' : '/account/players/k1/availability')
-    await screen.findByRole('navigation', { name: 'Player sections' })
+  it('Home (the bare address) has one Back, to players, and it is the footer\'s (the shell\'s top bar on a phone)', async () => {
+    setup('/account/players/k1')
+    await screen.findByRole('heading', { name: 'Home' })
     await footerBack()
 
     expect(backControls()).toHaveLength(1)
@@ -202,7 +202,7 @@ describe('Escape in the Field Directory', () => {
     expect(screen.getByRole('heading', { name: 'Field Directory' })).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
-    expect(await within(await screen.findByRole('navigation', { name: 'Player sections' })).findByRole('button', { name: /^Availability/ })).toHaveAttribute('aria-current', 'page')
+    expect(await within(await screen.findByRole('navigation', { name: 'Player sections' })).findByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByRole('heading', { name: 'Field Directory' })).not.toBeInTheDocument()
   })
 })

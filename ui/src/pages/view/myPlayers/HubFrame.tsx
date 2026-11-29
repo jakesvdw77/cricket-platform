@@ -47,9 +47,11 @@ export interface HubFrameProps {
   stickyTop?: ReactNode
   // Stats pages: a tight content area (12 px 16 px from md) so the first row of cards is on screen without scrolling.
   dense?: boolean
+  // docs/specs/162: portal-only elements that fill the shell's phone top bar slots (HubPhoneBarButtons). Rendered inside the shell, draws nothing itself.
+  barButtons?: ReactNode
 }
 
-export function HubFrame({ title, menu, footer, children, maxWidth = 1320, testId, phoneTitle = 'slim', panel = 'solid', glass = 1, fill = false, hideContent = false, stickyTop, dense = false }: HubFrameProps) {
+export function HubFrame({ title, menu, footer, children, maxWidth = 1320, testId, phoneTitle = 'slim', panel = 'solid', glass = 1, fill = false, hideContent = false, stickyTop, dense = false, barButtons }: HubFrameProps) {
   const header = useHubHeaderState()
   const a = (v: number) => (v * glass).toFixed(3)
   const twoColumns = Boolean(menu) && !hideContent
@@ -239,6 +241,7 @@ export function HubFrame({ title, menu, footer, children, maxWidth = 1320, testI
 
         {/* docs/specs/146: the footer band holds the Back slot and, on a Player Hub page with something to show, the scoreboard ticker. */}
         <FrameFooter back={footer} fill={fill} />
+        {barButtons}
       </Box>
     </AccountShell>
     </HubHeaderProvider>

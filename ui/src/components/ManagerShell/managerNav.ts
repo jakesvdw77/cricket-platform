@@ -122,7 +122,7 @@ export const MANAGER_NAV: NavGroup[] = [
       },
       {
         id: 'communication',
-        needs: ['AVAILABILITY_MANAGE'],
+        needs: ['COMMUNICATION_VIEW'],
         label: 'Communication',
         description: 'Message the squad',
         to: '/manage/communication',

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Avatar, Badge, Box, ButtonBase, IconButton, Menu, MenuItem, Typography, useMediaQuery, useTheme } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
 import { BrandMark } from '../../components/BrandMark'
 import { useClubHome } from './myPlayers/useClubHome'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
@@ -12,7 +11,7 @@ import { keycloak } from '../../auth/keycloak'
 import { signOut } from '../../auth/signOut'
 import { BRAND, creamAlpha, DARK_MENU_BG, FONT_DISPLAY } from '../../brandTokens'
 import { forgetProfileChoices } from '../../utils/activeProfile'
-import { PhoneBackSlotContext } from './phoneBackSlot'
+import { PhoneBackSlotContext, PhoneMenuSlotContext } from './phoneBackSlot'
 
 // The shared frame of the signed-in, not-in-the-manager-app pages (docs/specs/119): Find your players
 // and Player Hub. The cricket backdrop, a slim header with Sign out and one white card column.
@@ -41,6 +40,8 @@ export function AccountShell({
   // on the screen means Back (owner, 2026-11-17).
   const small = useMediaQuery(theme.breakpoints.down('sm'), { noSsr: true })
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null)
+  // docs/specs/162: the right-hand slot, where the Player Hub portals its Menu button (phones only).
+  const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null)
   // docs/specs/145: Invitations, Link Requests and Link More Players moved here from the Hub menu's Account item; the counts are the
   // same reads the Hub used for the old Account pills, and the avatar carries the total.
   const invitations = useMyInvitations().data?.length ?? 0
@@ -53,6 +54,7 @@ export function AccountShell({
   return (
     <PageBackdrop>
       <PhoneBackSlotContext.Provider value={small ? backSlot : null}>
+      <PhoneMenuSlotContext.Provider value={small ? menuSlot : null}>
       {/* The quiet top row (Back to club, Account, Sign out) is on every screen, the Player Hub included (owner, 2026-11-06); Account is not a Hub menu item. */}
       <Box component="header" sx={{ height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, gap: 1, color: BACKDROP_COLOURS.cream }}>
         {/* Owner, 2026-11-06: no brand mark here; Back to club is the quiet link at the left, and the controls at the right are plain text links. */}
@@ -66,11 +68,8 @@ export function AccountShell({
         </Box>
         {phone ? (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            {backTo && small && (
-              <IconButton aria-label="Club Home" onClick={() => navigate(backTo)} sx={{ width: 36, height: 36, borderRadius: '8px', border: `1px solid ${creamAlpha(0.28)}`, color: BACKDROP_COLOURS.cream }}>
-                <HomeOutlinedIcon sx={{ fontSize: 20 }} />
-              </IconButton>
-            )}
+            {/* display: contents keeps the slot out of the row's spacing when a page puts nothing in it. */}
+            {small && <Box ref={setMenuSlot} sx={{ display: 'contents' }} />}
             <IconButton aria-label="Account menu" onClick={(event) => setAnchor(event.currentTarget)} sx={{ p: 0.5 }}>
               <Badge badgeContent={pending} sx={badgeSx} invisible={pending === 0} data-testid="account-pending">
                 <Avatar sx={{ width: 32, height: 32, fontSize: 13, fontWeight: 700, bgcolor: creamAlpha(0.2), color: BACKDROP_COLOURS.cream }}>{initials}</Avatar>
@@ -90,6 +89,17 @@ export function AccountShell({
               >
                 {pending > 0 ? `Account (${pending})` : 'Account'}
               </MenuItem>
+              {/* Owner, 2026-11-29: the house icon beside Menu read as the Hub's Home; a manager's way back to the club lives here instead. */}
+              {backTo && small && (
+                <MenuItem
+                  onClick={() => {
+                    setAnchor(null)
+                    navigate(backTo)
+                  }}
+                >
+                  Back to Club
+                </MenuItem>
+              )}
               <MenuItem
                 onClick={() => {
                   setAnchor(null)
@@ -137,6 +147,7 @@ export function AccountShell({
           <Typography fontSize={12.5}>&copy; {new Date().getFullYear()} Cricket Legend. All rights reserved.</Typography>
         </Box>
       )}
+      </PhoneMenuSlotContext.Provider>
       </PhoneBackSlotContext.Provider>
     </PageBackdrop>
   )

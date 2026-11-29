@@ -1,18 +1,21 @@
 // docs/specs/121-player-hub-menu-and-fields.md: the one source for the Player Hub's menu, in the shape of
 // components/ManagerShell/managerNav.ts. The menu, the routes, the footer Back and the Escape key all read it, so a Hub
-// item is added in this list and nowhere else. At most seven top-level items and two levels (a unit test pins both).
-// Ids, labels and order are binding on routes, tests and copy; the Club order is Club info, Bookings, Field Directory,
-// Other Services, and Media holds Gallery and Social Media (owner, 2026-10-24; renamed from Updates and Messages left out until the messages bell is specified, 2026-11-16).
+// item is added in this list and nowhere else. At most eight top-level items and two levels (a unit test pins both).
+// Ids, labels and order are binding on routes, tests and copy. Owner, 2026-11-29 (docs/specs/161): the top level is Polls, Schedule,
+// Results, Stats, Notifications, Club, Profile; docs/specs/162 (owner, 2026-11-29) puts Home first (a leaf, no pill, the default page), eight items, and adds the route-only `menu` (the phone's full menu screen); Polls holds Availability (more poll types later), Media is gone and its Gallery and
+// Social Media sit in Club after Club info, and Notifications is a group, Recent (with the unread pill) and History.
 
 import { hubLeaguePath } from './leagueFormat'
 import { matchPath, parseFrom } from './matchFormat'
+import { listPath } from './notificationPath'
 
-export type HubPillSource = 'openPolls' | 'invitations' | 'linkRequests'
+export type HubPillSource = 'openPolls' | 'invitations' | 'linkRequests' | 'unreadMessages'
 
 export interface HubPillCounts {
   openPolls: number
   invitations: number
   linkRequests: number
+  unreadMessages: number
 }
 
 // What `visibleWhen` can read. `clubSwitches` is keyed by switch id; empty for now (Decision 13).
@@ -43,7 +46,14 @@ export interface HubNavItem {
 }
 
 export const HUB_NAV: HubNavItem[] = [
-  { id: 'availability', label: 'Availability', pill: 'openPolls' },
+  // docs/specs/162: Home is the Hub's default page; its cards carry the attention, so the row has no pill.
+  { id: 'home', label: 'Home' },
+  {
+    id: 'polls',
+    label: 'Polls',
+    // The open-polls pill sits on the child and bubbles up to Polls (bubblePill). Room for more poll types later.
+    children: [{ id: 'polls.availability', label: 'Availability', pill: 'openPolls' }],
+  },
   {
     id: 'schedule',
     label: 'Schedule',
@@ -68,13 +78,12 @@ export const HUB_NAV: HubNavItem[] = [
     ],
   },
   {
-    id: 'media',
-    label: 'Media',
+    id: 'notifications',
+    label: 'Notifications',
+    // docs/specs/161: Notifications is a group that opens on Recent. The unread pill sits on Recent and bubbles up to Notifications.
     children: [
-      // docs/specs/157: the club photo gallery is live.
-      { id: 'media.gallery', label: 'Gallery' },
-      // The club's social pages as link cards (nothing embedded: embeds are blocked by many browsers and ad blockers).
-      { id: 'media.social', label: 'Social Media' },
+      { id: 'notifications.recent', label: 'Recent', pill: 'unreadMessages' },
+      { id: 'notifications.history', label: 'History' },
     ],
   },
   {
@@ -82,6 +91,10 @@ export const HUB_NAV: HubNavItem[] = [
     label: 'Club',
     children: [
       { id: 'club.info', label: 'Club info' },
+      // docs/specs/157: the club photo gallery is live (moved here from Media, 2026-11-29).
+      { id: 'club.gallery', label: 'Gallery' },
+      // The club's social pages as link cards (nothing embedded: embeds are blocked by many browsers and ad blockers).
+      { id: 'club.social', label: 'Social Media' },
       // Club info and Field Directory are live; Club opens on the first, Club info.
       { id: 'club.fields', label: 'Field Directory' },
       { id: 'club.bookings', label: 'Bookings', soon: true, soonCopy: 'Nets and facility bookings.' },
@@ -97,6 +110,8 @@ export const HUB_NAV: HubNavItem[] = [
       { id: 'profile.agents', label: 'Agents' },
     ],
   },
+  // docs/specs/162: the phone's full menu screen, /account/players/:key/menu (the bare address is Home now). Route-only: never a row of itself.
+  { id: 'menu', label: 'Menu', inMenu: false },
   {
     id: 'account',
     label: 'Account',
@@ -157,6 +172,20 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   'schedule/results': 'results',
 }
 
+// docs/specs/161: the pre-2026-11-29 Hub paths (Availability top level, Media section). Matched on `section` or `section/sub`; the
+// page keeps the query string and hash when it redirects (a `#poll-p1` link still lands on the poll).
+// The value for `key` only when the map has it itself: a section taken from the URL such as `constructor` or `toString` must never reach Object.prototype.
+export function ownEntry(map: Record<string, string>, key: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined
+}
+
+export const LEGACY_PATH_MOVES: Record<string, string> = {
+  availability: 'polls/availability',
+  media: 'club/gallery',
+  'media/gallery': 'club/gallery',
+  'media/social': 'club/social',
+}
+
 // The part of an id after the dot: the URL segment (`club.fields` is `club/fields`).
 export const segmentOf = (item: HubNavItem): string => item.id.split('.').pop() ?? item.id
 
@@ -187,19 +216,21 @@ export function defaultChild(item: HubNavItem): HubNavItem | undefined {
 }
 
 export interface ResolvedRoute {
-  // True when no section was given: the main menu (a phone) or Availability (desktop and tablet).
+  // True on the phone's full menu screen (/menu, docs/specs/162); the bare address is Home and never reaches here as a root.
   root: boolean
   section: HubNavItem
   // The chosen child of a parent section, when the URL names a real one.
   item?: HubNavItem
 }
 
-// An unknown section or item means Availability, as before (a known section with an unknown item is just that section).
+// An unknown section or item means Home (docs/specs/162; it was Polls) (a known section with an unknown item is just that section).
 export function resolveRoute(section: string | undefined, item: string | undefined, items: HubNavItem[] = HUB_NAV): ResolvedRoute {
-  const fallback = items.find((entry) => entry.id === 'availability') ?? items[0]
-  if (!section) return { root: true, section: fallback }
+  const fallback = items.find((entry) => entry.id === 'home') ?? items[0]
+  if (!section) return { root: false, section: fallback }
   const found = items.find((entry) => segmentOf(entry) === section)
   if (!found) return { root: false, section: fallback }
+  // The route-only menu item is the root: the phone's full menu screen.
+  if (found.id === 'menu') return { root: true, section: found }
   const child = found.children?.find((entry) => segmentOf(entry) === item)
   return { root: false, section: found, item: child }
 }
@@ -217,7 +248,8 @@ export function bubblePill(item: HubNavItem, counts: HubPillCounts): string | nu
   if (!item.pill) return null
   const count = counts[item.pill]
   if (count <= 0) return null
-  return item.pill === 'openPolls' ? `${count} open` : `${count}`
+  if (item.pill === 'openPolls') return `${count} open`
+  return item.pill === 'unreadMessages' ? `${count} unread` : `${count}`
 }
 
 export type HubLayout = 'phone' | 'wide'
@@ -244,6 +276,9 @@ export interface HubBackState {
   scope?: string
   // docs/specs/147: where a result page was opened from (`stats`: a My stats card, dot or drill row; `team-stats`: a Team stats card); its Back returns there.
   origin?: string
+  // docs/specs/161: the Notifications list's page (1-based, as in the address) and History search a message page was opened from; Back restores them.
+  listPage?: string
+  listQ?: string
 }
 
 export interface HubBackAction {
@@ -253,9 +288,12 @@ export interface HubBackAction {
 
 // The footer's one Back (Decision 15); Escape runs the same action. Null means no Back control at all.
 export function hubBack(state: HubBackState): HubBackAction | null {
-  const { playerKey, layout, many, section, item, view, season, extra, from, fromLabel, scope, origin } = state
-  const main = hubPath(playerKey)
+  const { playerKey, layout, many, section, item, view, season, extra, from, fromLabel, scope, origin, listPage, listQ } = state
   const route = resolveRoute(section, item)
+  // docs/specs/162: a page opened from a Home card goes back to Home on every layout (before the match and result rules, which read their own
+  // `from` and `origin`). Home itself and the menu screen are never opened from a card, and the Watch Live page
+  // (opened from the match page, which carries the same `from`) still goes back to the match.
+  if (from === 'home' && extra !== 'watch' && route.section.id !== 'home' && route.section.id !== 'menu') return { label: 'Back to Home', target: hubPath(playerKey, 'home') }
   // docs/specs/135: the match page goes back to where it was opened from, the Watch Live page back to the match, on every layout.
   if (route.section.id === 'schedule' && item === 'matches' && view) {
     if (extra === 'watch') return { label: 'Back to Match', target: matchPath(playerKey, view, from) }
@@ -279,6 +317,10 @@ export function hubBack(state: HubBackState): HubBackAction | null {
   if (route.section.id === 'results' && item) {
     return { label: 'Back to Results', target: `${hubPath(playerKey, 'results')}${scope ? `?${scope}` : ''}` }
   }
+  // docs/specs/161: a message page (notifications/<scope>/<messageId>) goes back to its list with the same page and search, on every layout.
+  if (route.section.id === 'notifications' && (item === 'recent' || item === 'history') && view) {
+    return { label: item === 'history' ? 'Back to History' : 'Back to Recent', target: listPath(playerKey, item, listPage, item === 'history' ? listQ : undefined) }
+  }
   if (route.section.id === 'profile' && isProfileSubView(item, view)) {
     return { label: 'Back to Profile', target: hubPath(playerKey, 'profile', item) }
   }
@@ -289,12 +331,14 @@ export function hubBack(state: HubBackState): HubBackAction | null {
   }
   const toPlayers = many ? { label: 'Back to players', target: '/account' } : null
   if (layout === 'phone') {
-    // Every page, parent or leaf, goes back to the main menu (the sub menu is a pill row on the page itself).
-    if (route.root) return toPlayers
-    return { label: 'Back to menu', target: main }
+    // docs/specs/162: the full menu screen has no Back (its top bar shows the Home button); Home itself goes up to the players picker when
+    // there is one. Every other page, parent or leaf, goes back to the menu (the sub menu is a pill row on the page itself).
+    if (route.root) return null
+    if (route.section.id === 'home') return toPlayers
+    return { label: 'Back to menu', target: hubPath(playerKey, 'menu') }
   }
-  // Tablet and desktop: while a sub menu is open the footer goes up to the main menu (the column swaps back to the main
-  // list, here with Availability beside it); with the main menu showing it goes to the picker.
-  if (!route.root && isParent(route.section)) return { label: 'Back to menu', target: hubPath(playerKey, 'availability') }
+  // Tablet and desktop: while a sub menu is open the footer goes up to the main menu (the column swaps back to the main list, here with Home
+  // beside it, docs/specs/162: Home is the landing page and a leaf); with the main menu showing it goes to the picker.
+  if (!route.root && isParent(route.section)) return { label: 'Back to menu', target: hubPath(playerKey, 'home') }
   return toPlayers
 }

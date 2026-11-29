@@ -30,6 +30,9 @@ import ManagerOverviewPage from './pages/manage/ManagerOverviewPage'
 import ManageClubProfilePage from './pages/manage/ManageClubProfilePage'
 import ClubOverviewPage from './pages/manage/ClubOverviewPage'
 import GalleryPage from './pages/manage/GalleryPage'
+import CommunicationPage from './pages/manage/communication/CommunicationPage'
+import ComposeMessagePage from './pages/manage/communication/ComposeMessagePage'
+import MessageDetailPage from './pages/manage/communication/MessageDetailPage'
 import ClubContactList from './pages/manage/ClubContactList'
 import ClubContactFormPage from './pages/manage/ClubContactFormPage'
 import ClubContactDetailPage from './pages/manage/ClubContactDetailPage'
@@ -316,7 +319,6 @@ function App() {
                   "Coming soon" EmptyState precedent as results/permissions above. */}
               {/* docs/specs/157-photo-gallery.md: the club photo gallery. */}
               <Route path="gallery" element={<GalleryPage />} />
-              <Route path="notifications" element={<EmptyState title="Notifications" description="Coming soon." />} />
               {/* docs/specs/093-team-selection-hub.md: Squads became Team selection - one layout route (header +
                   Matches | Players | Time slots | Batting order switch); the old URL redirects. */}
               <Route path="squads" element={<Navigate to="/manage/team-selection" replace />} />
@@ -330,7 +332,10 @@ function App() {
               {/* docs/specs/093: the Select team page of one side of a match, outside the hub layout (it has its own
                   header). The old Edit Match ?tab=playing-xi links redirect here from MatchFormPage. */}
               <Route path="team-selection/matches/:matchId/sides/:sideId" element={<SelectTeamPage />} />
-              <Route path="communication" element={<EmptyState title="Communication" description="Coming soon." />} />
+              {/* docs/specs/161-communication.md: messages from managers to players (replaces the Notifications and Communication placeholders). */}
+              <Route path="communication" element={<CommunicationPage />} />
+              <Route path="communication/new" element={<ComposeMessagePage />} />
+              <Route path="communication/:messageId" element={<MessageDetailPage />} />
               {/* docs/specs/034-availability-polls-dashboard.md: a real, club-wide list of every
                   currently-open availability poll, replacing the earlier "go find the match
                   yourself" stub. */}

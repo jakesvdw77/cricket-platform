@@ -79,7 +79,7 @@ function AvailabilityTag({ playerKey, availability }: { playerKey: string; avail
   const color = look ? look.colour : availability.pollOpen ? HUB.gold : HUB.muted
   const sx = { height: 22, px: 1, display: 'inline-flex', alignItems: 'center', borderRadius: '4px', fontSize: 12, fontWeight: 600, color, border: `1px solid ${color}`, textDecoration: 'none', justifySelf: 'start' } as const
   return availability.pollOpen ? (
-    <Box component={RouterLink} to={hubPath(playerKey, 'availability')} data-testid="availability-tag" aria-label={`Availability: ${text}`} sx={{ ...inner, ...sx, '&:focus-visible': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 } }}>{text}</Box>
+    <Box component={RouterLink} to={hubPath(playerKey, 'polls', 'availability')} data-testid="availability-tag" aria-label={`Availability: ${text}`} sx={{ ...inner, ...sx, '&:focus-visible': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 } }}>{text}</Box>
   ) : (
     <Box component="span" data-testid="availability-tag" sx={sx}>{text}</Box>
   )

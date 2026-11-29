@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Box, Skeleton, useMediaQuery, useTheme } from '@mui/material'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MyLinkRequests } from './MyLinkRequests'
 import { InvitationsList } from './MyInvitationsPage'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
+import { useMyMessagesSummary } from '../../api/myMessageApi'
 import { useMyPlayer, useMyPlayerMatch, useMyPlayerPolls, useMyPlayers } from '../../api/myPlayersApi'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
 import { EditAgentsView, RemoveLinkView } from './myPlayers/AgentViews'
@@ -12,8 +13,12 @@ import type { EditSection } from './myPlayers/MyPlayerEditForm'
 import { HubProfile } from './myPlayers/HubProfile'
 import type { ProfilePage } from './myPlayers/HubProfile'
 import { HubAvailability } from './myPlayers/HubAvailability'
+import { HubNotifications } from './myPlayers/HubNotifications'
+import { HubNotification } from './myPlayers/HubNotification'
 import { HubLeaveGuardProvider, useHubLeaveGuardController } from './myPlayers/hubLeaveGuard'
+import { HubHome } from './myPlayers/HubHome'
 import { HubMenu } from './myPlayers/HubMenu'
+import { HubPhoneBarButtons } from './myPlayers/HubPhoneBarButtons'
 import { HubPillStrip } from './myPlayers/HubPillStrip'
 import { HubPlayerCard } from './myPlayers/HubPlayerCard'
 import { HubSoonPanel } from './myPlayers/HubSoonPanel'
@@ -36,7 +41,7 @@ import { resultsQuery } from './myPlayers/resultsFormat'
 import { HubWatchLive } from './myPlayers/HubWatchLive'
 import { hubLeaguePath, parseLeagueTab } from './myPlayers/leagueFormat'
 import { HubPageHeader } from './myPlayers/HubPageHeader'
-import { HUB_NAV, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
+import { HUB_NAV, LEGACY_PATH_MOVES, ownEntry, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
 import type { HubLayout, HubNavContext, HubNavItem, HubPillCounts } from './myPlayers/hubNav'
 import { useProfileSwitch } from '../../hooks/useProfileSwitch'
 import { useClubHome } from './myPlayers/useClubHome'
@@ -47,9 +52,10 @@ import { creamAlpha } from '../../brandTokens'
 // docs/specs/121 (builds on 119 3C): the Player Hub, /account/players/:key[/:section[/:item]]. A thin composer: the menu is
 // defined once in myPlayers/hubNav.ts; this reads the URL (the only navigation state), picks the layout and renders the
 // menu column, the page and the footer's one Back (hubBack, also run by Escape).
-//   phone (below 600 px): the main menu, then a page; a parent opens its default page with a pill row as its sub menu;
+//   docs/specs/162: the bare address is Home on every layout; the phone's full menu screen is /menu (reached by the top bar's Menu button);
+//   phone (below 600 px): Home or a page, with the menu screen one tap away; a parent opens its default page with a pill row as its sub menu;
 //   tablet (600 to 899 px) and desktop: the menu column (220 px or 300 px) beside the page.
-// An unknown section or item means Availability. Old URLs redirect (LEGACY_REDIRECTS, LegacyDetailsRedirect).
+// An unknown section or item means Home. Old URLs redirect (LEGACY_REDIRECTS, LegacyDetailsRedirect).
 
 // The old separate details route now lives in the Profile section.
 export function LegacyDetailsRedirect() {
@@ -62,12 +68,14 @@ export default function MyPlayerPage() {
   const { key = '', section: rawSection, sub, leaf, extra } = useParams<{ key: string; section?: string; sub?: string; leaf?: string; extra?: string }>()
   const navigate = useNavigate()
   const [search, setSearch] = useSearchParams()
+  const location = useLocation()
   const playerQuery = useMyPlayer(key)
   const player = playerQuery.data
   const polls = useMyPlayerPolls(key)
   const many = (useMyPlayers().data?.length ?? 0) > 1
   const invitations = useMyInvitations()
   const requests = useMyLinkRequests()
+  const unreadMessages = useMyMessagesSummary(key)
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'), { noSsr: true })
   const layout: HubLayout = phone ? 'phone' : 'wide'
@@ -87,6 +95,7 @@ export default function MyPlayerPage() {
     openPolls: polls.data?.length ?? 0,
     invitations: invitations.data?.length ?? 0,
     linkRequests: (requests.data ?? []).filter((request) => request.status === 'PENDING').length,
+    unreadMessages: unreadMessages.data?.unreadCount ?? 0,
   }
 
   const route = resolveRoute(rawSection, sub, routable)
@@ -108,7 +117,7 @@ export default function MyPlayerPage() {
   const statsDrill = rawSection === 'stats' && sub === 'mine' && leaf === 'innings'
   const resultsScope = rawSection === 'results' || statsDrill ? resultsQuery(search) : undefined
   const origin = rawSection === 'results' ? (search.get('origin') ?? undefined) : undefined
-  const back = hubBack({ playerKey: key, layout, many, section: rawSection, item: sub, view: leaf, season: search.get('season') ?? undefined, extra, from, fromLabel: fromLeague, scope: resultsScope, origin })
+  const back = hubBack({ playerKey: key, layout, many, section: rawSection, item: sub, view: leaf, season: search.get('season') ?? undefined, extra, from, fromLabel: fromLeague, scope: resultsScope, origin, listPage: search.get('page') ?? undefined, listQ: search.get('q') ?? undefined })
   const goBack = () => {
     if (!back) return
     // A Profile sub view with unsaved input asks first (hubLeaveGuard); a clean one leaves at once.
@@ -138,10 +147,14 @@ export default function MyPlayerPage() {
   // Old Profile links (/profile/edit, /profile/hand-over, /profile/agents/hand-over ...) land on the page that now owns them.
   const profileTarget = rawSection === 'profile' ? (!leaf ? legacyProfileTarget(sub) : isLegacyAgentView(sub, leaf) ? legacyProfileTarget(leaf) : undefined) : undefined
   if (profileTarget) return <Navigate to={`/account/players/${key}/${profileTarget}`} replace />
-  const legacyTarget = LEGACY_REDIRECTS[`${rawSection}/${sub}`] ?? LEGACY_REDIRECTS[rawSection ?? '']
+  const legacyTarget = ownEntry(LEGACY_REDIRECTS, `${rawSection}/${sub}`) ?? ownEntry(LEGACY_REDIRECTS, rawSection ?? '')
   if (legacyTarget) return <Navigate to={`/account/players/${key}/${legacyTarget}`} replace />
-  // Desktop and tablet: the bare player URL means Availability (a phone shows the main menu there).
-  if (!phone && !rawSection && key) return <Navigate to={hubPath(key, 'availability')} replace />
+  // docs/specs/161: the old Availability and Media paths (before 2026-11-29) land on their new homes, keeping the query and hash (#poll-p1).
+  const moved = ownEntry(LEGACY_PATH_MOVES, `${rawSection}/${sub}`) ?? ownEntry(LEGACY_PATH_MOVES, rawSection ?? '')
+  if (moved && !leaf) return <Navigate to={{ pathname: `/account/players/${key}/${moved}`, search: location.search, hash: location.hash }} replace />
+  // docs/specs/162: the bare player URL means Home on every layout; the full menu screen is a phone's /menu, and a wide screen (the menu column is always there) shows Home instead.
+  if (!rawSection && key) return <Navigate to={hubPath(key, 'home')} replace />
+  if (!phone && rawSection === 'menu' && key) return <Navigate to={hubPath(key, 'home')} replace />
 
   const select = (item: HubNavItem) => {
     if (item.action === 'signOut') {
@@ -166,7 +179,7 @@ export default function MyPlayerPage() {
 
   // The page ----------------------------------------------------------------------------------------------------------
   const pageLabel = pageItem?.label ?? section.label
-  const needsPlayer = !parentOpen || section.id === 'profile'
+  const needsPlayer = (!parentOpen && section.id !== 'home') || section.id === 'profile'
   let panel
   if (subView && leaf === 'leave') {
     panel = player && <RemoveLinkView player={player} kind="leave" linkId={player.myLinkId} onDone={() => navigate('/account')} />
@@ -186,17 +199,23 @@ export default function MyPlayerPage() {
         <MyPlayerEditForm key={`${player.key}-${leaf}-${sub}`} player={player} dark section={cardEdit ? 'photo' : (sub as EditSection)} onDone={() => navigate(hubPath(key, 'profile', sub))} />
       </Box>
     )
-  } else if (section.id === 'availability') {
+  } else if (section.id === 'home') {
+    // docs/specs/162: Home reads its own data; the key re-points it (and its last visit) when the header switches player.
+    panel = <HubHome key={key} playerKey={key} />
+  } else if (pageItem?.id === 'polls.availability') {
     panel = (
       player && <HubAvailability playerKey={player.key} playerName={player.firstName} />
     )
+  } else if (pageItem?.id === 'notifications.recent' || pageItem?.id === 'notifications.history') {
+    // docs/specs/161: a leaf under Recent or History is one message (its id), opened from the list.
+    panel = leaf ? <HubNotification playerKey={key} messageId={leaf} /> : <HubNotifications playerKey={key} scope={pageItem.id === 'notifications.history' ? 'history' : 'recent'} />
   } else if (section.id === 'profile' && pageItem) {
     panel = player && <HubProfile player={player} page={segmentOf(pageItem) as ProfilePage} />
   } else if (pageItem?.id === 'club.info') {
     panel = <HubClubInfo playerKey={player?.key} />
-  } else if (pageItem?.id === 'media.gallery') {
+  } else if (pageItem?.id === 'club.gallery') {
     panel = <HubGallery playerKey={player?.key} />
-  } else if (pageItem?.id === 'media.social') {
+  } else if (pageItem?.id === 'club.social') {
     panel = <HubSocial playerKey={player?.key} />
   } else if (pageItem?.id === 'club.fields') {
     panel = <HubFields playerKey={player?.key} />
@@ -228,7 +247,7 @@ export default function MyPlayerPage() {
     ) : extra === 'watch' ? (
       <HubWatchLive playerKey={key} matchId={leaf} onBack={back ? goBack : undefined} backLabel={back?.label} />
     ) : (
-      <HubMatch playerKey={key} matchId={leaf} from={from} onAnswerAvailability={() => navigate(hubPath(key, 'availability'))} />
+      <HubMatch playerKey={key} matchId={leaf} from={from} onAnswerAvailability={() => navigate(hubPath(key, 'polls', 'availability'))} />
     )
   } else if (section.id === 'results') {
     panel = sub ? <HubResult playerKey={key} matchId={sub} /> : <HubResults playerKey={key} />
@@ -284,6 +303,7 @@ export default function MyPlayerPage() {
       menu={menu}
       hideContent={phoneMenuScreen}
       footer={footer}
+      barButtons={<HubPhoneBarButtons playerKey={key} hasBack={Boolean(back)} onHome={section.id === 'home'} onMenuScreen={phoneMenuScreen} go={(to) => attempt(() => navigate(to))} />}
       testId="my-player-page"
     >
       {playerQuery.isError && <Alert severity="error">We could not load this player. Please try again.</Alert>}

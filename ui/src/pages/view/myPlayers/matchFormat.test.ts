@@ -83,7 +83,7 @@ describe('hubBack on the match pages', () => {
   const state = (overrides: Partial<HubBackState>): HubBackState => ({ playerKey: 'k1', layout: 'wide', many: true, section: 'schedule', item: 'matches', ...overrides })
 
   it('goes from the Matches list up as before', () => {
-    expect(hubBack(state({ layout: 'phone' }))).toEqual({ label: 'Back to menu', target: '/account/players/k1' })
+    expect(hubBack(state({ layout: 'phone' }))).toEqual({ label: 'Back to menu', target: '/account/players/k1/menu' })
   })
 
   it('goes from a match to the Matches list, or to the league it was opened from, on every layout', () => {

@@ -47,7 +47,7 @@ export const pollRow = (overrides: Partial<MyPoll> = {}): MyPoll => ({
   ...overrides,
 })
 
-export const ctx = (overrides: Partial<TickerContext> = {}): TickerContext => ({ playerKey: 'k1', firstName: null, now: NOW, routeKey: 'availability', ...overrides })
+export const ctx = (overrides: Partial<TickerContext> = {}): TickerContext => ({ playerKey: 'k1', firstName: null, now: NOW, routeKey: 'polls', ...overrides })
 
 export const item = (kind: TickerKind, id: string, overrides: Partial<TickerItem> = {}): TickerItem => ({
   kind,

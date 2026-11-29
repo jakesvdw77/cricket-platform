@@ -121,10 +121,10 @@ describe('ShellHeader tone', () => {
   })
 
   it('renders a Notifications bell link next to the account button when notificationsTo is passed', () => {
-    renderWithTheme(baseTheme, { notificationsTo: '/manage/notifications' })
+    renderWithTheme(baseTheme, { notificationsTo: '/manage/communication' })
 
     const bell = screen.getByRole('link', { name: 'Notifications' })
-    expect(bell).toHaveAttribute('href', '/manage/notifications')
+    expect(bell).toHaveAttribute('href', '/manage/communication')
     expect(bell).toHaveStyle({ color: 'rgb(247, 243, 232)' })
     expect(bell.nextElementSibling).toBe(screen.getByRole('button', { name: 'Account menu' }))
   })
