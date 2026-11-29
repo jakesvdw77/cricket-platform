@@ -67,6 +67,13 @@ class PermissionMatrixIntegrationTest {
             new Endpoint(HttpMethod.GET, "/hub-settings", Permission.CLUB_SETUP_EDIT),
             new Endpoint(HttpMethod.GET, "/imports/types", Permission.IMPORTS_RUN),
             new Endpoint(HttpMethod.GET, "/player-accounts", Permission.PLAYER_ACCOUNTS_MANAGE),
+            // docs/specs/161: reading needs View; the compose pickers need Send; delete is open to any View holder because the
+            // service applies the sender / full-Send rule (a permitted caller gets 404 here, the message is random).
+            // Send itself (POST) cannot sit in this table: a body that fails validation is a 400 before the guard runs for
+            // a denied caller too, so MessageControllerIntegrationTest covers POST with a valid body instead.
+            new Endpoint(HttpMethod.GET, "/messages", Permission.COMMUNICATION_VIEW),
+            new Endpoint(HttpMethod.GET, "/messages/audiences", Permission.COMMUNICATION_SEND),
+            new Endpoint(HttpMethod.DELETE, "/messages/{x}", Permission.COMMUNICATION_VIEW),
             new Endpoint(HttpMethod.GET, "/leagues", null),
             new Endpoint(HttpMethod.GET, "/sections", null),
             new Endpoint(HttpMethod.GET, "/sponsors", null),
@@ -75,7 +82,7 @@ class PermissionMatrixIntegrationTest {
 
     private static final Set<Permission> VIEWS = EnumSet.of(
             Permission.PLAYERS_VIEW, Permission.TEAMS_VIEW, Permission.MATCHES_VIEW, Permission.RESULTS_VIEW,
-            Permission.SELECTION_VIEW, Permission.AVAILABILITY_VIEW, Permission.STATS_VIEW);
+            Permission.SELECTION_VIEW, Permission.AVAILABILITY_VIEW, Permission.STATS_VIEW, Permission.COMMUNICATION_VIEW);
 
     // Written out from the spec's built-in role table, not read from the database.
     private static final Map<UUID, Set<Permission>> ROLE_PERMISSIONS = Map.of(
@@ -84,12 +91,13 @@ class PermissionMatrixIntegrationTest {
                     Permission.PLAYERS_VIEW, Permission.PLAYERS_EDIT, Permission.TEAMS_VIEW, Permission.TEAMS_EDIT,
                     Permission.MATCHES_VIEW, Permission.MATCHES_EDIT, Permission.RESULTS_VIEW, Permission.RESULTS_EDIT,
                     Permission.SELECTION_VIEW, Permission.SELECTION_MANAGE, Permission.AVAILABILITY_VIEW,
-                    Permission.AVAILABILITY_MANAGE, Permission.STATS_VIEW, Permission.ACCESS_VIEW),
+                    Permission.AVAILABILITY_MANAGE, Permission.STATS_VIEW, Permission.ACCESS_VIEW,
+                    Permission.COMMUNICATION_VIEW, Permission.COMMUNICATION_SEND),
             TEAM_MANAGER, EnumSet.of(
                     Permission.PLAYERS_VIEW, Permission.TEAMS_VIEW, Permission.TEAMS_EDIT, Permission.MATCHES_VIEW,
                     Permission.MATCHES_EDIT, Permission.RESULTS_VIEW, Permission.RESULTS_EDIT, Permission.SELECTION_VIEW,
                     Permission.SELECTION_MANAGE, Permission.AVAILABILITY_VIEW, Permission.AVAILABILITY_MANAGE,
-                    Permission.STATS_VIEW),
+                    Permission.STATS_VIEW, Permission.COMMUNICATION_VIEW, Permission.COMMUNICATION_SEND),
             SCORER, EnumSet.of(
                     Permission.PLAYERS_VIEW, Permission.TEAMS_VIEW, Permission.MATCHES_VIEW, Permission.RESULTS_VIEW,
                     Permission.RESULTS_EDIT, Permission.STATS_VIEW),

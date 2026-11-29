@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { HUB_NAV, LEGACY_REDIRECTS, bubblePill, defaultChild, hubPath, resolveRoute, visibleItems } from './hubNav'
+import { HUB_NAV, LEGACY_REDIRECTS, bubblePill, defaultChild, hubPath, ownEntry, resolveRoute, visibleItems } from './hubNav'
 import type { HubNavContext, HubNavItem, HubPillCounts } from './hubNav'
 
 // docs/specs/121: the menu table is binding on routes, tests and copy.
-const none: HubPillCounts = { openPolls: 0, invitations: 0, linkRequests: 0 }
+const none: HubPillCounts = { openPolls: 0, invitations: 0, linkRequests: 0, unreadMessages: 0 }
 const ctx: HubNavContext = { player: { key: 'k1', clubId: 'c1' }, person: null, clubSwitches: {} }
 const byId = (id: string) => HUB_NAV.find((item) => item.id === id) as HubNavItem
 const childLabels = (id: string) => byId(id).children?.map((child) => child.label)
 
 describe('HUB_NAV', () => {
-  it('has exactly the seven main items in order (Availability, Schedule, Results, Stats: chronological, owner 2026-11-12), never more than seven (Account is route-only)', () => {
+  it('has exactly the eight main items in order (Home first, docs/specs/162; Notifications, docs/specs/161), never more than eight (Account and Menu are route-only)', () => {
     const menu = HUB_NAV.filter((item) => item.inMenu !== false)
-    expect(menu.map((item) => item.id)).toEqual(['availability', 'schedule', 'results', 'stats', 'media', 'club', 'profile'])
-    expect(menu.map((item) => item.label)).toEqual(['Availability', 'Schedule', 'Results', 'Stats', 'Media', 'Club', 'Profile'])
-    expect(menu.length).toBeLessThanOrEqual(7)
+    expect(menu.map((item) => item.id)).toEqual(['home', 'polls', 'schedule', 'results', 'stats', 'notifications', 'club', 'profile'])
+    expect(menu.map((item) => item.label)).toEqual(['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Profile'])
+    expect(menu.length).toBeLessThanOrEqual(8)
   })
 
   it('has only two levels: no child has children', () => {
@@ -21,18 +21,20 @@ describe('HUB_NAV', () => {
   })
 
   it('lists each parent\'s children in the agreed order', () => {
-    expect(childLabels('availability')).toBeUndefined()
-    expect(childLabels('media')).toEqual(['Gallery', 'Social Media'])
+    expect(childLabels('home')).toBeUndefined()
+    expect(childLabels('polls')).toEqual(['Availability'])
+    expect(childLabels('notifications')).toEqual(['Recent', 'History'])
     expect(childLabels('schedule')).toEqual(['Matches', 'Leagues', 'Calendar'])
     expect(childLabels('stats')).toEqual(['Player Stats', 'Team Stats', 'Leaderboards'])
-    expect(childLabels('club')).toEqual(['Club info', 'Field Directory', 'Bookings', 'Other Services'])
+    expect(childLabels('club')).toEqual(['Club info', 'Gallery', 'Social Media', 'Field Directory', 'Bookings', 'Other Services'])
     expect(childLabels('profile')).toEqual(['Contact', 'Cricket', 'Agents'])
     expect(childLabels('account')).toEqual(['Invitations', 'Link requests', 'Link more players', 'Switch profile', 'Back to club', 'Sign out'])
   })
 
-  it('marks Club info and Field Directory as the only live Club items, and the other sections as Soon where they are not built', () => {
-    expect(byId('club').children?.filter((child) => !child.soon).map((child) => child.label)).toEqual(['Club info', 'Field Directory'])
-    expect(byId('media').children?.some((child) => child.soon)).toBe(false)
+  it('marks Club info, Gallery, Social Media and Field Directory as the only live Club items, and the other sections as Soon where they are not built', () => {
+    expect(byId('club').children?.filter((child) => !child.soon).map((child) => child.label)).toEqual(['Club info', 'Gallery', 'Social Media', 'Field Directory'])
+    expect(byId('polls').children?.some((child) => child.soon)).toBe(false)
+    expect(byId('notifications').children?.some((child) => child.soon)).toBe(false)
     expect(byId('stats').children?.some((child) => child.soon)).toBe(false)
     expect(byId('schedule').children?.filter((child) => !child.soon).map((child) => child.label)).toEqual(['Matches', 'Leagues', 'Calendar'])
     for (const id of ['profile', 'account']) expect(byId(id).children?.some((child) => child.soon)).toBe(false)
@@ -66,12 +68,23 @@ describe('defaultChild', () => {
     expect(defaultChild(byId('profile'))?.label).toBe('Contact')
     expect(defaultChild(byId('schedule'))?.label).toBe('Matches')
     expect(defaultChild(byId('stats'))?.label).toBe('Player Stats')
+    expect(defaultChild(byId('polls'))?.label).toBe('Availability')
+    expect(defaultChild(byId('notifications'))?.label).toBe('Recent')
   })
 
   it('skips an action even when it comes first, and has nothing for a leaf', () => {
     const parent: HubNavItem = { id: 'x', label: 'X', children: [{ id: 'x.a', label: 'A', action: 'signOut' }, { id: 'x.b', label: 'B' }] }
     expect(defaultChild(parent)?.id).toBe('x.b')
-    expect(defaultChild(byId('availability'))).toBeUndefined()
+    expect(defaultChild(byId('home'))).toBeUndefined()
+  })
+})
+
+describe('ownEntry', () => {
+  it('finds a key the map has, and never anything from Object.prototype (a section taken from the URL)', () => {
+    expect(ownEntry({ matches: 'schedule/matches' }, 'matches')).toBe('schedule/matches')
+    expect(ownEntry({ matches: 'schedule/matches' }, 'constructor')).toBeUndefined()
+    expect(ownEntry({ matches: 'schedule/matches' }, 'toString')).toBeUndefined()
+    expect(ownEntry({}, '__proto__')).toBeUndefined()
   })
 })
 
@@ -82,15 +95,27 @@ describe('LEGACY_REDIRECTS', () => {
 })
 
 describe('bubblePill', () => {
-  it('shows "N open" for polls on Availability and nothing at zero', () => {
-    expect(bubblePill(byId('availability'), { ...none, openPolls: 3 })).toBe('3 open')
-    expect(bubblePill(byId('availability'), none)).toBeNull()
+  it('shows "N open" for polls on the Availability child, "N new" bubbled to Polls, and nothing at zero', () => {
+    const availability = byId('polls').children?.[0] as HubNavItem
+    expect(bubblePill(availability, { ...none, openPolls: 3 })).toBe('3 open')
+    expect(bubblePill(availability, none)).toBeNull()
+    expect(bubblePill(byId('polls'), { ...none, openPolls: 3 })).toBe('3 new')
+    expect(bubblePill(byId('polls'), none)).toBeNull()
+  })
+
+  it('shows "N unread" on Recent, bubbled to Notifications as "N new", and nothing on History or Home', () => {
+    const [recent, history] = byId('notifications').children as HubNavItem[]
+    expect(bubblePill(recent, { ...none, unreadMessages: 4 })).toBe('4 unread')
+    expect(bubblePill(recent, none)).toBeNull()
+    expect(bubblePill(history, { ...none, unreadMessages: 4 })).toBeNull()
+    expect(bubblePill(byId('notifications'), { ...none, unreadMessages: 4 })).toBe('4 new')
+    expect(bubblePill(byId('home'), { ...none, openPolls: 4, unreadMessages: 4 })).toBeNull()
   })
 
   it('shows "N new" on a parent from the sum of its children and nothing when none has a count', () => {
     expect(bubblePill(byId('account'), { ...none, invitations: 2, linkRequests: 1 })).toBe('3 new')
     expect(bubblePill(byId('account'), none)).toBeNull()
-    expect(bubblePill(byId('club'), { openPolls: 5, invitations: 5, linkRequests: 5 })).toBeNull()
+    expect(bubblePill(byId('club'), { openPolls: 5, invitations: 5, linkRequests: 5, unreadMessages: 5 })).toBeNull()
   })
 
   it('shows the plain count on a leaf with its own source', () => {
@@ -117,11 +142,12 @@ describe('visibleItems and resolveRoute', () => {
     expect(visibleItems({ ...ctx, clubSwitches: { y: true } }, items)[1].children).toHaveLength(2)
   })
 
-  it('resolves the root, a section, an item, and falls back to Availability for unknown values', () => {
-    expect(resolveRoute(undefined, undefined)).toMatchObject({ root: true, section: { id: 'availability' } })
+  it('resolves the bare address to Home, the menu screen as the root, a section, an item, and falls back to Home for unknown values', () => {
+    expect(resolveRoute(undefined, undefined)).toMatchObject({ root: false, section: { id: 'home' } })
+    expect(resolveRoute('menu', undefined)).toMatchObject({ root: true, section: { id: 'menu' } })
     expect(resolveRoute('club', 'fields')).toMatchObject({ root: false, section: { id: 'club' }, item: { id: 'club.fields' } })
     expect(resolveRoute('club', 'nope')).toMatchObject({ section: { id: 'club' }, item: undefined })
-    expect(resolveRoute('nonsense', undefined)).toMatchObject({ root: false, section: { id: 'availability' } })
+    expect(resolveRoute('nonsense', undefined)).toMatchObject({ root: false, section: { id: 'home' } })
   })
 
   it('builds hub paths without empty segments', () => {

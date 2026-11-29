@@ -74,11 +74,11 @@ describe('ManagerShell', () => {
     expect(screen.queryByRole('navigation', { name: 'Manager tabs' })).not.toBeInTheDocument()
   })
 
-  it('has the Notifications bell in the header at every width, linking to the sending page', () => {
+  it('has the Notifications bell in the header at every width, linking to the Communication page', () => {
     for (const width of [375, 1280]) {
       stubViewport(width)
       const { unmount } = renderShell()
-      expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute('href', '/manage/notifications')
+      expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute('href', '/manage/communication')
       unmount()
     }
   })

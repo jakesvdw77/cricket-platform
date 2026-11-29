@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AccessGrantList, AccessRole } from '../../../api/accessGrantsApi'
-import { addOutcome, assignableRoles, canChangeRoles, cellFor, clubWideFor, placeHelper, placeLabel, sectionsFor, statusLabel } from './accessGrantFormat'
+import { addOutcome, assignableRoles, canChangeRoles, cellFor, clubWideFor, PERMISSION_GROUPS, placeHelper, placeLabel, ROW_LABELS, sectionsFor, statusLabel } from './accessGrantFormat'
 
 const role = (key: string, assignable: boolean, permissions: string[]): AccessRole => ({
   id: key,
@@ -66,5 +66,13 @@ describe('accessGrantFormat', () => {
     expect(cellFor(role('A', true, ['PLAYERS_VIEW', 'PLAYERS_EDIT']), 'PLAYERS')).toBe('edit')
     expect(cellFor(role('B', true, ['PLAYERS_VIEW']), 'PLAYERS')).toBe('view')
     expect(cellFor(role('C', true, []), 'PLAYERS')).toBe('none')
+  })
+
+  it('has a Communication row: Send shows as edit, View alone as view, and the group is listed (spec 161)', () => {
+    expect(PERMISSION_GROUPS.some((group) => group.keys.includes('COMMUNICATION'))).toBe(true)
+    expect(ROW_LABELS.COMMUNICATION).toBe('Messages to Players')
+    expect(cellFor(role('MANAGER', true, ['COMMUNICATION_VIEW', 'COMMUNICATION_SEND']), 'COMMUNICATION')).toBe('edit')
+    expect(cellFor(role('VIEWER', true, ['COMMUNICATION_VIEW']), 'COMMUNICATION')).toBe('view')
+    expect(cellFor(role('SCORER', true, ['RESULTS_EDIT']), 'COMMUNICATION')).toBe('none')
   })
 })

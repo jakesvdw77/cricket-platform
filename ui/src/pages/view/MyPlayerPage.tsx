@@ -41,7 +41,7 @@ import { resultsQuery } from './myPlayers/resultsFormat'
 import { HubWatchLive } from './myPlayers/HubWatchLive'
 import { hubLeaguePath, parseLeagueTab } from './myPlayers/leagueFormat'
 import { HubPageHeader } from './myPlayers/HubPageHeader'
-import { HUB_NAV, LEGACY_PATH_MOVES, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
+import { HUB_NAV, LEGACY_PATH_MOVES, ownEntry, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
 import type { HubLayout, HubNavContext, HubNavItem, HubPillCounts } from './myPlayers/hubNav'
 import { useProfileSwitch } from '../../hooks/useProfileSwitch'
 import { useClubHome } from './myPlayers/useClubHome'
@@ -147,10 +147,10 @@ export default function MyPlayerPage() {
   // Old Profile links (/profile/edit, /profile/hand-over, /profile/agents/hand-over ...) land on the page that now owns them.
   const profileTarget = rawSection === 'profile' ? (!leaf ? legacyProfileTarget(sub) : isLegacyAgentView(sub, leaf) ? legacyProfileTarget(leaf) : undefined) : undefined
   if (profileTarget) return <Navigate to={`/account/players/${key}/${profileTarget}`} replace />
-  const legacyTarget = LEGACY_REDIRECTS[`${rawSection}/${sub}`] ?? LEGACY_REDIRECTS[rawSection ?? '']
+  const legacyTarget = ownEntry(LEGACY_REDIRECTS, `${rawSection}/${sub}`) ?? ownEntry(LEGACY_REDIRECTS, rawSection ?? '')
   if (legacyTarget) return <Navigate to={`/account/players/${key}/${legacyTarget}`} replace />
   // docs/specs/161: the old Availability and Media paths (before 2026-11-29) land on their new homes, keeping the query and hash (#poll-p1).
-  const moved = LEGACY_PATH_MOVES[`${rawSection}/${sub}`] ?? LEGACY_PATH_MOVES[rawSection ?? '']
+  const moved = ownEntry(LEGACY_PATH_MOVES, `${rawSection}/${sub}`) ?? ownEntry(LEGACY_PATH_MOVES, rawSection ?? '')
   if (moved && !leaf) return <Navigate to={{ pathname: `/account/players/${key}/${moved}`, search: location.search, hash: location.hash }} replace />
   // docs/specs/162: the bare player URL means Home on every layout; the full menu screen is a phone's /menu, and a wide screen (the menu column is always there) shows Home instead.
   if (!rawSection && key) return <Navigate to={hubPath(key, 'home')} replace />

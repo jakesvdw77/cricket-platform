@@ -111,6 +111,9 @@ class MessageServiceImpl implements MessageService {
     public Page<MessageSummaryDto> list(
             Authentication authentication, UUID clubId, MessageAudienceType audienceType, String q, Integer page, Integer size) {
         Optional<Set<UUID>> viewReach = accessService.sectionIdsFor(authentication, clubId, Permission.COMMUNICATION_VIEW);
+        if (q != null && q.strip().length() > MyMessageServiceImpl.MAX_QUERY_LENGTH) {
+            throw new ValidationException("q must be at most " + MyMessageServiceImpl.MAX_QUERY_LENGTH + " characters");
+        }
         String pattern = MessageSearchPattern.contains(q);
         Page<Message> messages = messageRepository.findPageForManager(
                 clubId,

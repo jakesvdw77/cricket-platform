@@ -174,6 +174,11 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
 
 // docs/specs/161: the pre-2026-11-29 Hub paths (Availability top level, Media section). Matched on `section` or `section/sub`; the
 // page keeps the query string and hash when it redirects (a `#poll-p1` link still lands on the poll).
+// The value for `key` only when the map has it itself: a section taken from the URL such as `constructor` or `toString` must never reach Object.prototype.
+export function ownEntry(map: Record<string, string>, key: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined
+}
+
 export const LEGACY_PATH_MOVES: Record<string, string> = {
   availability: 'polls/availability',
   media: 'club/gallery',

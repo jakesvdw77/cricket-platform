@@ -56,8 +56,8 @@ describe('AccountShell on a desktop', () => {
 })
 
 describe('AccountShell on a phone', () => {
-  // Owner, 2026-11-17: only one arrow on the phone means Back (the Hub's, portalled into the left of this bar), so Club Home is a home icon.
-  it('shows Club Home as a home icon at the right, not a Back to club link, and folds Sign out into the Account menu with initials', async () => {
+  // Owner, 2026-11-29: the Club Home house icon is gone (it read as the Hub's Home); a manager's way back to the club is Back to Club in the avatar menu.
+  it('has no Club Home icon or Back to club link, and folds Back to Club and Sign out into the Account menu with initials', async () => {
     setPhone(true)
     renderShell(access({ clubAdminClubIds: ['c1'] }), [players, riverside])
 
@@ -65,24 +65,27 @@ describe('AccountShell on a phone', () => {
     const trigger = screen.getByRole('button', { name: 'Account menu' })
     expect(trigger).toHaveTextContent('SS')
     expect(screen.queryByRole('button', { name: 'Back to club' })).not.toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Club Home' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Club Home' })).not.toBeInTheDocument()
     await userEvent.click(trigger)
 
+    expect(await screen.findByRole('menuitem', { name: 'Back to Club' })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: 'Switch profile' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     expect(logout).toHaveBeenCalledOnce()
   })
 
-  it('takes a manager to the club from the Club Home icon, and shows none to anyone else', async () => {
+  it('takes a manager to the club from Back to Club in the avatar menu, and shows none to anyone else', async () => {
     setPhone(true)
     const manager = renderShell(access({ clubAdminClubIds: ['c1'] }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Club Home' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Back to Club' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/manage')
     manager.unmount()
 
     renderShell(access())
     await vi.waitFor(() => expect(http.post).toHaveBeenCalledWith('/me/activate'))
-    expect(screen.queryByRole('button', { name: 'Club Home' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }))
+    expect(screen.queryByRole('menuitem', { name: 'Back to Club' })).not.toBeInTheDocument()
   })
 
   it('has Account and Sign out in the avatar menu, and nothing else, when there is no club to go back to', async () => {

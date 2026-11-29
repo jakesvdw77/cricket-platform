@@ -122,7 +122,7 @@ export function HubNotifications({ playerKey, scope }: { playerKey: string; scop
           }}
           placeholder="Search Messages"
           size="small"
-          inputProps={{ 'aria-label': 'Search Messages', 'data-hub-escape': true }}
+          inputProps={{ 'aria-label': 'Search Messages', 'data-hub-escape': true, maxLength: 100 }}
           InputProps={{
             startAdornment: <InputAdornment position="start"><SearchIcon sx={{ color: HUB.muted }} /></InputAdornment>,
             endAdornment: text ? (
@@ -169,7 +169,7 @@ export function HubNotifications({ playerKey, scope }: { playerKey: string; scop
       {data && data.content.length === 0 && (
         <Box data-testid="notifications-empty" sx={{ border: 1, borderStyle: 'dashed', borderColor: HUB.line, borderRadius: '4px', p: 2, color: HUB.muted }}>
           {searching ? (
-            'No messages match your search.'
+            'No messages match this search.'
           ) : history ? (
             <>
               <Typography sx={{ fontWeight: 700, color: HUB.cream }}>No messages yet</Typography>
