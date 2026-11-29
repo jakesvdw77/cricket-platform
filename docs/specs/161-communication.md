@@ -33,7 +33,7 @@ Managers have no way to tell people anything inside the platform. `/manage/commu
 - As a **manager with View access**, I can see every message sent into my sections, including ones other managers wrote, so that I know what the parents have been told.
 - As a **manager**, I can see for each message how many of its players have read it, so that I know whether it landed.
 - As a **manager**, I can delete a message after confirming, and it disappears for everyone, so that a mistake or an out-of-date notice does not linger.
-- As an **agent or parent**, I can open a player's Messages in the Hub and read everything that applies to that player (club, section, team and direct messages), so that I miss nothing.
+- As an **agent or parent**, I can open a player's Notifications in the Hub and read everything that applies to that player (club, section, team and direct messages), so that I miss nothing.
 - As an **agent, parent or player**, I see unread messages in bold with a dot, can filter to Unread, and can mark all read, so that I can tell what is new.
 - As a **player with my own login**, I see the same messages for myself, so that I can manage them myself.
 
@@ -91,7 +91,7 @@ CREATE INDEX ix_message_recipient_unread ON message_recipient (player_profile_id
 - Entities `Message` and `MessageRecipient` (plain UUID columns, like `Match`), `MessageAudienceType` enum.
 - **Permissions** (`docs/specs/150`'s list, in `Permission.java`): `COMMUNICATION_VIEW("See messages sent to players", VIEW, SECTION, null)` and `COMMUNICATION_SEND("Send and delete messages to players", EDIT, SECTION, "COMMUNICATION_VIEW")`. A second migration step in `073` (or `073` itself, a new numbered file if `073` has already run anywhere) seeds `access_role_permission`: **Manager** both, **Coordinator** both, **Team Manager** both, **Viewer** View only, **Scorer** none. **Decided (owner, 2026-11-29):** Team Manager may send because they look after one side, and their grant already narrows them to that section.
 - Recipient resolution is one query per audience type, in a shared `MessageAudienceResolver` (`service.support`), never copied: club (active `PlayerProfile` of the club), section (`PlayerSection` over the section and its descendants, active players), team (`TeamSquadMember` of the team and the club's current season), player (itself, if active).
-- "The club's current season" is the season whose dates contain today in the club's time zone (spec 152's `ServerClock`/club zone helper). **Open (see below):** if a club has no current season, a `TEAM` message resolves to an empty squad and is refused by rule 2.
+- "The club's current season" is `SeasonResolution.currentSeasonId` (`service/support`): the season containing today, else the most recently created one. A `TEAM` message is refused (rule 2) only when the club has no seasons at all. There is no club time zone yet (spec 152 is open).
 
 ## API Contract
 
@@ -103,7 +103,7 @@ All paths are under `/api/v1`. Lists return a Spring Data `Page<T>` with `page` 
 |---|---|---|
 | `GET /manage/clubs/{clubId}/messages?audienceType=&q=&page=&size=` | `COMMUNICATION_VIEW` (rule 6 narrows the rows) | The Communication list: `Page<MessageSummaryDto>` (`id`, `subject`, `audienceType`, `audienceLabel`, `sentAt`, `sentByName`, `recipientCount`, `readCount`, `canDelete`). `audienceType` filters; `q` matches the subject. |
 | `GET /manage/clubs/{clubId}/messages/{messageId}` | `COMMUNICATION_VIEW` | One message with its full body (the list shows a one-line snippet). 404 when deleted, in another club, or outside the caller's area. |
-| `GET /manage/clubs/{clubId}/messages/audiences` | `COMMUNICATION_SEND` | What the caller may send to, for the compose pickers: `{ club: boolean, sections: [{id,name}], teams: [{id,name,sectionId}], }`. Players are searched, not listed: `GET /manage/clubs/{clubId}/players?search=` already exists and is already section-scoped; the compose screen reuses it (and the server re-checks rule 5). |
+| `GET /manage/clubs/{clubId}/messages/audiences` | `COMMUNICATION_SEND` | What the caller may send to, for the compose pickers: `{ club: boolean, sections: [{id,name}], teams: [{id,name,sectionId}], }`. Players come from the existing `GET /manage/clubs/{clubId}/players` (an unpaged list, optionally narrowed with `sectionId`, needing `PLAYERS_VIEW`, which every built-in role that has Send also has); the compose screen shows them in a searchable picker and the server re-checks rule 5. |
 | `POST /manage/clubs/{clubId}/messages` | `COMMUNICATION_SEND` (rule 5) | Send. Body `SendMessageRequest` (`audienceType`, `sectionId?`, `teamId?`, `playerProfileId?`, `subject`, `body`). Returns the `MessageSummaryDto`. 400 on a bad field or an empty audience, 403 on rule 5. Resolves and stores the recipients in the same transaction. |
 | `DELETE /manage/clubs/{clubId}/messages/{messageId}` | rule 7 | Soft delete. 204. Deleting an already deleted message is 404. |
 
@@ -142,14 +142,21 @@ Composed from shared components only (`docs/standards/design-system.md`, the rec
 - **Buttons:** "Send Message" (filled) and "Cancel", through `returnTo`. On success: toast "Message sent to 42 players" and return to the list.
 - Validation messages inline: subject and message required; empty audience shows the server's "There is nobody to send this to".
 
-### Hub: Messages (`/account/players/:key/messages`, a new `messages` item in `HUB_NAV` beside Availability, Schedule, Results and Stats)
+### Hub: Notifications (`/account/players/:key/notifications`, the Hub menu item for this feature)
+
+**Hub menu restructure (owner, 2026-11-29).** `HUB_NAV` is capped at seven top-level items, so the menu becomes: **Polls**, Schedule, Results, Stats, **Notifications**, Club, Profile (Account stays route-only).
+- **Polls** replaces Availability as a top-level item, with one child **Availability** (id `polls.availability`, carries the open-polls pill, which bubbles up to Polls); more poll types can be added later.
+- **Media is removed as a top-level item**; its two children move into **Club** as Gallery (`club.gallery`) and Social Media (`club.social`), after Club info.
+- **Notifications** is a new top-level leaf (id `notifications`) that opens this page and carries an unread pill. The menu and page header say "Notifications"; the API paths and tables keep the name `messages`.
+- The paths change (`/availability` to `/polls/availability`, `/media/gallery` to `/club/gallery`, `/media/social` to `/club/social`). The three old paths redirect (query and hash kept, e.g. `#poll-p1`) and every in-app link is updated.
+
 
 - Title row in the Hub's own page header (`HubPageHeader`), then a toolbar row: an **All | Unread (n)** `CompactToggleGroup` and a **Mark All Read** button (disabled when nothing is unread).
 - **Rows** (`HubPlayerCard`-style flat cards, one per message): a dot (filled when unread), the subject (bold when unread), the audience chip, the date, and a one-line snippet. Tapping a row **expands it in place** to the full text (line breaks kept) and marks it read (optimistic, then the `POST`); tapping again collapses it. The unread count and menu pill update from the query cache.
 - **Server paging:** the same pager as the manager list (Previous, "Page n of m", Next), page in the address (`?page=`). Switching the filter resets to page 1.
 - **Empty state:** "No messages yet" with the line "Messages from the club will appear here."; filtered: "No unread messages."
 - Hub copy follows the standing rule: no "you"; first names only if a name is ever shown (none is in this version).
-- **A player on a phone** gets the same page inside the Hub shell; the `Messages` item sits in the phone Menu sheet like the others and, until the bell exists, shows an unread pill (`unreadCount`) the way `openPolls` does for Availability.
+- **A player on a phone** gets the same page inside the Hub shell; the `Notifications` item sits in the phone Menu sheet like the others and shows an unread pill (`unreadCount`) the way `openPolls` does for Polls.
 
 ### Notifications is removed
 
@@ -183,7 +190,7 @@ Per `docs/standards/testing.md`. The paged-list and permission rules are where t
 3. The subject (1 to 120) and message (1 to 2,000) are required and stored as plain text; markup or a URL in the text appears literally in the Hub and manager screens and is never rendered or linked.
 4. Sending to an audience with no players is refused with "There is nobody to send this to" and writes nothing.
 5. A player added to a team after a team message was sent does not receive it; a player who leaves still has it.
-6. On a player's Messages page an agent, a parent and the player themselves (each with access) see the same messages, newest first, 20 per page, with unread ones in bold with a dot.
+6. On a player's Notifications page an agent, a parent and the player themselves (each with access) see the same messages, newest first, 20 per page, with unread ones in bold with a dot.
 7. Opening a message marks it read for that player: after one parent opens it, the second parent sees it as read, and the manager's count rises by one. Opening it again changes nothing.
 8. "Mark All Read" marks every unread message of that player and the unread count and the All | Unread (n) chip drop to zero.
 9. Deleting a message asks for confirmation, then it vanishes from the manager list and from every player's Messages and unread count; a section manager cannot delete a club-wide message they did not send.
@@ -191,7 +198,7 @@ Per `docs/standards/testing.md`. The paged-list and permission rules are where t
 11. Both lists are paged by the server: no response ever returns more than the requested `size` (max 50) rows, and the browser never slices a larger list.
 12. `/manage/notifications` no longer exists; the header bell opens Communication; spec 079's Notifications wording is updated.
 13. The new migration applies on an empty database and on a copy of the current dev data, and the existing built-in roles carry the permissions in Data Model Changes.
-14. `Messages` appears in the Hub menu and on the phone Menu sheet with an unread pill, and the page-anatomy section 0 checklist passes for the Communication list and the Create New Message screen.
+14. The Hub menu has seven top-level items (Polls, Schedule, Results, Stats, Notifications, Club, Profile); Notifications shows an unread pill on the menu and the phone Menu sheet; Gallery and Social Media are under Club; the old `/availability`, `/media/gallery` and `/media/social` links redirect; and the page-anatomy section 0 checklist passes for the Communication list and the Create New Message screen.
 
 ## Rollout Notes
 
@@ -199,13 +206,13 @@ Three slices, each shippable and each a separate PR after this spec is approved:
 
 1. **Backend and permissions.** Migration `073`, the two permissions and role seeding, entities, `MessageAudienceResolver`, send, list, get, delete and the audiences endpoint, with unit and integration tests and the OpenAPI update. Nothing visible changes yet apart from the permissions appearing in the Access roles grid (spec 150's Roles tab).
 2. **Manager UI.** Communication list, Create New Message, delete confirm, the bell repoint, the `/manage/notifications` removal and the spec 079 edit. A manager can send; nobody can read yet.
-3. **Hub UI.** The Hub `Messages` page, read and read-all, the unread pill, and the golden-path Playwright test. This is the first slice where a recipient sees anything, so test it with the real parent account against a real send.
+3. **Hub UI.** The Hub menu restructure and the Notifications page, read and read-all, the unread pill, and the golden-path Playwright test. This is the first slice where a recipient sees anything, so test it with the real parent account against a real send.
 
 No feature flag: until slice 3 ships there are no readers, and until slice 2 ships there are no senders. Slices 1 and 2 may merge before 3 without harm, but announce nothing to clubs until 3 is live.
 
 **Questions settled (owner, 2026-11-29, "use your defaults"):**
 1. **Delete by others:** kept. The sender, or anyone with `COMMUNICATION_SEND` over the whole audience, can delete (rule 7).
 2. **Team Manager:** gets both View and Send.
-3. **Current season for a Team message:** the season whose dates contain today; a club with no current season cannot message a team (the send is refused by rule 2).
+3. **Current season for a Team message:** the shared `SeasonResolution.currentSeasonId` rule (the season containing today, else the most recently created); a club with no seasons at all cannot message a team (refused by rule 2). Amended 2026-11-29 while planning: the shared rule already falls back to the latest season.
 4. **Reach preview:** not in this version; the confirmation after sending states the real number.
 5. **Players who join later:** do not receive earlier messages (rule 2).
