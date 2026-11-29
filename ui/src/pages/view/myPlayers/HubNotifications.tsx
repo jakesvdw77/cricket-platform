@@ -52,13 +52,13 @@ function MessageRow({ message, highlight, onSeen }: { message: MyMessageDto; hig
           )}
           <Typography component="span" sx={{ fontWeight: highlight ? 800 : 500, fontSize: 16, minWidth: 0, overflowWrap: 'anywhere' }}>{message.subject}</Typography>
         </Box>
-        <Typography component="span" sx={{ fontSize: 13, color: HUB.muted, whiteSpace: 'nowrap' }}>{formatInstantDate(message.sentAt)}</Typography>
-      </Box>
-      <Box
-        component="span"
-        sx={{ display: 'inline-block', mt: 0.5, px: 1, py: '1px', border: `1px solid ${HUB.line}`, borderRadius: '10px', fontSize: 12, color: HUB.sand, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-      >
-        {message.audienceLabel}
+        {/* The date with the audience quietly under it (owner, 2026-11-29: the audience is not the headline). */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', sm: 'flex-end' }, minWidth: 0, maxWidth: '100%' }}>
+          <Typography component="span" sx={{ fontSize: 13, color: HUB.muted, whiteSpace: 'nowrap' }}>{formatInstantDate(message.sentAt)}</Typography>
+          <Typography component="span" data-testid="notification-audience" sx={{ fontSize: 12, color: HUB.muted, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {message.audienceLabel}
+          </Typography>
+        </Box>
       </Box>
       <Typography component="div" data-testid="notification-body" sx={{ mt: 1, fontSize: 15, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.body}</Typography>
     </Box>
