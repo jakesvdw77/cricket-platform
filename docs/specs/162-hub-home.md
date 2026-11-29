@@ -1,7 +1,7 @@
 # 162: Player Hub Home (a dashboard as the default page)
 
 **Depends on:** `119-login-account-journey.md` (held players, `MyPlayerAccess`, invitations and link requests), `121-player-hub-menu-and-fields.md` (`HUB_NAV`, the menu, the phone top bar and the footer Back), `135-player-hub-match-view.md` (`useMyPlayerMatches`, `MyMatchSummaryDto`, selection and availability fields), `145-player-hub-results.md` (the Hub results read, Show In Player Hub), `146-player-hub-scoreboard-ticker.md` (the footer ticker and its source functions, which this spec reuses and does not duplicate), `161-communication.md` (the Notifications group and the Polls group in `HUB_NAV`, the notification summary), `docs/standards/frontend.md`, `docs/standards/design-system.md`. Mockups: <https://claude.ai/artifact/Sdr45pD3UTjSp7snrABRkY> (source `hub-home-mockups.html`, kept in the session scratchpad; copy it to `docs/mockups/` when the spec is approved).
-**Status:** draft. Owner decisions of 2026-11-29 are recorded inline as **Decided**; items marked **Proposed** need the owner's confirmation (listed again at the end).
+**Status:** approved by the owner 2026-11-29 (the defaults of the five questions at the end were accepted). Items marked **Proposed** in the rules below were confirmed by that answer.
 
 ## Problem & Goals
 
@@ -120,9 +120,9 @@ Per `docs/standards/testing.md`. All logic is pure, so most weight is Unit; ther
 
 One slice, all in `ui/`; no migration, no flag. It sits on top of spec 161's Hub menu restructure (Polls and Notifications groups), so it ships **after, or in the same branch as, 161**. Build order: (1) extract the shared source helpers the ticker and Home both need; (2) the pure card builders and the last-visit helper; (3) `HubHome` and the nav and route changes (Home in `HUB_NAV`, bare address, `/menu`, the phone top bar, the Back rule); (4) the legacy-target sweep. Tests follow the owner's hand-check, as on 161. Add to `docs/roadmap.md`: a photos card, a profile-to-complete card, a recent-form card, the batting position and report time on the Selected card, a `publishedAt` on the Hub results read so "new results" counts by publish time, and an aggregate `home` endpoint if the page is slow.
 
-**Questions for the owner (answers change the build, not the shape):**
-1. **Eight menu items.** Raise the pinned limit from seven to eight so Home is the first row (specified). The alternative is a route-only Home reached by the Home button and the player header.
-2. **Back from a card goes to Home** (`?from=home`, rule above), instead of to the menu. OK?
-3. **No greeting on wide screens**, because the menu column's player header already shows the name and club. The phone shows a greeting row. OK?
-4. **"N new" results** counts by match date, because the Hub results read has no published time (an old match entered late would not count). Acceptable for v1, or should a `publishedAt` be added to that read in the same change (a small backend change)?
-5. **Selected card wording** for "not selected" is "Sam is not in the team this time". OK, or should the card be hidden when the player is not selected?
+**Questions settled (owner, 2026-11-29, "use your defaults"):**
+1. **Eight menu items:** yes. The pinned limit rises from seven to eight and Home is the first row.
+2. **Back from a card goes to Home** (`?from=home`).
+3. **No greeting on wide screens** (the menu column's player header shows the name and club); the phone shows a greeting row.
+4. **"N new" results count by match date** for v1; no backend change. A `publishedAt` on the Hub results read is a later follow-up.
+5. **"Not selected" wording stays calm** ("Sam is not in the team this time"); the card is shown.
