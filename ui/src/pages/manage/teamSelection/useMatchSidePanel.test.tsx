@@ -10,6 +10,7 @@ const listMatchSides = vi.fn()
 const createMatchSide = vi.fn()
 const announceMatchSide = vi.fn()
 const unannounceMatchSide = vi.fn()
+const setLineupOrder = vi.fn()
 const removeMatchSidePlayer = vi.fn()
 const getSelectionPool = vi.fn()
 const applySelection = vi.fn()
@@ -28,6 +29,7 @@ vi.mock('../../../api/matchSideApi', () => ({
   createMatchSide: (...args: unknown[]) => createMatchSide(...args),
   announceMatchSide: (...args: unknown[]) => announceMatchSide(...args),
   unannounceMatchSide: (...args: unknown[]) => unannounceMatchSide(...args),
+  setLineupOrder: (...args: unknown[]) => setLineupOrder(...args),
   removeMatchSidePlayer: (...args: unknown[]) => removeMatchSidePlayer(...args),
   updateMatchSide: vi.fn(),
   updateMatchSidePlayerRole: vi.fn(),
@@ -57,6 +59,7 @@ function makeSide(overrides: Partial<MatchSide> = {}): MatchSide {
       { playerProfileId: 'p2', battingOrder: 2, role: 'BOWLER', firstName: 'Bob', lastName: 'Birch' },
     ],
     announced: false,
+    showBattingOrder: true,
     limits: { battingPlaces: 2, twelfthManAllowed: false, maxSelected: 2 },
     ...overrides,
   }
@@ -155,9 +158,32 @@ describe('useMatchSidePanel', () => {
     expect(announceMatchSide).not.toHaveBeenCalled()
     act(() => result.current.announce())
 
-    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'match-1', 'side-1'))
+    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', undefined))
     await waitFor(() => expect(result.current.confirmAnnounce).toBe(false))
     await waitFor(() => expect(overviewInvalidated(spy)).toBe(true))
+  })
+
+  it('announce passes the chosen line-up order to the endpoint (docs/specs/163)', async () => {
+    announceMatchSide.mockResolvedValue(makeSide({ announced: true, showBattingOrder: false }))
+    const { result } = setup()
+    await waitFor(() => expect(result.current.settingUp).toBe(false))
+
+    act(() => result.current.announce({ showBattingOrder: false }))
+
+    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', false))
+  })
+
+  it('changing the line-up order calls its own endpoint and refreshes the overview, never un-announcing (docs/specs/163)', async () => {
+    listMatchSides.mockResolvedValue([makeSide({ announced: true })])
+    setLineupOrder.mockResolvedValue(makeSide({ announced: true, showBattingOrder: false }))
+    const { result, spy } = setup()
+    await waitFor(() => expect(result.current.settingUp).toBe(false))
+
+    act(() => result.current.setLineupOrder(false))
+
+    await waitFor(() => expect(setLineupOrder).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', false))
+    await waitFor(() => expect(overviewInvalidated(spy)).toBe(true))
+    expect(unannounceMatchSide).not.toHaveBeenCalled()
   })
 
   it('announce is blocked with the server\'s own wording when a player has no batting position', async () => {

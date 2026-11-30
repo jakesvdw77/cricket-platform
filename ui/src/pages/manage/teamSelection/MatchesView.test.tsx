@@ -164,7 +164,7 @@ describe('MatchesView', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('No captain selected.')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Announce anyway' }))
-    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'm-3', 'side-3'))
+    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'm-3', 'side-3', true))
     expect(updateMatchSide).not.toHaveBeenCalled()
   })
 
@@ -188,7 +188,7 @@ describe('MatchesView', () => {
     expect(within(await screen.findByRole('listbox')).getAllByRole('option').map((option) => option.textContent)).toEqual(['None', 'Ann Smith', 'Bob Smith'])
     await userEvent.click(screen.getByRole('option', { name: 'Ann Smith' }))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Announce team' }))
-    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'm-3', 'side-3'))
+    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'm-3', 'side-3', true))
     expect(updateMatchSide).toHaveBeenCalledWith('club-1', 'm-3', 'side-3', { captainPlayerId: 'ann', wicketKeeperPlayerId: 'bob', twelfthManPlayerId: 'cy' })
     expect(updateMatchSide.mock.invocationCallOrder[0]).toBeLessThan(announceMatchSide.mock.invocationCallOrder[0])
   })

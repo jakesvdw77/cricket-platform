@@ -19,7 +19,7 @@ export const summary = (overrides: Partial<MyMatchSummaryDto> = {}): MyMatchSumm
 
 export const matchList = (overrides: Partial<MyMatchListDto> = {}): MyMatchListDto => ({ live: [], upcoming: [], recent: [], ...overrides })
 
-const side = (overrides: Partial<MyMatchSideDto> = {}): MyMatchSideDto => ({ name: 'Riverside U15 A', logoUrl: null, mine: true, announced: false, players: [], ...overrides })
+const side = (overrides: Partial<MyMatchSideDto> = {}): MyMatchSideDto => ({ name: 'Riverside U15 A', logoUrl: null, mine: true, announced: false, showBattingOrder: true, players: [], ...overrides })
 
 export const matchDto = (overrides: Partial<MyMatchDto> = {}): MyMatchDto => ({
   matchId: 'm1',

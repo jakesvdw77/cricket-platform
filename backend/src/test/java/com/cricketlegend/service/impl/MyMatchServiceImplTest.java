@@ -187,6 +187,51 @@ class MyMatchServiceImplTest {
         assertThat(dto.home().players()).extracting("name").containsExactly("M. Naidoo", "Pat Jones");
     }
 
+    // docs/specs/163: an alphabetical side is sorted by the server, so the batting order never reaches the Hub.
+    private void stubThreePlayers(MatchSide side) {
+        UUID zed = UUID.randomUUID();
+        UUID kid = UUID.randomUUID();
+        UUID bob = UUID.randomUUID();
+        UUID zedPerson = UUID.randomUUID();
+        UUID kidPerson = UUID.randomUUID();
+        UUID bobPerson = UUID.randomUUID();
+        when(sidePlayerRepository.findByMatchSideIdIn(any())).thenReturn(List.of(
+                MatchSidePlayer.builder().matchSideId(side.getId()).playerProfileId(zed).battingOrder(1).build(),
+                MatchSidePlayer.builder().matchSideId(side.getId()).playerProfileId(kid).battingOrder(2).build(),
+                MatchSidePlayer.builder().matchSideId(side.getId()).playerProfileId(bob).battingOrder(3).build()));
+        when(profileRepository.findAllById(any())).thenReturn(List.of(
+                PlayerProfile.builder().id(zed).personId(zedPerson).build(),
+                PlayerProfile.builder().id(kid).personId(kidPerson).build(),
+                PlayerProfile.builder().id(bob).personId(bobPerson).build()));
+        when(personRepository.findAllById(any())).thenReturn(List.of(
+                Person.builder().id(zedPerson).firstName("Zed").lastName("Adams").dateOfBirth(LocalDate.now().minusYears(30)).build(),
+                Person.builder().id(kidPerson).firstName("Mandla").lastName("Naidoo").dateOfBirth(LocalDate.now().minusYears(12)).build(),
+                Person.builder().id(bobPerson).firstName("Bob").lastName("Adams").dateOfBirth(LocalDate.now().minusYears(30)).build()));
+    }
+
+    @Test
+    void anAlphabeticalSideIsSortedBySurnameThenFirstNameAndJuniorInitialsDoNotChangeTheSort() {
+        mySide = MatchSide.builder().id(UUID.randomUUID()).matchId(match.getId()).teamId(myTeamId).announced(true)
+                .showBattingOrder(false).build();
+        stubThreePlayers(mySide);
+
+        MyMatchDto dto = service.get(authentication, "key", match.getId());
+
+        assertThat(dto.home().showBattingOrder()).isFalse();
+        assertThat(dto.home().players()).extracting("name").containsExactly("Bob Adams", "Zed Adams", "M. Naidoo");
+    }
+
+    @Test
+    void aBattingOrderSideKeepsTheBattingOrderAndSaysSo() {
+        mySide = MatchSide.builder().id(UUID.randomUUID()).matchId(match.getId()).teamId(myTeamId).announced(true).build();
+        stubThreePlayers(mySide);
+
+        MyMatchDto dto = service.get(authentication, "key", match.getId());
+
+        assertThat(dto.home().showBattingOrder()).isTrue();
+        assertThat(dto.home().players()).extracting("name").containsExactly("Zed Adams", "M. Naidoo", "Bob Adams");
+    }
+
     @Test
     void theStreamIsReturnedWhileLiveAndAfterwardsButNotBeforeTheMatch() {
         assertThat(service.get(authentication, "key", match.getId()).stream().embedUrl())

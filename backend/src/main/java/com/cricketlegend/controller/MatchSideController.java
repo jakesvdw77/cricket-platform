@@ -137,7 +137,8 @@ public class MatchSideController {
             @PathVariable UUID clubId,
             @PathVariable UUID matchId,
             @PathVariable UUID sideId,
-            @Valid @RequestBody LineupOrderRequest request) {
+            // Optional so a caller without access is refused (403) before the missing choice is (400, in the service).
+            @RequestBody(required = false) LineupOrderRequest request) {
         return ResponseEntity.ok(matchSideService.setLineupOrder(authentication, clubId, matchId, sideId, request));
     }
 

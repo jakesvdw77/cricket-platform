@@ -5564,7 +5564,7 @@ paths:
           type: string
           format: uuid
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
@@ -13190,11 +13190,10 @@ components:
           type: [boolean, 'null']
     LineupOrderRequest:
       type: object
+      description: "docs/specs/163: showBattingOrder is required; a missing body or value is a 400 after the permission check."
       properties:
         showBattingOrder:
           type: boolean
-      required:
-      - showBattingOrder
     ReorderMatchSidePlayersRequest:
       type: object
       properties:

@@ -17,6 +17,8 @@ import com.cricketlegend.domain.PlayingRole;
 import com.cricketlegend.domain.Team;
 import com.cricketlegend.dto.AddMatchSidePlayerRequest;
 import com.cricketlegend.dto.CreateMatchSideRequest;
+import com.cricketlegend.dto.AnnounceMatchSideRequest;
+import com.cricketlegend.dto.LineupOrderRequest;
 import com.cricketlegend.dto.SelectionLimitsDto;
 import com.cricketlegend.dto.UpdateMatchSidePlayerRequest;
 import com.cricketlegend.dto.UpdateMatchSideRequest;
@@ -735,6 +737,66 @@ class MatchSideServiceImplTest {
 
         assertThat(matchSide.isAnnounced()).isFalse();
         verify(matchSideRepository).save(matchSide);
+    }
+
+    // --- 163: how the Player Hub lists the XI ---
+
+    @Test
+    void aNewSideShowsTheBattingOrderByDefault() {
+        assertThat(MatchSide.builder().build().isShowBattingOrder()).isTrue();
+    }
+
+    @Test
+    void announceWithAnAlphabeticalChoiceSetsTheFlag() {
+        UUID clubId = UUID.randomUUID();
+        UUID matchId = UUID.randomUUID();
+        MatchSide matchSide = stubAnnounceSide(clubId, matchId, rows(UUID.randomUUID(), 11));
+
+        service.announce(authentication, clubId, matchId, matchSide.getId(), new AnnounceMatchSideRequest(false));
+
+        assertThat(matchSide.isAnnounced()).isTrue();
+        assertThat(matchSide.isShowBattingOrder()).isFalse();
+    }
+
+    @Test
+    void announceWithNoBodyOrANullChoiceKeepsTheCurrentSetting() {
+        UUID clubId = UUID.randomUUID();
+        UUID matchId = UUID.randomUUID();
+        MatchSide matchSide = stubAnnounceSide(clubId, matchId, rows(UUID.randomUUID(), 11));
+        matchSide.setShowBattingOrder(false);
+
+        service.announce(authentication, clubId, matchId, matchSide.getId());
+        assertThat(matchSide.isShowBattingOrder()).isFalse();
+
+        service.announce(authentication, clubId, matchId, matchSide.getId(), new AnnounceMatchSideRequest(null));
+        assertThat(matchSide.isShowBattingOrder()).isFalse();
+    }
+
+    @Test
+    void setLineupOrderChangesTheFlagWithoutUnannouncing() {
+        UUID clubId = UUID.randomUUID();
+        UUID matchId = UUID.randomUUID();
+        MatchSide matchSide = stubAnnounceSide(clubId, matchId, rows(UUID.randomUUID(), 11));
+        matchSide.setAnnounced(true);
+
+        service.setLineupOrder(authentication, clubId, matchId, matchSide.getId(), new LineupOrderRequest(false));
+
+        assertThat(matchSide.isShowBattingOrder()).isFalse();
+        assertThat(matchSide.isAnnounced()).isTrue();
+    }
+
+    @Test
+    void unannouncingKeepsTheLineupOrderSetting() {
+        UUID clubId = UUID.randomUUID();
+        UUID matchId = UUID.randomUUID();
+        MatchSide matchSide = stubAnnounceSide(clubId, matchId, rows(UUID.randomUUID(), 11));
+        matchSide.setAnnounced(true);
+        matchSide.setShowBattingOrder(false);
+
+        service.unannounce(authentication, clubId, matchId, matchSide.getId());
+
+        assertThat(matchSide.isAnnounced()).isFalse();
+        assertThat(matchSide.isShowBattingOrder()).isFalse();
     }
 
     @Test

@@ -57,6 +57,7 @@ class PermissionMatrixIntegrationTest {
             new Endpoint(HttpMethod.DELETE, "/matches/{x}/result", Permission.RESULTS_EDIT),
             new Endpoint(HttpMethod.GET, "/team-selection", Permission.SELECTION_VIEW),
             new Endpoint(HttpMethod.POST, "/matches/{x}/sides/{x}/announce", Permission.SELECTION_MANAGE),
+            new Endpoint(HttpMethod.PUT, "/matches/{x}/sides/{x}/lineup-order", Permission.SELECTION_MANAGE),
             new Endpoint(HttpMethod.GET, "/player-availability", Permission.AVAILABILITY_VIEW),
             new Endpoint(HttpMethod.DELETE, "/matches/{x}/polls/{x}", Permission.AVAILABILITY_MANAGE),
             new Endpoint(HttpMethod.GET, "/leaderboards", Permission.STATS_VIEW),

@@ -30,7 +30,7 @@ export function fixtureSide(teamId: string, teamName: string, offset = 0, select
   const squad = names.map((name, index) => ({ id: `p${teamId}${index}`, playerProfileId: `${teamId}-p${index}`, firstName: name.first, lastName: name.last, squadJerseyNumber: index + 1, isCaptain: false })) as unknown as SquadMember[]
   const side = selected
     ? ({
-        id: `side-${teamId}`, matchId: 'm1', teamId, captainPlayerId: `${teamId}-p0`, wicketKeeperPlayerId: `${teamId}-p4`, twelfthManPlayerId: null, announced: true,
+        id: `side-${teamId}`, matchId: 'm1', teamId, captainPlayerId: `${teamId}-p0`, wicketKeeperPlayerId: `${teamId}-p4`, twelfthManPlayerId: null, announced: true, showBattingOrder: true,
         limits: { battingPlaces: 11, twelfthManAllowed: false, maxSelected: 11 },
         players: squad.map((member, index) => ({ playerProfileId: member.playerProfileId, battingOrder: index + 1, role: 'BATSMAN' as const })),
       } satisfies MatchSide)

@@ -72,6 +72,7 @@ vi.mock('../../../api/matchSideApi', () => ({
     reorderMatchSidePlayers(clubId, matchId, sideId, ids),
   announceMatchSide: (clubId: string, matchId: string, sideId: string) => announceMatchSide(clubId, matchId, sideId),
   unannounceMatchSide: (clubId: string, matchId: string, sideId: string) => unannounceMatchSide(clubId, matchId, sideId),
+  setLineupOrder: vi.fn(),
 }))
 
 // docs/specs/076-team-selection.md: the selection pool (names and availability of the selected players, and the dialog's
@@ -140,6 +141,7 @@ function makeSide(overrides: Partial<MatchSide> = {}): MatchSide {
     twelfthManPlayerId: null,
     players: [],
     announced: false,
+    showBattingOrder: true,
     limits: { battingPlaces: 11, twelfthManAllowed: true, maxSelected: 12 },
     ...overrides,
   }

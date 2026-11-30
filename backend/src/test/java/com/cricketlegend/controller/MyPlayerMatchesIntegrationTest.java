@@ -215,6 +215,27 @@ class MyPlayerMatchesIntegrationTest extends AbstractLinkIntegrationTest {
                 .andExpect(jsonPath("$.home.players[1].name").value("S. Smith"));
     }
 
+    // docs/specs/163: an alphabetical side reaches the Hub sorted by surname with no batting order in the payload.
+    @Test
+    void anAlphabeticalSideIsSortedBySurnameAndSaysSo() throws Exception {
+        Person other = playerPerson("Zed", "Adams", java.time.LocalDate.of(1990, 3, 3));
+        PlayerProfile otherProfile = profile(club, other, null);
+        squad(team, season, otherProfile);
+        Match m = match(team, season, hoursFromNow(24));
+        MatchSide side = sideRepository.save(MatchSide.builder().matchId(m.getId()).teamId(team.getId())
+                .announced(true).showBattingOrder(false).build());
+        sidePlayerRepository.save(MatchSidePlayer.builder().matchSideId(side.getId()).playerProfileId(kidProfile.getId())
+                .battingOrder(1).role(PlayingRole.BATSMAN).build());
+        sidePlayerRepository.save(MatchSidePlayer.builder().matchSideId(side.getId()).playerProfileId(otherProfile.getId())
+                .battingOrder(2).role(PlayingRole.BOWLER).build());
+
+        mockMvc.perform(get(ONE, link.getId(), m.getId()).with(as(parent)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.home.showBattingOrder").value(false))
+                .andExpect(jsonPath("$.home.players[0].name").value("Z. Adams"))
+                .andExpect(jsonPath("$.home.players[1].name").value("S. Smith"));
+    }
+
     @Test
     void aPlayerLeftOutOfAnAnnouncedXiIsNotSelected() throws Exception {
         Match m = match(team, season, hoursFromNow(24));
@@ -331,7 +352,7 @@ class MyPlayerMatchesIntegrationTest extends AbstractLinkIntegrationTest {
                 "playingAreaName", "playingAreaLatitude", "playingAreaLongitude", "playingAreaAccessLatitude",
                 "playingAreaAccessLongitude", "playingAreaAccessNote", "home", "away", "selection", "availability",
                 "liveScore", "stream", "result");
-        assertThat(keys(node.get("home"))).containsExactlyInAnyOrder("name", "logoUrl", "mine", "announced", "players");
+        assertThat(keys(node.get("home"))).containsExactlyInAnyOrder("name", "logoUrl", "mine", "announced", "showBattingOrder", "players");
         assertThat(keys(node.get("stream"))).containsExactlyInAnyOrder("url", "provider", "embedUrl");
         assertThat(keys(node.get("liveScore"))).containsExactlyInAnyOrder("kind", "url", "host");
 

@@ -353,6 +353,9 @@ public class MatchSideServiceImpl implements MatchSideService {
         Match match = findMatchOrThrowForClub(clubId, matchId);
         assertCanAdministerMatch(authentication, clubId, match, Permission.SELECTION_MANAGE);
         MatchSide side = findSideOrThrowForMatch(matchId, sideId);
+        if (request == null || request.showBattingOrder() == null) {
+            throw new ValidationException("showBattingOrder is required");
+        }
 
         side.setShowBattingOrder(request.showBattingOrder());
         side = matchSideRepository.save(side);

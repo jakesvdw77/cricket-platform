@@ -14,6 +14,7 @@ const side = (overrides: Partial<MatchSide> = {}): MatchSide => ({
   twelfthManPlayerId: null,
   players: [],
   announced: false,
+  showBattingOrder: true,
   limits: { battingPlaces: 11, twelfthManAllowed: true, maxSelected: 12 },
   ...overrides,
 })

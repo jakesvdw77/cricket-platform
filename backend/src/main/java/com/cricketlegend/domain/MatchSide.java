@@ -56,6 +56,8 @@ public class MatchSide {
     private boolean announced;
 
     // docs/specs/163: the Hub lists this side's XI in batting order (true) or alphabetically without positions (false).
+    // @Builder.Default: the builder (MatchSideServiceImpl.createSide) would otherwise start every new side at false.
+    @Builder.Default
     @Column(name = "show_batting_order", nullable = false)
     private boolean showBattingOrder = true;
 
