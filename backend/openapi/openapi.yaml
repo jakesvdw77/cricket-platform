@@ -5538,6 +5538,44 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MatchSideDto"
+  /api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/lineup-order:
+    put:
+      tags:
+      - match-side-controller
+      operationId: setLineupOrder
+      description: "docs/specs/163: whether the Player Hub lists the side's XI in batting order or alphabetically. Does not un-announce and does not change the XI. 404 if the side is not on the match."
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sideId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LineupOrderRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MatchSideDto"
   /api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/announce:
     post:
       tags:
@@ -5562,6 +5600,12 @@ paths:
         schema:
           type: string
           format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnounceMatchSideRequest"
       responses:
         "200":
           description: OK
@@ -12765,6 +12809,9 @@ components:
             $ref: "#/components/schemas/MatchSidePlayerDto"
         announced:
           type: boolean
+        showBattingOrder:
+          type: boolean
+          description: "docs/specs/163: the Player Hub lists the XI in batting order (true) or alphabetically."
         limits:
           $ref: "#/components/schemas/SelectionLimitsDto"
     SelectionLimitsDto:
@@ -13135,6 +13182,19 @@ components:
           - ALL_ROUNDER
       required:
       - role
+    AnnounceMatchSideRequest:
+      type: object
+      description: "docs/specs/163: optional announce body; a missing body or a null showBattingOrder keeps the side's setting."
+      properties:
+        showBattingOrder:
+          type: [boolean, 'null']
+    LineupOrderRequest:
+      type: object
+      properties:
+        showBattingOrder:
+          type: boolean
+      required:
+      - showBattingOrder
     ReorderMatchSidePlayersRequest:
       type: object
       properties:
@@ -15303,6 +15363,9 @@ components:
           type: string
         announced:
           type: boolean
+        showBattingOrder:
+          type: boolean
+          description: "docs/specs/163: whether the Player Hub lists this side in batting order (true) or alphabetically."
         status:
           $ref: "#/components/schemas/TeamSelectionStatus"
         limits:
@@ -23093,6 +23156,9 @@ components:
           type: boolean
         announced:
           type: boolean
+        showBattingOrder:
+          type: boolean
+          description: "docs/specs/163: false when the manager chose an alphabetical list; players are then sorted A to Z by surname and carry no batting order."
         players:
           type: array
           description: "Empty unless the side is announced."
@@ -23102,6 +23168,7 @@ components:
       - name
       - mine
       - announced
+      - showBattingOrder
       - players
     MyMatchSummaryDto:
       type: object

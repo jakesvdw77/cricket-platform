@@ -231,7 +231,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
   // docs/specs/137: ONE Manage Team menu, built by the same function as the Matches row kebab so they cannot drift.
   const manageItems = sideMenuItems({
     // The page decides readiness itself (panel.blockedReason), as it always did; the list views use the overview's status.
-    side: { status: side && !panel.blockedReason ? 'READY_TO_ANNOUNCE' : status, announced: Boolean(side?.announced), sideId: side?.id ?? null },
+    side: { status: side && !panel.blockedReason ? 'READY_TO_ANNOUNCE' : status, announced: Boolean(side?.announced), sideId: side?.id ?? null, showBattingOrder: side?.showBattingOrder },
     selectTo: undefined,
     onSelectPlayers: panel.dialog.openDialog,
     selectDisabled: !side,
@@ -242,6 +242,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
     announcing: panel.announcing,
     announceBlockedReason: panel.blockedReason ?? undefined,
     onUnannounce: panel.unannounce,
+    onLineupOrder: panel.lineupOrderPending ? undefined : () => panel.setLineupOrder(side?.showBattingOrder === false),
     onShare: () => shareSide.share(match.id, sideLabel === 'Home'),
     sharing: shareSide.loadingMatchId === match.id,
     locationItems: location_.items,

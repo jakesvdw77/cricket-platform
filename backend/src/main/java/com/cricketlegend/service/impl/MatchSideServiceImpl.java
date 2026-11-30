@@ -8,6 +8,8 @@ import com.cricketlegend.domain.MatchSidePlayer;
 import com.cricketlegend.domain.PlayingRole;
 import com.cricketlegend.dto.AddMatchSidePlayerRequest;
 import com.cricketlegend.dto.CreateMatchSideRequest;
+import com.cricketlegend.dto.AnnounceMatchSideRequest;
+import com.cricketlegend.dto.LineupOrderRequest;
 import com.cricketlegend.dto.MatchSideDto;
 import com.cricketlegend.dto.PlayerNameDto;
 import com.cricketlegend.dto.ReorderMatchSidePlayersRequest;
@@ -322,7 +324,8 @@ public class MatchSideServiceImpl implements MatchSideService {
 
     @Override
     @Transactional
-    public MatchSideDto announce(Authentication authentication, UUID clubId, UUID matchId, UUID sideId) {
+    public MatchSideDto announce(
+            Authentication authentication, UUID clubId, UUID matchId, UUID sideId, AnnounceMatchSideRequest request) {
         Match match = findMatchOrThrowForClub(clubId, matchId);
         assertCanAdministerMatch(authentication, clubId, match, Permission.SELECTION_MANAGE);
         MatchSide side = findSideOrThrowForMatch(matchId, sideId);
@@ -335,9 +338,26 @@ public class MatchSideServiceImpl implements MatchSideService {
         requireAnnounceable(side, rows, limits);
 
         side.setAnnounced(true);
+        if (request != null && request.showBattingOrder() != null) {
+            side.setShowBattingOrder(request.showBattingOrder());
+        }
         side = matchSideRepository.save(side);
 
         return toDto(side, limits);
+    }
+
+    @Override
+    @Transactional
+    public MatchSideDto setLineupOrder(
+            Authentication authentication, UUID clubId, UUID matchId, UUID sideId, LineupOrderRequest request) {
+        Match match = findMatchOrThrowForClub(clubId, matchId);
+        assertCanAdministerMatch(authentication, clubId, match, Permission.SELECTION_MANAGE);
+        MatchSide side = findSideOrThrowForMatch(matchId, sideId);
+
+        side.setShowBattingOrder(request.showBattingOrder());
+        side = matchSideRepository.save(side);
+
+        return toDto(side, selectionRules.limits(match));
     }
 
     @Override

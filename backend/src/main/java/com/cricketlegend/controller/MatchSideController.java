@@ -1,7 +1,9 @@
 package com.cricketlegend.controller;
 
 import com.cricketlegend.dto.AddMatchSidePlayerRequest;
+import com.cricketlegend.dto.AnnounceMatchSideRequest;
 import com.cricketlegend.dto.CreateMatchSideRequest;
+import com.cricketlegend.dto.LineupOrderRequest;
 import com.cricketlegend.dto.MatchSideDto;
 import com.cricketlegend.dto.ReorderMatchSidePlayersRequest;
 import com.cricketlegend.dto.UpdateMatchSidePlayerRequest;
@@ -120,8 +122,23 @@ public class MatchSideController {
     @PreAuthorize("@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).SELECTION_MANAGE)")
     @PostMapping("/api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/announce")
     public ResponseEntity<MatchSideDto> announce(
-            Authentication authentication, @PathVariable UUID clubId, @PathVariable UUID matchId, @PathVariable UUID sideId) {
-        return ResponseEntity.ok(matchSideService.announce(authentication, clubId, matchId, sideId));
+            Authentication authentication,
+            @PathVariable UUID clubId,
+            @PathVariable UUID matchId,
+            @PathVariable UUID sideId,
+            @RequestBody(required = false) AnnounceMatchSideRequest request) {
+        return ResponseEntity.ok(matchSideService.announce(authentication, clubId, matchId, sideId, request));
+    }
+
+    @PreAuthorize("@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).SELECTION_MANAGE)")
+    @PutMapping("/api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/lineup-order")
+    public ResponseEntity<MatchSideDto> setLineupOrder(
+            Authentication authentication,
+            @PathVariable UUID clubId,
+            @PathVariable UUID matchId,
+            @PathVariable UUID sideId,
+            @Valid @RequestBody LineupOrderRequest request) {
+        return ResponseEntity.ok(matchSideService.setLineupOrder(authentication, clubId, matchId, sideId, request));
     }
 
     @PreAuthorize("@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).SELECTION_MANAGE)")

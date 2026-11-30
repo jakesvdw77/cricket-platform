@@ -36,6 +36,8 @@ export interface TeamSelectionSide {
   home: boolean
   opponentName: string
   announced: boolean
+  // docs/specs/163: the Player Hub lists this side in batting order (true) or alphabetically.
+  showBattingOrder: boolean
   status: TeamSelectionStatus
   limits: SelectionLimits
   pickedCount: number

@@ -290,6 +290,7 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
                 home,
                 home ? MatchSideNames.away(match, teamsById) : MatchSideNames.home(match, teamsById),
                 announced,
+                side == null || side.isShowBattingOrder(),
                 TeamSelectionStatuses.side(announced, rows.size(), placesFilled),
                 limits,
                 rows.size(),

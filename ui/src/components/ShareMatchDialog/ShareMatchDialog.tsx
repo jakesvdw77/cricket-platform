@@ -11,7 +11,7 @@ import { useShareMatchData } from '../../hooks/useShareMatchData'
 import { useShareSettings } from '../../hooks/useShareSettings'
 import { MAX_PRETICKED_FACTS } from '../../utils/share/matchFunFacts'
 import { contentGap, MATCH_CONTENTS, matchFormatAvailability, sideGap } from '../../utils/share/matchShareFormats'
-import type { MatchContent, MatchLayout, MatchSideChoice } from '../../utils/share/matchShareFormats'
+import type { MatchContent, MatchLayout, MatchLineupOrder, MatchSideChoice } from '../../utils/share/matchShareFormats'
 import { MAX_SHARE_SPONSORS } from '../../utils/share/logoLayout'
 import { inListOrder } from '../../utils/share/sponsorOrder'
 import type { ShareFormat } from '../../utils/share/shareChoices'
@@ -67,6 +67,7 @@ export function ShareMatchDialog({ open, onClose, clubId, match, teamsById, side
   const [layout, setLayout] = useState<MatchLayout>(choices.match.layout)
   const [picked, setPicked] = useState<ShareFormat | null>(null)
   const [unticked, setUnticked] = useState<string[]>([])
+  const [orderTouched, setOrderTouched] = useState(false)
   const [footer, setFooter] = useState<HTMLElement | null>(null)
   const picture = useMatchPicture(open)
   const settings = useShareSettings(clubId, open)
@@ -79,6 +80,10 @@ export function ShareMatchDialog({ open, onClose, clubId, match, teamsById, side
   }, [match.homeTeamId, match.awayTeamId])
   const sideOf = (key: 'home' | 'away' | null) => (key === 'home' ? sides[0] : key === 'away' ? sides[1] : undefined)
   const hasXi = (item: TeamSheetSide | undefined) => (item?.side?.players.length ?? 0) > 0
+  // docs/specs/163: a team announced as Alphabetical opens the Order toggle on Alphabetical, so a remembered Batting Order cannot leak it. The
+  // sharer can still switch it for this share; a team on Batting Order leaves the remembered choice alone.
+  const hubAlphabetical = ownKeys.some((key) => sideOf(key)?.side?.showBattingOrder === false)
+  const lineupOrder: MatchLineupOrder = !orderTouched && hubAlphabetical ? 'ALPHABETICAL' : choices.match.lineupOrder
   // In a derby our side is the own side that has an XI (home first).
   const preferredOurs = ownKeys.find((key) => hasXi(sideOf(key))) ?? null
   const roles = sideRoles(ownKeys, preferredOurs)
@@ -149,7 +154,7 @@ export function ShareMatchDialog({ open, onClose, clubId, match, teamsById, side
         preferredOurs,
         side: chosenSide,
         layout,
-        lineupOrder: choices.match.lineupOrder,
+        lineupOrder,
         initialsOnly: initials.value,
         leagueName,
         seasonLabel,
@@ -158,7 +163,7 @@ export function ShareMatchDialog({ open, onClose, clubId, match, teamsById, side
         directions: directionsTarget,
         facts: tickedFacts,
       }),
-    [chosenContent, match, sides, ownKeys, preferredOurs, chosenSide, layout, choices.match.lineupOrder, initials.value, leagueName, seasonLabel, data.clubProfile?.name, weather.summary, directionsTarget, tickedFacts],
+    [chosenContent, match, sides, ownKeys, preferredOurs, chosenSide, layout, lineupOrder, initials.value, leagueName, seasonLabel, data.clubProfile?.name, weather.summary, directionsTarget, tickedFacts],
   )
 
   const weatherReason = weather.summary
@@ -201,8 +206,11 @@ export function ShareMatchDialog({ open, onClose, clubId, match, teamsById, side
       setLayout(value)
       updateChoices({ match: { layout: value } })
     },
-    lineupOrder: choices.match.lineupOrder,
-    onLineupOrderChange: (value) => updateChoices({ match: { lineupOrder: value } }),
+    lineupOrder,
+    onLineupOrderChange: (value) => {
+      setOrderTouched(true)
+      updateChoices({ match: { lineupOrder: value } })
+    },
     weatherReason,
     directionsReason,
     facts: data.facts,

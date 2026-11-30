@@ -14,6 +14,7 @@ import {
   listMatchSides,
   removeMatchSidePlayer,
   reorderMatchSidePlayers,
+  setLineupOrder,
   unannounceMatchSide,
   updateMatchSide,
   updateMatchSidePlayerRole,
@@ -225,6 +226,12 @@ export function useMatchSidePanel({ clubId, match, teamId, teamName, teamsById }
   })
   const unannounceMutation = useMutation({
     mutationFn: () => unannounceMatchSide(clubId, matchId, sideId as string),
+    onSuccess: invalidateSelection,
+  })
+
+  // docs/specs/163: how the Player Hub lists the XI; never un-announces.
+  const lineupOrderMutation = useMutation({
+    mutationFn: (showBattingOrder: boolean) => setLineupOrder(clubId, matchId, sideId as string, showBattingOrder),
     onSuccess: invalidateSelection,
   })
 
@@ -476,6 +483,8 @@ export function useMatchSidePanel({ clubId, match, teamId, teamName, teamsById }
       [reorderMutation, updateSideMutation, removeMutation, roleMutation].some((mutation) => mutation.isPending),
     announceError,
     announcePending: announceMutation.isPending,
+    lineupOrderPending: lineupOrderMutation.isPending,
+    setLineupOrder: (showBattingOrder: boolean) => lineupOrderMutation.mutate(showBattingOrder),
     unannouncePending: unannounceMutation.isPending,
     listError,
     // Announce / Un-announce

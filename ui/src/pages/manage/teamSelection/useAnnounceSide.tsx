@@ -52,6 +52,7 @@ export function useAnnounceSide(clubId: string) {
         candidates={candidates}
         captainMissing={!side?.captainPlayerId && !side?.picks.some((pick) => pick.captain)}
         keeperMissing={!side?.wicketKeeperPlayerId && !side?.picks.some((pick) => pick.wicketKeeper)}
+        showBattingOrder={side?.showBattingOrder}
         pending={mutation.isPending}
         errorMessage={mutation.isError ? errorDetail(mutation.error, "Couldn't announce this team. Please try again.") : null}
         onConfirm={(choices) => pending && mutation.mutate({ target: pending, choices })}

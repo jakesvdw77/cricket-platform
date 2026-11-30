@@ -33,6 +33,8 @@ export interface MatchSide {
   twelfthManPlayerId: string | null
   players: MatchSidePlayer[]
   announced: boolean
+  // docs/specs/163: the Player Hub lists the XI in batting order (true) or alphabetically.
+  showBattingOrder: boolean
   limits: SelectionLimits
 }
 
@@ -125,8 +127,18 @@ export async function reorderMatchSidePlayers(
   return data
 }
 
-export async function announceMatchSide(clubId: string, matchId: string, sideId: string): Promise<MatchSide> {
-  const { data } = await api.post<MatchSide>(`${sidesPath(clubId, matchId)}/${sideId}/announce`)
+// docs/specs/163: showBattingOrder is how the Player Hub lists the XI; left out, the side keeps its setting.
+export async function announceMatchSide(clubId: string, matchId: string, sideId: string, showBattingOrder?: boolean): Promise<MatchSide> {
+  const { data } = await api.post<MatchSide>(
+    `${sidesPath(clubId, matchId)}/${sideId}/announce`,
+    showBattingOrder === undefined ? undefined : { showBattingOrder },
+  )
+  return data
+}
+
+// docs/specs/163: switches an announced (or not yet announced) side between batting order and alphabetical on the Hub; never un-announces.
+export async function setLineupOrder(clubId: string, matchId: string, sideId: string, showBattingOrder: boolean): Promise<MatchSide> {
+  const { data } = await api.put<MatchSide>(`${sidesPath(clubId, matchId)}/${sideId}/lineup-order`, { showBattingOrder })
   return data
 }
 

@@ -35,6 +35,7 @@ public class MatchSideMapper {
                 side.getTwelfthManPlayerId(),
                 players.stream().map(player -> toPlayerDto(player, playerNames)).toList(),
                 side.isAnnounced(),
+                side.isShowBattingOrder(),
                 limits);
     }
 

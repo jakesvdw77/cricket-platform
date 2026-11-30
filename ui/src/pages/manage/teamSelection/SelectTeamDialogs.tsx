@@ -23,6 +23,7 @@ export function SelectTeamDialogs({ panel, teamName, matchDate }: { panel: Match
           .map((player) => ({ playerId: player.playerProfileId, name: panel.nameOf(player.playerProfileId) }))}
         captainMissing={!side.captainPlayerId}
         keeperMissing={!side.wicketKeeperPlayerId}
+        showBattingOrder={side.showBattingOrder}
         pending={panel.announcePending}
         errorMessage={panel.announceError}
         onConfirm={panel.announce}

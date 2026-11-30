@@ -5,7 +5,8 @@ import { HUB } from './hubStyle'
 import { LeagueLogo } from './HubLeagueCard'
 
 // docs/specs/135 (Match page, Teams): one flat hairline panel per side. The announced XI only (the server sends an empty list for a
-// side that is not announced); juniors already arrive as initials. "(C)" captain, "(WK)" keeper, "(12th)" twelfth man.
+// side that is not announced); juniors already arrive as initials. docs/specs/163: when the manager chose an alphabetical list the server sends the
+// players sorted A to Z and the numbers are not drawn. "(C)" captain, "(WK)" keeper, "(12th)" twelfth man.
 export function HubMatchSide({ side }: { side: MyMatchSideDto }) {
   return (
     <Box data-testid="match-side" data-mine={side.mine ? 'true' : undefined} component="section" aria-label={side.name} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.75, border: 1, borderColor: HUB.line, borderRadius: '4px', p: 1.5, bgcolor: blackAlpha(0.22) }}>
@@ -20,7 +21,7 @@ export function HubMatchSide({ side }: { side: MyMatchSideDto }) {
         <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 0.25, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, fontSize: 15, lineHeight: 1.5 }}>
           {side.players.map((player, index) => (
             <li key={`${index}-${player.name}`} data-testid="match-player">
-              <Box component="span" sx={{ color: HUB.muted, display: 'inline-block', minWidth: 24 }}>{player.twelfth ? '' : index + 1}</Box>
+              {side.showBattingOrder !== false && <Box component="span" sx={{ color: HUB.muted, display: 'inline-block', minWidth: 24 }}>{player.twelfth ? '' : index + 1}</Box>}
               {player.name}
               {player.captain ? ' (C)' : ''}
               {player.keeper ? ' (WK)' : ''}

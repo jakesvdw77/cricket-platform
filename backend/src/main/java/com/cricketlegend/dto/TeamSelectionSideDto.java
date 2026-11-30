@@ -19,6 +19,7 @@ public record TeamSelectionSideDto(
         boolean home,
         String opponentName,
         boolean announced,
+        boolean showBattingOrder,
         TeamSelectionStatus status,
         SelectionLimitsDto limits,
         int pickedCount,

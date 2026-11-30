@@ -55,6 +55,10 @@ public class MatchSide {
     @Column(name = "announced", nullable = false)
     private boolean announced;
 
+    // docs/specs/163: the Hub lists this side's XI in batting order (true) or alphabetically without positions (false).
+    @Column(name = "show_batting_order", nullable = false)
+    private boolean showBattingOrder = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
