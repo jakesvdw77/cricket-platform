@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { TeamManagerAccessHoursField } from './TeamManagerAccessHoursField'
@@ -19,10 +18,6 @@ export const SaveFailed: Story = { args: { error: new Error('x') } }
 
 // An out of range figure shows the range in words and is never sent.
 export const InvalidFigure: Story = {
-  render: (args) => {
-    const [value] = useState(24)
-    return <TeamManagerAccessHoursField {...args} value={value} />
-  },
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole('textbox', { name: 'On-the-day manager access, hours after the match' })
     await userEvent.clear(field)
