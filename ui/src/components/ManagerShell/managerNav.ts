@@ -170,6 +170,19 @@ export const MANAGER_NAV: NavGroup[] = [
       },
     ],
   },
+  {
+    label: 'Help',
+    items: [
+      {
+        id: 'tutorials',
+        label: 'Tutorials',
+        description: 'Short videos on how to use the platform',
+        to: '/manage/tutorials',
+        // No Tutorials brand icon exists yet; the results icon stands in until one is drawn.
+        icon: 'nav/match-results',
+      },
+    ],
+  },
 ]
 
 // The phone bottom bar: Home, Matches, Availability, Players, then a Menu button that opens the sheet.

@@ -13,6 +13,8 @@ const guide: Guide = {
   poster: 'team-manager-guide.jpg',
   captions: 'team-manager-guide.vtt',
   lastChecked: '2026-12-05',
+  order: 1,
+  topic: null,
 }
 
 const meta: Meta<typeof GuideCard> = {

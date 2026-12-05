@@ -18,6 +18,10 @@ export interface Guide {
   captions: string | null
   // yyyy-mm-dd
   lastChecked: string | null
+  // Position within its audience; the lowest is "Start here". Unset sorts after every numbered guide.
+  order: number | null
+  // A second-level group (used on the club manager page); null when the guide has none.
+  topic: string | null
 }
 
 export interface GuideGroup {
@@ -33,7 +37,7 @@ export const GUIDES_INDEX_URL = `${TUTORIALS_BASE}/index.json`
 export const GUIDE_AUDIENCES: { audience: GuideAudience; label: string }[] = [
   { audience: 'TEAM_MANAGER', label: 'Team Manager' },
   { audience: 'SCORER', label: 'Scorer' },
-  { audience: 'PARENT', label: 'Parent' },
+  { audience: 'PARENT', label: 'Parent Or Player' },
   { audience: 'CLUB_MANAGER', label: 'Club Manager' },
   { audience: 'GENERAL', label: 'General' },
 ]
@@ -63,6 +67,8 @@ function parseGuide(raw: unknown): Guide | null {
     poster: text(entry.poster),
     captions: text(entry.captions),
     lastChecked: text(entry.lastChecked),
+    order: typeof entry.order === 'number' && Number.isFinite(entry.order) ? entry.order : null,
+    topic: text(entry.topic),
   }
 }
 
@@ -93,11 +99,37 @@ export async function getGuides(): Promise<Guide[]> {
   }
 }
 
-export function groupGuides(guides: Guide[]): GuideGroup[] {
-  return GUIDE_AUDIENCES.map(({ audience, label }) => ({ audience, label, guides: guides.filter((guide) => guide.audience === audience) })).filter(
-    (group) => group.guides.length > 0,
-  )
+// Lowest order first (a guide with no order last), then title.
+export function compareGuides(a: Guide, b: Guide): number {
+  const left = a.order ?? Number.POSITIVE_INFINITY
+  const right = b.order ?? Number.POSITIVE_INFINITY
+  if (left !== right) return left < right ? -1 : 1
+  return a.title.localeCompare(b.title)
 }
+
+// The guides of one audience, in order.
+export function guidesFor(guides: Guide[], audience: GuideAudience): Guide[] {
+  return guides.filter((guide) => guide.audience === audience).sort(compareGuides)
+}
+
+export function groupGuides(guides: Guide[]): GuideGroup[] {
+  return GUIDE_AUDIENCES.map(({ audience, label }) => ({ audience, label, guides: guidesFor(guides, audience) })).filter((group) => group.guides.length > 0)
+}
+
+// The role choices above the cards (spec 167 "Role choices"): the URL value for each audience that has a choice (General has none).
+export const GUIDE_ROLE_PARAMS: { audience: GuideAudience; param: string }[] = [
+  { audience: 'TEAM_MANAGER', param: 'team-manager' },
+  { audience: 'SCORER', param: 'scorer' },
+  { audience: 'PARENT', param: 'parent' },
+  { audience: 'CLUB_MANAGER', param: 'club-manager' },
+]
+
+// An unknown or missing ?for= value means All (null).
+export function audienceFromParam(param: string | null): GuideAudience | null {
+  return GUIDE_ROLE_PARAMS.find((entry) => entry.param === param)?.audience ?? null
+}
+
+export const paramForAudience = (audience: GuideAudience): string | undefined => GUIDE_ROLE_PARAMS.find((entry) => entry.audience === audience)?.param
 
 // m:ss, for example 138 seconds is 2:18.
 export function formatGuideLength(seconds: number): string {

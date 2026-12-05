@@ -6,8 +6,8 @@ import GuidePage from './GuidePage'
 
 const list = {
   guides: [
-    { id: 'team-manager', title: 'Team Manager Guide', summary: 'From the email to the team sheet.', audience: 'TEAM_MANAGER', durationSeconds: 138, video: 'tm.mp4', poster: 'tm.jpg', captions: 'tm.vtt', lastChecked: '2026-12-05' },
-    { id: 'scorer', title: 'Scorer Guide', summary: 'Keep score.', audience: 'SCORER', durationSeconds: 90, video: 's.mp4', poster: null, captions: null, lastChecked: null },
+    { id: 'team-manager', title: 'Team Manager Guide', summary: 'From the email to the team sheet.', audience: 'TEAM_MANAGER', durationSeconds: 138, video: 'tm.mp4', poster: 'tm.jpg', captions: 'tm.vtt', lastChecked: '2026-12-05', order: 1, topic: null },
+    { id: 'scorer', title: 'Scorer Guide', summary: 'Keep score.', audience: 'SCORER', durationSeconds: 90, video: 's.mp4', poster: null, captions: null, lastChecked: null, order: null, topic: null },
   ],
 }
 
@@ -39,7 +39,7 @@ describe('GuidePage', () => {
     expect(video.querySelector('track')).toHaveAttribute('src', '/tutorials/tm.vtt')
     expect(screen.getByText('From the email to the team sheet.')).toBeInTheDocument()
     expect(screen.getByTestId('guide-meta')).toHaveTextContent('Team Manager · 2:18 · Last checked 5 December 2026')
-    expect(screen.getByRole('link', { name: 'Back To Guides' })).toHaveAttribute('href', '/#guides')
+    expect(screen.getByRole('link', { name: 'Back To Guides' })).toHaveAttribute('href', '/guides?for=team-manager')
   })
 
   it('lists the other guides under More guides, linking to their pages', async () => {
@@ -48,6 +48,7 @@ describe('GuidePage', () => {
     const more = await screen.findByRole('heading', { name: 'More guides' })
     expect(more).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Scorer Guide' })).toHaveAttribute('href', '/guides/scorer')
+    expect(screen.getByRole('link', { name: 'See all guides' })).toHaveAttribute('href', '/guides')
     expect(screen.queryByRole('link', { name: 'Team Manager Guide' })).not.toBeInTheDocument()
   })
 
@@ -56,7 +57,7 @@ describe('GuidePage', () => {
     renderAt('/guides/nope')
     expect(await screen.findByTestId('guide-not-found')).toBeInTheDocument()
     expect(screen.getByText('We could not find that guide')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'See All Guides' })).toHaveAttribute('href', '/#guides')
+    expect(screen.getByRole('link', { name: 'See All Guides' })).toHaveAttribute('href', '/guides')
     expect(screen.queryByTestId('guide-video')).not.toBeInTheDocument()
   })
 

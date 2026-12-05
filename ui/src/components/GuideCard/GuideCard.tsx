@@ -10,10 +10,12 @@ export interface GuideCardProps {
   guide: Guide
   // When set, a compact "Open Guide Page" link to the guide's own shareable page is shown.
   pageHref?: string
+  // The first guide of a role: a "Start here" badge.
+  startHere?: boolean
 }
 
 // docs/specs/167-tutorial-guides.md: poster, title, audience, length and one line of summary; a click plays the video in place.
-export function GuideCard({ guide, pageHref }: GuideCardProps) {
+export function GuideCard({ guide, pageHref, startHere = false }: GuideCardProps) {
   const [playing, setPlaying] = useState(false)
   const length = formatGuideLength(guide.durationSeconds)
 
@@ -59,6 +61,7 @@ export function GuideCard({ guide, pageHref }: GuideCardProps) {
       )}
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          {startHere && <Chip size="small" color="primary" label="Start here" />}
           <Chip size="small" label={guideAudienceLabel(guide.audience)} />
           <Typography variant="caption" color="text.secondary">
             {length}

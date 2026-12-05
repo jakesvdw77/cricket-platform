@@ -33,9 +33,9 @@ None in the database. The list file `index.json`:
 ```json
 { "guides": [ { "id": "team-manager", "title": "Team Manager Guide", "summary": "...", "audience": "TEAM_MANAGER",
   "durationSeconds": 138, "video": "team-manager-guide.mp4", "poster": "team-manager-guide.jpg",
-  "captions": "team-manager-guide.vtt", "lastChecked": "2026-12-05" } ] }
+  "captions": "team-manager-guide.vtt", "lastChecked": "2026-12-05", "order": 1, "topic": "Matches" } ] }
 ```
-`audience` is one of `TEAM_MANAGER`, `SCORER`, `CLUB_MANAGER`, `PARENT`, `GENERAL` (display groups). File names are relative to `/tutorials/`.
+`audience` is one of `TEAM_MANAGER`, `SCORER`, `CLUB_MANAGER`, `PARENT`, `GENERAL` (display groups; the label of `PARENT` is "Parent Or Player"). File names are relative to `/tutorials/`. Two optional fields (slice 2): `order`, a number giving the position within its audience (the lowest is "Start here"; a guide without one sorts after the numbered ones), and `topic`, a second-level group used on the club manager Tutorials page (a guide without one falls under "Other" there).
 
 ## API Contract
 
@@ -44,10 +44,11 @@ No backend endpoint. Static files, same origin: `GET /tutorials/index.json`, `GE
 ## Rules
 
 1. **Public and static.** Nothing in a guide may identify a real person (`docs/standards/tutorials.md` rule 3).
-2. **The list is the source.** The UI shows exactly the guides in `index.json`, grouped by `audience` in this order: Team Manager, Scorer, Parent, Club Manager, General; an empty group is not shown. A missing or invalid list shows no Guides section on the landing page and an empty-state on the Tutorials page ("No tutorials yet"), never an error page.
+2. **The list is the source.** The UI shows exactly the guides in `index.json`, grouped by `audience` in this order: Team Manager, Scorer, Parent Or Player, Club Manager, General, and each group sorted by `order` then title; an empty group is not shown. A missing or invalid list shows no Guides section on the landing page and an empty-state on the Tutorials page ("No tutorials yet"), never an error page.
 3. **Landing page.** A **Guides** section (id `guides`, nav link "Guides") between the offer and the lead capture: a card per guide (poster, title, audience chip, length, one-line summary) that plays the video in place (`<video controls preload="metadata" playsinline poster=...>` with the captions track). Mobile first: one column on a phone, up to three across on a wide screen.
 4. **Guide page `/guides/:id`** (public, root domain; also reachable on club addresses): the guide's title, the player, the summary, the length and the last-checked date, a Back link, and "More guides" listing the others. Unknown id: a friendly not-found with a link to all guides. This is the link to put in emails.
-5. **Club manager Tutorials page** (slice 2): `/manage/tutorials`, a menu entry **Tutorials** (Help group, last), listing every guide with the same card, following `docs/standards/page-anatomy.md` (page skeleton, no one-off layout).
+5. **Club manager Tutorials page** (slice 2, built 2026-12-05): `/manage/tutorials`, a menu entry **Tutorials** (a new Help group, last, visible to every manager), following `docs/standards/page-anatomy.md`. A **For You** section first (the Club Manager guides, then the Team Manager and Scorer guides a club manager hands to the people they assign), then **All Guides** grouped by `topic` when any guide has one (guides without a topic under "Other"), else by audience; each guide is the same card (plays in place) with an Open Guide Page link. An empty list shows "No tutorials yet".
+5a. **Role choices** (slice 2): above the cards on the landing page and on the public listing `/guides` (root and club addresses) a row of choices **All, Team Manager, Scorer, Parent Or Player, Club Manager**, each with its guide count; a role with no guide is shown disabled as "Coming soon". The selection is in the address as `?for=team-manager|scorer|parent|club-manager`, read on load, so it is a shareable link (an unknown role, or one with no guide, means All). With a role selected, the guide with the lowest `order` carries a **Start here** badge. The guide page's "Back To Guides" and "More guides" link to `/guides` (Back preselects the guide's role).
 6. **Invitation email** (slice 3, built 2026-12-05 for the team manager email; the scorer email gets its line when a scorer guide exists): the team manager and scorer emails get a line "New to this? Watch the guide" linking to `/guides/team-manager` or `/guides/scorer` (root domain from `hubUrl`/config).
 7. **Accessibility:** captions on every video, poster with empty alt (the title is the text), controls reachable by keyboard.
 

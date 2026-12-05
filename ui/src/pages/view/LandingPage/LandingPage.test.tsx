@@ -12,11 +12,11 @@ vi.mock('../../../api/leadApi', () => ({
   searchClubs: vi.fn().mockResolvedValue([]),
 }))
 
-function renderLandingPage() {
+function renderLandingPage(path = '/') {
   const queryClient = new QueryClient()
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <LandingPage />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -141,7 +141,9 @@ describe('LandingPage content', () => {
 describe('LandingPage Guides section', () => {
   const list = {
     guides: [
-      { id: 'team-manager', title: 'Team Manager Guide', summary: 'From the email to the team sheet.', audience: 'TEAM_MANAGER', durationSeconds: 138, video: 'tm.mp4', poster: 'tm.jpg', captions: 'tm.vtt', lastChecked: '2026-12-05' },
+      { id: 'team-manager', title: 'Team Manager Guide', summary: 'From the email to the team sheet.', audience: 'TEAM_MANAGER', durationSeconds: 138, video: 'tm.mp4', poster: 'tm.jpg', captions: 'tm.vtt', lastChecked: '2026-12-05', order: 1, topic: null },
+      { id: 'tm-2', title: 'Second Guide', summary: 'More.', audience: 'TEAM_MANAGER', durationSeconds: 60, video: 'b.mp4', poster: null, captions: null, lastChecked: null, order: 2, topic: null },
+      { id: 'club', title: 'Club Guide', summary: 'Club.', audience: 'CLUB_MANAGER', durationSeconds: 60, video: 'c.mp4', poster: null, captions: null, lastChecked: null, order: 1, topic: null },
     ],
   }
   afterEach(() => vi.unstubAllGlobals())
@@ -158,6 +160,31 @@ describe('LandingPage Guides section', () => {
     const ids = Array.from(document.querySelectorAll('section[id]')).map((node) => node.id)
     expect(ids.indexOf('guides')).toBeGreaterThan(ids.indexOf('offer'))
     expect(ids.indexOf('guides')).toBeLessThan(ids.indexOf('lead-capture'))
+  })
+
+  it('shows role choices with counts above the cards, Coming soon for a role with none, and filters when one is chosen', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => list }))
+    renderLandingPage()
+    await screen.findByTestId('guide-card-team-manager')
+    expect(screen.getByRole('button', { name: 'All (3)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Team Manager, 2' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Club Manager, 1' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Scorer, Coming soon' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Parent Or Player, Coming soon' })).toBeDisabled()
+    expect(screen.queryByText('Start here')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Club Manager, 1' }))
+    expect(screen.queryByTestId('guide-card-team-manager')).not.toBeInTheDocument()
+    expect(screen.getByTestId('guide-card-club')).toHaveTextContent('Start here')
+  })
+
+  it('preselects the role from ?for= and badges only the lowest order guide Start here', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => list }))
+    renderLandingPage('/?for=team-manager')
+    await screen.findByTestId('guide-card-team-manager')
+    expect(screen.queryByTestId('guide-card-club')).not.toBeInTheDocument()
+    expect(screen.getByTestId('guide-card-team-manager')).toHaveTextContent('Start here')
+    expect(screen.getByTestId('guide-card-tm-2')).not.toHaveTextContent('Start here')
   })
 
   it('hides the section and the nav link entirely when there are no guides', async () => {

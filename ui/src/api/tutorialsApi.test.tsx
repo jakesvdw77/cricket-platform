@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { formatGuideLength, getGuides, groupGuides, guideUrl, parseGuides, useGuides } from './tutorialsApi'
+import { audienceFromParam, formatGuideLength, getGuides, groupGuides, guideAudienceLabel, guidesFor, guideUrl, paramForAudience, parseGuides, useGuides } from './tutorialsApi'
 import type { Guide } from './tutorialsApi'
 
 const entry = (id: string, audience: string, extra: Record<string, unknown> = {}) => ({ id, title: `T ${id}`, audience, video: `${id}.mp4`, durationSeconds: 60, ...extra })
@@ -43,6 +43,34 @@ describe('tutorialsApi', () => {
     expect(groups.map((group) => group.label)).toEqual(['Team Manager', 'Scorer', 'Club Manager', 'General'])
     expect(groups[0].guides.map((guide) => guide.id)).toEqual(['t', 't2'])
     expect(groupGuides([])).toEqual([])
+  })
+
+  it('reads order and topic, ignoring a bad order, and sorts a group by order then title with unordered last', () => {
+    const guides = parseGuides({
+      guides: [
+        entry('z', 'TEAM_MANAGER', { title: 'Zebra' }),
+        entry('b', 'TEAM_MANAGER', { title: 'Beta', order: 2, topic: ' Matches ' }),
+        entry('a', 'TEAM_MANAGER', { title: 'Alpha', order: 2 }),
+        entry('first', 'TEAM_MANAGER', { title: 'Later title', order: 1, topic: 5 }),
+        entry('bad', 'TEAM_MANAGER', { title: 'Bad', order: 'x' }),
+      ],
+    })
+    expect(guides.find((guide) => guide.id === 'b')).toMatchObject({ order: 2, topic: 'Matches' })
+    expect(guides.find((guide) => guide.id === 'first')?.topic).toBeNull()
+    expect(guides.find((guide) => guide.id === 'bad')?.order).toBeNull()
+    expect(groupGuides(guides)[0].guides.map((guide) => guide.id)).toEqual(['first', 'a', 'b', 'bad', 'z'])
+  })
+
+  it('guidesFor returns one audience in order, and the audience labels and url params match the role choices', () => {
+    const guides = parseGuides({ guides: [entry('s', 'SCORER'), entry('t2', 'TEAM_MANAGER', { order: 2 }), entry('t1', 'TEAM_MANAGER', { order: 1 })] })
+    expect(guidesFor(guides, 'TEAM_MANAGER').map((guide) => guide.id)).toEqual(['t1', 't2'])
+    expect(guidesFor(guides, 'PARENT')).toEqual([])
+    expect(guideAudienceLabel('PARENT')).toBe('Parent Or Player')
+    expect(audienceFromParam('club-manager')).toBe('CLUB_MANAGER')
+    expect(audienceFromParam('nope')).toBeNull()
+    expect(audienceFromParam(null)).toBeNull()
+    expect(paramForAudience('SCORER')).toBe('scorer')
+    expect(paramForAudience('GENERAL')).toBeUndefined()
   })
 
   it('builds file urls and formats lengths as m:ss', () => {
