@@ -164,6 +164,14 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /** docs/specs/164: 403 with the stable {@code code} TEAM_MANAGER_ACCESS_ENDED. */
+    @ExceptionHandler(TeamManagerAccessEndedException.class)
+    ProblemDetail handleTeamManagerAccessEnded(TeamManagerAccessEndedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        problem.setProperty("code", TeamManagerAccessEndedException.CODE);
+        return problem;
+    }
+
     @ExceptionHandler(InvalidPublicTokenException.class)
     ProblemDetail handleInvalidPublicToken(InvalidPublicTokenException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());

@@ -83,7 +83,9 @@ class AccessGrantServiceImplTest {
         viewer = role(viewerRoleId, "VIEWER", "Viewer", Permission.PLAYERS_VIEW, Permission.MATCHES_VIEW, Permission.ACCESS_VIEW);
         service = new AccessGrantServiceImpl(
                 accessService, grantRepository, roleRepository, roleService, personRepository, personService,
-                sectionRepository, keycloak, emailService, 20);
+                sectionRepository, keycloak, emailService,
+                new com.cricketlegend.service.support.InvitationLimiter(
+                        grantRepository, org.mockito.Mockito.mock(com.cricketlegend.repository.TeamManagerAssignmentRepository.class), 20));
 
         lenient().when(accessService.resolveCurrentPersonId(caller)).thenReturn(callerId);
         lenient().when(accessService.canClubWide(eq(caller), eq(clubId), any(Permission.class)))

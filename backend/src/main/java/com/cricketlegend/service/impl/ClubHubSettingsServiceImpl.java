@@ -41,6 +41,10 @@ public class ClubHubSettingsServiceImpl implements ClubHubSettingsService {
         if (!settings.directoryShown() && (settings.directoryPhoneShown() || settings.directoryEmailShown())) {
             throw new ValidationException("The directory must be on before its phone numbers or email addresses can be shown");
         }
+        Integer hours = settings.teamManagerAccessHours();
+        if (hours != null && (hours < 1 || hours > 168)) {
+            throw new ValidationException("The team manager access window must be between 1 and 168 hours");
+        }
         ClubProfile profile = clubProfileRepository.findById(clubId).orElseGet(() -> {
             ClubProfile created = new ClubProfile();
             created.setClubId(clubId);
@@ -54,6 +58,9 @@ public class ClubHubSettingsServiceImpl implements ClubHubSettingsService {
         profile.setHubInfoDirectory(settings.directoryShown());
         profile.setHubInfoDirectoryPhone(settings.directoryPhoneShown());
         profile.setHubInfoDirectoryEmail(settings.directoryEmailShown());
+        if (hours != null) {
+            profile.setTeamManagerAccessHours(hours);
+        }
         return toDto(clubProfileRepository.save(profile));
     }
 
@@ -66,7 +73,8 @@ public class ClubHubSettingsServiceImpl implements ClubHubSettingsService {
                 profile.isHubInfoLogoDownload(),
                 profile.isHubInfoDirectory(),
                 profile.isHubInfoDirectoryPhone(),
-                profile.isHubInfoDirectoryEmail());
+                profile.isHubInfoDirectoryEmail(),
+                profile.getTeamManagerAccessHours());
     }
 
     private void requireClub(UUID clubId) {

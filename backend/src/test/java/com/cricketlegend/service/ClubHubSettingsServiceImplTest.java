@@ -45,7 +45,7 @@ class ClubHubSettingsServiceImplTest {
         when(clubRepository.existsById(clubId)).thenReturn(true);
         when(clubProfileRepository.findById(clubId)).thenReturn(Optional.empty());
 
-        assertThat(service.get(clubId)).isEqualTo(new ClubHubSettingsDto(true, true, true, true, false, false, false, false));
+        assertThat(service.get(clubId)).isEqualTo(new ClubHubSettingsDto(true, true, true, true, false, false, false, false, 24));
     }
 
     @Test
@@ -59,7 +59,7 @@ class ClubHubSettingsServiceImplTest {
     void putOnAnUnknownClubIsNotFound() {
         when(clubRepository.existsById(clubId)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.put(clubId, new ClubHubSettingsDto(true, true, true, true, false, false, false, false)))
+        assertThatThrownBy(() -> service.put(clubId, new ClubHubSettingsDto(true, true, true, true, false, false, false, false, 24)))
                 .isInstanceOf(NotFoundException.class);
         verify(clubProfileRepository, never()).save(any());
     }
@@ -68,7 +68,7 @@ class ClubHubSettingsServiceImplTest {
     void directoryPhoneOnWhileTheDirectoryIsOffIsRejected() {
         when(clubRepository.existsById(clubId)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.put(clubId, new ClubHubSettingsDto(true, true, true, true, false, false, true, false)))
+        assertThatThrownBy(() -> service.put(clubId, new ClubHubSettingsDto(true, true, true, true, false, false, true, false, 24)))
                 .isInstanceOf(ValidationException.class);
         verify(clubProfileRepository, never()).save(any());
     }
@@ -77,7 +77,7 @@ class ClubHubSettingsServiceImplTest {
     void directoryEmailOnWhileTheDirectoryIsOffIsRejected() {
         when(clubRepository.existsById(clubId)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.put(clubId, new ClubHubSettingsDto(true, true, true, true, false, false, false, true)))
+        assertThatThrownBy(() -> service.put(clubId, new ClubHubSettingsDto(true, true, true, true, false, false, false, true, 24)))
                 .isInstanceOf(ValidationException.class);
         verify(clubProfileRepository, never()).save(any());
     }
@@ -88,9 +88,9 @@ class ClubHubSettingsServiceImplTest {
         when(clubProfileRepository.findById(clubId)).thenReturn(Optional.empty());
         when(clubProfileRepository.save(any(ClubProfile.class))).thenAnswer(i -> i.getArgument(0));
 
-        ClubHubSettingsDto result = service.put(clubId, new ClubHubSettingsDto(false, false, false, false, true, true, true, true));
+        ClubHubSettingsDto result = service.put(clubId, new ClubHubSettingsDto(false, false, false, false, true, true, true, true, 24));
 
-        assertThat(result).isEqualTo(new ClubHubSettingsDto(false, false, false, false, true, true, true, true));
+        assertThat(result).isEqualTo(new ClubHubSettingsDto(false, false, false, false, true, true, true, true, 24));
     }
 
     @Test
@@ -99,7 +99,7 @@ class ClubHubSettingsServiceImplTest {
         when(clubProfileRepository.findById(clubId)).thenReturn(Optional.empty());
         when(clubProfileRepository.save(any(ClubProfile.class))).thenAnswer(i -> i.getArgument(0));
 
-        service.put(clubId, new ClubHubSettingsDto(true, false, true, false, true, true, false, true));
+        service.put(clubId, new ClubHubSettingsDto(true, false, true, false, true, true, false, true, 24));
 
         ArgumentCaptor<ClubProfile> saved = ArgumentCaptor.forClass(ClubProfile.class);
         verify(clubProfileRepository).save(saved.capture());
@@ -127,7 +127,7 @@ class ClubHubSettingsServiceImplTest {
         when(clubProfileRepository.findById(clubId)).thenReturn(Optional.of(existing));
         when(clubProfileRepository.save(any(ClubProfile.class))).thenAnswer(i -> i.getArgument(0));
 
-        service.put(clubId, new ClubHubSettingsDto(false, false, false, false, false, false, false, false));
+        service.put(clubId, new ClubHubSettingsDto(false, false, false, false, false, false, false, false, 24));
 
         assertThat(existing.getType()).isEqualTo(ClubProfileType.SCHOOL);
         assertThat(existing.getEmail()).isEqualTo("hi@club.test");

@@ -56,6 +56,7 @@ class ProfileResolverTest {
     @Mock private PersonLinkRepository personLinkRepository;
     @Mock private MyPlayerAccess myPlayerAccess;
     @Mock private LinkRequestManagementService linkRequestManagementService;
+    @Mock private TeamManagerAccess teamManagerAccess;
 
     private ProfileResolver resolver;
     private final TestingAuthenticationToken auth = new TestingAuthenticationToken("sub", null, List.of());
@@ -67,7 +68,7 @@ class ProfileResolverTest {
     @BeforeEach
     void setUp() {
         resolver = new ProfileResolver(accessService, roleAssignmentRepository, sectionRepository, clubRepository,
-                personLinkRepository, myPlayerAccess, linkRequestManagementService);
+                personLinkRepository, myPlayerAccess, linkRequestManagementService, teamManagerAccess);
         me = Person.builder().id(UUID.randomUUID()).firstName("Me").lastName("Myself").build();
         when(roleAssignmentRepository.findByPersonId(me.getId())).thenReturn(grants);
         when(sectionRepository.findAllById(any())).thenAnswer(i -> {

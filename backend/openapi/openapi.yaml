@@ -2980,6 +2980,61 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MyTeamLinksDto"
+  /api/v1/me/team-manager/matches:
+    get:
+      tags:
+      - me-team-manager-controller
+      description: "docs/specs/164: the caller's matches inside their active window as a team manager: live and upcoming first (soonest first), then recent. A standing assignment lists every upcoming match of its team in scope and recent ones within the club's hours. Empty for a caller with no active assignment. Cache-Control is private, no-store."
+      operationId: listMyTeamManagerMatches
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamManagerMatchSummaryDto"
+  /api/v1/me/team-manager/matches/{matchId}:
+    get:
+      tags:
+      - me-team-manager-controller
+      description: "docs/specs/164: one match for an assigned team manager, with our side's line-up in batting order (always, whatever the side's show-batting-order setting says), the players' contacts (a junior's parent or guardian, an adult's own number), the captain and wicketkeeper, the notes of the assignment that grants access, the field location and the playing conditions. No email, date of birth, address or medical detail. 404 when not assigned, 403 with code TEAM_MANAGER_ACCESS_ENDED after the window or on a cancelled match. Cache-Control is private, no-store."
+      operationId: getMyTeamManagerMatch
+      parameters:
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeamManagerMatchDto"
+  /api/v1/me/team-manager/teams/{teamId}/squad:
+    get:
+      tags:
+      - me-team-manager-controller
+      description: "docs/specs/164 rule 6: the team's season squad with contacts, the assignment's notes and the playing conditions of each league the team plays in that season. A standing (season or league) assignment only: 403 for an on-the-day-only caller or an ended assignment (code TEAM_MANAGER_ACCESS_ENDED), 404 when not assigned. Cache-Control is private, no-store."
+      operationId: getMyTeamManagerSquad
+      parameters:
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeamManagerSquadDto"
   /api/v1/me/players/{playerKey}/club-info:
     get:
       tags:
@@ -9225,6 +9280,144 @@ paths:
       responses:
         "204":
           description: No Content
+  /api/v1/manage/clubs/{clubId}/teams/{teamId}/team-managers:
+    get:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164: the active and ended team manager assignments of a team (name, kind, scope label, invited flag, active-until). Never an email, phone or notes. Needs Select Team view in the team's section; 404 for a team of another club."
+      operationId: listTeamManagers
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamManagerAssignmentDto"
+    post:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164: assigns a person (found or created by email) to the team for a season, a league season or one match, with optional bullet notes. Needs Select Team manage in the team's section for a match, Edit teams for a season or league. 400 invalid, 403 permission or reach, 404 team, match, season or league season not in the club, 409 duplicate or suspended, 429 over the daily invitation limit. The assignment is kept if the invitation cannot be sent (invitationFailed)."
+      operationId: addTeamManager
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddTeamManagerRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AddTeamManagerResultDto"
+  /api/v1/manage/clubs/{clubId}/team-managers/{assignmentId}:
+    delete:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164 rule 12: removes an assignment; access ends at once. Same permission as adding its kind; 409 for the caller's own assignment, 404 when it is not in this club."
+      operationId: removeTeamManager
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+    patch:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164 rule 17: replaces the notes of an assignment (an empty list clears them). Same permission as adding its kind; 400 over 10 bullets or 200 characters."
+      operationId: updateTeamManagerNotes
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTeamManagerNotesRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeamManagerNotesDto"
+  /api/v1/manage/clubs/{clubId}/team-managers/{assignmentId}/notes:
+    get:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164 rule 17: the notes of one assignment, for the edit dialog (the list never carries them). Same permission as adding its kind. Cache-Control is private, no-store."
+      operationId: getTeamManagerNotes
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeamManagerNotesDto"
   /api/v1/manage/clubs/{clubId}/link-requests:
     get:
       tags:
@@ -12605,6 +12798,11 @@ components:
           type: boolean
         awayPlaceholder:
           type: boolean
+        teamManagers:
+          type: array
+          description: "docs/specs/164: the currently active team managers of the match's sides, for the card strip."
+          items:
+            $ref: "#/components/schemas/TeamManagerStripDto"
     PlayoffSideRequest:
       type: object
       description: "docs/specs/155: exactly one of a TBC placeholder text, one of our team ids, or a league team id."
@@ -13952,6 +14150,337 @@ components:
           type: boolean
         invitationFailed:
           type: boolean
+    AddTeamManagerRequest:
+      type: object
+      description: "docs/specs/164: exactly one of seasonId (kind SEASON), leagueSeasonId (kind LEAGUE) and matchId (kind MATCH). notes are bullet points, at most 10 of 200 characters each."
+      properties:
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        kind:
+          type: string
+          enum:
+          - SEASON
+          - LEAGUE
+          - MATCH
+        seasonId:
+          type: [string, 'null']
+          format: uuid
+        leagueSeasonId:
+          type: [string, 'null']
+          format: uuid
+        matchId:
+          type: [string, 'null']
+          format: uuid
+        notes:
+          type: [array, 'null']
+          items:
+            type: string
+      required:
+      - email
+      - firstName
+      - lastName
+      - kind
+    TeamManagerAssignmentDto:
+      type: object
+      description: "docs/specs/164: one assignment on the manager side. No email, phone or notes. activeUntil is null when open-ended; self marks the caller's own assignment, which cannot be removed."
+      properties:
+        id:
+          type: string
+          format: uuid
+        teamId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - SEASON
+          - LEAGUE
+          - MATCH
+        scopeLabel:
+          type: string
+        seasonId:
+          type: [string, 'null']
+          format: uuid
+        leagueSeasonId:
+          type: [string, 'null']
+          format: uuid
+        matchId:
+          type: [string, 'null']
+          format: uuid
+        invited:
+          type: boolean
+        active:
+          type: boolean
+        activeUntil:
+          type: [string, 'null']
+          format: date-time
+        self:
+          type: boolean
+    AddTeamManagerResultDto:
+      type: object
+      properties:
+        assignment:
+          $ref: "#/components/schemas/TeamManagerAssignmentDto"
+        accountExisted:
+          type: boolean
+        invitationSent:
+          type: boolean
+        invitationFailed:
+          type: boolean
+    TeamManagerNotesDto:
+      type: object
+      description: "docs/specs/164 rule 17: the bullet notes of one assignment."
+      properties:
+        notes:
+          type: array
+          items:
+            type: string
+    UpdateTeamManagerNotesRequest:
+      type: object
+      description: "docs/specs/164 rule 17: replaces the notes; an empty list clears them. At most 10 bullets of 200 characters, blank lines dropped."
+      properties:
+        notes:
+          type: array
+          items:
+            type: string
+    TeamManagerStripDto:
+      type: object
+      description: "docs/specs/164: a currently active team manager on a card strip. No email, phone, id or note."
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - SEASON
+          - LEAGUE
+          - MATCH
+        activeUntil:
+          type: [string, 'null']
+          format: date-time
+    TeamManagerContactDto:
+      type: object
+      description: "docs/specs/164 rule 8: a number to call and who answers it. Never an email."
+      properties:
+        label:
+          type: string
+        phone:
+          type: string
+    TeamManagerPlayerDto:
+      type: object
+      description: "docs/specs/164: one player as a team manager sees them: full name, shirt, role markers and contacts. No email, date of birth, address, medical detail or id."
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        shirtNumber:
+          type: [integer, 'null']
+          format: int32
+        battingPosition:
+          type: [integer, 'null']
+          format: int32
+        captain:
+          type: boolean
+        keeper:
+          type: boolean
+        twelfth:
+          type: boolean
+        role:
+          type: [string, 'null']
+          enum:
+          - BATSMAN
+          - BOWLER
+          - ALL_ROUNDER
+          - null
+        contacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamManagerContactDto"
+    TeamManagerPlayingConditionsDto:
+      type: object
+      description: "docs/specs/164 rule 19: the playing conditions of one league and season. leagueName is null for a friendly; conditions and uploadedAt are null when none are saved."
+      properties:
+        leagueName:
+          type: [string, 'null']
+        seasonLabel:
+          type: [string, 'null']
+        uploadedAt:
+          type: [string, 'null']
+          format: date-time
+        conditions:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/MyPlayingConditionsDto"
+    TeamManagerMatchSummaryDto:
+      type: object
+      description: "docs/specs/164: one row of the team manager's My Matches. accessEndsAt is null when open-ended. teamId is the club team the caller looks after in this match."
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        teamId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: partial-time
+        phase:
+          type: string
+          enum:
+          - LIVE
+          - UPCOMING
+          - RECENT
+        home:
+          $ref: "#/components/schemas/MyMatchTeamDto"
+        away:
+          $ref: "#/components/schemas/MyMatchTeamDto"
+        leagueName:
+          type: [string, 'null']
+        venue:
+          type: [string, 'null']
+        kind:
+          type: string
+          enum:
+          - SEASON
+          - LEAGUE
+          - MATCH
+        accessEndsAt:
+          type: [string, 'null']
+          format: date-time
+        announced:
+          type: boolean
+    TeamManagerMatchDto:
+      type: object
+      description: "docs/specs/164: one match for the team manager view. lineup is always in batting order, the twelfth man last, and empty when no side is saved. No email, date of birth, address or medical detail of any player."
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        teamId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: partial-time
+        phase:
+          type: string
+          enum:
+          - LIVE
+          - UPCOMING
+          - RECENT
+        status:
+          type: string
+          enum:
+          - UPCOMING
+          - PLAYED
+          - CANCELLED
+          - POSTPONED
+        venue:
+          type: [string, 'null']
+        playingAreaId:
+          type: [string, 'null']
+          format: uuid
+        playingAreaName:
+          type: [string, 'null']
+        playingAreaLatitude:
+          type: [number, 'null']
+        playingAreaLongitude:
+          type: [number, 'null']
+        playingAreaAccessLatitude:
+          type: [number, 'null']
+        playingAreaAccessLongitude:
+          type: [number, 'null']
+        playingAreaAccessNote:
+          type: [string, 'null']
+        ourTeam:
+          $ref: "#/components/schemas/MyMatchTeamDto"
+        opposition:
+          $ref: "#/components/schemas/MyMatchTeamDto"
+        ourSideHome:
+          type: boolean
+        league:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/MyMatchRefDto"
+        season:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/MyMatchRefDto"
+        kind:
+          type: string
+          enum:
+          - SEASON
+          - LEAGUE
+          - MATCH
+        accessEndsAt:
+          type: [string, 'null']
+          format: date-time
+        announced:
+          type: boolean
+        sideSaved:
+          type: boolean
+        captain:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/TeamManagerPlayerDto"
+        keeper:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/TeamManagerPlayerDto"
+        lineup:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamManagerPlayerDto"
+        notes:
+          type: array
+          items:
+            type: string
+        playingConditions:
+          $ref: "#/components/schemas/TeamManagerPlayingConditionsDto"
+    TeamManagerSquadDto:
+      type: object
+      description: "docs/specs/164 rule 6: a standing team manager's squad page: the season squad with contacts, the assignment's notes and one playing conditions card per league the team plays in that season."
+      properties:
+        teamId:
+          type: string
+          format: uuid
+        team:
+          $ref: "#/components/schemas/MyMatchTeamDto"
+        season:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/MyMatchRefDto"
+        kind:
+          type: string
+          enum:
+          - SEASON
+          - LEAGUE
+          - MATCH
+        players:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamManagerPlayerDto"
+        notes:
+          type: array
+          items:
+            type: string
+        playingConditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamManagerPlayingConditionsDto"
     MeAccessDto:
       type: object
       properties:
@@ -13979,6 +14508,14 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MePermissionsDto"
+        teamManager:
+          $ref: "#/components/schemas/MeTeamManagerDto"
+    MeTeamManagerDto:
+      type: object
+      description: "docs/specs/164: whether the caller has at least one active team manager assignment."
+      properties:
+        active:
+          type: boolean
     MePermissionsDto:
       type: object
       properties:
@@ -14352,6 +14889,7 @@ components:
           enum:
           - MY_PLAYERS
           - MANAGER
+          - TEAM_MANAGER
           - PLATFORM_ADMIN
         title:
           type: string
@@ -15387,6 +15925,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TeamSelectionPickDto"
+        teamManagers:
+          type: array
+          description: "docs/specs/164: the currently active team managers of this team for this match, for the card strip."
+          items:
+            $ref: "#/components/schemas/TeamManagerStripDto"
     TeamSelectionPickDto:
       type: object
       properties:
@@ -17712,6 +18255,12 @@ components:
           type: boolean
         directoryEmailShown:
           type: boolean
+        teamManagerAccessHours:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 168
+          description: "docs/specs/164: hours an on-the-day team manager keeps access after the match starts. On a request, null keeps the saved value."
     MyClubTabDto:
       type: object
       description: "docs/specs/148: one visible pill; id is about, contacts or links, count is null when not known."

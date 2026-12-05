@@ -124,6 +124,11 @@ public class ClubProfile {
     @Builder.Default
     private boolean hubInfoDirectoryEmail = false;
 
+    /** docs/specs/164: hours an on-the-day team manager keeps access after the match starts (1 to 168). Written only by ClubHubSettingsService. */
+    @Column(name = "team_manager_access_hours", nullable = false)
+    @Builder.Default
+    private int teamManagerAccessHours = 24;
+
     /**
      * docs/specs/103-player-stats.md, decision 18: the LeaderboardBoard codes shown on the Awards view; null means the
      * nine defaults. Not part of the profile form (written only by the leaderboard settings service).

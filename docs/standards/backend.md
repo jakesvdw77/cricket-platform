@@ -20,6 +20,7 @@ The contract every backend-touching agent is briefed with by path, not by vague 
   | `PublicVerificationLockedException` | 423 (name locked after repeated failures, carries `retryAfterSeconds`; spec 077) |
   | `PublicRateLimitedException` | 429 (per-address limit, carries `retryAfterSeconds`; spec 077) |
 | `EmailNotVerifiedException` | 403 (token has no verified email; problem property `code` = `EMAIL_NOT_VERIFIED`; spec 119) |
+| `TeamManagerAccessEndedException` | 403 (an assigned team manager outside the active window or on a cancelled match; problem property `code` = `TEAM_MANAGER_ACCESS_ENDED`; extends `RuntimeException` directly like `EmailNotVerifiedException`; spec 164) |
 | `LinkLockedException` | 423 (account locked after 5 failed link confirmations in an hour, carries `retryAfterSeconds`; spec 119) |
 | `LinkRateLimitedException` | 429 (more than 10 link requests in a day, carries `retryAfterSeconds`; spec 119) |
 | `GalleryDailyLimitException` | 429 (more than 60 gallery photos added by one person in a day, carries `retryAfterSeconds`; spec 157) |
@@ -225,3 +226,10 @@ A platform admin's own actions (`/api/v1/platform/**`, gated by URL in `Security
 - The club switches are eight columns on `club_profile` (`hub_info_*`), read and written **only** by `ClubHubSettingsService` (`/api/v1/manage/clubs/{clubId}/hub-settings`, club administrator only); the club profile `PUT` never resets them; a club with no profile row reads the defaults (organisation facts on, logo download and the directory off).
 - The two Hub reads (`MePlayerClubInfoController`) authorise with `MyPlayerAccess.resolve` first; the directory is club contacts only (`ClubContact`), never joined to `person`, `player_profile` or `person_link`, so a player, parent or agent can never be returned or searched; a junior's own login gets 404 on the directory (`HeldPlayer.canSeeClubDirectory()`).
 - Responses carry `Cache-Control: private, no-store`; a directory read writes one INFO line with ids and counts and never a name, number or email; the number of SQL statements per read is fixed regardless of the number of contacts; paging is server side (size 25, at most 50).
+
+## Team manager (spec 164)
+
+- **An assignment is not a grant.** `team_manager_assignment` (migration `075`) gives no `/manage` access and no `Permission`. The manager side (`TeamManagerAssignmentController`, `/api/v1/manage/clubs/{clubId}/...`) asserts `SELECTION_VIEW` (list), `SELECTION_MANAGE` (a MATCH assignment) or `TEAMS_EDIT` (SEASON or LEAGUE) with section reach through the team in the service; the controller annotation is only the entry gate (`@access.can(... SELECTION_VIEW)` or `@access.hasAnyGrant`).
+- **The person side (`/api/v1/me/team-manager`) is authorised only by `TeamManagerAccess`**, from the caller's own active assignments, never by a role or a client-supplied person. The window rule exists once, in `TeamManagerWindow`; the card strips (`TeamManagerStrips`) and the lists call it through `TeamManagerAccess.evaluate`, never re-derive it.
+- **Contacts are chosen only by `TeamManagerContacts`** (a junior's parent or guardian, an adult's own number). No email, date of birth, address, medical detail or person id is mapped into any team manager response, and a log line carries ids and counts only. The line-up is always in batting order whatever `showBattingOrder` says (rule 7); that setting governs only the Hub's player pages.
+- **Strips are batched.** `MatchDto.teamManagers` and `TeamSelectionSideDto.teamManagers` come from one `TeamManagerStrips.load` per page (a fixed number of statements), never one query per card.

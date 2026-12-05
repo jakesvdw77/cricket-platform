@@ -17,20 +17,19 @@ import com.cricketlegend.dto.ChangeAccessGrantRoleRequest;
 import com.cricketlegend.dto.RoleGrantabilityDto;
 import com.cricketlegend.exception.ConflictException;
 import com.cricketlegend.exception.KeycloakProvisioningException;
-import com.cricketlegend.exception.LinkRateLimitedException;
 import com.cricketlegend.exception.NotFoundException;
 import com.cricketlegend.exception.ValidationException;
 import com.cricketlegend.mapper.LinkRequestMapper;
 import com.cricketlegend.repository.AccessRoleRepository;
 import com.cricketlegend.repository.PersonRepository;
 import com.cricketlegend.repository.RoleAssignmentRepository;
+import com.cricketlegend.service.support.InvitationLimiter;
 import com.cricketlegend.repository.SectionRepository;
 import com.cricketlegend.service.AccessGrantEmailService;
 import com.cricketlegend.service.AccessGrantService;
 import com.cricketlegend.service.AccessRoleService;
 import com.cricketlegend.service.KeycloakProvisioningService;
 import com.cricketlegend.service.PersonService;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -44,7 +43,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -70,7 +68,7 @@ public class AccessGrantServiceImpl implements AccessGrantService {
     private final SectionRepository sectionRepository;
     private final KeycloakProvisioningService keycloakProvisioningService;
     private final AccessGrantEmailService emailService;
-    private final int invitationsPerClubPerDay;
+    private final InvitationLimiter invitationLimiter;
 
     public AccessGrantServiceImpl(
             AccessService accessService,
@@ -82,7 +80,7 @@ public class AccessGrantServiceImpl implements AccessGrantService {
             SectionRepository sectionRepository,
             KeycloakProvisioningService keycloakProvisioningService,
             AccessGrantEmailService emailService,
-            @Value("${app.access.invitations-per-club-per-day:20}") int invitationsPerClubPerDay) {
+            InvitationLimiter invitationLimiter) {
         this.accessService = accessService;
         this.grantRepository = grantRepository;
         this.roleRepository = roleRepository;
@@ -92,7 +90,7 @@ public class AccessGrantServiceImpl implements AccessGrantService {
         this.sectionRepository = sectionRepository;
         this.keycloakProvisioningService = keycloakProvisioningService;
         this.emailService = emailService;
-        this.invitationsPerClubPerDay = invitationsPerClubPerDay;
+        this.invitationLimiter = invitationLimiter;
     }
 
     // ------------------------------------------------------------------ list
@@ -151,7 +149,7 @@ public class AccessGrantServiceImpl implements AccessGrantService {
         UUID sectionId = placeOf(clubId, request.scope(), request.sectionId());
         AccessRole role = assignableRole(request.roleId());
         assertCanGive(authentication, clubId, role, sectionId);
-        assertWithinInvitationLimit(clubId);
+        invitationLimiter.assertWithinLimit(clubId);
 
         String email = request.email().trim().toLowerCase();
         Person person = personService.findOrCreatePerson(request.firstName().trim(), request.lastName().trim(), email, null);
@@ -238,7 +236,7 @@ public class AccessGrantServiceImpl implements AccessGrantService {
         if (person == null || person.getStatus() != PersonStatus.PENDING) {
             throw new ConflictException("This person has already signed in");
         }
-        assertWithinInvitationLimit(clubId);
+        invitationLimiter.assertWithinLimit(clubId);
         try {
             keycloakProvisioningService.resendInvitation(person);
         } catch (KeycloakProvisioningException e) {
@@ -370,14 +368,6 @@ public class AccessGrantServiceImpl implements AccessGrantService {
                 throw new ConflictException(LinkRequestMapper.fullName(person) + " already has "
                         + held.getName() + " for " + where);
             }
-        }
-    }
-
-    /** Rule 10. */
-    private void assertWithinInvitationLimit(UUID clubId) {
-        long sent = grantRepository.countInvitationsSince(clubId, Instant.now().minus(Duration.ofDays(1)));
-        if (sent >= invitationsPerClubPerDay) {
-            throw new LinkRateLimitedException(3600);
         }
     }
 

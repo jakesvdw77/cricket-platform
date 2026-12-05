@@ -4,5 +4,6 @@ package com.cricketlegend.domain;
 public enum ProfileKind {
     MY_PLAYERS,
     MANAGER,
+    TEAM_MANAGER,
     PLATFORM_ADMIN
 }
