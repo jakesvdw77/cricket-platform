@@ -43,6 +43,7 @@ describe('SideMenu', () => {
       'Fields',
       'Gallery',
       'Access',
+      'Tutorials',
     ])
     expect(screen.getByRole('link', { name: 'Availability' })).toHaveAttribute('href', '/manage/availability')
     expect(screen.getByRole('link', { name: 'Fields' })).toHaveAttribute('href', '/manage/fixtures/fields')
