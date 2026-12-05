@@ -33,9 +33,9 @@ export function TeamManagerLinksCard({ match }: { match: TeamManagerMatchDto }) 
       <Box component="form" noValidate onSubmit={(e) => { e.preventDefault(); if (valid && dirty) save.mutate({ scoringUrl: scoring.trim() || null, streamingUrl: streaming.trim() || null }) }}
         sx={{ p: 2, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
         <TextField label="Scoring Link" value={scoring} onChange={(e) => { setScoring(e.target.value); save.reset() }} size="small" fullWidth sx={darkFieldSx}
-          type="url" inputMode="url" autoComplete="off" error={!isHttps(scoring)} helperText={isHttps(scoring) ? 'The page where the match is scored' : 'Use a full https link'} slotProps={{ htmlInput: { 'data-testid': 'scoring-link-input', maxLength: 1024 } }} />
+          type="url" inputMode="url" autoComplete="off" error={!isHttps(scoring)} helperText={isHttps(scoring) ? 'The page where the match is scored' : 'Use a full https link'} inputProps={{ 'data-testid': 'scoring-link-input', maxLength: 1024 }} />
         <TextField label="Streaming Link" value={streaming} onChange={(e) => { setStreaming(e.target.value); save.reset() }} size="small" fullWidth sx={darkFieldSx}
-          type="url" inputMode="url" autoComplete="off" error={!isHttps(streaming)} helperText={isHttps(streaming) ? 'Where the match is streamed live' : 'Use a full https link'} slotProps={{ htmlInput: { 'data-testid': 'streaming-link-input', maxLength: 1024 } }} />
+          type="url" inputMode="url" autoComplete="off" error={!isHttps(streaming)} helperText={isHttps(streaming) ? 'Where the match is streamed live' : 'Use a full https link'} inputProps={{ 'data-testid': 'streaming-link-input', maxLength: 1024 }} />
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
           <Button type="submit" size="compact" disabled={!valid || !dirty || save.isPending} sx={[hubGoldButton, { minHeight: 44 }] as never}>{save.isPending ? 'Saving' : 'Save Links'}</Button>
           {match.scoringUrl && !dirty && <Button variant="secondary" size="compact" onClick={() => open(match.scoringUrl)} sx={[hubOutlineButton, { minHeight: 44 }] as never}>Open Scoring</Button>}

@@ -402,7 +402,6 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
         {cover ? (
           <>
             <CompactSwitch label="Club Logo" checked={clubLogo} onChange={setClubLogo} />
-            {mode !== 'blank' && <CompactSwitch label="Team Manager Name" checked={managerName} onChange={setManagerName} />}
             <CompactSwitch label="Captain Line" checked={coverCaptain} onChange={setCoverCaptain} />
             <CompactSwitch label="Manager Line" checked={coverManager} onChange={setCoverManager} />
             <CompactSwitch label="Contact Line" checked={coverContact} onChange={setCoverContact} />
@@ -416,6 +415,7 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
         ) : (
           <>
             <CompactSwitch label="Club Logo" checked={clubLogo} onChange={setClubLogo} />
+            {mode !== 'blank' && <CompactSwitch label="Team Manager Name" checked={managerName} onChange={setManagerName} />}
             {mode !== 'side' && <CompactSwitch label="Playing Tick Box" checked={playingBox} onChange={setPlayingBox} />}
             <CompactSwitch label="Bat Pos And Bowl Columns" checked={batBowl} onChange={setBatBowl} />
             <CompactSwitch label="Comment Column" checked={comment} onChange={setComment} />

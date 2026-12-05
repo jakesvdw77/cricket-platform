@@ -316,8 +316,10 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
     public TeamManagerMatchDto updateLinks(Authentication authentication, UUID matchId, UpdateTeamManagerLinksRequest request) {
         TeamManagerAccess.Held held = access.requireForMatch(authentication, matchId);
         Match m = matchRepository.findById(matchId).orElseThrow(() -> new NotFoundException("Match not found"));
-        m.setScoringUrl(validLink(request.scoringUrl(), "scoringUrl"));
-        m.setStreamingUrl(validLink(request.streamingUrl(), "streamingUrl"));
+        String scoring = validLink(request.scoringUrl(), "scoringUrl");
+        String streaming = validLink(request.streamingUrl(), "streamingUrl"); // both checked before either is set
+        m.setScoringUrl(scoring);
+        m.setStreamingUrl(streaming);
         matchRepository.save(m);
         log.info("Team manager links updated: assignment={} match={} scoring={} streaming={}", held.assignment().getId(), matchId,
                 m.getScoringUrl() != null, m.getStreamingUrl() != null);
