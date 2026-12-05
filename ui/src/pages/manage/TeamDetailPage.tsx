@@ -29,6 +29,7 @@ import { RecordIconButton } from '../../components/RecordIconButton'
 import { SponsorQuickViewDialog } from '../../components/SponsorQuickViewDialog'
 import { TeamSheetDialog, sheetTeamOf } from '../../components/TeamSheetDialog'
 import { ShareSquadDialog } from '../../components/ShareSquadDialog'
+import { AssignTeamManagerDialog } from '../../components/AssignTeamManagerDialog'
 import { SocialLinksRow } from '../../components/marketing/SocialLinksRow'
 import { badgeSx } from '../../components/RecordCard'
 import { playerAvatarSrc } from '../../components/BrandIcon'
@@ -44,6 +45,7 @@ import { listMatches } from '../../api/matchApi'
 import { breadcrumbFor } from '../../utils/sectionBreadcrumb'
 import { initialsFromName } from '../../utils/initials'
 import { pickDefaultSeasonId } from '../../utils/defaultSeason'
+import { formatMatchDateTime } from '../../utils/matchDateTime'
 import { badgeFor } from './TeamDirectory'
 
 const NOT_ON_FILE = '–'
@@ -134,6 +136,8 @@ export default function TeamDetailPage() {
   // docs/specs/153: the Print Team Sheet dialog (mounted fresh on each open).
   const [printOpen, setPrintOpen] = useState(false)
   const [shareSquadOpen, setShareSquadOpen] = useState(false)
+  // docs/specs/164: the Assign Team Manager dialog (mounted fresh on each open).
+  const [assignOpen, setAssignOpen] = useState(false)
 
   const {
     data: team,
@@ -259,6 +263,11 @@ export default function TeamDetailPage() {
   const captainName = captain ? `${captain.firstName} ${captain.lastName}` : null
   const playerCount = squad.length
   const matches = matchesQuery.data?.content ?? []
+  // docs/specs/164: this team's matches still to play, for the dialog's This Match Only picker.
+  const upcomingMatchOptions = matches
+    .filter((match) => (match.homeTeamId === team.id || match.awayTeamId === team.id) && match.active && new Date(match.matchDate).getTime() >= Date.now())
+    .sort((a, b) => a.matchDate.localeCompare(b.matchDate))
+    .map((match) => ({ id: match.id, label: `${formatMatchDateTime(match.matchDate)} · ${match.homeTeamName ?? 'TBC'} v ${match.awayTeamName ?? 'TBC'}` }))
   const matchCount = matches.filter((match) => match.homeTeamId === team.id || match.awayTeamId === team.id).length
 
   const contacts = teamContactsQuery.data ?? []
@@ -323,7 +332,7 @@ export default function TeamDetailPage() {
               </>
             }
           >
-            <TeamActionsMenu trigger="button" teamName={team.name} editTo={editTo} statsTo={statsPath} originLabel="Team" onPrintSheet={() => setPrintOpen(true)} onShareSquad={() => setShareSquadOpen(true)} />
+            <TeamActionsMenu trigger="button" teamName={team.name} editTo={editTo} statsTo={statsPath} originLabel="Team" onPrintSheet={() => setPrintOpen(true)} onShareSquad={() => setShareSquadOpen(true)} onAssignManager={() => setAssignOpen(true)} />
           </HeaderActions>
         }
       />
@@ -460,6 +469,20 @@ export default function TeamDetailPage() {
           team={team}
           seasonId={selectedSeasonId}
           seasonLabel={seasons.find((season) => season.id === selectedSeasonId)?.label ?? null}
+        />
+      )}
+
+      {assignOpen && (
+        <AssignTeamManagerDialog
+          open
+          onClose={() => setAssignOpen(false)}
+          clubId={clubId}
+          teamId={team.id}
+          teamName={team.name}
+          sectionId={team.sectionId}
+          seasons={seasons.map((season) => ({ id: season.id, label: season.label }))}
+          seasonId={selectedSeasonId || null}
+          matches={upcomingMatchOptions}
         />
       )}
 

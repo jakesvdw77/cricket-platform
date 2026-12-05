@@ -1,0 +1,139 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import api from './axiosConfig'
+
+// docs/specs/164-team-manager.md (manager side): who looks after a team for a season, a league or one match. Every rule is enforced
+// by the server (SELECTION_MANAGE for a match, TEAMS_EDIT for a season or league, with section reach); the screens only hide what the
+// caller cannot use.
+export type TeamManagerKind = 'SEASON' | 'LEAGUE' | 'MATCH'
+
+export interface TeamManagerAssignment {
+  id: string
+  teamId: string
+  name: string
+  kind: TeamManagerKind
+  scopeLabel: string
+  seasonId: string | null
+  leagueSeasonId: string | null
+  matchId: string | null
+  // A password invitation has not been used yet.
+  invited: boolean
+  active: boolean
+  // Null when open-ended.
+  activeUntil: string | null
+  // The caller's own assignment: it cannot be removed.
+  self: boolean
+}
+
+export interface AddTeamManagerInput {
+  email: string
+  firstName: string
+  lastName: string
+  kind: TeamManagerKind
+  // Exactly one of the three, matching the kind.
+  seasonId?: string
+  leagueSeasonId?: string
+  matchId?: string
+  notes?: string[]
+}
+
+export interface AddTeamManagerResult {
+  assignment: TeamManagerAssignment
+  accountExisted: boolean
+  invitationSent: boolean
+  invitationFailed: boolean
+}
+
+export interface TeamManagerNotes {
+  notes: string[]
+}
+
+// The strip on a Matches or Team Selection card: a name and a kind, never contact details.
+export interface TeamManagerStrip {
+  name: string
+  kind: TeamManagerKind
+  activeUntil: string | null
+}
+
+export const NOTES_MAX_BULLETS = 10
+export const NOTES_MAX_LENGTH = 200
+
+const clubBase = (clubId: string) => `/manage/clubs/${clubId}`
+export const teamManagersKey = (clubId: string, teamId: string) => ['managed-club', clubId, 'teams', teamId, 'team-managers'] as const
+export const teamManagerNotesKey = (clubId: string, assignmentId: string) => ['managed-club', clubId, 'team-managers', assignmentId, 'notes'] as const
+
+export async function listTeamManagerAssignments(clubId: string, teamId: string): Promise<TeamManagerAssignment[]> {
+  const { data } = await api.get<TeamManagerAssignment[]>(`${clubBase(clubId)}/teams/${teamId}/team-managers`)
+  return data
+}
+
+export async function addTeamManager(clubId: string, teamId: string, input: AddTeamManagerInput): Promise<AddTeamManagerResult> {
+  const { data } = await api.post<AddTeamManagerResult>(`${clubBase(clubId)}/teams/${teamId}/team-managers`, input)
+  return data
+}
+
+export async function getTeamManagerNotes(clubId: string, assignmentId: string): Promise<TeamManagerNotes> {
+  const { data } = await api.get<TeamManagerNotes>(`${clubBase(clubId)}/team-managers/${assignmentId}/notes`)
+  return data
+}
+
+export async function updateTeamManagerNotes(clubId: string, assignmentId: string, notes: string[]): Promise<TeamManagerNotes> {
+  const { data } = await api.patch<TeamManagerNotes>(`${clubBase(clubId)}/team-managers/${assignmentId}`, { notes })
+  return data
+}
+
+export async function removeTeamManager(clubId: string, assignmentId: string): Promise<void> {
+  await api.delete(`${clubBase(clubId)}/team-managers/${assignmentId}`)
+}
+
+export function useTeamManagerAssignments(clubId: string | undefined, teamId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: teamManagersKey(clubId ?? '', teamId ?? ''),
+    queryFn: () => listTeamManagerAssignments(clubId as string, teamId as string),
+    enabled: enabled && Boolean(clubId) && Boolean(teamId),
+  })
+}
+
+// The notes of one assignment, read only when the edit row opens (never part of a list).
+export function useTeamManagerNotes(clubId: string | undefined, assignmentId: string | null) {
+  return useQuery({
+    queryKey: teamManagerNotesKey(clubId ?? '', assignmentId ?? ''),
+    queryFn: () => getTeamManagerNotes(clubId as string, assignmentId as string),
+    enabled: Boolean(clubId) && Boolean(assignmentId),
+    gcTime: 0,
+  })
+}
+
+// A change to the assignments refreshes the team's list and the cards that carry the strip (the Matches list and Team Selection).
+function useInvalidateAfterChange(clubId: string) {
+  const queryClient = useQueryClient()
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ['managed-club', clubId, 'teams'] })
+    void queryClient.invalidateQueries({ queryKey: ['managed-club', clubId, 'matches'] })
+    // The same prefix as teamSelectionPrefix (api/teamSelectionApi.ts), written out so this file need not import it back.
+    void queryClient.invalidateQueries({ queryKey: ['managed-club', clubId, 'team-selection'] })
+  }
+}
+
+export function useAddTeamManager(clubId: string, teamId: string) {
+  const invalidate = useInvalidateAfterChange(clubId)
+  return useMutation({
+    mutationFn: (input: AddTeamManagerInput) => addTeamManager(clubId, teamId, input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUpdateTeamManagerNotes(clubId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, notes }: { id: string; notes: string[] }) => updateTeamManagerNotes(clubId, id, notes),
+    onSuccess: (_saved, { id }) => queryClient.invalidateQueries({ queryKey: teamManagerNotesKey(clubId, id) }),
+  })
+}
+
+export function useRemoveTeamManager(clubId: string) {
+  const invalidate = useInvalidateAfterChange(clubId)
+  return useMutation({
+    mutationFn: (assignmentId: string) => removeTeamManager(clubId, assignmentId),
+    onSuccess: invalidate,
+  })
+}

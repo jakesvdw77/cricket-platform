@@ -4,6 +4,7 @@ import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlin
 import IosShareOutlinedIcon from '@mui/icons-material/IosShareOutlined'
 import FormatListNumberedOutlinedIcon from '@mui/icons-material/FormatListNumberedOutlined'
 import SortByAlphaOutlinedIcon from '@mui/icons-material/SortByAlphaOutlined'
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined'
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined'
 import type { ManageMenuItem } from '../../../components/ManageMenu'
 import type { TeamSelectionSide } from '../../../api/teamSelectionApi'
@@ -27,6 +28,8 @@ export interface SideMenuOptions {
   availabilityDisabled?: boolean
   // The Select Team page's own blocked reason, used instead of the generic one while Announce Team is disabled.
   announceBlockedReason?: string
+  // docs/specs/164: opens the Assign Team Manager dialog on This Match Only for this side's team and match.
+  onAssignManager?: () => void
   // Get Directions and Show Weather Forecast (each already hidden when there is nothing to show), listed before Share Team.
   locationItems?: ManageMenuItem[]
 }
@@ -39,7 +42,7 @@ const NOT_READY_REASON: Record<string, string> = {
 // docs/specs/137: the ordered actions of one club side, built in ONE place for the Matches row and card, the Time Slots card and the Select Team
 // page's Manage Team menu, so they cannot drift (like usePollActions). Select Players first, Availability (the page only), Announce
 // Team or Un-announce Team, and Share Team always last (page-anatomy section 8).
-export function sideMenuItems({ side, selectTo, onSelectPlayers, selectDisabled, onAnnounce, announcing, onUnannounce, onLineupOrder, onShare, sharing, onAvailability, availabilityDisabled, announceBlockedReason, locationItems }: SideMenuOptions): ManageMenuItem[] {
+export function sideMenuItems({ side, selectTo, onSelectPlayers, selectDisabled, onAnnounce, announcing, onUnannounce, onLineupOrder, onShare, sharing, onAvailability, availabilityDisabled, announceBlockedReason, onAssignManager, locationItems }: SideMenuOptions): ManageMenuItem[] {
   const items: ManageMenuItem[] = [{ id: 'select-players', title: 'Select Players', description: 'Pick the players for this team.', icon: <GroupsOutlinedIcon fontSize="small" />, to: onSelectPlayers ? undefined : selectTo, onClick: onSelectPlayers, disabled: selectDisabled }]
   if (onAvailability) {
     items.push({ id: 'availability', title: 'Availability', description: "See and ask for this match's availability.", icon: <EventAvailableOutlinedIcon fontSize="small" />, onClick: onAvailability, disabled: availabilityDisabled })
@@ -68,6 +71,16 @@ export function sideMenuItems({ side, selectTo, onSelectPlayers, selectDisabled,
       onClick: onAnnounce,
       disabled: !ready || Boolean(announcing),
       reason: ready ? undefined : (announceBlockedReason ?? NOT_READY_REASON[side.status] ?? 'Pick the whole team first.'),
+    })
+  }
+  if (onAssignManager) {
+    items.push({
+      id: 'assign-manager',
+      requires: 'SELECTION_MANAGE',
+      title: 'Assign On The Day Manager',
+      description: 'Someone to look after this team for this match only.',
+      icon: <ManageAccountsOutlinedIcon fontSize="small" />,
+      onClick: onAssignManager,
     })
   }
   if (locationItems?.length) items.push(...locationItems)

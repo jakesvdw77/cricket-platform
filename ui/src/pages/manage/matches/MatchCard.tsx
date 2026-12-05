@@ -19,6 +19,9 @@ import { formatMatchDateTime } from '../availability/pollHelpers'
 import { matchStatusFor } from './matchResultHelpers'
 import { useAvailabilityNavigation } from './useAvailabilityNavigation'
 import { MatchRowMenu } from './MatchRowMenu'
+import { useAssignManagerDialog } from './useAssignManagerDialog'
+import { Button } from '../../../components/Button'
+import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
 import { NoFieldFlag, showsNoFieldFlag } from './NoFieldFlag'
 import { StageChip } from './StageChip'
 import { SelectionBlock } from './SelectionBlock'
@@ -53,6 +56,9 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
   const directions = useMatchDirections(clubId, match)
   const weather = useMatchFieldWeather(clubId, match, undefined, match.leagueId ? leaguesById.get(match.leagueId)?.format : null)
   const location = useLocation()
+  // docs/specs/164: the Team Manager strip and its Assign action (the menu carries one item per side for a derby).
+  const assign = useAssignManagerDialog(clubId, match, teamsById)
+  const managerText = teamManagerStripText(match.teamManagers)
   const homeTeamName = matchSideName(match, 'home', teamsById)
   const awayTeamName = matchSideName(match, 'away', teamsById)
   const title = `${homeTeamName} vs ${awayTeamName}`
@@ -136,12 +142,27 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
           value={formatMatchDateTime(match.matchDate)}
           trailing={!upcoming ? undefined : <Countdown target={match.matchDate} phrase="to go" ariaPrefix="Starts in" />}
         />
-        {/* docs/specs/137: the forecast is its own strip card (like the Starts strip) and the Team Manager is a placeholder card until a team can
-            have a manager (roadmap: full spec required). */}
+        {/* docs/specs/137: the forecast is its own strip card (like the Starts strip); docs/specs/164: the Team Manager strip names who looks
+            after the match's teams (the DTO has no side, so a derby shows both sides' managers together). */}
         <CardForecastStrip testId="match-card-weather" weather={weather} matchDate={match.matchDate} venue={venue} />
-        <CardTimeStrip testId="match-card-manager" icon={<PersonOutlineOutlinedIcon fontSize="small" />} label="Team Manager" value={<Box component="span" sx={{ color: 'text.secondary' }}>–</Box>} />
+        <CardTimeStrip
+          testId="match-card-manager"
+          icon={<PersonOutlineOutlinedIcon fontSize="small" />}
+          label="Team Manager"
+          value={managerText === NO_TEAM_MANAGER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_TEAM_MANAGER}</Box> : managerText}
+          action={
+            assign.targets.length === 1 ? (
+              <Box sx={{ position: 'relative', ml: 'auto' }}>
+                <Button size="compact" variant="secondary" onClick={() => assign.open(assign.targets[0].teamId)} aria-label={`Assign on the day manager for ${matchName}`}>
+                  Assign
+                </Button>
+              </Box>
+            ) : undefined
+          }
+        />
         <SelectionBlock rows={selectionRows(match, teamsById)} />
         {pollMenu}
+        {assign.dialog}
     </RecordCard>
   )
 }

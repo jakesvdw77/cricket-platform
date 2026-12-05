@@ -3,6 +3,7 @@ import { Box, Collapse, Link, Typography } from '@mui/material'
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined'
 import { BrandIcon } from '../../../components/BrandIcon'
 import { Button } from '../../../components/Button'
+import { AssignTeamManagerDialog } from '../../../components/AssignTeamManagerDialog'
 import { CardTimeStrip } from '../../../components/CardTimeStrip'
 import { Countdown, useCountdown } from '../../../components/Countdown'
 import { ManageMenu } from '../../../components/ManageMenu'
@@ -23,6 +24,8 @@ import { STATUS_LABELS, STATUS_TONES } from './selectionStatus'
 import { sideMenuItems } from './sideMenuItems'
 import { sortedPicks } from './sortedPicks'
 import { TeamNameLink } from './TeamNameLink'
+import { usePermissions } from '../../../auth/permissions'
+import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
 
 export interface SelectionMatchCardProps {
   clubId: string
@@ -61,12 +64,17 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
     announcing,
     onShare: onShare ? () => onShare(match, side) : undefined,
     sharing,
+    onAssignManager: () => setAssignOpen(true),
     locationItems,
   })
+  const canAssign = usePermissions().can('SELECTION_MANAGE', side.sectionId)
+  const managerText = teamManagerStripText(side.teamManagers)
   const badges: RecordCardBadge[] = [{ label: STATUS_LABELS[side.status], tone: STATUS_TONES[side.status] }]
   const picks = sortedPicks(side.picks)
   // Time Slots: the list of picks can be folded so the card stays short (owner, 2026-11-05); hidden until the manager shows it (owner, 2026-11-06).
   const [teamShown, setTeamShown] = useState(false)
+  // docs/specs/164: the Assign Team Manager dialog, preset to This Match Only (mounted fresh on each open).
+  const [assignOpen, setAssignOpen] = useState(false)
 
   return (
     <Box data-testid={`${testId}-${match.matchId}-${side.teamId}`} sx={{ display: 'flex', '& > *': { flex: 1, minWidth: 0 } }}>
@@ -92,9 +100,23 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
         value={formatMatchDateTime(match.matchDate)}
         trailing={!match.upcoming || started ? undefined : <Countdown target={match.matchDate} phrase="to go" ariaPrefix="Starts in" />}
       />
-      {/* docs/specs/137: the forecast is its own strip card and the Team Manager a placeholder card until a team can have a manager. */}
+      {/* docs/specs/137: the forecast is its own strip card; docs/specs/164: the Team Manager strip names who looks after the team. */}
       <CardForecastStrip testId="selection-card-weather" weather={weather} matchDate={match.matchDate} />
-      <CardTimeStrip testId="selection-card-manager" icon={<PersonOutlineOutlinedIcon fontSize="small" />} label="Team Manager" value={<Box component="span" sx={{ color: 'text.secondary' }}>–</Box>} />
+      <CardTimeStrip
+        testId="selection-card-manager"
+        icon={<PersonOutlineOutlinedIcon fontSize="small" />}
+        label="Team Manager"
+        value={managerText === NO_TEAM_MANAGER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_TEAM_MANAGER}</Box> : managerText}
+        action={
+          canAssign ? (
+            <Box sx={{ position: 'relative', ml: 'auto' }}>
+              <Button size="compact" variant="secondary" onClick={() => setAssignOpen(true)} aria-label={`Assign team manager for ${title}`}>
+                Assign
+              </Button>
+            </Box>
+          ) : undefined
+        }
+      />
       <SelectionBlock rows={[{ teamName: side.teamName, picked: side.pickedCount, playingXiSize: side.limits.maxSelected }]} />
       {showPicks && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -155,6 +177,19 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
       )}
     </RecordCard>
     {locationDialogs}
+    {assignOpen && (
+      <AssignTeamManagerDialog
+        open
+        onClose={() => setAssignOpen(false)}
+        clubId={clubId}
+        teamId={side.teamId}
+        teamName={side.teamName}
+        sectionId={side.sectionId}
+        initialKind="MATCH"
+        matchId={match.matchId}
+        matchLabel={`${title}, ${formatMatchDateTime(match.matchDate)}`}
+      />
+    )}
     </Box>
   )
 }

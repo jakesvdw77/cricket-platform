@@ -8,6 +8,7 @@ import { alpha } from '@mui/material/styles'
 import type { Theme } from '@mui/material/styles'
 import { CompactToggleGroup } from '../../../components/CompactToggleGroup'
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined'
+import { AssignTeamManagerDialog } from '../../../components/AssignTeamManagerDialog'
 import { CardTimeStrip } from '../../../components/CardTimeStrip'
 import { EmptyState } from '../../../components/EmptyState'
 import { CardForecastStrip } from '../../../components/CardForecastStrip'
@@ -28,6 +29,8 @@ import { listMatchSides } from '../../../api/matchSideApi'
 import type { MatchSide } from '../../../api/matchSideApi'
 import { listPolls } from '../../../api/matchAvailabilityApi'
 import { getMatchSquad } from '../../../api/matchSquadApi'
+import { usePermissions } from '../../../auth/permissions'
+import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import { useMatchLocationItems } from '../../../hooks/useMatchLocationItems'
 import { formatMatchDateTime } from '../../../utils/matchDateTime'
@@ -185,6 +188,10 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
   const panel = useMatchSidePanel({ clubId, match, teamId, teamName, teamsById })
   const { side } = panel
   const shareSide = useShareAnnouncedSide(clubId)
+  // docs/specs/164: Assign On The Day Manager (the strip's action and a Manage Team item), preset to This Match Only for this team.
+  const [assignOpen, setAssignOpen] = useState(false)
+  const teamSectionId = teamsById.get(teamId)?.sectionId ?? null
+  const canAssign = usePermissions().can('SELECTION_MANAGE', teamSectionId)
 
   // The header Availability button follows the match card's destination rule (docs/specs/075 section 3): getMatch returns
   // no polls, so they are rebuilt from the coverage and polls queries this page already runs.
@@ -225,6 +232,8 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
     .filter((player) => player.playerProfileId !== side?.twelfthManPlayerId)
     .map((player) => ({ playerId: player.playerProfileId, name: panel.nameOf(player.playerProfileId) }))
 
+  // The match's team managers (the DTO carries no side, so a derby shows both sides' managers together).
+  const managerText = teamManagerStripText(match.teamManagers)
   const manageAnchor = useRef<HTMLDivElement>(null)
   const [statusAnchor, setStatusAnchor] = useState<HTMLElement | null>(null)
   const location_ = useMatchLocationItems(clubId, match, { title, leagueFormat })
@@ -245,6 +254,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
     onLineupOrder: panel.lineupOrderPending ? undefined : () => panel.setLineupOrder(side?.showBattingOrder === false),
     onShare: () => shareSide.share(match.id, sideLabel === 'Home'),
     sharing: shareSide.loadingMatchId === match.id,
+    onAssignManager: teamSectionId ? () => setAssignOpen(true) : undefined,
     locationItems: location_.items,
   })
 
@@ -394,10 +404,22 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
         </Menu>
       </Box>
 
-      {/* docs/specs/137: the forecast (within the forecast window) and the Team Manager (a placeholder until a team can have one) as strip cards. */}
+      {/* docs/specs/137: the forecast (within the forecast window) and, docs/specs/164, the Team Manager as strip cards. */}
       <Box sx={{ display: 'grid', gap: 0.75, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
         <CardForecastStrip testId="select-weather" weather={location_.weather} matchDate={match.matchDate} />
-        <CardTimeStrip testId="select-manager" icon={<PersonOutlineOutlinedIcon fontSize="small" />} label="Team Manager" value={<Box component="span" sx={{ color: 'text.secondary' }}>–</Box>} />
+        <CardTimeStrip
+          testId="select-manager"
+          icon={<PersonOutlineOutlinedIcon fontSize="small" />}
+          label="Team Manager"
+          value={managerText === NO_TEAM_MANAGER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_TEAM_MANAGER}</Box> : managerText}
+          action={
+            canAssign && teamSectionId ? (
+              <Button size="compact" variant="secondary" onClick={() => setAssignOpen(true)} aria-label={`Assign on the day manager for ${teamName}`}>
+                Assign
+              </Button>
+            ) : undefined
+          }
+        />
       </Box>
 
       {panel.settingUp || !side || !limits ? (
@@ -484,6 +506,19 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
 
       {shareSide.dialog}
       <SelectTeamDialogs panel={panel} teamName={teamName} matchDate={match.matchDate} />
+      {assignOpen && teamSectionId && (
+        <AssignTeamManagerDialog
+          open
+          onClose={() => setAssignOpen(false)}
+          clubId={clubId}
+          teamId={teamId}
+          teamName={teamName}
+          sectionId={teamSectionId}
+          initialKind="MATCH"
+          matchId={match.id}
+          matchLabel={`${title}, ${formatMatchDateTime(match.matchDate)}`}
+        />
+      )}
     </Box>
   )
 }

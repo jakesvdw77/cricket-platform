@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Box, Chip, Link as MuiLink, Typography } from '@mui/material'
 import { lighten } from '@mui/material/styles'
 import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
+import { AssignTeamManagerDialog } from '../../../components/AssignTeamManagerDialog'
 import { Button } from '../../../components/Button'
 import { ManageMenu } from '../../../components/ManageMenu'
 import { ToolbarCard } from '../../../components/ToolbarCard'
@@ -93,6 +95,8 @@ function SideRow({
   const canAnnounce = side.status === 'READY_TO_ANNOUNCE' && side.sideId !== null && Boolean(onAnnounce)
   const fullMatch = useSelectionMatch(clubId, match.matchId, Boolean(clubId) && Boolean(match.venue))
   const { items: locationItems, dialogs: locationDialogs } = useMatchLocationItems(clubId, fullMatch, { title, leagueFormat })
+  // docs/specs/164: Assign On The Day Manager from the row's menu (mounted fresh on each open).
+  const [assignOpen, setAssignOpen] = useState(false)
   const items = sideMenuItems({
     side,
     selectTo: to,
@@ -100,6 +104,7 @@ function SideRow({
     announcing,
     onShare: onShare ? () => onShare(match, side) : undefined,
     sharing,
+    onAssignManager: clubId ? () => setAssignOpen(true) : undefined,
     locationItems,
   })
   return (
@@ -175,6 +180,19 @@ function SideRow({
         )}
         <ManageMenu trigger="kebab" dense label={`Actions for ${title}`} testId={`selection-actions-${match.matchId}-${side.teamId}`} groups={[{ id: 'actions', heading: 'Actions', items }]} />
         {locationDialogs}
+        {clubId && assignOpen && (
+          <AssignTeamManagerDialog
+            open
+            onClose={() => setAssignOpen(false)}
+            clubId={clubId}
+            teamId={side.teamId}
+            teamName={side.teamName}
+            sectionId={side.sectionId}
+            initialKind="MATCH"
+            matchId={match.matchId}
+            matchLabel={`${title}, ${when}`}
+          />
+        )}
       </Box>
     </Box>
   )

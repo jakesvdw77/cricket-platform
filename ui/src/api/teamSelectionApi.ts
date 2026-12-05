@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import api from './axiosConfig'
 import type { PlayingRole, SelectionLimits } from './matchSideApi'
+import type { TeamManagerStrip } from './teamManagerAssignmentApi'
 
 // docs/specs/093-team-selection-hub.md: the one batched read behind the four views of the Team selection hub
 // (Matches, Players, Time slots, Batting order), so they cannot disagree. Writes reuse the spec 076 endpoints.
@@ -46,6 +47,8 @@ export interface TeamSelectionSide {
   wicketKeeperPlayerId: string | null
   twelfthManPlayerId: string | null
   picks: TeamSelectionPick[]
+  // docs/specs/164: the currently active team managers of this team for this match, for the card strip. Optional so older fixtures stay valid.
+  teamManagers?: TeamManagerStrip[]
 }
 
 export interface TeamSelectionMatch {

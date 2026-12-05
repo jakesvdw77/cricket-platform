@@ -3,6 +3,7 @@ import api from './axiosConfig'
 import type { Page } from './productApi'
 import type { FieldVerificationStatus } from './playingAreaApi'
 import type { MatchResultStatus } from './matchResultApi'
+import type { TeamManagerStrip } from './teamManagerAssignmentApi'
 
 // Pre-existing public "upcoming matches" summary (docs/specs/003-club-onboarding.md's own
 // deliberately small rollout slice) — a different, unrelated resource from the club-scoped
@@ -81,6 +82,9 @@ export interface Match {
   // The league's playing XI size; null when the match has no league.
   playingXiSize: number | null
   polls: MatchPoll[]
+  // docs/specs/164: the currently active team managers of the match's sides (names only, no side distinction), for the card strip.
+  // Optional so older fixtures stay valid; absent means none.
+  teamManagers?: TeamManagerStrip[]
   createdAt: string
   updatedAt: string
   updatedBy: string | null
