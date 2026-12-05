@@ -2,8 +2,6 @@ import { Box, TextField, Typography } from '@mui/material'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
-import { useUpdateTeamManagerLinks } from '../../../api/teamManagerApi'
-import type { TeamManagerMatchDto } from '../../../api/teamManagerApi'
 import { HUB, darkFieldSx, hubGoldButton, hubOutlineButton } from '../myPlayers/hubStyle'
 import { TeamManagerCard } from './TeamManagerCard'
 
@@ -19,10 +17,30 @@ function errorText(error: unknown): string {
   return 'The links could not be saved. Try again.'
 }
 
-export function TeamManagerLinksCard({ match }: { match: TeamManagerMatchDto }) {
+// docs/specs/165: shared with the Match Scorer page, so the save mutation comes in as a prop (the team manager page passes
+// useUpdateTeamManagerLinks, the scorer page useUpdateScorerLinks); both send the same two fields.
+export interface LinksRequest {
+  scoringUrl: string | null
+  streamingUrl: string | null
+}
+
+export interface LinksSave {
+  mutate: (request: LinksRequest) => void
+  reset: () => void
+  isPending: boolean
+  isSuccess: boolean
+  isError: boolean
+  error: unknown
+}
+
+export interface LinksMatch {
+  scoringUrl?: string | null
+  streamingUrl?: string | null
+}
+
+export function TeamManagerLinksCard({ match, save }: { match: LinksMatch; save: LinksSave }) {
   const [scoring, setScoring] = useState(match.scoringUrl ?? '')
   const [streaming, setStreaming] = useState(match.streamingUrl ?? '')
-  const save = useUpdateTeamManagerLinks(match.matchId)
   const valid = isHttps(scoring) && isHttps(streaming)
   const dirty = scoring.trim() !== (match.scoringUrl ?? '') || streaming.trim() !== (match.streamingUrl ?? '')
 

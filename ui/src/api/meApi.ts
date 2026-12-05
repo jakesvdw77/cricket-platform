@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from './axiosConfig'
 
 // docs/specs/119 slice 4: the profile cards. At most one MY_PLAYERS plus one MANAGER per club (and PLATFORM_ADMIN).
-export type ProfileKind = 'MY_PLAYERS' | 'MANAGER' | 'PLATFORM_ADMIN' | 'TEAM_MANAGER'
+export type ProfileKind = 'MY_PLAYERS' | 'MANAGER' | 'PLATFORM_ADMIN' | 'TEAM_MANAGER' | 'SCORER'
 
 export interface Profile {
   kind: ProfileKind
@@ -11,7 +11,7 @@ export interface Profile {
   clubId?: string | null
   clubName?: string | null
   clubSlug?: string | null
-  landing: '/account' | '/account/team-manager' | '/manage' | '/admin'
+  landing: '/account' | '/account/team-manager' | '/account/scorer' | '/manage' | '/admin'
   pendingCount: number
 }
 
@@ -25,6 +25,8 @@ export interface MeAccess {
   // docs/specs/150: what the caller may do per club; read by auth/permissions to hide actions (the server checks again). sectionIds null means club-wide.
   // docs/specs/164: present while the caller has at least one active team manager assignment.
   teamManager?: { active: boolean }
+  // docs/specs/165: present while the caller has at least one active Match Scorer assignment.
+  scorer?: { active: boolean }
   permissions?: { clubId: string; clubWide: boolean; items: { key: string; sectionIds: string[] | null }[] }[]
 }
 

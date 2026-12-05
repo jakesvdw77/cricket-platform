@@ -51,7 +51,8 @@ export function ContactLines({ player }: { player: TeamManagerPlayerDto }) {
   )
 }
 
-export function LineupRow({ player, position }: { player: TeamManagerPlayerDto; position?: string | number | null }) {
+// docs/specs/165: `contacts={false}` omits the contact lines altogether (the Match Scorer's side cards); the default is unchanged.
+export function LineupRow({ player, position, contacts = true }: { player: TeamManagerPlayerDto; position?: string | number | null; contacts?: boolean }) {
   const numbered = position !== undefined && position !== null
   return (
     <Box data-testid="lineup-row" component="li" sx={{ listStyle: 'none', display: 'grid', gridTemplateColumns: numbered ? '44px minmax(0, 1fr)' : 'minmax(0, 1fr)', columnGap: 1, alignItems: 'start', p: '10px 16px', borderTop: `1px solid ${HUB.lineSoft}`, '&:first-of-type': { borderTop: 0 }, '&:hover': { bgcolor: creamAlpha(0.04) } }}>
@@ -64,7 +65,7 @@ export function LineupRow({ player, position }: { player: TeamManagerPlayerDto; 
           {player.keeper && <Marker text="W/K" />}
           {player.twelfth && <Marker text="12th" />}
         </Box>
-        <ContactLines player={player} />
+        {contacts && <ContactLines player={player} />}
       </Box>
     </Box>
   )

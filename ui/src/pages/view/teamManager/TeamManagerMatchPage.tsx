@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
-import { useTeamManagerMatch, isTeamManagerEnded } from '../../../api/teamManagerApi'
+import { useTeamManagerMatch, useUpdateTeamManagerLinks, isTeamManagerEnded } from '../../../api/teamManagerApi'
 import type { TeamManagerMatchDto } from '../../../api/teamManagerApi'
 import { Fact, FactsCard } from '../myPlayers/HubFacts'
 import { HubDirectionsButton, HubWeatherPanel } from '../myPlayers/HubFixtureLocation'
@@ -72,6 +72,7 @@ export default function TeamManagerMatchPage() {
   const query = useTeamManagerMatch(matchId)
   const match = query.data
   const [printing, setPrinting] = useState(false)
+  const saveLinks = useUpdateTeamManagerLinks(matchId ?? '')
 
   if (query.isError) {
     if (isTeamManagerEnded(query.error)) return <EndedState title="Access To This Match Has Ended" text="Access closes a set number of hours after the match starts, or when the match is cancelled." />
@@ -114,7 +115,7 @@ export default function TeamManagerMatchPage() {
           <Box sx={{ order: 2, minWidth: 0 }}><TeamManagerPlayingConditionsCard playingConditions={match.playingConditions} id={CONDITIONS_ID} /></Box>
           <Box sx={{ order: 3, minWidth: 0 }}><Lineup match={match} /></Box>
           <Box sx={{ order: 4, minWidth: 0, ...slot }}><TeamManagerBowlingPlanCard bowlingPlan={match.bowlingPlan} /></Box>
-          <Box sx={{ order: 4, minWidth: 0 }}><TeamManagerLinksCard key={`${match.scoringUrl}|${match.streamingUrl}`} match={match} /></Box>
+          <Box sx={{ order: 4, minWidth: 0 }}><TeamManagerLinksCard key={`${match.scoringUrl}|${match.streamingUrl}`} match={match} save={saveLinks} /></Box>
         </Box>
         <Box sx={{ display: { xs: 'contents', lg: 'grid' }, gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
           <Box sx={{ order: { xs: 0, lg: 1 }, minWidth: 0, ...slot }}><HubWeatherPanel match={match} /></Box>

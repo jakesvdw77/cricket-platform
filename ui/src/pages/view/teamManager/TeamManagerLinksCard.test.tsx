@@ -6,7 +6,8 @@ import api from '../../../api/axiosConfig'
 import { httpError, routeApi } from '../../../test/accountTestUtils'
 import type { ApiMock } from '../../../test/accountTestUtils'
 import { tmMatch, tmQueryClient } from '../../../test/teamManagerFixtures'
-import { teamManagerKeys } from '../../../api/teamManagerApi'
+import { teamManagerKeys, useUpdateTeamManagerLinks } from '../../../api/teamManagerApi'
+import type { TeamManagerMatchDto } from '../../../api/teamManagerApi'
 import { TeamManagerLinksCard } from './TeamManagerLinksCard'
 
 vi.mock('../../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
@@ -18,8 +19,13 @@ const scoring = () => screen.getByLabelText('Scoring Link')
 const streaming = () => screen.getByLabelText('Streaming Link')
 const save = () => screen.getByRole('button', { name: 'Save Links' })
 
+// The card takes its save mutation as a prop (docs/specs/165); the team manager page passes this one.
+function WithSave({ match }: { match: TeamManagerMatchDto }) {
+  return <TeamManagerLinksCard match={match} save={useUpdateTeamManagerLinks(match.matchId)} />
+}
+
 function renderCard(match = tmMatch(), client = tmQueryClient()) {
-  return { client, ...render(<QueryClientProvider client={client}><TeamManagerLinksCard match={match} /></QueryClientProvider>) }
+  return { client, ...render(<QueryClientProvider client={client}><WithSave match={match} /></QueryClientProvider>) }
 }
 
 beforeEach(() => {
