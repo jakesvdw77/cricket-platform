@@ -1,0 +1,16 @@
+// Opens a visible browser at the demo club. YOU sign in as the demo team manager (the script never sees the password).
+// When you land on the Team Manager pages the signed-in session is saved to state.json and the window closes.
+import { chromium } from '../../ui/node_modules/playwright/index.mjs'
+import os from 'node:os'
+import path from 'node:path'
+const browser = await chromium.launch({ headless: false })
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+const page = await context.newPage()
+await page.goto('http://demo.localhost:5173/login')
+console.log('Sign in in the browser window as the demo team manager ...')
+await page.waitForURL(/\/account(\/|$)/, { timeout: 5 * 60 * 1000 })
+await page.waitForTimeout(2000)
+console.log('Landed on', page.url())
+await context.storageState({ path: path.join(process.env.TUTORIAL_DIR ?? path.join(os.homedir(), 'Development', 'cricketlegend-tutorials', '01-team-manager'), 'state.json') })
+console.log('Session saved to state.json')
+await browser.close()
