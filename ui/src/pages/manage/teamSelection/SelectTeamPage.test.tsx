@@ -385,9 +385,10 @@ describe('SelectTeamPage', () => {
 
       await user.click(screen.getByRole('button', { name: 'Manage Team' }))
       const titles = (await screen.findAllByRole('menuitem')).map((item) => item.textContent ?? '')
-      expect(titles).toHaveLength(5)
+      expect(titles).toHaveLength(6)
       expect(titles[3]).toMatch(/^Assign On The Day Manager/)
-      expect(titles[4]).toMatch(/^Share Team/)
+      expect(titles[4]).toMatch(/^Assign Scorer/)
+      expect(titles[5]).toMatch(/^Share Team/)
     })
 
     it('shows the venue as part of the one sub-header line, with no directions button, and a Team Manager placeholder card and a Forecast card that says when it is not available (137)', async () => {
@@ -822,17 +823,18 @@ describe('SelectTeamPage', () => {
 
     const rowOrder = () => screen.getAllByTestId(/^selection-row-/).map((row) => row.getAttribute('data-testid'))
 
-    it('shows the selected count in the strip and the Manage Team menu in order: Select Players, Availability, Announce Team, Assign On The Day Manager, Share Team last (164)', async () => {
+    it('shows the selected count in the strip and the Manage Team menu in order: Select Players, Availability, Announce Team, Assign On The Day Manager, Assign Scorer, Share Team last (164, 165)', async () => {
       const user = await openHomeXi()
       expect(screen.getByTestId('select-selected-value')).toHaveTextContent('2 of 12')
       await user.click(screen.getByRole('button', { name: 'Manage Team' }))
       const titles = (await screen.findAllByRole('menuitem')).map((item) => item.textContent ?? '')
-      expect(titles).toHaveLength(5)
+      expect(titles).toHaveLength(6)
       expect(titles[0]).toMatch(/^Select Players/)
       expect(titles[1]).toMatch(/^Availability/)
       expect(titles[2]).toMatch(/^Announce Team/)
       expect(titles[3]).toMatch(/^Assign On The Day Manager/)
-      expect(titles[4]).toMatch(/^Share Team/)
+      expect(titles[4]).toMatch(/^Assign Scorer/)
+      expect(titles[5]).toMatch(/^Share Team/)
     })
 
     // docs/specs/164: the Team Manager strip names only this side's managers, and Assign opens the dialog on This Match Only.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, Autocomplete, Box, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, ToggleButton, Typography, useMediaQuery } from '@mui/material'
+import { Alert, Box, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, ToggleButton, Typography, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import CloseIcon from '@mui/icons-material/Close'
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined'
@@ -18,11 +18,14 @@ import {
   useUpdateTeamManagerNotes,
 } from '../../api/teamManagerAssignmentApi'
 import type { AddTeamManagerResult, TeamManagerAssignment, TeamManagerKind } from '../../api/teamManagerAssignmentApi'
+import { assignOutcomeMessage, hoursText } from '../../utils/assignOutcome'
 import { errorDetail, errorStatus } from '../../utils/errorDetail'
 import { Button } from '../Button'
 import { CompactToggleGroup } from '../CompactToggleGroup'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { Input } from '../Input'
+import { PersonPickerFields } from '../PersonPickerFields'
+import type { PersonPickerValue } from '../PersonPickerFields'
 import { ManageMenu } from '../ManageMenu'
 import type { ManageMenuItem } from '../ManageMenu'
 import { badgeSx } from '../RecordCard'
@@ -56,25 +59,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const KIND_LABEL: Record<TeamManagerKind, string> = { SEASON: 'Season', LEAGUE: 'League', MATCH: 'On The Day' }
 const KIND_PERMISSION: Record<TeamManagerKind, PermissionKey> = { SEASON: 'TEAMS_EDIT', LEAGUE: 'TEAMS_EDIT', MATCH: 'SELECTION_MANAGE' }
-
-function hoursText(hours: number): string {
-  return hours === 1 ? '1 hour' : `${hours} hours`
-}
-
-// docs/specs/164: what the server did, in words (as the Access screen's Add New Person says it).
-function outcomeMessage(result: AddTeamManagerResult, teamName: string): { severity: 'success' | 'warning'; text: string } {
-  const name = result.assignment.name
-  if (result.invitationFailed) {
-    return { severity: 'warning', text: `${name} is now assigned to ${teamName}, but the invitation email could not be sent. Remove and assign again, or ask them to use Forgot Password.` }
-  }
-  if (result.accountExisted) {
-    return { severity: 'success', text: `${name} is now assigned to ${teamName}. They already have an account and have been emailed.` }
-  }
-  if (result.invitationSent) {
-    return { severity: 'success', text: `${name} is now assigned to ${teamName}. An invitation to set a password has been emailed.` }
-  }
-  return { severity: 'success', text: `${name} is now assigned to ${teamName}.` }
-}
 
 function failureMessage(error: unknown): string {
   const status = errorStatus(error)
@@ -168,6 +152,12 @@ export function AssignTeamManagerDialog({
   const cleaned = cleanNotes(notes)
   const valid = kinds.includes(kind) && scopeReady && EMAIL.test(email.trim()) && firstName.trim() !== '' && lastName.trim() !== '' && cleaned.length <= NOTES_MAX_BULLETS
 
+  const pickPerson = (person: PersonPickerValue) => {
+    setEmail(person.email)
+    setFirstName(person.firstName)
+    setLastName(person.lastName)
+  }
+
   const submit = () => {
     setResult(null)
     add.mutate(
@@ -198,7 +188,7 @@ export function AssignTeamManagerDialog({
     remove.mutate(removing.id, { onSuccess: () => setRemoving(null) })
   }
 
-  const outcome = result ? outcomeMessage(result, teamName) : null
+  const outcome = result ? assignOutcomeMessage({ ...result, name: result.assignment.name }, teamName) : null
   const busy = add.isPending
   const list = assignments.data ?? []
 
@@ -288,31 +278,7 @@ export function AssignTeamManagerDialog({
                   </Typography>
                 ))}
 
-              {recentPeople.length > 0 && (
-                // Type to filter by name or email; the two groups stay (club managers first). Choosing fills the three fields below.
-                <Autocomplete
-                  options={recentPeople}
-                  groupBy={(person) => (person.source === 'CLUB_MANAGER' ? 'Club Managers' : 'Assigned Before')}
-                  getOptionLabel={(person) => `${`${person.firstName} ${person.lastName}`.trim()} (${person.email})`}
-                  value={null}
-                  onChange={(_event, person) => {
-                    if (!person) return
-                    setEmail(person.email)
-                    setFirstName(person.firstName)
-                    setLastName(person.lastName)
-                  }}
-                  disabled={busy}
-                  blurOnSelect
-                  clearOnBlur
-                  noOptionsText="No one matches. Type a new person below."
-                  renderInput={(params) => <Input {...params} label="Find A Club Manager Or Someone Used Before" helperText="Type to search, or enter a new person below" />}
-                />
-              )}
-              <Input label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} inputProps={{ maxLength: 254 }} />
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-                <Input label="First Name" value={firstName} onChange={(event) => setFirstName(event.target.value)} disabled={busy} inputProps={{ maxLength: 100 }} />
-                <Input label="Last Name" value={lastName} onChange={(event) => setLastName(event.target.value)} disabled={busy} inputProps={{ maxLength: 100 }} />
-              </Box>
+              <PersonPickerFields people={recentPeople} value={{ email, firstName, lastName }} onChange={pickPerson} disabled={busy} />
 
               <Box>
                 <Typography variant="subtitle2" component="h3" fontWeight={700}>

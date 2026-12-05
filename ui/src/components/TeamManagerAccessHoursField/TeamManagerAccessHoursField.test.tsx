@@ -5,7 +5,7 @@ import { httpError } from '../../test/accountTestUtils'
 import { TeamManagerAccessHoursField } from './TeamManagerAccessHoursField'
 
 // docs/specs/164 (Club Profile): saves on blur, 1 to 168 whole hours, an invalid figure is never sent.
-const field = () => screen.getByRole('textbox', { name: 'On-the-day manager access, hours after the match' })
+const field = () => screen.getByRole('textbox', { name: 'Team manager and scorer access, hours after the match' })
 
 describe('TeamManagerAccessHoursField', () => {
   it('shows the saved figure, and is disabled while the settings load', () => {

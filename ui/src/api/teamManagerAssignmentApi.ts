@@ -87,17 +87,20 @@ export interface TeamManagerPerson {
   // A club manager of this club (who may also manage the team), or someone assigned here before.
   source: 'CLUB_MANAGER' | 'USED_BEFORE'
 }
-export const teamManagerRecentPeopleKey = (clubId: string) => ['managed-club', clubId, 'team-managers', 'recent-people'] as const
+export const teamManagerRecentPeopleKey = (clubId: string, matchId?: string) =>
+  matchId ? (['managed-club', clubId, 'team-managers', 'recent-people', matchId] as const) : (['managed-club', clubId, 'team-managers', 'recent-people'] as const)
 
-export async function listTeamManagerRecentPeople(clubId: string): Promise<TeamManagerPerson[]> {
-  const { data } = await api.get<TeamManagerPerson[]>(`${clubBase(clubId)}/team-managers/recent-people`)
+// matchId (docs/specs/165) scopes the reach to that match's two sections, for the Assign Scorer dialog.
+export async function listTeamManagerRecentPeople(clubId: string, matchId?: string): Promise<TeamManagerPerson[]> {
+  const url = `${clubBase(clubId)}/team-managers/recent-people`
+  const { data } = await (matchId ? api.get<TeamManagerPerson[]>(url, { params: { matchId } }) : api.get<TeamManagerPerson[]>(url))
   return data
 }
 
-export function useTeamManagerRecentPeople(clubId: string | undefined, enabled = true) {
+export function useTeamManagerRecentPeople(clubId: string | undefined, enabled = true, matchId?: string) {
   return useQuery({
-    queryKey: teamManagerRecentPeopleKey(clubId ?? ''),
-    queryFn: () => listTeamManagerRecentPeople(clubId as string),
+    queryKey: teamManagerRecentPeopleKey(clubId ?? '', matchId),
+    queryFn: () => listTeamManagerRecentPeople(clubId as string, matchId),
     enabled: enabled && Boolean(clubId),
   })
 }
