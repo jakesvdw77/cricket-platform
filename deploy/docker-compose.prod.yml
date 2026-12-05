@@ -19,6 +19,7 @@ services:
           - auth.${ROOT_DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../tutorials:/srv/tutorials:ro   # tutorial videos, poster images, captions and index.json (spec 167); copied here by the operator
       - caddy_data:/data        # holds the certificates: keep this volume
       - caddy_config:/config
     depends_on: [ui, backend, keycloak]

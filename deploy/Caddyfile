@@ -27,6 +27,14 @@ www.{$ROOT_DOMAIN} {
 	handle /media/* {
 		reverse_proxy backend:9082
 	}
+	# Tutorial videos (spec 167): static files from the tutorials folder, with range requests so a video seeks on a phone.
+	handle /tutorials/* {
+		uri strip_prefix /tutorials
+		root * /srv/tutorials
+		header Cache-Control "public, max-age=86400"
+		header /index.json Cache-Control "public, max-age=300"
+		file_server
+	}
 	handle {
 		reverse_proxy ui:80
 	}
