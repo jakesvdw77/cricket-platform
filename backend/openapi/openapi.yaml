@@ -9544,7 +9544,7 @@ paths:
     delete:
       tags:
       - team-manager-assignment-controller
-      description: "docs/specs/164 rule 12: removes an assignment; access ends at once. Same permission as adding its kind; 409 for the caller's own assignment, 404 when it is not in this club."
+      description: "docs/specs/164 rule 12: removes an assignment; access ends at once. Same permission as adding its kind; the caller may remove their own; 404 when it is not in this club."
       operationId: removeTeamManager
       parameters:
       - name: clubId
@@ -14451,7 +14451,7 @@ components:
       - kind
     TeamManagerAssignmentDto:
       type: object
-      description: "docs/specs/164: one assignment on the manager side. No email, phone or notes. activeUntil is null when open-ended; self marks the caller's own assignment, which cannot be removed."
+      description: "docs/specs/164: one assignment on the manager side. No email, phone or notes. activeUntil is null when open-ended; self marks the caller's own assignment, which the UI tags You."
       properties:
         id:
           type: string

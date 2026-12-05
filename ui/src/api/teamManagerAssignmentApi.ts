@@ -20,7 +20,7 @@ export interface TeamManagerAssignment {
   active: boolean
   // Null when open-ended.
   activeUntil: string | null
-  // The caller's own assignment: it cannot be removed.
+  // The caller's own assignment: it may be removed like any other.
   self: boolean
 }
 

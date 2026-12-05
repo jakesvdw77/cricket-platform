@@ -205,9 +205,7 @@ export function AssignTeamManagerDialog({
   const scopeOf = (assignment: TeamManagerAssignment) => `${KIND_LABEL[assignment.kind]}: ${assignment.scopeLabel}`
   const rowItems = (assignment: TeamManagerAssignment): ManageMenuItem[] => [
     { id: 'notes', requires: KIND_PERMISSION[assignment.kind], title: 'Edit Notes', icon: <EditNoteOutlinedIcon fontSize="small" />, onClick: () => setEditingId(assignment.id) },
-    ...(assignment.self
-      ? []
-      : [{ id: 'remove', requires: KIND_PERMISSION[assignment.kind], title: 'Remove', tone: 'error' as const, icon: <DeleteOutlineOutlinedIcon fontSize="small" />, onClick: () => setRemoving(assignment) }]),
+    { id: 'remove', requires: KIND_PERMISSION[assignment.kind], title: 'Remove', tone: 'error' as const, icon: <DeleteOutlineOutlinedIcon fontSize="small" />, onClick: () => setRemoving(assignment) },
   ]
 
   return (

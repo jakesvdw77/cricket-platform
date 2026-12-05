@@ -279,13 +279,13 @@ describe('Already Assigned', () => {
     expect(rows[2]).toHaveTextContent('Ended')
   })
 
-  it('offers no Remove for the caller\'s own assignment', async () => {
+  it('offers Remove for the caller\'s own assignment too', async () => {
     const user = userEvent.setup()
     routes({ [`GET ${BASE}/teams/t1/team-managers`]: list })
     renderDialog()
     await user.click(await screen.findByRole('button', { name: 'Actions for Me Myself' }))
     expect(await screen.findByRole('menuitem', { name: /Edit Notes/ })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: /Remove/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Remove/ })).toBeInTheDocument()
   })
 
   it('removes after a confirmation, naming the person and scope', async () => {
