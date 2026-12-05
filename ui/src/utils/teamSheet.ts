@@ -17,6 +17,8 @@ export interface SheetPlayer {
   isKeeper: boolean
   // Selected Side only: the side's twelfth man, listed last.
   twelfth?: boolean
+  // docs/specs/164: the batting position (1 to 11) when the sheet is asked to fill the Bat Pos column; null for the twelfth man or no order.
+  battingPosition?: number | null
 }
 
 // A table row: a squad player, or an empty line to write a late or guest player on.

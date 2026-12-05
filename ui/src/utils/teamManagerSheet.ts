@@ -19,6 +19,7 @@ const toSheetPlayer = (player: TeamManagerPlayerDto, index: number): SheetPlayer
   isCaptain: player.captain,
   isKeeper: player.keeper,
   ...(player.twelfth ? { twelfth: true } : {}),
+  battingPosition: player.twelfth ? null : (player.battingPosition ?? null),
 })
 
 // "yyyy-MM-dd" and "HH:mm" (or "HH:mm:ss") as one ISO local date-time the shared sheet helpers read.
