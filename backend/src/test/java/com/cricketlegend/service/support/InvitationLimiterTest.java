@@ -20,8 +20,9 @@ class InvitationLimiterTest {
     private final RoleAssignmentRepository grants = mock(RoleAssignmentRepository.class);
     private final TeamManagerAssignmentRepository assignments = mock(TeamManagerAssignmentRepository.class);
     private final UUID clubId = UUID.randomUUID();
-    private final InvitationLimiter limiter = new InvitationLimiter(
-            grants, assignments, mock(com.cricketlegend.repository.ScorerAssignmentRepository.class), 20);
+    private final com.cricketlegend.repository.ScorerAssignmentRepository scorers =
+            mock(com.cricketlegend.repository.ScorerAssignmentRepository.class);
+    private final InvitationLimiter limiter = new InvitationLimiter(grants, assignments, scorers, 20);
 
     private void counts(long grantCount, long assignmentCount) {
         when(grants.countInvitationsSince(eq(clubId), any(Instant.class))).thenReturn(grantCount);
@@ -71,5 +72,26 @@ class InvitationLimiterTest {
 
         assertThatCode(() -> limiter.assertWithinLimit(clubId)).doesNotThrowAnyException();
         assertThatThrownBy(() -> limiter.assertWithinLimit(other)).isInstanceOf(LinkRateLimitedException.class);
+    }
+
+    // docs/specs/165 rule 9: Match Scorer invitations count against the same daily limit
+
+    @Test
+    void scorerInvitationsAreAddedToTheSameCounter() {
+        counts(10, 5);
+        when(scorers.countInvitationsSince(eq(clubId), any(Instant.class))).thenReturn(5L);
+
+        assertThatThrownBy(() -> limiter.assertWithinLimit(clubId)).isInstanceOf(LinkRateLimitedException.class);
+    }
+
+    @Test
+    void twentyFromScorersAloneIsRefusedAndNineteenInTotalPasses() {
+        counts(0, 0);
+        when(scorers.countInvitationsSince(eq(clubId), any(Instant.class))).thenReturn(20L);
+        assertThatThrownBy(() -> limiter.assertWithinLimit(clubId)).isInstanceOf(LinkRateLimitedException.class);
+
+        counts(10, 5);
+        when(scorers.countInvitationsSince(eq(clubId), any(Instant.class))).thenReturn(4L);
+        assertThatCode(() -> limiter.assertWithinLimit(clubId)).doesNotThrowAnyException();
     }
 }

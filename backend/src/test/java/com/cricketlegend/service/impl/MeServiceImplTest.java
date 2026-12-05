@@ -442,4 +442,31 @@ class MeServiceImplTest {
         assertThat(com.cricketlegend.dto.MeTeamManagerDto.class.getRecordComponents()).extracting(c -> c.getName())
                 .containsExactly("active");
     }
+
+    // docs/specs/165: MeAccessDto.scorer says only whether a Match Scorer card exists (no ids).
+
+    @Test
+    void aScorerCardMakesTheAccessSayScorerActiveAndNotTeamManager() {
+        MeAccessDto result = resolveWithProfiles(List.of(new com.cricketlegend.dto.ProfileDto(
+                com.cricketlegend.domain.ProfileKind.SCORER, "Match Scorer", null, null, null, null, "/account/scorer", 0)));
+
+        assertThat(result.scorer().active()).isTrue();
+        assertThat(result.teamManager().active()).isFalse();
+    }
+
+    @Test
+    void noScorerCardMeansTheAccessSaysScorerInactiveNotNull() {
+        MeAccessDto result = resolveWithProfiles(List.of(new com.cricketlegend.dto.ProfileDto(
+                com.cricketlegend.domain.ProfileKind.TEAM_MANAGER, "Team Manager", null, null, null, null, "/account/team-manager", 0)));
+
+        assertThat(result.scorer()).isNotNull();
+        assertThat(result.scorer().active()).isFalse();
+        assertThat(result.teamManager().active()).isTrue();
+    }
+
+    @Test
+    void theScorerBlockCarriesNoIdsAtAll() {
+        assertThat(com.cricketlegend.dto.MeScorerDto.class.getRecordComponents()).extracting(c -> c.getName())
+                .containsExactly("active");
+    }
 }

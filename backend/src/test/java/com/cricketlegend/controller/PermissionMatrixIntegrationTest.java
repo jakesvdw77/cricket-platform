@@ -123,6 +123,9 @@ class PermissionMatrixIntegrationTest {
     @Autowired
     private ApplicationContext context;
 
+    @Autowired
+    private org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping handlerMapping;
+
     private ManagerOverviewFixtures fixtures;
     private World world;
     private UUID clubId;
@@ -215,5 +218,45 @@ class PermissionMatrixIntegrationTest {
             }
         }
         assertThat(wrong).isEmpty();
+    }
+
+    // docs/specs/165: the Match Scorer assignment endpoints. They cannot sit in ENDPOINTS: a random match id is a 404 for any
+    // caller who holds a grant (the match is looked up in the club before the section reach is decided), so a denied role would
+    // not show a 403 here. Who may assign per role, per section and per side is proved with a real match in
+    // ScorerAssignmentControllerIntegrationTest; this table proves the entry gate and that no endpoint is missing from it.
+    private static final List<Endpoint> SCORER_ENDPOINTS = List.of(
+            new Endpoint(HttpMethod.GET, "/matches/{x}/scorers", Permission.SELECTION_VIEW),
+            new Endpoint(HttpMethod.POST, "/matches/{x}/scorers", Permission.SELECTION_MANAGE),
+            new Endpoint(HttpMethod.DELETE, "/scorers/{x}", Permission.SELECTION_MANAGE));
+
+    @Test
+    void theScorerAssignmentEndpointsRefuseALoginWithNoGrantAtTheEntryGate() throws Exception {
+        JwtRequestPostProcessor nobody = fixtures.nobody();
+        List<String> wrong = new ArrayList<>();
+        for (Endpoint endpoint : SCORER_ENDPOINTS) {
+            if (endpoint.method() == HttpMethod.POST) {
+                continue; // an empty body is a 400 before any guard, as for the other POSTs; the entry gate is proved with a valid body
+            }
+            int status = status(nobody, endpoint, world.seniors().getId());
+            if (status != 403) {
+                wrong.add(endpoint.method() + " " + endpoint.path() + " was " + status);
+            }
+        }
+        assertThat(wrong).isEmpty();
+    }
+
+    @Test
+    void everyScorerAssignmentEndpointTheApplicationMapsHasARowInTheScorerTable() {
+        List<String> mapped = new ArrayList<>();
+        handlerMapping.getHandlerMethods().forEach((info, method) -> {
+            if (method.getBeanType().getSimpleName().equals("ScorerAssignmentController")) {
+                info.getMethodsCondition().getMethods().forEach(m ->
+                        info.getPathPatternsCondition().getPatternValues().forEach(pattern -> mapped.add(
+                                m.name() + " " + pattern.replace("/api/v1/manage/clubs/{clubId}", "").replaceAll("\\{[a-zA-Z]+}", "{x}"))));
+            }
+        });
+        List<String> rows = SCORER_ENDPOINTS.stream().map(e -> e.method().name() + " " + e.path()).toList();
+
+        assertThat(mapped).as("a new scorer endpoint needs a matrix row").containsExactlyInAnyOrderElementsOf(rows);
     }
 }

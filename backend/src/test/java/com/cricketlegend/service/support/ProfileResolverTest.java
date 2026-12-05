@@ -57,6 +57,7 @@ class ProfileResolverTest {
     @Mock private MyPlayerAccess myPlayerAccess;
     @Mock private LinkRequestManagementService linkRequestManagementService;
     @Mock private TeamManagerAccess teamManagerAccess;
+    @Mock private ScorerAccess scorerAccess;
 
     private ProfileResolver resolver;
     private final TestingAuthenticationToken auth = new TestingAuthenticationToken("sub", null, List.of());
@@ -69,7 +70,7 @@ class ProfileResolverTest {
     void setUp() {
         resolver = new ProfileResolver(accessService, roleAssignmentRepository, sectionRepository, clubRepository,
                 personLinkRepository, myPlayerAccess, linkRequestManagementService, teamManagerAccess,
-                org.mockito.Mockito.mock(ScorerAccess.class));
+                scorerAccess);
         me = Person.builder().id(UUID.randomUUID()).firstName("Me").lastName("Myself").build();
         when(roleAssignmentRepository.findByPersonId(me.getId())).thenReturn(grants);
         when(sectionRepository.findAllById(any())).thenAnswer(i -> {
@@ -314,5 +315,55 @@ class ProfileResolverTest {
 
         assertThat(resolver.resolve(auth, jwt(true), me)).extracting(ProfileDto::kind).containsExactly(
                 ProfileKind.MY_PLAYERS, ProfileKind.MANAGER, ProfileKind.TEAM_MANAGER, ProfileKind.PLATFORM_ADMIN);
+    }
+
+    // ---- docs/specs/165: the Match Scorer card ----
+
+    private void activeScorerAssignment() {
+        when(scorerAccess.activeFor(me.getId())).thenReturn(List.of(
+                new ScorerAccess.Held(com.cricketlegend.domain.ScorerAssignment.builder().id(UUID.randomUUID()).build(), true, null)));
+    }
+
+    @Test
+    void anActiveScorerAssignmentGivesOneCluelessMatchScorerCardLandingOnTheScorerView() {
+        activeScorerAssignment();
+
+        assertThat(resolver.resolve(auth, jwt(true), me)).singleElement().satisfies(p -> {
+            assertThat(p.kind()).isEqualTo(ProfileKind.SCORER);
+            assertThat(p.title()).isEqualTo("Match Scorer");
+            assertThat(p.clubId()).isNull();
+            assertThat(p.clubName()).isNull();
+            assertThat(p.clubSlug()).isNull();
+            assertThat(p.landing()).isEqualTo("/account/scorer");
+            assertThat(p.pendingCount()).isZero();
+        });
+    }
+
+    @Test
+    void noActiveScorerAssignmentMeansNoScorerCardAndATeamManagerAssignmentDoesNotGiveOne() {
+        when(scorerAccess.activeFor(me.getId())).thenReturn(List.of());
+        activeAssignment(); // a team manager assignment only
+
+        assertThat(resolver.resolve(auth, jwt(true), me)).extracting(ProfileDto::kind).containsExactly(ProfileKind.TEAM_MANAGER);
+    }
+
+    @Test
+    void aLoginWithNoPersonGetsNoScorerCardAndTheScorerAccessIsNeverAsked() {
+        resolver.resolve(auth, jwt(true), null);
+
+        verify(scorerAccess, never()).activeFor(any());
+    }
+
+    @Test
+    void theScorerCardComesAfterTheTeamManagerCardAndBeforeThePlatformAdminCard() {
+        Club hillcrest = club("Hillcrest CC");
+        grant(RoleAssignmentRole.CLUB_ADMIN, ScopeType.CLUB, hillcrest.getId());
+        when(myPlayerAccess.list(auth)).thenReturn(List.of(held("l1", "Ann", "Alpha")));
+        when(accessService.isPlatformAdmin(auth)).thenReturn(true);
+        activeAssignment();
+        activeScorerAssignment();
+
+        assertThat(resolver.resolve(auth, jwt(true), me)).extracting(ProfileDto::kind).containsExactly(
+                ProfileKind.MY_PLAYERS, ProfileKind.MANAGER, ProfileKind.TEAM_MANAGER, ProfileKind.SCORER, ProfileKind.PLATFORM_ADMIN);
     }
 }
