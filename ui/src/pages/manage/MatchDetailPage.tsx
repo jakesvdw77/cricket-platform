@@ -33,7 +33,7 @@ import { getMatchSquad } from '../../api/matchSquadApi'
 import { resultActionFor, resultBadgeFor, resultImportActionFor } from './matches/matchResultHelpers'
 import { MatchKeyFigures } from './matchDetail/MatchKeyFigures'
 import { teamManagerStripText } from '../../utils/teamManagerStrip'
-import { scorerStripText } from '../../utils/scorerStrip'
+import { scorerStripLabel, scorerStripText } from '../../utils/scorerStrip'
 import { formatMatchDateTime } from '../../utils/matchDateTime'
 import { matchSectionIds, useAssignScorerDialog } from './matches/useAssignScorerDialog'
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
@@ -435,6 +435,7 @@ function MatchView({ clubId, match, teamsById, leaguesById, seasonsById }: Match
                 onShare={shareTeamSheet(entry)}
                 teamManager={teamManagerStripText(match.teamManagers, entry.teamId)}
                 scorer={scorerStripText(match.scorers)}
+                scorerLabel={scorerStripLabel(match.scorers)}
               />
             )
           })}

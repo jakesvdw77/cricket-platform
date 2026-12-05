@@ -23,7 +23,7 @@ import { accessEndsText, matchTitleText, whenText } from './utils/teamManagerFor
 
 // docs/specs/164 rules 5 to 8 (the match page): on-the-day banner, forecast, Captain and Wicketkeeper, the playing conditions (placed straight
 // under the captain card, above the line-up, because the captain needs them most), the line-up in batting order, and the club's notes.
-// Phone: one column in that order. Wide: captain, conditions and line-up on the left; facts, weather and notes on the right.
+// Phone: one column in that order. Wide: captain, conditions, line-up and bowling plan on the left; facts, the scoring and streaming links, weather and notes on the right.
 const CONDITIONS_ID = 'team-manager-playing-conditions'
 
 function Lineup({ match }: { match: TeamManagerMatchDto }) {
@@ -115,11 +115,12 @@ export default function TeamManagerMatchPage() {
           <Box sx={{ order: 2, minWidth: 0 }}><TeamManagerPlayingConditionsCard playingConditions={match.playingConditions} id={CONDITIONS_ID} /></Box>
           <Box sx={{ order: 3, minWidth: 0 }}><Lineup match={match} /></Box>
           <Box sx={{ order: 4, minWidth: 0, ...slot }}><TeamManagerBowlingPlanCard bowlingPlan={match.bowlingPlan} /></Box>
-          <Box sx={{ order: 4, minWidth: 0 }}><TeamManagerLinksCard key={`${match.scoringUrl}|${match.streamingUrl}`} match={match} save={saveLinks} /></Box>
         </Box>
         <Box sx={{ display: { xs: 'contents', lg: 'grid' }, gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
-          <Box sx={{ order: { xs: 0, lg: 1 }, minWidth: 0, ...slot }}><HubWeatherPanel match={match} /></Box>
+          <Box sx={{ order: { xs: 0, lg: 2 }, minWidth: 0, ...slot }}><HubWeatherPanel match={match} /></Box>
           <Box sx={{ order: { xs: 5, lg: 0 }, minWidth: 0 }}><MatchFacts match={match} /></Box>
+          {/* Owner, 2026-12-05: on a wide screen the links sit under the Match card on the right, where there is room; a phone keeps them after the bowling plan. */}
+          <Box sx={{ order: { xs: 4, lg: 1 }, minWidth: 0 }}><TeamManagerLinksCard key={`${match.scoringUrl}|${match.streamingUrl}`} match={match} save={saveLinks} /></Box>
           <Box sx={{ order: 6, minWidth: 0, ...slot }}><TeamManagerNotesCard notes={match.notes} /></Box>
         </Box>
       </Box>

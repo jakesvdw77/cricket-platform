@@ -28,7 +28,7 @@ export function ContactLines({ player }: { player: TeamManagerPlayerDto }) {
         onClick={() => setOpen(true)}
         aria-label={`Show contact number for ${name}`}
         data-testid="call-button"
-        sx={{ flex: 'none', width: 44, height: 44, color: HUB.ink, bgcolor: HUB.gold, borderRadius: '4px', '&:hover': { bgcolor: HUB.gold, filter: 'brightness(0.92)' }, '&:focus-visible': { outline: `2px solid ${HUB.cream}`, outlineOffset: 2 } }}
+        sx={{ flex: 'none', width: 34, height: 34, color: HUB.ink, bgcolor: HUB.gold, borderRadius: '4px', '&:hover': { bgcolor: HUB.gold, filter: 'brightness(0.92)' }, '&:focus-visible': { outline: `2px solid ${HUB.cream}`, outlineOffset: 2 } }}
       >
         <PhoneIcon fontSize="small" />
       </IconButton>
@@ -55,7 +55,7 @@ export function ContactLines({ player }: { player: TeamManagerPlayerDto }) {
 export function LineupRow({ player, position, contacts = true }: { player: TeamManagerPlayerDto; position?: string | number | null; contacts?: boolean }) {
   const numbered = position !== undefined && position !== null
   return (
-    <Box data-testid="lineup-row" component="li" sx={{ listStyle: 'none', display: 'grid', gridTemplateColumns: numbered ? '44px minmax(0, 1fr)' : 'minmax(0, 1fr)', columnGap: 1, alignItems: 'start', p: '10px 16px', borderTop: `1px solid ${HUB.lineSoft}`, '&:first-of-type': { borderTop: 0 }, '&:hover': { bgcolor: creamAlpha(0.04) } }}>
+    <Box data-testid="lineup-row" component="li" sx={{ listStyle: 'none', display: 'grid', gridTemplateColumns: numbered ? '44px minmax(0, 1fr)' : 'minmax(0, 1fr)', columnGap: 1, alignItems: 'start', p: '6px 16px', borderTop: `1px solid ${HUB.lineSoft}`, '&:first-of-type': { borderTop: 0 }, '&:hover': { bgcolor: creamAlpha(0.04) } }}>
       {numbered && <Typography aria-label={`Position ${position}`} sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 22, color: HUB.sand, lineHeight: '28px' }}>{position}</Typography>}
       <Box sx={{ minWidth: 0 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

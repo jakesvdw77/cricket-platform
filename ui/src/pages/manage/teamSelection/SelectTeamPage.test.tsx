@@ -42,6 +42,10 @@ vi.mock('../../../components/AssignTeamManagerDialog', () => ({
   ),
 }))
 
+vi.mock('../../../components/AssignScorerDialog', () => ({
+  AssignScorerDialog: (props: { matchId: string; matchLabel: string }) => <div role="dialog" aria-label="Assign scorer stub">{`${props.matchId} ${props.matchLabel}`}</div>,
+}))
+
 vi.mock('../matches/useTeamSheetShare', async () => ({ useTeamSheetShare: (await import('./teamSelectionShareMock')).useFakeTeamSheetShare }))
 
 vi.mock('../../../api/playerApi', () => ({
@@ -853,6 +857,28 @@ describe('SelectTeamPage', () => {
       await screen.findByRole('heading', { name: '1st XI v 2nd XI' })
       await waitFor(() => expect(screen.getByTestId('select-manager')).toHaveTextContent('Home Boss (On The Day)'))
       expect(screen.getByTestId('select-manager')).not.toHaveTextContent('Away Boss')
+    })
+
+    // docs/specs/165 rule 19: the Scorer strip names every scorer of the match (one per match, not per side) and opens Assign Scorer.
+    it('shows the Scorer strip: the dash for none, one name as Scorer, several as Scorers', async () => {
+      getMatch.mockResolvedValue(makeMatch())
+      listMatchSides.mockResolvedValue([makeSide({ teamId: 'team-1', players: FULL_PLAYERS })])
+      getSelectionPool.mockResolvedValue(NAMED_POOL())
+      const first = renderPage(HOME)
+      await screen.findByRole('heading', { name: '1st XI v 2nd XI' })
+      await waitFor(() => expect(screen.getByTestId('select-scorer')).toHaveTextContent('Scorer–'))
+      first.unmount()
+
+      getMatch.mockResolvedValue(makeMatch({ scorers: [{ name: 'Sam Scorer', activeUntil: null }, { name: 'Ann Lee', activeUntil: null }] }))
+      renderPage(HOME)
+      await screen.findByRole('heading', { name: '1st XI v 2nd XI' })
+      await waitFor(() => expect(screen.getByTestId('select-scorer')).toHaveTextContent('ScorersSam Scorer, Ann Lee'))
+    })
+
+    it('opens Assign Scorer for the match from the strip button', async () => {
+      const user = await openHomeXi()
+      await user.click(await screen.findByRole('button', { name: /^Assign scorer for/ }))
+      expect(await screen.findByRole('dialog', { name: 'Assign scorer stub' })).toHaveTextContent('match-1')
     })
 
     it('opens Assign Team Manager on This Match Only from the strip button and from the Manage Team menu', async () => {

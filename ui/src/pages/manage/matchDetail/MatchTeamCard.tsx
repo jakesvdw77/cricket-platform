@@ -29,6 +29,8 @@ export interface MatchTeamCardProps {
   teamManager?: string
   // docs/specs/165: the match's Match Scorers ("Name", "Name and 1 more", or the dash when nobody is assigned).
   scorer?: string
+  // 'Scorers' when the match has several (scorerStripLabel); the value is every name, comma-separated.
+  scorerLabel?: string
 }
 
 // docs/specs/089 (A), revamped by docs/specs/130: one own side on the match page, a FLAT panel (hairline, no shadow) of equal height
@@ -48,6 +50,7 @@ export function MatchTeamCard({
   onShare,
   teamManager,
   scorer,
+  scorerLabel = 'Scorer',
 }: MatchTeamCardProps) {
   const players = side?.players ?? []
   const picked = players.length
@@ -115,7 +118,7 @@ export function MatchTeamCard({
       )}
       {scorer !== undefined && (
         <Typography variant="body2" data-testid={`${testId}-scorer`} sx={{ mt: -1 }}>
-          <Box component="span" sx={{ color: 'text.secondary' }}>{scorer.includes(', ') ? 'Scorers' : 'Scorer'}: </Box>
+          <Box component="span" sx={{ color: 'text.secondary' }}>{scorerLabel}: </Box>
           <Box component="span" sx={{ fontWeight: 600 }}>{scorer}</Box>
         </Typography>
       )}
