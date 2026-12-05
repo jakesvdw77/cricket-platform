@@ -393,13 +393,34 @@ export function TeamSelectionList({
           </Box>
 
           {showTwelfthRow && (
-            <Box>
+            <Box
+              data-testid="twelfth-drop"
+              onDragOver={(event: DragEvent<HTMLElement>) => {
+                if (dragId && dragId !== twelfthManPlayerId && !dragDisabled) {
+                  event.preventDefault()
+                  setHoldingOver(false)
+                  setDropIndex(null)
+                }
+              }}
+              onDrop={(event: DragEvent<HTMLElement>) => {
+                if (dragId && dragId !== twelfthManPlayerId && !dragDisabled) {
+                  event.preventDefault()
+                  const id = dragId
+                  reorder.resetDrag()
+                  onMakeTwelfthMan(id)
+                }
+              }}
+              sx={{
+                borderRadius: 1,
+                bgcolor: dragId !== null && dragId !== twelfthManPlayerId ? (theme: Theme) => alpha(theme.palette.primary.main, 0.08) : undefined,
+              }}
+            >
               <Box sx={SECTION_LABEL_SX}>12th man</Box>
               {twelfthMan ? (
                 renderRow(twelfthMan, 'twelfth', 0)
               ) : (
                 <Typography variant="body2" color="text.secondary" sx={{ py: 1, px: 0.5 }}>
-                  None chosen. Open a player's menu and choose Make 12th man.
+                  None chosen. Drag a player here, or open a player's menu and choose Make 12th man.
                 </Typography>
               )}
             </Box>
