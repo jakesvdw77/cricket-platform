@@ -176,6 +176,7 @@ Version-specific wording is for Keycloak 24.0.3.
 | Identity providers, Google: **First login flow** | `cricketlegend first broker login` (section "Google sign-in (slice 2)") | auto-links to the existing user by verified email | [x] | [ ] | [ ] |
 | Google Cloud: OAuth client (Testing mode locally) with this environment's redirect URI | one client per environment | Google redirects only to Keycloak's broker endpoint | [x] | [ ] | [ ] |
 | Realm settings, Themes: **Login theme** | `cricketlegend` | uses the theme | [ ] | [ ] | [ ] |
+| Realm settings, Themes: **Email theme** | `cricketlegend` | branded verify, reset and invitation emails (spec 166); needs the new theme folder copied in first | [ ] | [ ] | [ ] |
 | Realm settings, General: **Display name** | `Cricket Legend` | tab titles and emails; the theme's wordmark does not depend on it | [ ] | [ ] | [ ] |
 | Login: **Remember me** | On | the "Remember me" checkbox | [ ] | [ ] | [ ] |
 | Login: **Forgot password** | On | the "Forgot password?" link; needs working realm email | [ ] | [ ] | [ ] |

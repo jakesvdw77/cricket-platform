@@ -1,12 +1,12 @@
-# Keycloak login theme (`cricketlegend`)
+# Keycloak themes (`cricketlegend`: login and email)
 
 The Cricket Legend look for every Keycloak login page: sign in, forgot password, verify email,
 update password and profile, terms, error, expired page, logout, registration and the
 identity-provider pages. Spec: `docs/specs/119-login-account-journey.md` (Part 1). Plan:
 `docs/plans/119-login-account-journey.md` (slice 1).
 
-It is a **login theme only**. No change to the account console, the admin console or Keycloak's
-emails. Plain CSS plus two small FreeMarker overrides and a messages file: Keycloak renders these
+The same folder also holds an **email theme** (spec 166, below). There is no change to the account
+console or the admin console. The login theme is plain CSS plus two small FreeMarker overrides and a messages file: Keycloak renders these
 pages on the server, so MUI cannot be used here (a recorded exception to the "MUI only" rule,
 `CLAUDE.md`). No JavaScript, no build step, no third-party requests (fonts and images are served
 from the theme itself).
@@ -15,6 +15,13 @@ from the theme itself).
 
 ```
 keycloak/
+  themes/cricketlegend/email/
+    theme.properties                 parent=keycloak (stock 24.0.3 email theme), locales=en
+    messages/messages_en.properties  all email wording: "Cricket Legend" instead of the realm name, plain required-action phrases
+    html/template.ftl                the layout: green header, white 480 px card, one button, footer (inline styles, table layout)
+    html/executeActions.ftl, email-verification.ftl, password-reset.ftl,
+      email-update-confirmation.ftl, identity-provider-link.ftl   overrides: build the one button (the sanitiser strips styles from messages)
+    text/template.ftl, text/executeActions.ftl                    plain-text helper and the override that joins actions in plain words
   themes/cricketlegend/login/
     theme.properties                 parent=keycloak (stock 24.0.3 theme), styles=css/login.css css/cricketlegend.css
     messages/messages_en.properties  heading, labels, friendly error wording
@@ -36,6 +43,17 @@ the new stock `login-reset-password.ftl` and `login-verify-email.ftl`.
 The token block at the top of `cricketlegend.css` is a **deliberate copy** of the brand values
 (Keycloak cannot import `ui/src/theme.ts`). Update it by hand when brand tokens change
 (`docs/standards/design-system.md`).
+
+## Email theme
+
+Spec 166. Every email Keycloak sends (update account or invitation, verify email, password reset,
+email change, identity-provider link, SMTP test, security notices) uses the application-email look
+and Cricket Legend wording. Select it per realm: Admin console, **Realm settings, Themes, Email
+theme: `cricketlegend`, Save** (by hand on each environment; it is not set by code). A static
+preview is `docs/mockups/keycloak-email-theme-round1.html`. The link, expiry and actions are still
+Keycloak's. After a Keycloak upgrade, diff the five overridden `html/*.ftl` files and
+`text/executeActions.ftl` against the new stock email templates. Send the emails to a local sink
+(Mailpit on port 1025) to look at them; no JavaScript, remote images or web fonts.
 
 ## Run it locally
 
