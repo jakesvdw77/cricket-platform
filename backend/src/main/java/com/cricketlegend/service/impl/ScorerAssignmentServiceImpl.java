@@ -127,7 +127,7 @@ public class ScorerAssignmentServiceImpl implements ScorerAssignmentService {
                 // the posture docs/specs/016 set: the assignment is kept, the failure is logged and shown
                 invitationFailed = true;
                 log.error("Keycloak provisioning failed for person {} (scorer assignment {}, club {}): {}",
-                        person.getId(), assignment.getId(), clubId, e.getMessage(), e);
+                        person.getId(), assignment.getId(), clubId, e.getClass().getSimpleName());
             }
         }
         log.info("Scorer assigned: assignment={} person={} match={} club={} by={}",

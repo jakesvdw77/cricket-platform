@@ -7,7 +7,7 @@ import { httpError, renderRoutes, routeApi } from '../../../test/accountTestUtil
 import type { ApiMock } from '../../../test/accountTestUtils'
 import { scSummary } from '../../../test/scorerFixtures'
 import { tmQueryClient } from '../../../test/teamManagerFixtures'
-import { expectNoContactSurface } from './noContactSurface'
+import { expectNoContactSurface } from '../../../test/noContactSurface'
 import ScorerMatchesPage from './ScorerMatchesPage'
 
 vi.mock('../../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))

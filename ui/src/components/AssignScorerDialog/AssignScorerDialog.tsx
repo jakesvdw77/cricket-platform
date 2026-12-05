@@ -148,19 +148,19 @@ export function AssignScorerDialog({ open, onClose, clubId, matchId, matchLabel 
                     <Chip size="small" label={assignment.active ? 'Active' : 'Ended'} sx={badgeSx(assignment.active ? 'positive' : 'neutral')} />
                     {assignment.self && <Chip size="small" label="You" sx={badgeSx('neutral')} />}
                     <ManageMenu
-                        trigger="kebab"
-                        dense
-                        label={`Actions for ${assignment.name}`}
-                        testId={`assigned-actions-${assignment.id}`}
-                        groups={[
-                          {
-                            id: 'actions',
-                            heading: 'Actions',
-                            items: [{ id: 'remove', title: 'Remove', tone: 'error', icon: <DeleteOutlineOutlinedIcon fontSize="small" />, onClick: () => setRemoving(assignment) }],
-                          },
-                        ]}
-                      />
-                    
+                    trigger="kebab"
+                    dense
+                    label={`Actions for ${assignment.name}`}
+                    testId={`assigned-actions-${assignment.id}`}
+                    groups={[
+                      {
+                        id: 'actions',
+                        heading: 'Actions',
+                        items: [{ id: 'remove', title: 'Remove', tone: 'error', icon: <DeleteOutlineOutlinedIcon fontSize="small" />, onClick: () => setRemoving(assignment) }],
+                      },
+                    ]}
+                  />
+
                   </Box>
                 ))}
               </Box>

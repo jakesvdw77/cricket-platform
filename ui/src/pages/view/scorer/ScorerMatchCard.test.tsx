@@ -6,7 +6,7 @@ import api from '../../../api/axiosConfig'
 import { newQueryClient, routeApi } from '../../../test/accountTestUtils'
 import type { ApiMock } from '../../../test/accountTestUtils'
 import { scMatch, scSummary } from '../../../test/scorerFixtures'
-import { expectNoContactSurface } from './noContactSurface'
+import { expectNoContactSurface } from '../../../test/noContactSurface'
 import { ScorerMatchCard } from './ScorerMatchCard'
 
 vi.mock('../../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))

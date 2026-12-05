@@ -272,3 +272,10 @@ Sliced so each can be hand-checked on the Irene club, behind the permissions abo
 5. **Slice E, bowling plan:** migration `076`, the plan endpoints, the Select Team page card, and the Bowling Plan card on the match page. Separate so slices A to D can ship first; the notes (Rule 17) and the captain and wicketkeeper card are in A to C.
 
 Order of work: mockup, owner review, then `/plan-feature`. Update `docs/roadmap.md` (the Team Manager row) and `docs/architecture.md` (a new relationship: Person, Team, Match, assignment) in the same PR as slice A. Production: one additive migration, no Keycloak or realm change; SMTP already works. Deferred, recorded in the roadmap: the bowling plan on the printed team sheet, a second spell per bowler, editing by team managers, messaging the team from the view, WhatsApp links, medical details for the on-the-day manager, push notifications.
+
+## Build amendments of 2026-12-05 (owner)
+
+- **Print Team Sheet (Hub and managers' dialogs):** the Bowl column is no longer printed, so a printed sheet cannot reveal a bowling plan; the Bat Pos column is filled from the batting order when Fill Batting Order is on (Hub dialog) or the Order is Batting Order (managers' dialog), and the side is listed alphabetically with no positions when it is off. The 12th man gets no position.
+- **Line-up row:** the right of the row is the phone button (34 px, an owner exception to the 44 px touch target), not the shirt number; Show Team carries the numbers.
+- **A team manager may remove their own assignment** (Rule 12 lifted).
+- **The Team Manager menu is drawn only when the person has Squad**, and starts unpinned on the icon rail; the scoring and streaming links sit under the Match card on a wide screen.

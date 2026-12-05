@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { scPlayer, scSide } from '../../../test/scorerFixtures'
-import { expectNoContactSurface } from './noContactSurface'
+import { expectNoContactSurface } from '../../../test/noContactSurface'
 import { NO_LINEUP_TEXT, NOT_ANNOUNCED_TEXT, ScorerSideCard, asRowPlayer } from './ScorerSideCard'
 
 // docs/specs/165 rules 5, 14 and 15: an announced side lists its line-up with shirt numbers and markers; an unannounced side shows no names;

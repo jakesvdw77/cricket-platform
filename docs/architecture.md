@@ -20,6 +20,8 @@ erDiagram
     MATCH ||--o{ TEAM_MANAGER_ASSIGNMENT : "on the day (kind MATCH)"
     SEASON ||--o{ TEAM_MANAGER_ASSIGNMENT : "standing (kind SEASON)"
     LEAGUE_SEASON ||--o{ TEAM_MANAGER_ASSIGNMENT : "standing (kind LEAGUE)"
+    PERSON ||--o{ SCORER_ASSIGNMENT : "is assigned (spec 165)"
+    MATCH ||--o{ SCORER_ASSIGNMENT : "to set up in an external scoring app"
 
     PERSON {
         uuid id

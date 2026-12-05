@@ -1,7 +1,7 @@
 # 165: Scorer (assigned to a match), a mobile-first view in the Player Hub
 
 **Depends on:** `164-team-manager.md` (**branch `feat/164-team-manager`, PR #184 open, not yet merged**; this spec reuses its pieces by name and cannot be built until 164 is on `master`, or is built on that branch), `001-tenancy-identity-model.md` (`Person`, club isolation), `016` (`provisionAccount`, bridge by verified email), `029` (`MatchSide`), `035` (reach), `040`/`076` (team selection, announce), `119` (profiles and the chooser, `POST /api/v1/me/activate`), `135` (Hub match view, `MyMatchDto`), `148` (Hub settings on the club profile), `150-managers-and-access-grants.md` (`Permission`, invitations, `InvitationLimiter`), `153` (the sheet), `163` (`showBattingOrder`), `docs/standards/page-anatomy.md`. Later place a native scoring role would extend: `100` to `104` (match results, scorecard, import) and `135` (the LiveScore seam).
-**Status:** draft, pending owner review. Drafted 2026-12-05 from the owner's brief of the same day. The owner answered the open questions on 2026-12-05 and all of those are now **Decided** Rules (14, 15, 1, 4, 12, 13, 19 and the no-printing Non-goal). What remains marked **Proposed** or in Open questions are design choices the owner has not yet confirmed.
+**Status:** built 2026-12-05 on `feat/165-scorer-role`; the rules below are Decided (owner, 2026-12-05). Originally drafted pending owner review. Drafted 2026-12-05 from the owner's brief of the same day. The owner answered the open questions on 2026-12-05 and all of those are now **Decided** Rules (14, 15, 1, 4, 12, 13, 19 and the no-printing Non-goal). What remains marked **Proposed** or in Open questions are design choices the owner has not yet confirmed.
 
 ## Problem & Goals
 
@@ -63,7 +63,7 @@ Spec 150 already has a built-in grant role called **Scorer** ("enters results on
 16. **Playing conditions (reuse).** The match page carries the playing conditions of the match's league and season exactly as 164 Rule 19 (fact tiles, View Full Document, Download PDF, Download Summary, the empty-state wording, a Playing Conditions header button that jumps to the card). The conditions are public league rules, add no personal data and no access rule of their own.
 17. **Weather (reuse).** As 164 Rule 18: the Hub's `useMatchWeather`, `WeatherBadge` and Match Brief panel, computed in the browser from the field's coordinates, nothing stored, nothing shown out of range.
 18. **Names in copy.** No "you" in copy (the viewer may be a parent or a volunteer), first names only where a sentence needs one.
-19. **Where a scorer is assigned (Decided, owner, 2026-12-05).** **Assign Scorer** is an item in the match row menu on **Matches** and on **Team Selection**, and in the Manage menu on the **match view page**. The Matches and Team Selection cards and the Select Team page show a **Scorer** line in the strip beside the Team Manager line (the name, "and 1 more" for several, an en dash when nobody; ended assignments still show).
+19. **Where a scorer is assigned (Decided, owner, 2026-12-05).** **Assign Scorer** is an item in the match row menu on **Matches** and on **Team Selection**, and in the Manage menu on the **match view page**. The Matches and Team Selection cards and the Select Team page show a **Scorer** line in the strip beside the Team Manager line (every scorer named, comma-separated, with the label "Scorers" when there are several (owner, 2026-12-05), an en dash when nobody; ended assignments still show).
 
 ## What a scorer sees against what a team manager sees (binding)
 
@@ -204,7 +204,7 @@ Per `docs/standards/testing.md`; the project rule is that tests run after the ow
 7. Twenty-four hours after the scheduled start (or the club's own value, the same setting the team manager uses) every read of the match returns 403 `SCORER_ACCESS_ENDED`, the match leaves the list and the client shows the ended state; a cancelled match ends access at once; changing the club's hours changes the result on the next request.
 8. A scorer cannot read any other match, any squad, any team manager endpoint or any `/manage` endpoint; each refusal is a server 403 or 404, not a hidden button; a person with only a team manager assignment or a Scorer grant cannot read the scorer endpoints.
 9. A club manager who is also a scorer keeps normal `/manage` rules and reaches the scorer view; a scorer who is also a team manager sees each view under its own rules.
-10. Assign Scorer is available in the match row menu on Matches and Team Selection and on the match view page; the cards and the Select Team page show a Scorer line (the name, "and 1 more", an en dash when none), and the strips load in a fixed number of statements per page.
+10. Assign Scorer is available in the match row menu on Matches and Team Selection and on the match view page; the cards and the Select Team page show a Scorer line (every scorer named, "Scorers" when several, an en dash when none), and the strips load in a fixed number of statements per page.
 11. Duplicates and suspended people are refused; spec 164's picker offers club managers and people used before, scoped to the reach of either side's section.
 12. Assign, remove, match reads and link saves each write one INFO line with ids and counts only; every scorer response is `Cache-Control: private, no-store`.
 13. No spec 150 table, grant or permission changes, no `team_manager_assignment` row or constraint changes, and no existing endpoint changes shape except the additive `scorers` strip field and the `scorer` flag on activate.
@@ -231,3 +231,14 @@ Sliced so each can be hand-checked on the Irene club; nothing is visible without
 4. **Tests, standards review and stories** after the owner has checked function (project rule).
 
 Update `docs/roadmap.md` (a new "Scorer role" row, closed on merge, and the deferred items: a native in-app scoring role extending specs `100` to `104` and `135`, a standing or bulk scorer assignment, opposition line-up entry, printing for a scorer) and `docs/architecture.md` (a new relationship: Person, Match, scorer assignment, beside the Team Manager one) in the same PR as slice A. Production: one additive migration, **nothing to Keycloak or the realm**; SMTP already works.
+
+## Build amendments (owner decisions during the build, 2026-12-05)
+
+- **Several scorers are named in full** on the strips ("Scorers: A, B"), not "and 1 more"; adding a second scorer never replaces the first.
+- **A scorer may remove their own assignment** (Rule 8 revised; differs from 164 Rule 12, which was lifted the same day). A scorer holds no permission, so nobody is locked out. The Assign dialog tags the caller's own row **You**.
+- **The Match Scorer console draws no menu** (one section, My Matches). The Team Manager console draws a menu only when the person also has Squad, and then it starts unpinned on the icon rail.
+- **On a wide screen the scoring and streaming links sit under the Match card on the right** (team manager page); the scorer page already has them on the right.
+- **Line-up rows:** on the team manager page the phone button replaces the shirt number at the right of the row (Show Team carries the numbers) and is 34 px with tighter rows, an owner exception to the 44 px touch target; the scorer's rows keep the shirt number, right-aligned and bold.
+- **A new player who finds the batting order full becomes the 12th man automatically** (when the side allows one and none is chosen), and the 12th man area accepts a dragged player (Team Selection, owner, 2026-12-05; a second request after the apply, so the side's captain and keeper are re-sent from the freshly read side).
+- **Printed team sheets:** the Bowl column is left out and Bat Pos is filled from the batting order (see 153 and 164 amendments).
+- **No round-1 mockup was drawn**; the pages follow the 164 pages.

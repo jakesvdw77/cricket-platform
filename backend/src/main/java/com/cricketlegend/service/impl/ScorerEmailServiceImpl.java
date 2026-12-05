@@ -127,7 +127,7 @@ public class ScorerEmailServiceImpl implements ScorerEmailService {
             log.info("Scorer email sent: assignment={} club={}", assignmentId, club.getId());
         } catch (Exception e) {
             // the assignment stands and the person sees the Scorer view next time they sign in
-            log.warn("Scorer email failed: assignment={} reason={}", assignmentId, e.toString());
+            log.warn("Scorer email failed: assignment={} reason={}", assignmentId, e.getClass().getSimpleName());
         }
     }
 
