@@ -62,6 +62,11 @@ export const SOON = {
   ],
 }
 
+export const GUIDES = {
+  title: 'Guides',
+  lead: 'Short videos that show you how, step by step. No sign-in needed.',
+}
+
 export const START = {
   title: 'Get started',
   lead: 'Tell us about your club and we will get in touch. Nothing is created and there is no commitment.',

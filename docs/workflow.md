@@ -91,6 +91,10 @@ Dispatch `standards-reviewer` (or run `/code-review`) over the *whole branch dif
 
 **Verify every finding against the actual code before fixing it** — don't fix on the review's word alone, confirm the claim first (a wrong finding fixed anyway is wasted work and possible new bugs). For findings that check out, fix for real, re-verify the full test suite, and commit the fixes separately with a note that they came from the review pass — that history is useful later.
 
+### 10a. Tutorials
+
+If the feature changes what a role sees or does, update or write its tutorial per `docs/standards/tutorials.md`: every function covered (the coverage table), narration approved by the owner before any audio, demo data only, re-recorded before release.
+
 ### 11. Open the PR
 
 Push the branch (`git push -u origin feature/NNN-feature-name`) and `gh pr create` with a summary that reflects the actual diff: what was built, what was tested and how, and anything genuinely unverified (e.g. "CI job added but not yet run in real GitHub Actions") called out explicitly rather than implied as done.

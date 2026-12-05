@@ -8,7 +8,9 @@ import { BRAND, FONT_DISPLAY, GROUND_GRADIENT, blackAlpha } from '../../../brand
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import LeadCaptureForm from './LeadCaptureForm'
 import FindYourClubLogin from './FindYourClubLogin'
-import { BAND, DOCUMENT_TITLE, HERO, META_DESCRIPTION, OFFER, SOON, START } from './landingContent'
+import { GuideCard } from '../../../components/GuideCard'
+import { groupGuides, useGuides } from '../../../api/tutorialsApi'
+import { BAND, DOCUMENT_TITLE, GUIDES, HERO, META_DESCRIPTION, OFFER, SOON, START } from './landingContent'
 
 // docs/specs/004-landing-page.md: the public landing page in the manager look (dark green header and hero with a cricket
 // scene, then the cream ground with white cards, display-face headings and a gold primary button).
@@ -126,6 +128,14 @@ export default function LandingPage() {
   useDocumentTitle(DOCUMENT_TITLE)
   useMetaDescription(META_DESCRIPTION)
   useSmoothAnchorScroll()
+  // docs/specs/167: the Guides section and its nav link exist only when the server's list names at least one guide.
+  const { data: guides = [] } = useGuides()
+  const guideGroups = groupGuides(guides)
+  const navLinks = [
+    { label: 'What you get', href: '#offer' },
+    ...(guides.length > 0 ? [{ label: 'Guides', href: '#guides' }] : []),
+    { label: 'On the way', href: '#soon' },
+  ]
 
   return (
     <Box sx={{ bgcolor: BRAND.groundMid, color: BRAND.ink900, overflowX: 'clip' }}>
@@ -146,10 +156,7 @@ export default function LandingPage() {
           </Box>
 
           <Box component="nav" aria-label="Main" sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, sm: 1 }, flexShrink: 0 }}>
-            {[
-              { label: 'What you get', href: '#offer' },
-              { label: 'On the way', href: '#soon' },
-            ].map((link) => (
+            {navLinks.map((link) => (
               <Box
                 key={link.href}
                 component="a"
@@ -333,6 +340,29 @@ export default function LandingPage() {
             ))}
           </Box>
         </Section>
+
+        {guideGroups.length > 0 && (
+          <Section id="guides">
+            <Typography component="h2" sx={sectionTitleSx}>
+              {GUIDES.title}
+            </Typography>
+            <Typography sx={leadSx}>{GUIDES.lead}</Typography>
+            {guideGroups.map((group) => (
+              <Box key={group.audience} component="div" data-testid={`guide-group-${group.audience}`} sx={{ '& + &': { mt: 4 } }}>
+                {guideGroups.length > 1 && (
+                  <Typography component="h3" sx={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 21, letterSpacing: '0.04em', textTransform: 'uppercase', color: BRAND.green900, mb: 1.5 }}>
+                    {group.label}
+                  </Typography>
+                )}
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
+                  {group.guides.map((guide) => (
+                    <GuideCard key={guide.id} guide={guide} pageHref={`/guides/${guide.id}`} />
+                  ))}
+                </Box>
+              </Box>
+            ))}
+          </Section>
+        )}
 
         <Section id="lead-capture">
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, alignItems: 'start' }}>

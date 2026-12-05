@@ -1,0 +1,84 @@
+# 167: Tutorial guides (videos on our server, on the landing page and in the club manager area)
+
+**Depends on:** `004-landing-page.md` (the root-domain page), `docs/standards/tutorials.md` (how a tutorial is made; every function covered), `docs/tutorials/01-team-manager-guide.md` (the first guide, the test case).
+**Status:** draft, owner brief 2026-12-05 ("host these files on my server and link them from the landing page; also a Tutorials section in the club manager page"; "lighter one; set this one up as a test case and wire it to the home page"). Slice 1 is the landing page and the guide page; slice 2 is the club manager Tutorials page.
+
+## Problem & Goals
+
+New team managers, scorers and club managers need short how-to videos where they will look for them: on the landing page before they sign up, in the invitation email, and in the manager area. The videos are made by a repeatable pipeline (`docs/tutorials/README.md`) and must be published without an app release each time one is added.
+
+**Goals**
+- The video files live **on our own server**, served by Caddy at `/tutorials/...` on the root domain, public (no login).
+- A **list file** (`index.json`) beside the videos names every guide; the pages read it when they load, so adding a guide is a file copy, not a release.
+- The **landing page** has a **Guides** section (cards, playable in place); each guide has a **shareable page** `/guides/:id`; the **club manager area** has a **Tutorials** page and menu entry listing the same guides.
+
+## Non-goals
+
+- Uploading videos through the application (files are copied to the server by the operator).
+- Per-club or translated guides, video analytics, comments, a search box.
+- Gating a guide to a role (all guides are public; the demo club is the only data shown).
+- Streaming formats (HLS); plain MP4 with range requests is enough.
+
+## User Stories
+
+- As a visitor, I can watch a guide from the landing page without signing in.
+- As a team manager, I open the guide link in my invitation email and watch it on my phone.
+- As a club manager, I find all guides under Tutorials in my menu.
+- As the owner, I add a guide by copying three files and one list entry.
+
+## Data Model Changes
+
+None in the database. The list file `index.json`:
+
+```json
+{ "guides": [ { "id": "team-manager", "title": "Team Manager Guide", "summary": "...", "audience": "TEAM_MANAGER",
+  "durationSeconds": 138, "video": "team-manager-guide.mp4", "poster": "team-manager-guide.jpg",
+  "captions": "team-manager-guide.vtt", "lastChecked": "2026-12-05" } ] }
+```
+`audience` is one of `TEAM_MANAGER`, `SCORER`, `CLUB_MANAGER`, `PARENT`, `GENERAL` (display groups). File names are relative to `/tutorials/`.
+
+## API Contract
+
+No backend endpoint. Static files, same origin: `GET /tutorials/index.json`, `GET /tutorials/<file>` (MP4 with range requests, JPEG poster, WebVTT captions). Caddy serves `/srv/cricketlegend/app/tutorials` for `/tutorials/*` (a directory mount into the caddy container, the Caddyfile handles the path before the app), with `Cache-Control: public, max-age=300` on `index.json` and a day on media. In local development the files are copied to `ui/public/tutorials/` (git-ignored; `index.json` too).
+
+## Rules
+
+1. **Public and static.** Nothing in a guide may identify a real person (`docs/standards/tutorials.md` rule 3).
+2. **The list is the source.** The UI shows exactly the guides in `index.json`, grouped by `audience` in this order: Team Manager, Scorer, Parent, Club Manager, General; an empty group is not shown. A missing or invalid list shows no Guides section on the landing page and an empty-state on the Tutorials page ("No tutorials yet"), never an error page.
+3. **Landing page.** A **Guides** section (id `guides`, nav link "Guides") between the offer and the lead capture: a card per guide (poster, title, audience chip, length, one-line summary) that plays the video in place (`<video controls preload="metadata" playsinline poster=...>` with the captions track). Mobile first: one column on a phone, up to three across on a wide screen.
+4. **Guide page `/guides/:id`** (public, root domain; also reachable on club addresses): the guide's title, the player, the summary, the length and the last-checked date, a Back link, and "More guides" listing the others. Unknown id: a friendly not-found with a link to all guides. This is the link to put in emails.
+5. **Club manager Tutorials page** (slice 2): `/manage/tutorials`, a menu entry **Tutorials** (Help group, last), listing every guide with the same card, following `docs/standards/page-anatomy.md` (page skeleton, no one-off layout).
+6. **Invitation email** (slice 3, later): the team manager and scorer emails get a line "New to this? Watch the guide" linking to `/guides/team-manager` or `/guides/scorer` (root domain from `hubUrl`/config).
+7. **Accessibility:** captions on every video, poster with empty alt (the title is the text), controls reachable by keyboard.
+
+## UI Requirements
+
+Reuses `LandingPage` section styling (`Section`, `landingContent.ts` for the nav list), shared `Button`, MUI cards. New shared piece: `components/GuideCard` (four-file anatomy), `api/tutorialsApi.ts` (a React Query read of `/tutorials/index.json`, no auth, no retry on 404), `pages/view/GuidePage`.
+
+## Test Plan
+
+- **Unit/component:** `tutorialsApi` (parses, ignores unknown fields, 404 gives an empty list, groups in order); `GuideCard`; the landing Guides section (renders cards, hides when empty); `GuidePage` (video src, captions track, not-found, More guides); the nav link.
+- **Manual:** play on a phone and a desktop; range requests (seeking) work through Caddy; the page loads with the list missing.
+- Playwright: deferred (needs the second account for the manager page).
+
+## Tutorials
+
+This feature is the tutorial home. The first guide is `docs/tutorials/01-team-manager-guide.md`.
+
+## Acceptance Criteria
+
+1. With `index.json` and the files in place, the landing page shows a Guides section and the team manager guide plays in place, with captions.
+2. `https://cricketlegend.co.za/guides/team-manager` opens the guide on its own page.
+3. Removing the list file hides the landing section and does not break the page.
+4. A new guide appears after copying its files and one list entry, with no release.
+5. The club manager Tutorials page lists the same guides (slice 2).
+
+## Rollout Notes
+
+One-time server change (run by the owner): mount `/srv/cricketlegend/app/tutorials` into the caddy service (`deploy/docker-compose.prod.yml`), add the `/tutorials/*` file server to `deploy/Caddyfile`, restart the caddy container (a replaced single-file mount keeps the old file; a directory mount does not have that problem). Then the operator copies `index.json`, the MP4, poster and captions into that folder. Order: server folder and Caddy first, then deploy the UI.
+
+## Open questions (defaults used)
+
+1. Public for all guides: yes (owner assumption).
+2. `index.json` on the server, not in the repository: yes.
+3. A club manager sees all guides: yes.
