@@ -279,3 +279,7 @@ Order of work: mockup, owner review, then `/plan-feature`. Update `docs/roadmap.
 - **Line-up row:** the right of the row is the phone button (34 px, an owner exception to the 44 px touch target), not the shirt number; Show Team carries the numbers.
 - **A team manager may remove their own assignment** (Rule 12 lifted).
 - **The Team Manager menu is drawn only when the person has Squad**, and starts unpinned on the icon rail; the scoring and streaming links sit under the Match card on a wide screen.
+
+## Notes Used Before (owner, 2026-12-05)
+
+The Notes For The Team Manager field in the Assign dialog offers **Notes Used Before**: `GET /api/v1/manage/clubs/{clubId}/team-managers/recent-notes?teamId=` returns `[{ text, sameTeam }]` built from the notes already stored on this club's assignments (no new table). Duplicates merge case-insensitively after trimming (the newest spelling is kept); order is notes written for this team first, then most recently used, then most used; at most 50. Same permission and reach as Rule 22's recent people (a section-scoped caller sees only notes of assignments on teams in their sections); 404 for a team of another club. Only the text and the flag are returned, never a name.

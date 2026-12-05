@@ -7,6 +7,7 @@ import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.Permission;
 import com.cricketlegend.repository.SectionRepository;
 import com.cricketlegend.repository.RoleAssignmentRepository;
+import com.cricketlegend.dto.RecentNoteDto;
 import com.cricketlegend.dto.TeamManagerPersonDto;
 import com.cricketlegend.domain.Section;
 import com.cricketlegend.domain.ScopeType;
@@ -51,6 +52,7 @@ import com.cricketlegend.service.support.TeamManagerAccess;
 import com.cricketlegend.service.support.TeamManagerNotes;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.ArrayList;
@@ -291,6 +293,75 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
             }
         }
         return usedIds;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RecentNoteDto> recentNotes(Authentication authentication, UUID clubId, UUID teamId) {
+        if (teamId != null) {
+            teamInClub(clubId, teamId); // 404 for a team of another club
+        }
+        if (!accessService.can(authentication, clubId, Permission.SELECTION_MANAGE)
+                && !accessService.can(authentication, clubId, Permission.TEAMS_EDIT)) {
+            throw new AccessDeniedException("Not allowed to assign team managers");
+        }
+        Optional<Set<UUID>> manage = accessService.sectionIdsFor(authentication, clubId, Permission.SELECTION_MANAGE);
+        Optional<Set<UUID>> edit = accessService.sectionIdsFor(authentication, clubId, Permission.TEAMS_EDIT);
+        boolean clubWide = manage.isEmpty() || edit.isEmpty();
+        Set<UUID> reach = new HashSet<>();
+        manage.ifPresent(reach::addAll);
+        edit.ifPresent(reach::addAll);
+
+        List<TeamManagerAssignment> assignments = assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId).stream()
+                .filter(a -> a.getNotes() != null && !a.getNotes().isBlank())
+                .toList();
+        Map<UUID, Team> teams = new HashMap<>();
+        if (!clubWide) {
+            teamRepository.findAllById(assignments.stream().map(TeamManagerAssignment::getTeamId).collect(Collectors.toSet()))
+                    .forEach(t -> teams.put(t.getId(), t));
+        }
+        class Used {
+            String text;
+            Instant latest;
+            int count;
+            boolean sameTeam;
+        }
+        Map<String, Used> byKey = new LinkedHashMap<>();
+        // Newest assignment first, so the first spelling met for a note is its most recent one.
+        for (TeamManagerAssignment a : assignments) {
+            Team team = teams.get(a.getTeamId());
+            if (!clubWide && (team == null || !reach.contains(team.getSectionId()))) {
+                continue;
+            }
+            for (String bullet : TeamManagerNotes.fromStored(a.getNotes())) {
+                String text = bullet.trim();
+                if (text.isEmpty()) {
+                    continue;
+                }
+                Used u = byKey.computeIfAbsent(text.toLowerCase(Locale.ROOT), k -> {
+                    Used fresh = new Used();
+                    fresh.text = text;
+                    fresh.latest = a.getCreatedAt();
+                    return fresh;
+                });
+                u.count++;
+                if (u.latest == null || (a.getCreatedAt() != null && a.getCreatedAt().isAfter(u.latest))) {
+                    u.latest = a.getCreatedAt();
+                }
+                if (teamId != null && teamId.equals(a.getTeamId())) {
+                    u.sameTeam = true;
+                }
+            }
+        }
+        List<RecentNoteDto> out = byKey.values().stream()
+                .sorted(Comparator.comparing((Used u) -> !u.sameTeam)
+                        .thenComparing(u -> u.latest, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(u -> -u.count))
+                .limit(50)
+                .map(u -> new RecentNoteDto(u.text, u.sameTeam))
+                .toList();
+        log.info("Recent notes for club {} team {}: {} offered from {} assignments", clubId, teamId, out.size(), assignments.size());
+        return out;
     }
 
     private static boolean usable(Person p) {

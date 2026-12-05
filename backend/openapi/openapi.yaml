@@ -3053,6 +3053,34 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/TeamManagerPersonDto"
+  /api/v1/manage/clubs/{clubId}/team-managers/recent-notes:
+    get:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164 Notes Used Before: the note bullets this club wrote on earlier team manager assignments, duplicates merged case-insensitively (newest spelling kept), notes of the given team first, then most recently used, then most used, at most 50. Text and the same-team flag only. Needs Select Team or Edit Team; a section-scoped caller sees only notes of assignments on teams in their sections. 404 for a team of another club."
+      operationId: recentTeamManagerNotes
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentNoteDto"
   /api/v1/me/team-manager/matches/{matchId}/links:
     put:
       tags:
@@ -14819,6 +14847,13 @@ components:
           type: [string, 'null']
           format: date-time
         announced:
+          type: boolean
+    RecentNoteDto:
+      type: object
+      properties:
+        text:
+          type: string
+        sameTeam:
           type: boolean
     TeamManagerPersonDto:
       type: object

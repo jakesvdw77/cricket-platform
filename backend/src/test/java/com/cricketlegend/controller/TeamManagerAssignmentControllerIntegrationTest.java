@@ -375,6 +375,49 @@ class TeamManagerAssignmentControllerIntegrationTest extends AbstractTeamManager
         assertThat(emails).contains(fine.getEmail()).doesNotContain(theirs.getEmail(), suspended.getEmail());
     }
 
+    // ------------------------------------------------------------------ Notes Used Before
+
+    @Test
+    void recentNotesOfferTextAndSameTeamOnlyAreRefusedWithoutAssignRightsAndNeverCrossClubs() throws Exception {
+        post(manager, matchBody(account("Una", "Used"), List.of("Meet at 8", "Toss at 9"))).andExpect(status().isCreated());
+        World elsewhere = world();
+        assignMatch(elsewhere, account("Theo", "Theirs"), match(elsewhere, hoursFromNow(5)));
+        Person coordinator = withRole(COORDINATOR_ROLE, ScopeType.CLUB, w.club().getId());
+        Person viewer = withRole(VIEWER_ROLE, ScopeType.CLUB, w.club().getId());
+        Person nobody = account("No", "Grant");
+
+        JsonNode rows = json(mockMvc.perform(get(BASE + "/team-managers/recent-notes?teamId={t}", w.club().getId(), w.team().getId())
+                        .with(as(coordinator)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+
+        assertThat(rows).hasSize(2);
+        assertThat(keys(rows.get(0))).containsExactlyInAnyOrder("text", "sameTeam");
+        assertThat(rows.get(0).get("sameTeam").asBoolean()).isTrue();
+        List<String> texts = new ArrayList<>();
+        rows.forEach(r -> texts.add(r.get("text").asText()));
+        assertThat(texts).containsExactlyInAnyOrder("Meet at 8", "Toss at 9");
+        for (Person denied : List.of(viewer, nobody)) {
+            mockMvc.perform(get(BASE + "/team-managers/recent-notes", w.club().getId()).with(as(denied))).andExpect(status().isForbidden());
+        }
+        mockMvc.perform(get(BASE + "/team-managers/recent-notes", w.club().getId())).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(BASE + "/team-managers/recent-notes?teamId={t}", w.club().getId(), elsewhere.team().getId()).with(as(manager)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void recentNotesOfASectionGrantCoverOnlyItsOwnSection() throws Exception {
+        Section other = section(w.club(), "Juniors");
+        com.cricketlegend.domain.Team otherTeam = team(w.club(), other, "U13");
+        Person juniorsCoordinator = withRole(COORDINATOR_ROLE, ScopeType.SECTION, other.getId());
+        post(manager, matchBody(account("Una", "Used"), List.of("Seniors only"))).andExpect(status().isCreated());
+
+        JsonNode rows = json(mockMvc.perform(get(BASE + "/team-managers/recent-notes?teamId={t}", w.club().getId(), otherTeam.getId())
+                        .with(as(juniorsCoordinator)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+
+        assertThat(rows).isEmpty();
+    }
+
     // ------------------------------------------------------------------ league options (needs TEAMS_EDIT)
 
     @Test

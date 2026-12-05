@@ -41,6 +41,14 @@ public interface TeamManagerAssignmentService {
     List<com.cricketlegend.dto.TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId, UUID matchId);
 
     /**
+     * "Notes Used Before" (docs/specs/164, owner 2026-12-05): the note bullets stored on this club's team manager assignments,
+     * duplicates merged case-insensitively (newest spelling kept), notes of the given team first, then most recently used, then
+     * most used, at most 50. Same gate and reach as {@link #recentPeople}. Text and the same-team flag only. 404 for a team of
+     * another club.
+     */
+    List<com.cricketlegend.dto.RecentNoteDto> recentNotes(Authentication authentication, UUID clubId, UUID teamId);
+
+    /**
      * Assigns a person (found or created by email) to the team, invites or notifies them and keeps the assignment even if the
      * invitation cannot be sent. 400 invalid, 403 permission or reach, 404 scope not in the club, 409 duplicate or suspended,
      * 429 over the invitation limit.

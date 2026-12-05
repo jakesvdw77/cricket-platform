@@ -69,6 +69,13 @@ public class TeamManagerAssignmentController {
     }
 
     @PreAuthorize(ANY_GRANT)
+    @GetMapping("/team-managers/recent-notes")
+    ResponseEntity<List<com.cricketlegend.dto.RecentNoteDto>> recentNotes(
+            Authentication authentication, @PathVariable UUID clubId, @RequestParam(required = false) UUID teamId) {
+        return ResponseEntity.ok(assignmentService.recentNotes(authentication, clubId, teamId));
+    }
+
+    @PreAuthorize(ANY_GRANT)
     @PostMapping("/teams/{teamId}/team-managers")
     ResponseEntity<AddTeamManagerResultDto> add(
             Authentication authentication,

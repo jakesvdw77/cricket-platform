@@ -14,6 +14,7 @@ import {
   useTeamManagerAssignments,
   useTeamManagerLeagueOptions,
   useTeamManagerNotes,
+  useTeamManagerRecentNotes,
   useTeamManagerRecentPeople,
   useUpdateTeamManagerNotes,
 } from '../../api/teamManagerAssignmentApi'
@@ -144,6 +145,7 @@ export function AssignTeamManagerDialog({
   // The helper's hours: the club's setting, readable by every caller who can assign.
   const hours = useTeamManagerAccessHours(clubId, open && kind === 'MATCH').data
   const recentPeople = useTeamManagerRecentPeople(clubId, open).data ?? []
+  const recentNotes = useTeamManagerRecentNotes(clubId, teamId, open).data ?? []
   // The picked league season, defaulting to the first usable one while the list changes with the season.
   const leagueSeasonId = usableLeagues.some((option) => option.leagueSeasonId === chosenLeagueSeasonId) ? chosenLeagueSeasonId : (usableLeagues[0]?.leagueSeasonId ?? '')
 
@@ -285,7 +287,7 @@ export function AssignTeamManagerDialog({
                 <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: 1 }}>
                   The team manager can read these. Up to 10 bullets of 200 characters.
                 </Typography>
-                <BulletNotesEditor value={notes} onChange={setNotes} disabled={busy} />
+                <BulletNotesEditor value={notes} onChange={setNotes} disabled={busy} suggestions={recentNotes} />
               </Box>
 
               {kind === 'MATCH' && (
@@ -327,7 +329,7 @@ export function AssignTeamManagerDialog({
                       <Chip size="small" label={KIND_LABEL[assignment.kind]} sx={badgeSx(assignment.kind === 'MATCH' ? 'warning' : 'neutral')} />
                       <ManageMenu trigger="kebab" dense label={`Actions for ${assignment.name}`} testId={`assigned-actions-${assignment.id}`} groups={[{ id: 'actions', heading: 'Actions', items: rowItems(assignment) }]} />
                     </Box>
-                    {editingId === assignment.id && <NotesRow clubId={clubId} assignmentId={assignment.id} onDone={() => setEditingId(null)} />}
+                    {editingId === assignment.id && <NotesRow clubId={clubId} teamId={teamId} assignmentId={assignment.id} onDone={() => setEditingId(null)} />}
                   </Box>
                 ))}
               </Box>
@@ -378,7 +380,8 @@ export function AssignTeamManagerDialog({
 }
 
 // Edit Notes for one assignment: loads the notes (never part of the list), saves with PATCH.
-function NotesRow({ clubId, assignmentId, onDone }: { clubId: string; assignmentId: string; onDone: () => void }) {
+function NotesRow({ clubId, teamId, assignmentId, onDone }: { clubId: string; teamId: string; assignmentId: string; onDone: () => void }) {
+  const recentNotes = useTeamManagerRecentNotes(clubId, teamId).data ?? []
   const loaded = useTeamManagerNotes(clubId, assignmentId)
   const update = useUpdateTeamManagerNotes(clubId)
   const [rows, setRows] = useState<string[] | null>(null)
@@ -398,7 +401,7 @@ function NotesRow({ clubId, assignmentId, onDone }: { clubId: string; assignment
         </Typography>
       ) : (
         <>
-          <BulletNotesEditor value={rows} onChange={setRows} disabled={update.isPending} />
+          <BulletNotesEditor value={rows} onChange={setRows} disabled={update.isPending} suggestions={recentNotes} />
           {update.isError && <Alert severity="error">{errorDetail(update.error, 'We could not save the notes. Please try again.')}</Alert>}
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button size="compact" variant="ghost" onClick={onDone} disabled={update.isPending}>
