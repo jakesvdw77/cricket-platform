@@ -245,6 +245,21 @@ Per `docs/standards/testing.md`. Following the project rule, tests run after the
 10. **The bowling plan is invisible to everyone but selectors and the match's team managers** (not on the printed sheet yet) [yes].
 11. **Playing conditions come only from the match's league and season** (no per-match override, spec 124's non-goal) and use the file the league already has [yes; "Download PDF" saves the file the league uploaded, not a regenerated copy].
 
+## Build amendments (2026-12-05, as built; these supersede the wording above where they differ)
+
+- **Hub settings path:** the real endpoint is `GET/PUT /api/v1/manage/clubs/{clubId}/hub-settings` (`CLUB_SETUP_EDIT`), plus `GET .../team-manager-access-hours` for every assigner (the helper text).
+- **`me/access`:** there is no `GET /api/v1/me/access`. `teamManager: { active }` and the `TEAM_MANAGER` profile card come from `POST /api/v1/me/activate` (the sign-in call) and its profiles.
+- **Active window is zone-free** until spec 152 (club time zone) lands: the match start instant plus the club's hours, compared with the server clock. A match always has a start, so "no date stays open" cannot happen.
+- **Assign dialog** is a MUI `Dialog` (full screen on a phone), not a `RecordFormScreen`, and a known person is **not locked**: the picker (Rule 22) fills the fields, and the server links by email and never overwrites a name.
+- **Invitation limit:** one `InvitationLimiter` counts access grants and team manager assignments together (20 per club per day).
+- **Entry:** `HUB_NAV` stays at eight items. The Team Manager view is its own page at `/account/team-manager`, reached from a `TEAM_MANAGER` profile card, the account menu and a Home card.
+- **Shirt number** precedence: match squad number, then season squad number, then the player's standing number.
+- **Printed sheet** (Team Manager's own) carries team, league, opposition, date, time and venue; affiliation, host and sponsors are left off.
+- **Leagues with no `league_season` row** cannot take a LEAGUE assignment (the option is hidden).
+- **Only a cancelled match** (`active = false`) ends access at once; abandoned and postponed are not stored states.
+- **Strips keep ended assignments**, so a past match still shows who managed it.
+- **Playwright golden path** (second signed-in account at 375 px) is **deferred**: the Vitest, component, story and Testcontainers tiers are in; the e2e needs a second Keycloak account and is recorded in `docs/roadmap.md` for the smoke set.
+
 ## Rollout Notes
 
 Sliced so each can be hand-checked on the Irene club, behind the permissions above (no feature flag needed because nothing is visible without an assignment):
