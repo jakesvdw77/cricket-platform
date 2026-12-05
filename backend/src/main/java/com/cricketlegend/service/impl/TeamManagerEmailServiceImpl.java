@@ -162,6 +162,7 @@ public class TeamManagerEmailServiceImpl implements TeamManagerEmailService {
             context.setVariable("accessEnds", accessEnds);
             context.setVariable("clubName", club.getName());
             context.setVariable("hubUrl", hubUrl(club.getSlug()));
+            context.setVariable("guideUrl", guideUrl());
             context.setVariable("supportAddress", supportAddress);
             String html = templateEngine.process("email/team-manager-assigned", context);
 
@@ -182,6 +183,12 @@ public class TeamManagerEmailServiceImpl implements TeamManagerEmailService {
         }
         String name = home ? MatchSideNames.away(match, teams) : MatchSideNames.home(match, teams);
         return name == null || name.isBlank() ? "the opposition" : name;
+    }
+
+    /** The public Team Manager guide on the root domain (spec 167): the same address for every club. */
+    private String guideUrl() {
+        String base = frontendBaseUrl.endsWith("/") ? frontendBaseUrl.substring(0, frontendBaseUrl.length() - 1) : frontendBaseUrl;
+        return base + "/guides/team-manager";
     }
 
     private String hubUrl(String slug) {

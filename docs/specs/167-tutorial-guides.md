@@ -48,7 +48,7 @@ No backend endpoint. Static files, same origin: `GET /tutorials/index.json`, `GE
 3. **Landing page.** A **Guides** section (id `guides`, nav link "Guides") between the offer and the lead capture: a card per guide (poster, title, audience chip, length, one-line summary) that plays the video in place (`<video controls preload="metadata" playsinline poster=...>` with the captions track). Mobile first: one column on a phone, up to three across on a wide screen.
 4. **Guide page `/guides/:id`** (public, root domain; also reachable on club addresses): the guide's title, the player, the summary, the length and the last-checked date, a Back link, and "More guides" listing the others. Unknown id: a friendly not-found with a link to all guides. This is the link to put in emails.
 5. **Club manager Tutorials page** (slice 2): `/manage/tutorials`, a menu entry **Tutorials** (Help group, last), listing every guide with the same card, following `docs/standards/page-anatomy.md` (page skeleton, no one-off layout).
-6. **Invitation email** (slice 3, later): the team manager and scorer emails get a line "New to this? Watch the guide" linking to `/guides/team-manager` or `/guides/scorer` (root domain from `hubUrl`/config).
+6. **Invitation email** (slice 3, built 2026-12-05 for the team manager email; the scorer email gets its line when a scorer guide exists): the team manager and scorer emails get a line "New to this? Watch the guide" linking to `/guides/team-manager` or `/guides/scorer` (root domain from `hubUrl`/config).
 7. **Accessibility:** captions on every video, poster with empty alt (the title is the text), controls reachable by keyboard.
 
 ## UI Requirements
