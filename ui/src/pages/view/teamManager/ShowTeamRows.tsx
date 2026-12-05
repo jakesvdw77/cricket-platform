@@ -27,7 +27,7 @@ export function ShowTeamRows({ rows }: { rows: ShowTeamRow[] }) {
           <Box sx={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 0.75 }}>
             {row.captain && <Marker text="C" />}
             {row.keeper && <Marker text="W/K" />}
-            {row.shirtNumber != null && <Typography component="span" aria-label={`Shirt number ${row.shirtNumber}`} sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 'clamp(16px, 3vmin, 24px)', color: HUB.cream, minWidth: '2.2em', textAlign: 'right' }}>{row.shirtNumber}</Typography>}
+            {row.shirtNumber != null && <Typography component="span" aria-label={`Shirt number ${row.shirtNumber}`} sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 'clamp(14px, 2.2vmin, 18px)', color: HUB.cream, minWidth: '2.2em', textAlign: 'right' }}>{row.shirtNumber}</Typography>}
           </Box>
         </Box>
       ))}
