@@ -30,6 +30,7 @@ import { SponsorQuickViewDialog } from '../../components/SponsorQuickViewDialog'
 import { TeamSheetDialog, sheetTeamOf } from '../../components/TeamSheetDialog'
 import { ShareSquadDialog } from '../../components/ShareSquadDialog'
 import { AssignTeamManagerDialog } from '../../components/AssignTeamManagerDialog'
+import { useTeamManagerAssignments } from '../../api/teamManagerAssignmentApi'
 import { SocialLinksRow } from '../../components/marketing/SocialLinksRow'
 import { badgeSx } from '../../components/RecordCard'
 import { playerAvatarSrc } from '../../components/BrandIcon'
@@ -131,6 +132,9 @@ export default function TeamDetailPage() {
   // docs/specs/151: the Analysis page reads the squad and each player's cricket information.
   const permissions = usePermissions()
   const canAnalyse = permissions.can('TEAMS_VIEW') && permissions.can('PLAYERS_VIEW')
+  // docs/specs/164: the team's standing managers (Whole Season for the pill's season, or League) shown as a figure; match-only managers are not
+  // the team's manager and stay on their match.
+  const managerAssignments = useTeamManagerAssignments(clubId, teamId, permissions.can('SELECTION_VIEW', sectionId)).data
   const [openContactId, setOpenContactId] = useState<string | null>(null)
   const [openSponsorId, setOpenSponsorId] = useState<string | null>(null)
   // docs/specs/153: the Print Team Sheet dialog (mounted fresh on each open).
@@ -260,6 +264,10 @@ export default function TeamDetailPage() {
     `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`),
   )
   const captain = squad.find((member) => member.isCaptain)
+  const standingManagers = (managerAssignments ?? []).filter(
+    (assignment) => assignment.active && (assignment.kind === 'LEAGUE' || (assignment.kind === 'SEASON' && assignment.seasonId === selectedSeasonId)),
+  )
+  const standingManagerText = standingManagers.length === 0 ? NOT_ON_FILE : standingManagers.length === 1 ? standingManagers[0].name : `${standingManagers[0].name} and ${standingManagers.length - 1} more`
   const captainName = captain ? `${captain.firstName} ${captain.lastName}` : null
   const playerCount = squad.length
   const matches = matchesQuery.data?.content ?? []
@@ -342,6 +350,7 @@ export default function TeamDetailPage() {
         items={[
           { id: 'players', testId: 'team-figure-players', value: String(playerCount), label: 'Players In Squad', shortLabel: 'Players' },
           { id: 'matches', testId: 'team-figure-matches', value: String(matchCount), label: 'Matches This Season', shortLabel: 'Matches' },
+          { id: 'manager', testId: 'team-figure-manager', value: standingManagerText, label: 'Team Manager' },
           { id: 'captain', testId: 'team-figure-captain', value: captainName ?? NOT_ON_FILE, label: 'Captain' },
           { id: 'ground', testId: 'team-figure-ground', value: team.groundName || NOT_ON_FILE, label: 'Ground' },
         ]}
