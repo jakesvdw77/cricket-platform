@@ -28,3 +28,6 @@ keycloak/dist/
 
 # Real match reports used as import samples (contain real player names, including juniors): never commit
 docs/samples/
+
+# Tutorial videos and their list (served from the server's tutorials folder; copied here only for local development)
+ui/public/tutorials/
