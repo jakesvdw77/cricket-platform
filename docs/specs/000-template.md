@@ -39,6 +39,10 @@ Which tiers (`docs/standards/testing.md`) and what specifically each one covers.
 
 Concrete, checkable statements — "a platform admin can X without Y" — not vague quality goals.
 
+## Tutorials
+
+For a feature people use (not purely backend or admin plumbing): which tutorial covers it (`docs/standards/tutorials.md`), or the one to write, and what its coverage table must include. Every function and every section a role can see is covered; list any known gaps and where they are covered instead.
+
 ## Rollout Notes
 
 Sequencing, feature flags if any, what ships first vs. later.
