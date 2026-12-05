@@ -49,16 +49,18 @@ export interface HubFrameProps {
   dense?: boolean
   // docs/specs/162: portal-only elements that fill the shell's phone top bar slots (HubPhoneBarButtons). Rendered inside the shell, draws nothing itself.
   barButtons?: ReactNode
+  // Owner, 2026-12-05: the menu starts on the icon rail (unpinned), still one click away; the Team Manager and Scorer consoles have one entry.
+  menuCollapsedByDefault?: boolean
 }
 
-export function HubFrame({ title, menu, footer, children, maxWidth = 1320, testId, phoneTitle = 'slim', panel = 'solid', glass = 1, fill = false, hideContent = false, stickyTop, dense = false, barButtons }: HubFrameProps) {
+export function HubFrame({ title, menu, footer, children, maxWidth = 1320, testId, phoneTitle = 'slim', panel = 'solid', glass = 1, fill = false, hideContent = false, stickyTop, dense = false, barButtons, menuCollapsedByDefault = false }: HubFrameProps) {
   const header = useHubHeaderState()
   const a = (v: number) => (v * glass).toFixed(3)
   const twoColumns = Boolean(menu) && !hideContent
   // docs/specs/145 decision 12: from md up, on a content page (never the phone's main menu screen), the menu column collapses to an icon rail.
   const wide = useMediaQuery(useTheme().breakpoints.up('md'))
   const { pathname } = useLocation()
-  const autoCollapse = useHubMenuAutoCollapse(fill && twoColumns && wide, pathname)
+  const autoCollapse = useHubMenuAutoCollapse(fill && twoColumns && wide, pathname, menuCollapsedByDefault)
   const railed = autoCollapse.collapsed
   const columns = fill
     ? { xs: 'minmax(0, 1fr)', sm: twoColumns ? '260px minmax(0, 1fr)' : 'minmax(0, 1fr)', md: twoColumns ? (railed ? 'minmax(0, 1fr)' : `${MENU_WIDTH}px minmax(0, 1fr)`) : 'minmax(0, 1fr)' }

@@ -38,11 +38,12 @@ const reducedMotion = (): boolean => typeof window !== 'undefined' && Boolean(wi
 export type MenuVeil = 'idle' | 'in' | 'out'
 
 // `enabled` is the layout's answer (md up, a content page); `routeKey` changes with the page and re-arms the timer.
-export function useHubMenuAutoCollapse(enabled: boolean, routeKey: string) {
+// Owner, 2026-12-05: `startCollapsed` begins on the icon rail (unpinned) instead of open, for the Team Manager and Scorer consoles with one entry.
+export function useHubMenuAutoCollapse(enabled: boolean, routeKey: string, startCollapsed = false) {
   // Owner, 2026-11-07: the preference only switches the 10-second timer; the collapse and pin controls stay available either way. Off by default.
   const [timerOn] = useState(menuAutoCollapsePreference)
   const active = enabled
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(!startCollapsed)
   const [veil, setVeil] = useState<MenuVeil>('idle')
   const [hover, setHover] = useState(false)
   const [focusWithin, setFocusWithin] = useState(false)

@@ -40,6 +40,7 @@ export default function TeamManagerPage() {
   return (
     <HubFrame
       fill
+      menuCollapsedByDefault
       title="Team Manager"
       menu={phone ? undefined : <HubMenu items={items} selectedId={selectedId} counts={NO_COUNTS} onSelect={select} levelKey="root" ariaLabel="Team Manager sections" />}
       stickyTop={phone && items.length > 1 ? <HubPillStrip label="Team Manager sections" items={items} selectedId={selectedId} onSelect={select} /> : undefined}

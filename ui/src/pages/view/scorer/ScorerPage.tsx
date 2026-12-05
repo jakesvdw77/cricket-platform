@@ -31,6 +31,7 @@ export default function ScorerPage() {
   return (
     <HubFrame
       fill
+      menuCollapsedByDefault
       title="Match Scorer"
       menu={phone ? undefined : <HubMenu items={items} selectedId="matches" counts={NO_COUNTS} onSelect={() => navigate(SCORER_HOME)} levelKey="root" ariaLabel="Match Scorer sections" />}
       footer={footer}
