@@ -8,6 +8,7 @@ import { HubPillStrip } from '../myPlayers/HubPillStrip'
 import type { HubNavItem, HubPillCounts } from '../myPlayers/hubNav'
 import TeamManagerMatchesPage from './TeamManagerMatchesPage'
 import TeamManagerMatchPage from './TeamManagerMatchPage'
+import TeamManagerShowTeamPage from './TeamManagerShowTeamPage'
 import TeamManagerSquadPage from './TeamManagerSquadPage'
 
 // docs/specs/164-team-manager.md, "Hub: Team Manager view": /account/team-manager[/matches/:matchId | /squad/:teamId]. A key-less Hub console
@@ -31,7 +32,10 @@ export default function TeamManagerPage() {
   const select = (item: HubNavItem) => navigate(item.id === 'squad' && standing ? `${TEAM_MANAGER_PATH}/squad/${standing.teamId}` : TEAM_MANAGER_PATH)
 
   const onMatch = pathname.startsWith(`${TEAM_MANAGER_PATH}/matches/`)
-  const footer = onMatch ? <HubFooterButton onClick={() => navigate(TEAM_MANAGER_PATH)}>Back to My Matches</HubFooterButton> : undefined
+  const onShow = onMatch && pathname.endsWith('/show')
+  const footer = onShow
+    ? <HubFooterButton onClick={() => navigate(pathname.replace(/\/show$/, ''))}>Back to Match</HubFooterButton>
+    : onMatch ? <HubFooterButton onClick={() => navigate(TEAM_MANAGER_PATH)}>Back to My Matches</HubFooterButton> : undefined
 
   return (
     <HubFrame
@@ -44,6 +48,7 @@ export default function TeamManagerPage() {
     >
       <Routes>
         <Route index element={<TeamManagerMatchesPage />} />
+        <Route path="matches/:matchId/show" element={<TeamManagerShowTeamPage />} />
         <Route path="matches/:matchId" element={<TeamManagerMatchPage />} />
         <Route path="squad/:teamId" element={<TeamManagerSquadPage />} />
         <Route path="*" element={<TeamManagerMatchesPage />} />

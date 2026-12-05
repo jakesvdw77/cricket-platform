@@ -45,4 +45,6 @@ public record TeamManagerMatchDto(
         List<TeamManagerPlayerDto> lineup,
         List<String> notes,
         TeamManagerPlayingConditionsDto playingConditions,
-        List<TeamManagerBowlerDto> bowlingPlan) {}
+        List<TeamManagerBowlerDto> bowlingPlan,
+        String scoringUrl,
+        String streamingUrl) {}

@@ -1,9 +1,11 @@
-import { Box, IconButton, Typography } from '@mui/material'
+import { Box, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material'
+import { useState } from 'react'
+import { Button } from '../../../components/Button'
 import PhoneIcon from '@mui/icons-material/Phone'
 import { creamAlpha } from '../../../brandTokens'
-import type { TeamManagerContactDto, TeamManagerPlayerDto } from '../../../api/teamManagerApi'
+import type { TeamManagerPlayerDto } from '../../../api/teamManagerApi'
 import { phoneHref } from '../myPlayers/clubInfo/clubInfoFormat'
-import { HUB } from '../myPlayers/hubStyle'
+import { HUB, HUB_GROUND_SOLID, hubGoldButton, hubOutlineButton } from '../myPlayers/hubStyle'
 import { fullName } from './utils/teamManagerFormat'
 
 // docs/specs/164: one player of the line-up or squad. The batting number (when given), the full name, the shirt number and the C, W/K and 12th
@@ -12,34 +14,39 @@ const Marker = ({ text }: { text: string }) => (
   <Box component="span" sx={{ px: 0.75, borderRadius: '4px', bgcolor: HUB.gold, color: HUB.ink, fontSize: 12, fontWeight: 700, lineHeight: '20px' }}>{text}</Box>
 )
 
-export function CallButton({ contact, player }: { contact: TeamManagerContactDto; player: string }) {
-  const href = phoneHref(contact.phone)
-  if (!href) return null
-  return (
-    <IconButton
-      component="a"
-      href={href}
-      aria-label={`Call ${contact.label} about ${player}`}
-      data-testid="call-button"
-      sx={{ flex: 'none', width: 44, height: 44, color: HUB.ink, bgcolor: HUB.gold, borderRadius: '4px', '&:hover': { bgcolor: HUB.gold, filter: 'brightness(0.92)' }, '&:focus-visible': { outline: `2px solid ${HUB.cream}`, outlineOffset: 2 } }}
-    >
-      <PhoneIcon fontSize="small" />
-    </IconButton>
-  )
-}
-
-// The contact lines of one player (or of the captain card): name and number with the call button at the right.
+// The number is never printed in the list. One phone button per player opens a small dialog with each contact (name and number) and a
+// Call Number button, a dialable tel: link, so a number is only on screen when the manager asks for it.
 export function ContactLines({ player }: { player: TeamManagerPlayerDto }) {
+  const [open, setOpen] = useState(false)
   const usable = player.contacts.filter((contact) => phoneHref(contact.phone))
+  const name = fullName(player)
   if (usable.length === 0) return <Typography sx={{ fontSize: 14, color: HUB.muted }}>No number on file</Typography>
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.5 }}>
-      {usable.map((contact) => (
-        <Box key={`${contact.label}-${contact.phone}`} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, minWidth: 0 }}>
-          <Typography sx={{ fontSize: 14, color: HUB.muted, overflowWrap: 'anywhere' }}>{[contact.label, contact.phone].filter(Boolean).join(' · ')}</Typography>
-          <CallButton contact={contact} player={fullName(player)} />
-        </Box>
-      ))}
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, minWidth: 0 }}>
+      <Typography sx={{ fontSize: 14, color: HUB.muted }}>Contact number</Typography>
+      <IconButton
+        onClick={() => setOpen(true)}
+        aria-label={`Show contact number for ${name}`}
+        data-testid="call-button"
+        sx={{ flex: 'none', width: 44, height: 44, color: HUB.ink, bgcolor: HUB.gold, borderRadius: '4px', '&:hover': { bgcolor: HUB.gold, filter: 'brightness(0.92)' }, '&:focus-visible': { outline: `2px solid ${HUB.cream}`, outlineOffset: 2 } }}
+      >
+        <PhoneIcon fontSize="small" />
+      </IconButton>
+      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs" PaperProps={{ sx: { bgcolor: HUB_GROUND_SOLID, color: HUB.cream, border: `1px solid ${HUB.line}`, borderRadius: '8px', backgroundImage: 'none' } }}>
+        <DialogTitle sx={{ fontSize: 20, fontWeight: 700, overflowWrap: 'anywhere' }}>{name}</DialogTitle>
+        <DialogContent sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
+          {usable.map((contact) => (
+            <Box key={`${contact.label}-${contact.phone}`} data-testid="contact-option" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.5 }}>
+              <Typography sx={{ fontSize: 14, color: HUB.muted }}>{contact.label}</Typography>
+              <Typography sx={{ fontSize: 22, fontWeight: 700, letterSpacing: 0.5 }}>{contact.phone}</Typography>
+              <Button component="a" href={phoneHref(contact.phone) ?? undefined} size="compact" sx={[hubGoldButton, { minHeight: 44 }] as never}>Call Number</Button>
+            </Box>
+          ))}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button variant="secondary" size="compact" onClick={() => setOpen(false)} sx={[hubOutlineButton, { minHeight: 44 }] as never}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }

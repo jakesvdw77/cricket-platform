@@ -109,6 +109,7 @@ export function TeamSheetPosterPreview({ spec, preMark, extraLines, batBowl, pla
           </Typography>
           {spec.match.stage && <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: GREEN, textTransform: 'uppercase' }}>{spec.match.stage}</Typography>}
           {spec.match.venue && <Typography sx={{ fontSize: '0.72rem', color: '#5a625c' }}>VENUE: {spec.match.venue}</Typography>}
+          {spec.match.teamManager && <Typography sx={{ fontSize: '0.72rem', color: '#5a625c' }}>TEAM MANAGER: {spec.match.teamManager}</Typography>}
         </Box>
       )}
       <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', mt: 1 }}>

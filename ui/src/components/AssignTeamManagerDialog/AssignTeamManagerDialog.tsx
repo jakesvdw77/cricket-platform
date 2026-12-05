@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, ToggleButton, Typography, useMediaQuery } from '@mui/material'
+import { Alert, Autocomplete, Box, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, ToggleButton, Typography, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import CloseIcon from '@mui/icons-material/Close'
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined'
@@ -14,6 +14,7 @@ import {
   useTeamManagerAssignments,
   useTeamManagerLeagueOptions,
   useTeamManagerNotes,
+  useTeamManagerRecentPeople,
   useUpdateTeamManagerNotes,
 } from '../../api/teamManagerAssignmentApi'
 import type { AddTeamManagerResult, TeamManagerAssignment, TeamManagerKind } from '../../api/teamManagerAssignmentApi'
@@ -158,6 +159,7 @@ export function AssignTeamManagerDialog({
   const assignments = useTeamManagerAssignments(clubId, teamId, open)
   // The helper's hours: the club's setting, readable by every caller who can assign.
   const hours = useTeamManagerAccessHours(clubId, open && kind === 'MATCH').data
+  const recentPeople = useTeamManagerRecentPeople(clubId, open).data ?? []
   // The picked league season, defaulting to the first usable one while the list changes with the season.
   const leagueSeasonId = usableLeagues.some((option) => option.leagueSeasonId === chosenLeagueSeasonId) ? chosenLeagueSeasonId : (usableLeagues[0]?.leagueSeasonId ?? '')
 
@@ -286,6 +288,26 @@ export function AssignTeamManagerDialog({
                   </Typography>
                 ))}
 
+              {recentPeople.length > 0 && (
+                // Type to filter by name or email; the two groups stay (club managers first). Choosing fills the three fields below.
+                <Autocomplete
+                  options={recentPeople}
+                  groupBy={(person) => (person.source === 'CLUB_MANAGER' ? 'Club Managers' : 'Assigned Before')}
+                  getOptionLabel={(person) => `${`${person.firstName} ${person.lastName}`.trim()} (${person.email})`}
+                  value={null}
+                  onChange={(_event, person) => {
+                    if (!person) return
+                    setEmail(person.email)
+                    setFirstName(person.firstName)
+                    setLastName(person.lastName)
+                  }}
+                  disabled={busy}
+                  blurOnSelect
+                  clearOnBlur
+                  noOptionsText="No one matches. Type a new person below."
+                  renderInput={(params) => <Input {...params} label="Find A Club Manager Or Someone Used Before" helperText="Type to search, or enter a new person below" />}
+                />
+              )}
               <Input label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} inputProps={{ maxLength: 254 }} />
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
                 <Input label="First Name" value={firstName} onChange={(event) => setFirstName(event.target.value)} disabled={busy} inputProps={{ maxLength: 100 }} />

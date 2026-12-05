@@ -3,6 +3,7 @@ package com.cricketlegend.service;
 import com.cricketlegend.dto.TeamManagerMatchDto;
 import com.cricketlegend.dto.TeamManagerMatchSummaryDto;
 import com.cricketlegend.dto.TeamManagerSquadDto;
+import com.cricketlegend.dto.UpdateTeamManagerLinksRequest;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
@@ -19,6 +20,9 @@ public interface TeamManagerMatchService {
 
     /** One match: 404 when not assigned, 403 TEAM_MANAGER_ACCESS_ENDED after the window. */
     TeamManagerMatchDto match(Authentication authentication, UUID matchId);
+
+    /** Rule 20: set or clear the match's scoring and streaming links, inside the active window (403 after it). */
+    TeamManagerMatchDto updateLinks(Authentication authentication, UUID matchId, UpdateTeamManagerLinksRequest request);
 
     /** The team's season squad with contacts: a standing assignment only (403 otherwise, 404 when none). */
     TeamManagerSquadDto squad(Authentication authentication, UUID teamId);

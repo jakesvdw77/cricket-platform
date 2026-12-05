@@ -152,6 +152,10 @@ function drawCrests(doc: jsPDF, sheet: TeamSheetSpec, imageOf: ImageOf, y: numbe
       line += 5.5
       text(doc, `VENUE: ${sheet.match.venue}`, centre, line, 9, 'normal', MUTED, 'center')
     }
+    if (sheet.match.teamManager) {
+      line += 5.5
+      text(doc, `TEAM MANAGER: ${sheet.match.teamManager}`, centre, line, 9, 'normal', MUTED, 'center')
+    }
     after = line + 5
   } else {
     // Blank match: DATE, TIME and VENUE as write-on lines across the page.

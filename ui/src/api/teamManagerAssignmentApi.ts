@@ -79,6 +79,29 @@ export async function listTeamManagerLeagueOptions(clubId: string, teamId: strin
   return data
 }
 
+// docs/specs/164 rule 22: people this club has assigned before, so the same person is picked, not retyped.
+export interface TeamManagerPerson {
+  firstName: string
+  lastName: string
+  email: string
+  // A club manager of this club (who may also manage the team), or someone assigned here before.
+  source: 'CLUB_MANAGER' | 'USED_BEFORE'
+}
+export const teamManagerRecentPeopleKey = (clubId: string) => ['managed-club', clubId, 'team-managers', 'recent-people'] as const
+
+export async function listTeamManagerRecentPeople(clubId: string): Promise<TeamManagerPerson[]> {
+  const { data } = await api.get<TeamManagerPerson[]>(`${clubBase(clubId)}/team-managers/recent-people`)
+  return data
+}
+
+export function useTeamManagerRecentPeople(clubId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: teamManagerRecentPeopleKey(clubId ?? ''),
+    queryFn: () => listTeamManagerRecentPeople(clubId as string),
+    enabled: enabled && Boolean(clubId),
+  })
+}
+
 export async function getTeamManagerAccessHours(clubId: string): Promise<number> {
   const { data } = await api.get<{ hours: number }>(`${clubBase(clubId)}/team-manager-access-hours`)
   return data.hours

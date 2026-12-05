@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import api from './axiosConfig'
 import type { MyMatchPhase, MyMatchRefDto, MyMatchStatus, MyMatchTeamDto, MyPlayingConditionsDto } from './myPlayersApi'
@@ -90,6 +90,14 @@ export interface TeamManagerMatchDto {
   playingConditions?: TeamManagerPlayingConditionsDto | null
   // docs/specs/164 rule 16: the club's optional bowling plan, in order; empty when there is none.
   bowlingPlan?: TeamManagerBowler[]
+  // docs/specs/164 rule 20: the match's optional scoring and streaming links (https only), which the team manager may set.
+  scoringUrl?: string | null
+  streamingUrl?: string | null
+}
+
+export interface TeamManagerLinksRequest {
+  scoringUrl: string | null
+  streamingUrl: string | null
 }
 
 export interface TeamManagerSquadDto {
@@ -109,6 +117,11 @@ export async function getTeamManagerMatches(): Promise<TeamManagerMatchSummaryDt
 
 export async function getTeamManagerMatch(matchId: string): Promise<TeamManagerMatchDto> {
   const { data } = await api.get<TeamManagerMatchDto>(`/me/team-manager/matches/${matchId}`)
+  return data
+}
+
+export async function updateTeamManagerLinks(matchId: string, request: TeamManagerLinksRequest): Promise<TeamManagerMatchDto> {
+  const { data } = await api.put<TeamManagerMatchDto>(`/me/team-manager/matches/${matchId}/links`, request)
   return data
 }
 
@@ -158,5 +171,13 @@ export function useTeamManagerSquad(teamId: string | undefined) {
     enabled: Boolean(teamId),
     staleTime: STALE,
     retry: retryOther,
+  })
+}
+
+export function useUpdateTeamManagerLinks(matchId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (request: TeamManagerLinksRequest) => updateTeamManagerLinks(matchId, request),
+    onSuccess: (match) => client.setQueryData(teamManagerKeys.match(matchId), match),
   })
 }

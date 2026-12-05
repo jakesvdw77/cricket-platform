@@ -33,6 +33,8 @@ export interface SheetMatchInfo {
   oppositionLogoUrl?: string | null
   // docs/specs/155: the match's stage (Playoff, Semi-final, ...), printed under the date by the Poster; null for a pool match.
   stage?: string | null
+  // docs/specs/164: the team manager's full name, printed under the venue by the Poster when the Team Manager Name switch is on.
+  teamManager?: string | null
 }
 
 export const EMPTY_MATCH_INFO: SheetMatchInfo = { league: null, opposition: null, date: null, time: null, venue: null, overs: null }

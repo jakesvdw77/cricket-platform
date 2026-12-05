@@ -31,7 +31,9 @@ import com.cricketlegend.dto.TeamManagerMatchSummaryDto;
 import com.cricketlegend.dto.TeamManagerPlayerDto;
 import com.cricketlegend.dto.TeamManagerPlayingConditionsDto;
 import com.cricketlegend.dto.TeamManagerSquadDto;
+import com.cricketlegend.dto.UpdateTeamManagerLinksRequest;
 import com.cricketlegend.exception.NotFoundException;
+import com.cricketlegend.exception.ValidationException;
 import com.cricketlegend.mapper.MyLeagueMapper;
 import com.cricketlegend.repository.ClubProfileRepository;
 import com.cricketlegend.repository.LeagueAffiliationRepository;
@@ -51,6 +53,7 @@ import com.cricketlegend.repository.TeamSquadMemberRepository;
 import com.cricketlegend.service.MyFieldService;
 import com.cricketlegend.service.ResultService;
 import com.cricketlegend.service.TeamManagerMatchService;
+import com.cricketlegend.service.support.HttpsLink;
 import com.cricketlegend.service.support.LeagueSide;
 import com.cricketlegend.service.support.ServerClock;
 import com.cricketlegend.service.support.TeamManagerAccess;
@@ -276,7 +279,9 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
                 season == null ? null : new MyMatchRefDto(season.getId(), season.getLabel()),
                 assignment.getKind(), held.activeUntil(), side != null && side.isAnnounced(), side != null,
                 lineup.captain(), lineup.keeper(), lineup.players(),
-                TeamManagerNotes.fromStored(assignment.getNotes()), conditions, bowlingPlanOf(side));
+                TeamManagerNotes.fromStored(assignment.getNotes()), conditions, bowlingPlanOf(side),
+                HttpsLink.parse(m.getScoringUrl()) == null ? null : m.getScoringUrl().trim(),
+                HttpsLink.parse(m.getStreamingUrl()) == null ? null : m.getStreamingUrl().trim());
     }
 
     /** The side's bowling plan in order with full names and no ids; empty with no saved side or no plan. */
@@ -305,6 +310,30 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
     }
 
     // ----------------------------------------------------------------- squad
+
+    @Override
+    @Transactional
+    public TeamManagerMatchDto updateLinks(Authentication authentication, UUID matchId, UpdateTeamManagerLinksRequest request) {
+        TeamManagerAccess.Held held = access.requireForMatch(authentication, matchId);
+        Match m = matchRepository.findById(matchId).orElseThrow(() -> new NotFoundException("Match not found"));
+        m.setScoringUrl(validLink(request.scoringUrl(), "scoringUrl"));
+        m.setStreamingUrl(validLink(request.streamingUrl(), "streamingUrl"));
+        matchRepository.save(m);
+        log.info("Team manager links updated: assignment={} match={} scoring={} streaming={}", held.assignment().getId(), matchId,
+                m.getScoringUrl() != null, m.getStreamingUrl() != null);
+        return match(authentication, matchId);
+    }
+
+    /** Blank clears the link; otherwise it must be an https URL with a host (the same rule the Hub re-applies on read). */
+    private static String validLink(String value, String field) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        if (HttpsLink.parse(value) == null) {
+            throw new ValidationException(field + " must be an https link");
+        }
+        return value.trim();
+    }
 
     @Override
     @Transactional(readOnly = true)

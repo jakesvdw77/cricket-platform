@@ -32,6 +32,7 @@ import { listPolls } from '../../api/matchAvailabilityApi'
 import { getMatchSquad } from '../../api/matchSquadApi'
 import { resultActionFor, resultBadgeFor, resultImportActionFor } from './matches/matchResultHelpers'
 import { MatchKeyFigures } from './matchDetail/MatchKeyFigures'
+import { teamManagerStripText } from '../../utils/teamManagerStrip'
 import { useMatchDirections, useMatchFieldWeather } from '../../hooks/useMatchWeather'
 import { GetDirectionsButton, directionsMenuItems, useGetDirections } from '../../components/GetDirectionsButton'
 import { MatchTeamCard } from './matchDetail/MatchTeamCard'
@@ -423,6 +424,7 @@ function MatchView({ clubId, match, teamsById, leaguesById, seasonsById }: Match
                 playingXiSize={hasLeague ? (side?.limits?.maxSelected ?? null) : null}
                 selectTo={leaveTo(selectTeamPath(match.id, side?.id ?? null, entry.side === 'home'))}
                 onShare={shareTeamSheet(entry)}
+                teamManager={teamManagerStripText(match.teamManagers, entry.teamId)}
               />
             )
           })}

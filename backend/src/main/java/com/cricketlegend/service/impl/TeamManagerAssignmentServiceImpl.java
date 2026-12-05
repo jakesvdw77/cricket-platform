@@ -5,6 +5,10 @@ import com.cricketlegend.domain.League;
 import com.cricketlegend.domain.LeagueSeason;
 import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.Permission;
+import com.cricketlegend.domain.Section;
+import com.cricketlegend.domain.ScopeType;
+import com.cricketlegend.domain.RoleAssignmentRole;
+import com.cricketlegend.domain.RoleAssignment;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonStatus;
 import com.cricketlegend.domain.Season;
@@ -84,6 +88,8 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
     private final TeamManagerEmailService emailService;
     private final InvitationLimiter invitationLimiter;
     private final TeamManagerAccess teamManagerAccess;
+    private final com.cricketlegend.repository.RoleAssignmentRepository roleAssignmentRepository;
+    private final com.cricketlegend.repository.SectionRepository sectionRepository;
 
     public TeamManagerAssignmentServiceImpl(
             AccessService accessService,
@@ -100,7 +106,9 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
             KeycloakProvisioningService keycloakProvisioningService,
             TeamManagerEmailService emailService,
             InvitationLimiter invitationLimiter,
-            TeamManagerAccess teamManagerAccess) {
+            TeamManagerAccess teamManagerAccess,
+            com.cricketlegend.repository.RoleAssignmentRepository roleAssignmentRepository,
+            com.cricketlegend.repository.SectionRepository sectionRepository) {
         this.accessService = accessService;
         this.assignmentRepository = assignmentRepository;
         this.mapper = mapper;
@@ -116,6 +124,8 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
         this.emailService = emailService;
         this.invitationLimiter = invitationLimiter;
         this.teamManagerAccess = teamManagerAccess;
+        this.roleAssignmentRepository = roleAssignmentRepository;
+        this.sectionRepository = sectionRepository;
     }
 
     // ------------------------------------------------------------------ list
@@ -153,6 +163,50 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
                         league.getId(), league.getName(), leagueSeasonByLeague.get(league.getId())))
                 .sorted(Comparator.comparing(TeamManagerLeagueOptionDto::leagueName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<com.cricketlegend.dto.TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId) {
+        if (!accessService.can(authentication, clubId, Permission.SELECTION_MANAGE)
+                && !accessService.can(authentication, clubId, Permission.TEAMS_EDIT)) {
+            throw new org.springframework.security.access.AccessDeniedException("Not allowed to assign team managers");
+        }
+        // Club managers first (a manager who also manages the team), then people assigned here before. A person appears once.
+        List<RoleAssignment> grants = new ArrayList<>(roleAssignmentRepository.findByScopeTypeAndScopeId(ScopeType.CLUB, clubId));
+        List<UUID> sectionIds = sectionRepository.findByClubId(clubId).stream().map(Section::getId).toList();
+        if (!sectionIds.isEmpty()) {
+            grants.addAll(roleAssignmentRepository.findByScopeTypeAndScopeIdIn(ScopeType.SECTION, sectionIds));
+        }
+        java.util.LinkedHashSet<UUID> managerIds = new java.util.LinkedHashSet<>();
+        grants.stream()
+                .filter(g -> g.getRole() == RoleAssignmentRole.CLUB_ADMIN || g.getRole() == RoleAssignmentRole.MANAGER)
+                .forEach(g -> managerIds.add(g.getPersonId()));
+        java.util.LinkedHashSet<UUID> usedIds = new java.util.LinkedHashSet<>();
+        for (TeamManagerAssignment a : assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)) {
+            if (!managerIds.contains(a.getPersonId())) {
+                usedIds.add(a.getPersonId());
+            }
+            if (usedIds.size() >= 30) {
+                break;
+            }
+        }
+        Map<UUID, Person> people = new HashMap<>();
+        java.util.Set<UUID> all = new java.util.HashSet<>(managerIds);
+        all.addAll(usedIds);
+        personRepository.findAllById(all).forEach(p -> people.put(p.getId(), p));
+        List<com.cricketlegend.dto.TeamManagerPersonDto> out = new ArrayList<>();
+        managerIds.stream().map(people::get)
+                .filter(p -> usable(p))
+                .sorted(Comparator.comparing((Person p) -> p.getFirstName() + " " + p.getLastName(), String.CASE_INSENSITIVE_ORDER))
+                .forEach(p -> out.add(new com.cricketlegend.dto.TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "CLUB_MANAGER")));
+        usedIds.stream().map(people::get).filter(p -> usable(p))
+                .forEach(p -> out.add(new com.cricketlegend.dto.TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "USED_BEFORE")));
+        return out;
+    }
+
+    private static boolean usable(Person p) {
+        return p != null && p.getStatus() != com.cricketlegend.domain.PersonStatus.SUSPENDED && p.getEmail() != null && !p.getEmail().isBlank();
     }
 
     // ------------------------------------------------------------------- add

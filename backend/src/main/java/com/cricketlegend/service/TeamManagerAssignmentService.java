@@ -28,6 +28,9 @@ public interface TeamManagerAssignmentService {
      */
     List<TeamManagerLeagueOptionDto> leagueOptions(Authentication authentication, UUID clubId, UUID teamId, UUID seasonId);
 
+    /** Rule 22: people this club has assigned before (club managers first, then people assigned before, at most 30 of those), for the Assign dialog's picker. Needs Select Team or Edit Team. */
+    List<com.cricketlegend.dto.TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId);
+
     /**
      * Assigns a person (found or created by email) to the team, invites or notifies them and keeps the assignment even if the
      * invitation cannot be sent. 400 invalid, 403 permission or reach, 404 scope not in the club, 409 duplicate or suspended,

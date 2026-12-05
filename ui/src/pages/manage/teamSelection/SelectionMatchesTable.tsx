@@ -18,6 +18,7 @@ import { useSelectTeamPath } from './selectionLinks'
 import { useSelectionMatch } from './useSelectionMatch'
 import { sideMenuItems } from './sideMenuItems'
 import { TeamNameLink } from './TeamNameLink'
+import { teamManagerStripText } from '../../../utils/teamManagerStrip'
 import { STATUS_LABELS, STATUS_TONES } from './selectionStatus'
 
 export interface SelectionMatchesTableProps {
@@ -40,14 +41,14 @@ export interface SelectionMatchesTableProps {
 }
 
 // docs/specs/093-team-selection-hub.md, revamped by docs/specs/137: the flat zebra table of the Matches view - one row per club side (a derby has
-// two). Desktop: When, Match, Team, Selection, Status, then the actions (a ready side's quick Announce Team button and the row's one
+// two). Desktop: When, Match, Team, Team Manager, Selection, Status, then the actions (a ready side's quick Announce Team button and the row's one
 // kebab). A phone keeps Match (the time under it), Picked and the kebab. The whole row opens the Select Team page; no chevron.
 // Compact row action: the theme's small button is too tall for a dense table row.
 const rowActionSx = { whiteSpace: 'nowrap', minHeight: 28, py: 0.25, px: 1.5, fontSize: '0.75rem', lineHeight: 1.5 } as const
 
 const COLUMNS = {
   xs: 'minmax(0, 1fr) 54px 44px',
-  sm: '150px minmax(200px, 2fr) minmax(110px, 1fr) 170px 150px 190px',
+  sm: '150px minmax(200px, 2fr) minmax(110px, 1fr) minmax(110px, 1fr) 170px 150px 190px',
 }
 
 const gridSx = {
@@ -97,6 +98,7 @@ function SideRow({
   const { items: locationItems, dialogs: locationDialogs } = useMatchLocationItems(clubId, fullMatch, { title, leagueFormat })
   // docs/specs/164: Assign On The Day Manager from the row's menu (mounted fresh on each open).
   const [assignOpen, setAssignOpen] = useState(false)
+  const managerText = teamManagerStripText(side.teamManagers, side.teamId)
   const items = sideMenuItems({
     side,
     selectTo: to,
@@ -147,6 +149,11 @@ function SideRow({
         </Typography>
         <Typography variant="caption" color="text.secondary" component="div">
           {side.home ? 'Home' : 'Away'}
+        </Typography>
+      </Box>
+      <Box role="cell" sx={{ ...desktopOnly, minWidth: 0 }} {...DESKTOP_ONLY} data-testid="selection-row-team-manager">
+        <Typography variant="body2" noWrap component="div" title={managerText} sx={{ color: side.teamManagers?.length ? 'text.primary' : 'text.secondary' }}>
+          {managerText}
         </Typography>
       </Box>
       <Box role="cell" sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'flex-end', sm: 'flex-start' }, minWidth: 0 }} data-testid="selection-row-selection">
@@ -222,6 +229,7 @@ export function SelectionMatchesTable({ matches, onAnnounce, announcingSideId = 
         <Box role="columnheader" sx={{ ...desktopOnly, order: -1 }} {...DESKTOP_ONLY}>When</Box>
         <Box role="columnheader">Match</Box>
         <Box role="columnheader" sx={desktopOnly} {...DESKTOP_ONLY}>Team</Box>
+        <Box role="columnheader" sx={desktopOnly} {...DESKTOP_ONLY}>Team Manager</Box>
         <Box role="columnheader" sx={{ textAlign: { xs: 'right', sm: 'left' } }}>
           <Box component="span" sx={phoneOnly}>Picked</Box>
           <Box component="span" sx={desktopOnly} {...DESKTOP_ONLY}>Selection</Box>

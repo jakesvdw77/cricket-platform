@@ -24,8 +24,8 @@ import org.springframework.stereotype.Component;
 /**
  * docs/specs/164: the team manager strip of the Matches and Team Selection cards, for a whole page of matches in a fixed
  * number of statements (one for the MATCH assignments, one for the standing ones, plus the batched window evaluation, the
- * league seasons and the people), never one query per card. Only currently active assignments appear (the window rule is
- * {@link TeamManagerWindow}, applied through {@link TeamManagerAccess#evaluate}). A strip carries a name, a kind and the end
+ * league seasons and the people), never one query per card. Ended assignments appear too, so a past match still shows who managed it (the window rule
+ * {@link TeamManagerWindow} decides access elsewhere, applied through {@link TeamManagerAccess#evaluate}). A strip carries a name, a kind and the end
  * of access, nothing else.
  */
 @Component
@@ -109,11 +109,11 @@ public class TeamManagerStrips {
         if (assignments.isEmpty()) {
             return new Result(Map.of());
         }
+        // Ended assignments are listed too: the strip says who manages or managed a match, and a past match keeps its manager. Whether the
+        // person can still open anything is decided elsewhere (TeamManagerAccess), never by this display.
         Map<UUID, TeamManagerAccess.Held> active = new HashMap<>();
         for (TeamManagerAccess.Held held : teamManagerAccess.evaluate(assignments)) {
-            if (held.active()) {
-                active.put(held.assignment().getId(), held);
-            }
+            active.put(held.assignment().getId(), held);
         }
         if (active.isEmpty()) {
             return new Result(Map.of());

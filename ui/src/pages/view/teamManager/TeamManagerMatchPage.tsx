@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { useTeamManagerMatch, isTeamManagerEnded } from '../../../api/teamManagerApi'
 import type { TeamManagerMatchDto } from '../../../api/teamManagerApi'
@@ -14,6 +14,7 @@ import { CaptainKeeperCard } from './CaptainKeeperCard'
 import { LineupRow } from './LineupRow'
 import { StatusChip, TeamManagerCard } from './TeamManagerCard'
 import { TeamManagerBowlingPlanCard } from './TeamManagerBowlingPlanCard'
+import { TeamManagerLinksCard } from './TeamManagerLinksCard'
 import { TeamManagerNotesCard } from './TeamManagerNotesCard'
 import { TeamManagerPlayingConditionsCard } from './TeamManagerPlayingConditionsCard'
 import { TeamManagerSheetDialog } from './TeamManagerSheetDialog'
@@ -67,6 +68,7 @@ function MatchFacts({ match }: { match: TeamManagerMatchDto }) {
 
 export default function TeamManagerMatchPage() {
   const { matchId } = useParams<{ matchId: string }>()
+  const navigate = useNavigate()
   const query = useTeamManagerMatch(matchId)
   const match = query.data
   const [printing, setPrinting] = useState(false)
@@ -91,13 +93,16 @@ export default function TeamManagerMatchPage() {
         actions={
           <>
             <Button size="compact" onClick={() => setPrinting(true)} sx={[hubGoldButton, { minHeight: 44 }] as never}>Print Team Sheet</Button>
+            <Button variant="secondary" size="compact" onClick={() => navigate(`/account/team-manager/matches/${match.matchId}/show`)} sx={[hubOutlineButton, { minHeight: 44 }] as never}>Show Team</Button>
             <Button variant="secondary" size="compact" onClick={jump} sx={[hubOutlineButton, { minHeight: 44 }] as never}>Playing Conditions</Button>
-            <HubDirectionsButton row={match} venue={match.venue} />
           </>
         }
       />
       <TeamManagerSheetDialog open={printing} onClose={() => setPrinting(false)} match={match} allowSquadModes={false} />
-      <Typography data-testid="match-when" sx={{ fontSize: 16, color: HUB.muted }}>{[whenText(match.date, match.time), match.playingAreaName || match.venue].filter(Boolean).join(' · ')}</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+        <Typography data-testid="match-when" sx={{ fontSize: 16, color: HUB.muted, minWidth: 0 }}>{[whenText(match.date, match.time), match.playingAreaName || match.venue].filter(Boolean).join(' · ')}</Typography>
+        <HubDirectionsButton row={match} venue={match.venue} />
+      </Box>
       {ends && (
         <Box data-testid="on-the-day-banner" role="note" sx={{ border: 1, borderColor: HUB.gold, borderLeft: `4px solid ${HUB.gold}`, borderRadius: '4px', p: 1.5, fontSize: 16 }}>
           <Box component="b">On the day.</Box> Access to this match ends {ends}.
@@ -109,6 +114,7 @@ export default function TeamManagerMatchPage() {
           <Box sx={{ order: 2, minWidth: 0 }}><TeamManagerPlayingConditionsCard playingConditions={match.playingConditions} id={CONDITIONS_ID} /></Box>
           <Box sx={{ order: 3, minWidth: 0 }}><Lineup match={match} /></Box>
           <Box sx={{ order: 4, minWidth: 0, ...slot }}><TeamManagerBowlingPlanCard bowlingPlan={match.bowlingPlan} /></Box>
+          <Box sx={{ order: 4, minWidth: 0 }}><TeamManagerLinksCard key={`${match.scoringUrl}|${match.streamingUrl}`} match={match} /></Box>
         </Box>
         <Box sx={{ display: { xs: 'contents', lg: 'grid' }, gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
           <Box sx={{ order: { xs: 0, lg: 1 }, minWidth: 0, ...slot }}><HubWeatherPanel match={match} /></Box>

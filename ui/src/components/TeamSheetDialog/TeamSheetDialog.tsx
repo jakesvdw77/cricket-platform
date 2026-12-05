@@ -48,6 +48,12 @@ export function sheetTeamOf(team: { id: string; name: string; logoUrl: string | 
   return { id: team.id, name: team.name, logoUrl: team.logoUrl, sectionId: team.sectionId, affiliationName: team.affiliationName ?? null, affiliationLogoUrl: team.affiliationLogoUrl ?? null }
 }
 
+// The names of the team's managers on a match (docs/specs/164), "First Last" joined with commas; null when there is none.
+function managerNameFor(match: Match, teamId: string): string | null {
+  const names = (match.teamManagers ?? []).filter((manager) => manager.teamId === teamId).map((manager) => manager.name)
+  return names.length > 0 ? names.join(', ') : null
+}
+
 export interface TeamSheetDialogProps {
   open: boolean
   onClose: () => void
@@ -103,6 +109,8 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
   const [playingBox, setPlayingBox] = useState(true)
   // The Poster's Club Logo switch: our club's logo top right (on unless switched off).
   const [clubLogo, setClubLogo] = useState(true)
+  // docs/specs/164: print the team manager's name and surname under the venue (Poster only; shown when a match on the sheet has one).
+  const [managerName, setManagerName] = useState(true)
   const [comment, setComment] = useState(true)
   // The Cover Page's write-on lines (docs/specs/159): Captain and Notes on, Manager and Contact off.
   const [coverCaptain, setCoverCaptain] = useState(true)
@@ -206,7 +214,9 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
     }
     const forMatch = (match: Match): TeamSheetSpec => {
       const league = match.leagueId ? leaguesById.get(match.leagueId) : undefined
-      return { ...base, leagueLogoUrl: league?.logoUrl ?? null, match: matchInfoFor(match, team.id, league?.name ?? null, league?.format), poster: posterFor(league) }
+      const info = matchInfoFor(match, team.id, league?.name ?? null, league?.format)
+      const manager = style === 'poster' && managerName ? managerNameFor(match, team.id) : null
+      return { ...base, leagueLogoUrl: league?.logoUrl ?? null, match: manager ? { ...info, teamManager: manager } : info, poster: posterFor(league) }
     }
     if (mode === 'side') {
       // Only matches whose saved side has players print; the others are listed as skipped under the preview.
@@ -225,7 +235,7 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
     }
     const blankLeague = leaguesById.get(blankLeagueId || leagueId || (teamLeagues.length === 1 ? teamLeagues[0].id : ''))
     return [{ ...base, leagueLogoUrl: blankLeague?.logoUrl ?? null, match: { ...EMPTY_MATCH_INFO, league: blankLeague?.name ?? null }, poster: posterFor(blankLeague) }]
-  }, [team, subtitle, players, mode, chosenMatch, ticked, leaguesById, blankLeagueId, leagueId, teamLeagues, style, cover, sponsors.data, clubLogo, clubProfile.data?.logoUrl, teamMatchList, datesByLeague, sidesByMatch, squad.data, sideOrder, nameSort])
+  }, [team, subtitle, players, mode, chosenMatch, ticked, leaguesById, blankLeagueId, leagueId, teamLeagues, style, cover, sponsors.data, clubLogo, clubProfile.data?.logoUrl, teamMatchList, datesByLeague, sidesByMatch, squad.data, sideOrder, nameSort, managerName])
 
   const fileName = useMemo(() => {
     if (!team) return 'Team Sheet.pdf'
@@ -392,6 +402,7 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
         {cover ? (
           <>
             <CompactSwitch label="Club Logo" checked={clubLogo} onChange={setClubLogo} />
+            {mode !== 'blank' && <CompactSwitch label="Team Manager Name" checked={managerName} onChange={setManagerName} />}
             <CompactSwitch label="Captain Line" checked={coverCaptain} onChange={setCoverCaptain} />
             <CompactSwitch label="Manager Line" checked={coverManager} onChange={setCoverManager} />
             <CompactSwitch label="Contact Line" checked={coverContact} onChange={setCoverContact} />

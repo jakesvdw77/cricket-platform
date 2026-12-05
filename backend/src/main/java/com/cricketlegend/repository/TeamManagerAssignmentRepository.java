@@ -16,6 +16,9 @@ public interface TeamManagerAssignmentRepository extends JpaRepository<TeamManag
 
     List<TeamManagerAssignment> findByPersonId(UUID personId);
 
+    /** Rule 22: the club's assignments, newest first, to offer previous people again. */
+    List<TeamManagerAssignment> findByClubIdOrderByCreatedAtDesc(UUID clubId);
+
     List<TeamManagerAssignment> findByTeamId(UUID teamId);
 
     List<TeamManagerAssignment> findByTeamIdIn(Collection<UUID> teamIds);

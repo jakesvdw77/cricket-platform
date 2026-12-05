@@ -4,6 +4,8 @@ import com.cricketlegend.dto.TeamManagerMatchDto;
 import com.cricketlegend.dto.TeamManagerMatchSummaryDto;
 import com.cricketlegend.dto.TeamManagerSquadDto;
 import com.cricketlegend.service.TeamManagerMatchService;
+import com.cricketlegend.dto.UpdateTeamManagerLinksRequest;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -11,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,6 +42,12 @@ class MeTeamManagerController {
     @GetMapping("/matches/{matchId}")
     ResponseEntity<TeamManagerMatchDto> match(Authentication authentication, @PathVariable UUID matchId) {
         return noStore(matchService.match(authentication, matchId));
+    }
+
+    @PutMapping("/matches/{matchId}/links")
+    ResponseEntity<TeamManagerMatchDto> updateLinks(
+            Authentication authentication, @PathVariable UUID matchId, @Valid @RequestBody UpdateTeamManagerLinksRequest request) {
+        return noStore(matchService.updateLinks(authentication, matchId, request));
     }
 
     @GetMapping("/teams/{teamId}/squad")
