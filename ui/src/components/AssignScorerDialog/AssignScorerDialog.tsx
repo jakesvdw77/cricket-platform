@@ -146,8 +146,8 @@ export function AssignScorerDialog({ open, onClose, clubId, matchId, matchLabel 
                       </Typography>
                     </Box>
                     <Chip size="small" label={assignment.active ? 'Active' : 'Ended'} sx={badgeSx(assignment.active ? 'positive' : 'neutral')} />
-                    {!assignment.self && (
-                      <ManageMenu
+                    {assignment.self && <Chip size="small" label="You" sx={badgeSx('neutral')} />}
+                    <ManageMenu
                         trigger="kebab"
                         dense
                         label={`Actions for ${assignment.name}`}
@@ -160,7 +160,7 @@ export function AssignScorerDialog({ open, onClose, clubId, matchId, matchLabel 
                           },
                         ]}
                       />
-                    )}
+                    
                   </Box>
                 ))}
               </Box>

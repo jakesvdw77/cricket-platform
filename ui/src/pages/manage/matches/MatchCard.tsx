@@ -24,7 +24,7 @@ import { matchSectionIds, useAssignScorerDialog } from './useAssignScorerDialog'
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import { Button } from '../../../components/Button'
 import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
-import { NO_SCORER, scorerStripText } from '../../../utils/scorerStrip'
+import { NO_SCORER, scorerStripLabel, scorerStripText } from '../../../utils/scorerStrip'
 import { NoFieldFlag, showsNoFieldFlag } from './NoFieldFlag'
 import { StageChip } from './StageChip'
 import { SelectionBlock } from './SelectionBlock'
@@ -174,7 +174,7 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
         <CardTimeStrip
           testId="match-card-scorer"
           icon={<AssignmentIndOutlinedIcon fontSize="small" />}
-          label="Scorer"
+          label={scorerStripLabel(match.scorers)}
           value={scorerText === NO_SCORER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_SCORER}</Box> : scorerText}
           action={
             assignScorer.canAssign ? (

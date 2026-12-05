@@ -115,7 +115,7 @@ export function MatchTeamCard({
       )}
       {scorer !== undefined && (
         <Typography variant="body2" data-testid={`${testId}-scorer`} sx={{ mt: -1 }}>
-          <Box component="span" sx={{ color: 'text.secondary' }}>Scorer: </Box>
+          <Box component="span" sx={{ color: 'text.secondary' }}>{scorer.includes(', ') ? 'Scorers' : 'Scorer'}: </Box>
           <Box component="span" sx={{ fontWeight: 600 }}>{scorer}</Box>
         </Typography>
       )}

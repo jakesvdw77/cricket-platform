@@ -12,7 +12,7 @@ export interface ScorerAssignment {
   active: boolean
   // When access ends (the match start plus the club's hours).
   activeUntil: string | null
-  // The caller's own assignment: it cannot be removed.
+  // The caller's own assignment: the dialog tags it You.
   self: boolean
 }
 

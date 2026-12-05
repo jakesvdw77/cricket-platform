@@ -144,9 +144,7 @@ public class ScorerAssignmentServiceImpl implements ScorerAssignmentService {
         Match match = matchInClub(clubId, assignment.getMatchId());
         assertCanEither(authentication, clubId, match, Permission.SELECTION_MANAGE, Permission.MATCHES_EDIT);
         UUID me = accessService.resolveCurrentPersonId(authentication);
-        if (assignment.getPersonId().equals(me)) {
-            throw new ConflictException("Your own assignment cannot be removed"); // rule 8
-        }
+        // Rule 8 (revised 2026-12-05): a scorer holds no permission, so removing one's own assignment cannot lock anyone out.
         assignmentRepository.delete(assignment);
         log.info("Scorer removed: assignment={} person={} match={} club={} by={}",
                 assignmentId, assignment.getPersonId(), assignment.getMatchId(), clubId, me);

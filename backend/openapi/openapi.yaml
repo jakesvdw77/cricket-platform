@@ -3233,7 +3233,7 @@ paths:
     delete:
       tags:
       - scorer-assignment-controller
-      description: "docs/specs/165 rule 8: removes a Match Scorer assignment; access ends at once. Same permission as adding; 409 for the caller's own assignment, 404 when it is not in this club."
+      description: "docs/specs/165 rule 8: removes a Match Scorer assignment; access ends at once. Same permission as adding; 404 when it is not in this club."
       operationId: removeMatchScorer
       parameters:
       - name: clubId
@@ -9712,7 +9712,7 @@ paths:
     delete:
       tags:
       - team-manager-assignment-controller
-      description: "docs/specs/164 rule 12: removes an assignment; access ends at once. Same permission as adding its kind; 409 for the caller's own assignment, 404 when it is not in this club."
+      description: "docs/specs/164 rule 12: removes an assignment; access ends at once. Same permission as adding its kind; 404 when it is not in this club."
       operationId: removeTeamManager
       parameters:
       - name: clubId
@@ -14624,7 +14624,7 @@ components:
       - kind
     TeamManagerAssignmentDto:
       type: object
-      description: "docs/specs/164: one assignment on the manager side. No email, phone or notes. activeUntil is null when open-ended; self marks the caller's own assignment, which cannot be removed."
+      description: "docs/specs/164: one assignment on the manager side. No email, phone or notes. activeUntil is null when open-ended; self marks the caller's own assignment, which the UI tags You."
       properties:
         id:
           type: string
@@ -14975,7 +14975,7 @@ components:
       - lastName
     ScorerAssignmentDto:
       type: object
-      description: "docs/specs/165: one Match Scorer assignment on the manager side. No email or phone. self marks the caller's own assignment, which cannot be removed."
+      description: "docs/specs/165: one Match Scorer assignment on the manager side. No email or phone. self marks the caller's own assignment, which the UI tags You."
       properties:
         id:
           type: string

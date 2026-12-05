@@ -32,7 +32,7 @@ import { listPolls } from '../../../api/matchAvailabilityApi'
 import { getMatchSquad } from '../../../api/matchSquadApi'
 import { usePermissions } from '../../../auth/permissions'
 import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
-import { NO_SCORER, scorerStripText } from '../../../utils/scorerStrip'
+import { NO_SCORER, scorerStripLabel, scorerStripText } from '../../../utils/scorerStrip'
 import { matchSectionIds, useAssignScorerDialog } from '../matches/useAssignScorerDialog'
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
@@ -432,7 +432,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
         <CardTimeStrip
           testId="select-scorer"
           icon={<AssignmentIndOutlinedIcon fontSize="small" />}
-          label="Scorer"
+          label={scorerStripLabel(match.scorers)}
           value={scorerText === NO_SCORER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_SCORER}</Box> : scorerText}
           action={
             assignScorer.canAssign ? (
