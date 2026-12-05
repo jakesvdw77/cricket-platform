@@ -406,6 +406,53 @@ describe('TeamSelectionList', () => {
       expect(handlers.onReorder).not.toHaveBeenCalled()
     })
 
+    // The 12th man area is a drop target: a numbered or waiting player dropped on it becomes the 12th man.
+    it('dropping a player on the 12th man area makes him the 12th man', () => {
+      const handlers = setup()
+      fireEvent.dragStart(screen.getByTestId('selection-row-b'), { dataTransfer: dataTransfer() })
+      const zone = screen.getByTestId('twelfth-drop')
+      expect(zone).toHaveTextContent('None chosen. Drag a player here')
+      fireEvent.dragOver(zone)
+      fireEvent.drop(zone)
+      expect(handlers.onMakeTwelfthMan).toHaveBeenCalledWith('b')
+      expect(handlers.onReorder).not.toHaveBeenCalled()
+    })
+
+    it('dropping a waiting player on the 12th man area works too', () => {
+      const handlers = setup({ players: [player('a', 'Ann Ash', 1), player('w', 'Wes Willow', null)] })
+      fireEvent.dragStart(screen.getByTestId('selection-row-w'), { dataTransfer: dataTransfer() })
+      const zone = screen.getByTestId('twelfth-drop')
+      fireEvent.dragOver(zone)
+      fireEvent.drop(zone)
+      expect(handlers.onMakeTwelfthMan).toHaveBeenCalledWith('w')
+    })
+
+    it('dropping the current 12th man back on his own area does nothing', () => {
+      const handlers = setup({
+        players: [player('a', 'Ann Ash', 1), player('t', 'Tom Twelfth', null)],
+        twelfthManPlayerId: 't',
+      })
+      fireEvent.dragStart(screen.getByTestId('selection-row-t'), { dataTransfer: dataTransfer() })
+      const zone = screen.getByTestId('twelfth-drop')
+      fireEvent.dragOver(zone)
+      fireEvent.drop(zone)
+      expect(handlers.onMakeTwelfthMan).not.toHaveBeenCalled()
+    })
+
+    it('has no 12th man area when the side allows none', () => {
+      setup({ limits: { ...LIMITS, twelfthManAllowed: false, maxSelected: 11 } })
+      expect(screen.queryByTestId('twelfth-drop')).not.toBeInTheDocument()
+    })
+
+    it('does not accept a drop while the side is announced (drag disabled)', () => {
+      const handlers = setup({ dragDisabled: true })
+      fireEvent.dragStart(screen.getByTestId('selection-row-a'), { dataTransfer: dataTransfer() })
+      const zone = screen.getByTestId('twelfth-drop')
+      fireEvent.dragOver(zone)
+      fireEvent.drop(zone)
+      expect(handlers.onMakeTwelfthMan).not.toHaveBeenCalled()
+    })
+
     it('rows are not draggable while the side is announced, but the menu still works', async () => {
       const handlers = setup({ dragDisabled: true })
       expect(screen.getByTestId('selection-row-a')).toHaveAttribute('draggable', 'false')

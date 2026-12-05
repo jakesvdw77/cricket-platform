@@ -32,6 +32,9 @@ import { listPolls } from '../../../api/matchAvailabilityApi'
 import { getMatchSquad } from '../../../api/matchSquadApi'
 import { usePermissions } from '../../../auth/permissions'
 import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
+import { NO_SCORER, scorerStripLabel, scorerStripText } from '../../../utils/scorerStrip'
+import { matchSectionIds, useAssignScorerDialog } from '../matches/useAssignScorerDialog'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import { useMatchLocationItems } from '../../../hooks/useMatchLocationItems'
 import { formatMatchDateTime } from '../../../utils/matchDateTime'
@@ -194,6 +197,8 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
   const teamSectionId = teamsById.get(teamId)?.sectionId ?? null
   const canAssign = usePermissions().can('SELECTION_MANAGE', teamSectionId)
   const canManageSelection = canAssign
+  // docs/specs/165: Assign Scorer (a Manage Team item and the Scorer strip's action), one per match.
+  const assignScorer = useAssignScorerDialog(clubId, match.id, `${title}, ${formatMatchDateTime(match.matchDate)}`, matchSectionIds(match, teamsById))
 
   // The header Availability button follows the match card's destination rule (docs/specs/075 section 3): getMatch returns
   // no polls, so they are rebuilt from the coverage and polls queries this page already runs.
@@ -236,6 +241,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
 
   // Only this side's team managers (a derby's other side has its own).
   const managerText = teamManagerStripText(match.teamManagers, teamId)
+  const scorerText = scorerStripText(match.scorers)
   const manageAnchor = useRef<HTMLDivElement>(null)
   const [statusAnchor, setStatusAnchor] = useState<HTMLElement | null>(null)
   const location_ = useMatchLocationItems(clubId, match, { title, leagueFormat })
@@ -257,6 +263,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
     onShare: () => shareSide.share(match.id, sideLabel === 'Home'),
     sharing: shareSide.loadingMatchId === match.id,
     onAssignManager: teamSectionId ? () => setAssignOpen(true) : undefined,
+    onAssignScorer: assignScorer.canAssign ? assignScorer.open : undefined,
     locationItems: location_.items,
   })
 
@@ -422,6 +429,19 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
             ) : undefined
           }
         />
+        <CardTimeStrip
+          testId="select-scorer"
+          icon={<AssignmentIndOutlinedIcon fontSize="small" />}
+          label={scorerStripLabel(match.scorers)}
+          value={scorerText === NO_SCORER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_SCORER}</Box> : scorerText}
+          action={
+            assignScorer.canAssign ? (
+              <Button size="compact" variant="secondary" onClick={assignScorer.open} aria-label={`Assign scorer for ${title}`}>
+                Assign
+              </Button>
+            ) : undefined
+          }
+        />
       </Box>
 
       {panel.settingUp || !side || !limits ? (
@@ -517,6 +537,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
       )}
 
       {shareSide.dialog}
+      {assignScorer.dialog}
       <SelectTeamDialogs panel={panel} teamName={teamName} matchDate={match.matchDate} />
       {assignOpen && teamSectionId && (
         <AssignTeamManagerDialog

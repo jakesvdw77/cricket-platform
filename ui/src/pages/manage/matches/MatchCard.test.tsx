@@ -312,10 +312,10 @@ describe('MatchCard', () => {
     }
     const titles = (menu: HTMLElement) => within(menu).getAllByRole('menuitem').map((item) => item.querySelector('span')?.textContent)
 
-    it('is a flat card with no footer bar and no icon cluster: the kebab and the Team Manager strip\'s Assign button (docs/specs/164) only', () => {
+    it('is a flat card with no footer bar and no icon cluster: the kebab and the Team Manager and Scorer strips\' Assign buttons (docs/specs/164, 165) only', () => {
       renderCard(makeMatch({ scoringUrl: 'https://s.example/1', streamingUrl: 'https://t.example/2', deletable: true }))
 
-      expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([KEBAB, expect.stringMatching(/^Assign on the day manager for /)])
+      expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([KEBAB, expect.stringMatching(/^Assign on the day manager for /), expect.stringMatching(/^Assign scorer for /)])
       expect(screen.queryByRole('link', { name: 'Scoring' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument()
       expect(window.getComputedStyle(screen.getByRole('heading', { name: '1st XI vs Riverside Occasionals' }).closest('.MuiCard-root') as HTMLElement).boxShadow).toBe('none')
@@ -325,14 +325,14 @@ describe('MatchCard', () => {
       const user = userEvent.setup()
       renderCard(makeMatch({ matchDate: future() }))
 
-      expect(titles(await openMenu(user))).toEqual(['Open Match', 'Edit Match', 'Select Team', 'Open Availability', 'Assign On The Day Manager', 'Capture Result', 'Print Team Sheet', 'Share Match'])
+      expect(titles(await openMenu(user))).toEqual(['Open Match', 'Edit Match', 'Select Team', 'Open Availability', 'Assign On The Day Manager', 'Assign Scorer', 'Capture Result', 'Print Team Sheet', 'Share Match'])
     })
 
     it('adds Import Result after the result action once the match has started', async () => {
       const user = userEvent.setup()
       renderCard(makeMatch({ matchDate: past() }))
 
-      expect(titles(await openMenu(user))).toEqual(['Open Match', 'Edit Match', 'Select Team', 'Open Availability', 'Assign On The Day Manager', 'Capture Result', 'Import Result', 'Print Team Sheet', 'Share Match'])
+      expect(titles(await openMenu(user))).toEqual(['Open Match', 'Edit Match', 'Select Team', 'Open Availability', 'Assign On The Day Manager', 'Assign Scorer', 'Capture Result', 'Import Result', 'Print Team Sheet', 'Share Match'])
     })
 
     it('offers Continue Result for a draft and View Result (and no Import) for a published result', async () => {

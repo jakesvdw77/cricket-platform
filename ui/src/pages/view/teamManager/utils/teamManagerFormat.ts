@@ -34,18 +34,21 @@ export function samePlayer(a: TeamManagerPlayerDto | null | undefined, b: TeamMa
   return Boolean(a && b && a.firstName === b.firstName && a.lastName === b.lastName && (a.shirtNumber ?? null) === (b.shirtNumber ?? null))
 }
 
-export interface MatchGroups {
-  today: TeamManagerMatchSummaryDto[]
-  upcoming: TeamManagerMatchSummaryDto[]
-  recent: TeamManagerMatchSummaryDto[]
+// Any row with a date and a time (the team manager's and the match scorer's summaries).
+type DatedRow = { date: string; time?: string | null }
+
+export interface MatchGroups<T extends DatedRow = TeamManagerMatchSummaryDto> {
+  today: T[]
+  upcoming: T[]
+  recent: T[]
 }
 
-const stamp = (row: TeamManagerMatchSummaryDto) => `${row.date.slice(0, 10)}T${timeLabel(row.time) || '00:00'}`
+const stamp = (row: DatedRow) => `${row.date.slice(0, 10)}T${timeLabel(row.time) || '00:00'}`
 
 // Today (the match date is today), Upcoming (later, soonest first), Recent (earlier but still inside the access window, newest first).
-export function groupMatches(rows: TeamManagerMatchSummaryDto[], now: Date = new Date()): MatchGroups {
+export function groupMatches<T extends DatedRow>(rows: T[], now: Date = new Date()): MatchGroups<T> {
   const today = todayIso(now)
-  const groups: MatchGroups = { today: [], upcoming: [], recent: [] }
+  const groups: MatchGroups<T> = { today: [], upcoming: [], recent: [] }
   for (const row of rows) {
     const date = row.date.slice(0, 10)
     if (date === today) groups.today.push(row)

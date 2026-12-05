@@ -56,6 +56,26 @@ describe('MatchTeamCard Team Manager line (docs/specs/164)', () => {
   })
 })
 
+describe('MatchTeamCard Scorer line (docs/specs/165)', () => {
+  it('says Scorer with one name, or the dash when nobody is assigned', () => {
+    const first = renderCard({ scorer: 'Sam Scorer' })
+    expect(screen.getByTestId('card-scorer')).toHaveTextContent('Scorer: Sam Scorer')
+    first.unmount()
+    renderCard({ scorer: '–' })
+    expect(screen.getByTestId('card-scorer')).toHaveTextContent('Scorer: –')
+  })
+
+  it('says Scorers when several are named', () => {
+    renderCard({ scorer: 'Sam Scorer, Ann Lee', scorerLabel: 'Scorers' })
+    expect(screen.getByTestId('card-scorer')).toHaveTextContent('Scorers: Sam Scorer, Ann Lee')
+  })
+
+  it('leaves the line out when the page gives none', () => {
+    renderCard()
+    expect(screen.queryByTestId('card-scorer')).not.toBeInTheDocument()
+  })
+})
+
 describe('MatchTeamCard', () => {
   it('shows the heading, the announced chip and the empty selection', () => {
     renderCard()

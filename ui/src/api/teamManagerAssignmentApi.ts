@@ -20,7 +20,7 @@ export interface TeamManagerAssignment {
   active: boolean
   // Null when open-ended.
   activeUntil: string | null
-  // The caller's own assignment: it cannot be removed.
+  // The caller's own assignment: it may be removed like any other.
   self: boolean
 }
 
@@ -87,17 +87,42 @@ export interface TeamManagerPerson {
   // A club manager of this club (who may also manage the team), or someone assigned here before.
   source: 'CLUB_MANAGER' | 'USED_BEFORE'
 }
-export const teamManagerRecentPeopleKey = (clubId: string) => ['managed-club', clubId, 'team-managers', 'recent-people'] as const
+export const teamManagerRecentPeopleKey = (clubId: string, matchId?: string) =>
+  matchId ? (['managed-club', clubId, 'team-managers', 'recent-people', matchId] as const) : (['managed-club', clubId, 'team-managers', 'recent-people'] as const)
 
-export async function listTeamManagerRecentPeople(clubId: string): Promise<TeamManagerPerson[]> {
-  const { data } = await api.get<TeamManagerPerson[]>(`${clubBase(clubId)}/team-managers/recent-people`)
+// matchId (docs/specs/165) scopes the reach to that match's two sections, for the Assign Scorer dialog.
+export async function listTeamManagerRecentPeople(clubId: string, matchId?: string): Promise<TeamManagerPerson[]> {
+  const url = `${clubBase(clubId)}/team-managers/recent-people`
+  const { data } = await (matchId ? api.get<TeamManagerPerson[]>(url, { params: { matchId } }) : api.get<TeamManagerPerson[]>(url))
   return data
 }
 
-export function useTeamManagerRecentPeople(clubId: string | undefined, enabled = true) {
+export function useTeamManagerRecentPeople(clubId: string | undefined, enabled = true, matchId?: string) {
   return useQuery({
-    queryKey: teamManagerRecentPeopleKey(clubId ?? ''),
-    queryFn: () => listTeamManagerRecentPeople(clubId as string),
+    queryKey: teamManagerRecentPeopleKey(clubId ?? '', matchId),
+    queryFn: () => listTeamManagerRecentPeople(clubId as string, matchId),
+    enabled: enabled && Boolean(clubId),
+  })
+}
+
+// docs/specs/164: note bullets used before in this club, this team's first, then the most recent (the server orders and caps them at 50).
+export interface TeamManagerRecentNote {
+  text: string
+  sameTeam: boolean
+}
+export const teamManagerRecentNotesKey = (clubId: string, teamId?: string) =>
+  ['managed-club', clubId, 'team-managers', 'recent-notes', teamId ?? ''] as const
+
+export async function listTeamManagerRecentNotes(clubId: string, teamId?: string): Promise<TeamManagerRecentNote[]> {
+  const url = `${clubBase(clubId)}/team-managers/recent-notes`
+  const { data } = await (teamId ? api.get<TeamManagerRecentNote[]>(url, { params: { teamId } }) : api.get<TeamManagerRecentNote[]>(url))
+  return data
+}
+
+export function useTeamManagerRecentNotes(clubId: string | undefined, teamId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: teamManagerRecentNotesKey(clubId ?? '', teamId),
+    queryFn: () => listTeamManagerRecentNotes(clubId as string, teamId),
     enabled: enabled && Boolean(clubId),
   })
 }
@@ -169,6 +194,7 @@ export function useTeamManagerNotes(clubId: string | undefined, assignmentId: st
 function useInvalidateAfterChange(clubId: string) {
   const queryClient = useQueryClient()
   return () => {
+    void queryClient.invalidateQueries({ queryKey: ['managed-club', clubId, 'team-managers', 'recent-notes'] })
     void queryClient.invalidateQueries({ queryKey: ['managed-club', clubId, 'teams'] })
     void queryClient.invalidateQueries({ queryKey: ['managed-club', clubId, 'matches'] })
     // The same prefix as teamSelectionPrefix (api/teamSelectionApi.ts), written out so this file need not import it back.
@@ -188,7 +214,10 @@ export function useUpdateTeamManagerNotes(clubId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, notes }: { id: string; notes: string[] }) => updateTeamManagerNotes(clubId, id, notes),
-    onSuccess: (_saved, { id }) => queryClient.invalidateQueries({ queryKey: teamManagerNotesKey(clubId, id) }),
+    onSuccess: (_saved, { id }) => {
+      void queryClient.invalidateQueries({ queryKey: ['managed-club', clubId, 'team-managers', 'recent-notes'] })
+      return queryClient.invalidateQueries({ queryKey: teamManagerNotesKey(clubId, id) })
+    },
   })
 }
 

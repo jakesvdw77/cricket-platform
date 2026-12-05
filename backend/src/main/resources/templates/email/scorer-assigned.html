@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/base-layout :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+    <p style="margin:0 0 16px;">Hi,</p>
+    <p style="margin:0 0 20px;">
+        <strong th:text="${senderName}">Piet Botha</strong> made you
+        <strong>Match Scorer</strong> for
+        <strong th:text="${matchName}">Riverside CC v Northside CC</strong>
+        at <strong th:text="${clubName}">Riverside CC</strong>.
+    </p>
+    <p style="margin:0 0 20px;">
+        <span th:text="${matchLine}">Saturday 12 December 2026 at 09:00</span>
+    </p>
+    <p style="margin:0 0 20px;">
+        Sign in with this email address to see the match, the playing conditions and both teams' line-ups with shirt numbers on
+        your phone, so you can set the match up in the scoring application.
+    </p>
+    <p th:if="${accessEnds != null}" style="margin:0 0 20px; color:#52655c;">
+        Access ends on <span th:text="${accessEnds}">Sunday 13 December at 09:00</span>.
+    </p>
+    <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr>
+            <td style="border-radius:8px; background-color:#2f6e4f;">
+                <a th:href="${hubUrl}" href="#"
+                   style="display:inline-block; padding:12px 24px; color:#ffffff; font-size:15px;
+                          font-weight:600; text-decoration:none;">
+                    Open Match Scorer
+                </a>
+            </td>
+        </tr>
+    </table>
+    <p style="margin:24px 0 0; color:#52655c; font-size:13px;">
+        Not expecting this? You can ignore the email. Questions? Write to
+        <a th:href="'mailto:' + ${supportAddress}" th:text="${supportAddress}"
+           style="color:#2f6e4f;">support@cricketlegend.co.za</a>.
+    </p>
+</div>
+</body>
+</html>

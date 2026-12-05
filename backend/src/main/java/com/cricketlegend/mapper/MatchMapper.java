@@ -32,6 +32,7 @@ public interface MatchMapper {
     @Mapping(target = "resultStatus", ignore = true)
     @Mapping(target = "deletable", ignore = true) // docs/specs/109: batched in the service
     @Mapping(target = "teamManagers", ignore = true) // docs/specs/164: batched in the service
+    @Mapping(target = "scorers", ignore = true) // docs/specs/165: batched in the service
     MatchDto toDto(Match entity);
 
 }

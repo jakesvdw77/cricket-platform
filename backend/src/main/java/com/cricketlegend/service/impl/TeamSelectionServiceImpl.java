@@ -15,6 +15,7 @@ import com.cricketlegend.dto.TeamSelectionMatchDto;
 import com.cricketlegend.dto.TeamSelectionOverviewDto;
 import com.cricketlegend.dto.TeamSelectionPickDto;
 import com.cricketlegend.dto.TeamSelectionPlayerDto;
+import com.cricketlegend.dto.ScorerStripDto;
 import com.cricketlegend.dto.TeamManagerStripDto;
 import com.cricketlegend.dto.TeamSelectionSideDto;
 import com.cricketlegend.repository.LeagueRepository;
@@ -30,6 +31,7 @@ import com.cricketlegend.service.support.SelectionLimitsResolver;
 import com.cricketlegend.service.support.SelectionRejection;
 import com.cricketlegend.service.support.SelectionRules;
 import com.cricketlegend.service.support.ServerClock;
+import com.cricketlegend.service.support.ScorerStrips;
 import com.cricketlegend.service.support.TeamManagerStrips;
 import com.cricketlegend.service.support.TeamSelectionBatchRules;
 import com.cricketlegend.service.support.TeamSelectionBatchRules.MatchTeam;
@@ -78,6 +80,7 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
     private final TeamSelectionBatchRules batchRules;
     private final SectionAvailabilityMatchResolver matchResolver;
     private final TeamManagerStrips teamManagerStrips;
+    private final ScorerStrips scorerStrips;
 
     public TeamSelectionServiceImpl(
             ClubMatchScope clubMatchScope,
@@ -89,7 +92,8 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
             SelectionLimitsResolver limitsResolver,
             TeamSelectionBatchRules batchRules,
             SectionAvailabilityMatchResolver matchResolver,
-            TeamManagerStrips teamManagerStrips) {
+            TeamManagerStrips teamManagerStrips,
+            ScorerStrips scorerStrips) {
         this.clubMatchScope = clubMatchScope;
         this.teamRepository = teamRepository;
         this.leagueRepository = leagueRepository;
@@ -100,6 +104,7 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
         this.batchRules = batchRules;
         this.matchResolver = matchResolver;
         this.teamManagerStrips = teamManagerStrips;
+        this.scorerStrips = scorerStrips;
     }
 
     @Override
@@ -169,6 +174,7 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
                 .map(m -> new TeamManagerStrips.MatchRef(
                         m.getId(), m.getHomeTeamId(), m.getAwayTeamId(), m.getSeasonId(), m.getLeagueId()))
                 .toList());
+        ScorerStrips.Result scorerStripsByMatch = scorerStrips.load(matches.stream().map(Match::getId).toList()); // docs/specs/165
         List<TeamSelectionMatchDto> matchDtos = new ArrayList<>();
         for (Match match : matches) {
             List<TeamSelectionSideDto> sides = new ArrayList<>();
@@ -176,7 +182,7 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
                 MatchSide side = sideByKey.get(new MatchTeam(match.getId(), team.getId()));
                 List<MatchSidePlayer> rows = side == null ? List.of() : rowsBySide.getOrDefault(side.getId(), List.of());
                 sides.add(toSideDto(match, team, side, rows, limitsByMatch.get(match.getId()), players, teamsById,
-                        strips.forSide(match.getId(), team.getId())));
+                        strips.forSide(match.getId(), team.getId()), scorerStripsByMatch.forMatch(match.getId())));
             }
             matchDtos.add(toMatchDto(match, sides, teamsById, leaguesById, startOfToday));
         }
@@ -275,7 +281,8 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
             SelectionLimitsDto limits,
             Map<UUID, SelectionEligibility.PlayerInfo> players,
             Map<UUID, Team> teamsById,
-            List<TeamManagerStripDto> teamManagers) {
+            List<TeamManagerStripDto> teamManagers,
+            List<ScorerStripDto> scorers) {
         UUID twelfth = side == null ? null : side.getTwelfthManPlayerId();
         UUID captain = side == null ? null : side.getCaptainPlayerId();
         UUID keeper = side == null ? null : side.getWicketKeeperPlayerId();
@@ -311,7 +318,8 @@ public class TeamSelectionServiceImpl implements TeamSelectionService {
                 keeper,
                 twelfth,
                 picks,
-                teamManagers);
+                teamManagers,
+                scorers);
     }
 
     /** Batting positions first, then positionless picks, the 12th man last. */

@@ -36,15 +36,17 @@ describe('TeamManagerPage', () => {
     expect(nav().getByRole('button', { name: /My Matches/ })).toBeInTheDocument()
   })
 
-  it('has no Squad item for an on-the-day manager only', async () => {
+  it('draws no menu for an on-the-day manager (one section)', async () => {
     renderAt('/account/team-manager', [tmSummary({ kind: 'MATCH' })])
     await screen.findByRole('heading', { name: 'My Matches' })
     await screen.findByTestId('team-manager-match-card')
-    expect(nav().queryByRole('button', { name: /Squad/ })).not.toBeInTheDocument()
+    // One entry would be a redundant menu, so none is drawn.
+    expect(screen.queryByRole('navigation', { name: 'Team Manager sections' })).not.toBeInTheDocument()
   })
 
   it('opens the squad of the standing team from the menu', async () => {
     renderAt('/account/team-manager')
+    await screen.findByRole('navigation', { name: 'Team Manager sections' })
     await userEvent.click(await nav().findByRole('button', { name: /Squad/ }))
     expect(await screen.findByTestId('team-manager-squad')).toBeInTheDocument()
   })

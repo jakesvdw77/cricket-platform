@@ -20,8 +20,11 @@ import { matchStatusFor } from './matchResultHelpers'
 import { useAvailabilityNavigation } from './useAvailabilityNavigation'
 import { MatchRowMenu } from './MatchRowMenu'
 import { useAssignManagerDialog } from './useAssignManagerDialog'
+import { matchSectionIds, useAssignScorerDialog } from './useAssignScorerDialog'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import { Button } from '../../../components/Button'
 import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
+import { NO_SCORER, scorerStripLabel, scorerStripText } from '../../../utils/scorerStrip'
 import { NoFieldFlag, showsNoFieldFlag } from './NoFieldFlag'
 import { StageChip } from './StageChip'
 import { SelectionBlock } from './SelectionBlock'
@@ -67,6 +70,9 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
       ? sides.map((own) => `${matchSideName(match, own.side, teamsById)}: ${teamManagerStripText(match.teamManagers, own.teamId)}`).join(', ')
       : teamManagerStripText(match.teamManagers, sides.map((own) => own.teamId))
   const title = `${homeTeamName} vs ${awayTeamName}`
+  // docs/specs/165: the Scorer strip and its Assign action (one per match, not per side).
+  const scorerText = scorerStripText(match.scorers)
+  const assignScorer = useAssignScorerDialog(clubId, match.id, `${title}, ${formatMatchDateTime(match.matchDate)}`, matchSectionIds(match, teamsById))
 
   const leagueValue = matchLeagueValue(match, leaguesById, seasonsById)
   // The strip reads the kickoff: a countdown and the amber tone before it, "Played" (neutral, no countdown) after.
@@ -165,9 +171,25 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
             ) : undefined
           }
         />
+        <CardTimeStrip
+          testId="match-card-scorer"
+          icon={<AssignmentIndOutlinedIcon fontSize="small" />}
+          label={scorerStripLabel(match.scorers)}
+          value={scorerText === NO_SCORER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_SCORER}</Box> : scorerText}
+          action={
+            assignScorer.canAssign ? (
+              <Box sx={{ position: 'relative', ml: 'auto' }}>
+                <Button size="compact" variant="secondary" onClick={assignScorer.open} aria-label={`Assign scorer for ${matchName}`}>
+                  Assign
+                </Button>
+              </Box>
+            ) : undefined
+          }
+        />
         <SelectionBlock rows={selectionRows(match, teamsById)} />
         {pollMenu}
         {assign.dialog}
+        {assignScorer.dialog}
     </RecordCard>
   )
 }

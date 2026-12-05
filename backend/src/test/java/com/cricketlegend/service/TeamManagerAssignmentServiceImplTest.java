@@ -32,6 +32,7 @@ import com.cricketlegend.dto.AddTeamManagerRequest;
 import com.cricketlegend.dto.AddTeamManagerResultDto;
 import com.cricketlegend.dto.TeamManagerAssignmentDto;
 import com.cricketlegend.dto.TeamManagerLeagueOptionDto;
+import com.cricketlegend.dto.RecentNoteDto;
 import com.cricketlegend.dto.TeamManagerPersonDto;
 import com.cricketlegend.dto.UpdateTeamManagerNotesRequest;
 import com.cricketlegend.exception.ConflictException;
@@ -106,7 +107,8 @@ class TeamManagerAssignmentServiceImplTest {
                 accessService, assignmentRepository, Mappers.getMapper(TeamManagerAssignmentMapper.class), teamRepository,
                 matchRepository, seasonRepository, leagueSeasonRepository, leagueRepository, affiliationRepository,
                 personRepository, personService, keycloak, emailService, limiter, teamManagerAccess,
-                roleAssignmentRepository, sectionRepository);
+                roleAssignmentRepository, sectionRepository,
+                mock(com.cricketlegend.repository.ScorerAssignmentRepository.class));
 
         team = Team.builder().id(UUID.randomUUID()).clubId(clubId).sectionId(sectionId).name("1st XI").build();
         season = Season.builder().id(UUID.randomUUID()).clubId(clubId).label("2031").build();
@@ -751,15 +753,15 @@ class TeamManagerAssignmentServiceImplTest {
     }
 
     @Test
-    void aPersonCanNeverRemoveTheirOwnAssignment() {
+    void aPersonCanRemoveTheirOwnAssignment() {
         Person me = person("Me", "Myself", "me@x.test", PersonStatus.ACTIVE);
         me.setId(callerId);
         TeamManagerAssignment own = assignment(me, TeamManagerKind.SEASON);
         when(assignmentRepository.findById(own.getId())).thenReturn(Optional.of(own));
 
-        assertThatThrownBy(() -> service.remove(caller, clubId, own.getId())).isInstanceOf(ConflictException.class);
+        service.remove(caller, clubId, own.getId());
 
-        verify(assignmentRepository, never()).delete(any(TeamManagerAssignment.class));
+        verify(assignmentRepository).delete(own);
     }
 
     @Test
@@ -822,5 +824,86 @@ class TeamManagerAssignmentServiceImplTest {
         when(assignmentRepository.findById(a.getId())).thenReturn(Optional.of(a));
 
         assertThat(service.notes(caller, clubId, a.getId()).notes()).containsExactly("Meet at 8", "Toss at 9");
+    }
+
+    // ------------------------------------------------------------------ Notes Used Before
+
+    private TeamManagerAssignment withNotes(UUID teamId, String notes, String createdAt) {
+        return TeamManagerAssignment.builder().id(UUID.randomUUID()).clubId(clubId).personId(UUID.randomUUID()).teamId(teamId)
+                .kind(TeamManagerKind.SEASON).seasonId(season.getId()).notes(notes).createdAt(Instant.parse(createdAt)).build();
+    }
+
+    @Test
+    void recentNotesMergeDuplicatesCaseInsensitivelyKeepingTheNewestSpellingAndOrderSameTeamThenNewestThenMostUsed() {
+        Team other = Team.builder().id(UUID.randomUUID()).clubId(clubId).sectionId(sectionId).name("2nd XI").build();
+        when(accessService.can(caller, clubId, Permission.SELECTION_MANAGE)).thenReturn(true);
+        when(assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)).thenReturn(List.of(
+                withNotes(other.getId(), "Bring Water\nUmpires at 9", "2031-03-03T10:00:00Z"),
+                withNotes(other.getId(), "bring water\n  Toss at 9  ", "2031-03-02T10:00:00Z"),
+                withNotes(team.getId(), "Meet at 8", "2031-03-01T10:00:00Z"),
+                withNotes(team.getId(), null, "2031-03-04T10:00:00Z")));
+
+        List<RecentNoteDto> result = service.recentNotes(caller, clubId, team.getId());
+
+        assertThat(result).containsExactly(
+                new RecentNoteDto("Meet at 8", true),
+                new RecentNoteDto("Bring Water", false),
+                new RecentNoteDto("Umpires at 9", false),
+                new RecentNoteDto("Toss at 9", false));
+    }
+
+    @Test
+    void recentNotesBreakATieOnRecencyByUseCountAndWorkWithoutATeam() {
+        when(accessService.can(caller, clubId, Permission.TEAMS_EDIT)).thenReturn(true);
+        when(assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)).thenReturn(List.of(
+                withNotes(team.getId(), "A\nB", "2031-03-03T10:00:00Z"),
+                withNotes(team.getId(), "B", "2031-03-03T10:00:00Z"),
+                withNotes(team.getId(), "A", "2031-01-01T10:00:00Z")));
+
+        List<RecentNoteDto> result = service.recentNotes(caller, clubId, null);
+
+        assertThat(result).extracting(RecentNoteDto::text).containsExactly("A", "B");
+        assertThat(result).extracting(RecentNoteDto::sameTeam).containsOnly(false);
+    }
+
+    @Test
+    void recentNotesAreCappedAtFifty() {
+        when(accessService.can(caller, clubId, Permission.SELECTION_MANAGE)).thenReturn(true);
+        List<TeamManagerAssignment> history = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            history.add(withNotes(team.getId(), "n" + i + "a\nn" + i + "b\nn" + i + "c\nn" + i + "d\nn" + i + "e", "2031-03-01T10:00:00Z"));
+        }
+        when(assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)).thenReturn(history);
+
+        assertThat(service.recentNotes(caller, clubId, team.getId())).hasSize(50);
+    }
+
+    @Test
+    void aSectionScopedCallerOnlySeesNotesOfAssignmentsOnTeamsInTheirSections() {
+        UUID otherSectionId = UUID.randomUUID();
+        Team outside = Team.builder().id(UUID.randomUUID()).clubId(clubId).sectionId(otherSectionId).name("U13").build();
+        when(accessService.can(caller, clubId, Permission.SELECTION_MANAGE)).thenReturn(true);
+        when(accessService.sectionIdsFor(caller, clubId, Permission.SELECTION_MANAGE)).thenReturn(Optional.of(Set.of(sectionId)));
+        when(accessService.sectionIdsFor(caller, clubId, Permission.TEAMS_EDIT)).thenReturn(Optional.of(Set.of()));
+        when(assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)).thenReturn(List.of(
+                withNotes(outside.getId(), "Secret juniors note", "2031-03-03T10:00:00Z"),
+                withNotes(team.getId(), "Seniors note", "2031-03-02T10:00:00Z")));
+        when(teamRepository.findAllById(any())).thenReturn(List.of(team, outside));
+
+        assertThat(service.recentNotes(caller, clubId, null)).extracting(RecentNoteDto::text).containsExactly("Seniors note");
+    }
+
+    @Test
+    void recentNotesNeedSelectTeamOrEditTeamAndA404ForATeamOfAnotherClub() {
+        when(assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)).thenReturn(List.of());
+        assertThatThrownBy(() -> service.recentNotes(caller, clubId, team.getId())).isInstanceOf(AccessDeniedException.class);
+
+        when(accessService.can(caller, clubId, Permission.TEAMS_EDIT)).thenReturn(true);
+        assertThat(service.recentNotes(caller, clubId, team.getId())).isEmpty();
+
+        Team foreign = Team.builder().id(UUID.randomUUID()).clubId(otherClubId).sectionId(sectionId).name("X").build();
+        when(teamRepository.findById(foreign.getId())).thenReturn(Optional.of(foreign));
+        assertThatThrownBy(() -> service.recentNotes(caller, clubId, foreign.getId())).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.recentNotes(caller, clubId, UUID.randomUUID())).isInstanceOf(NotFoundException.class);
     }
 }

@@ -81,5 +81,6 @@
     <include file="db/changelog/v1/074-match-side-lineup-order.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/075-team-manager-assignment.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/076-match-side-bowling-plan.sql" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/077-scorer-assignment.sql" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

@@ -55,7 +55,7 @@ describe('TeamManagerMatchPage', () => {
     expect(within(rows[1]).getByLabelText('Position 2')).toBeInTheDocument()
     expect(within(rows[3]).getByLabelText('Position 12th')).toBeInTheDocument()
     expect(within(rows[0]).getByText('C')).toBeInTheDocument()
-    expect(within(rows[0]).getByText('#7')).toBeInTheDocument()
+    expect(within(rows[0]).queryByText('7')).not.toBeInTheDocument()
     expect(within(rows[1]).getByText('W/K')).toBeInTheDocument()
     expect(within(rows[3]).getByText('12th', { selector: 'span' })).toBeInTheDocument()
     expect(lineup.getByTestId('lineup-announced-chip')).toHaveTextContent('Announced')

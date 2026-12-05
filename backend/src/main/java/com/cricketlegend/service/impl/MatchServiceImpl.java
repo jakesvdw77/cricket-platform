@@ -47,6 +47,7 @@ import com.cricketlegend.service.support.MatchEmptiness;
 import com.cricketlegend.service.support.PlayingAreaMatchResolver;
 import com.cricketlegend.service.support.ResultStatusResolver;
 import com.cricketlegend.service.support.ServerClock;
+import com.cricketlegend.service.support.ScorerStrips;
 import com.cricketlegend.service.support.TeamManagerStrips;
 import com.cricketlegend.service.support.schedule.LeagueScheduleIdentity;
 import com.cricketlegend.service.support.schedule.ScheduleRule;
@@ -114,6 +115,7 @@ public class MatchServiceImpl implements MatchService {
     private final MatchEmptiness matchEmptiness;
     private final MatchScheduleRules scheduleRules;
     private final TeamManagerStrips teamManagerStrips;
+    private final ScorerStrips scorerStrips;
 
     public MatchServiceImpl(
             MatchRepository matchRepository,
@@ -134,7 +136,8 @@ public class MatchServiceImpl implements MatchService {
             LeagueSeasonDates leagueSeasonDates,
             MatchEmptiness matchEmptiness,
             MatchScheduleRules scheduleRules,
-            TeamManagerStrips teamManagerStrips) {
+            TeamManagerStrips teamManagerStrips,
+            ScorerStrips scorerStrips) {
         this.matchRepository = matchRepository;
         this.matchSideRepository = matchSideRepository;
         this.matchSidePlayerRepository = matchSidePlayerRepository;
@@ -154,6 +157,7 @@ public class MatchServiceImpl implements MatchService {
         this.matchEmptiness = matchEmptiness;
         this.scheduleRules = scheduleRules;
         this.teamManagerStrips = teamManagerStrips;
+        this.scorerStrips = scorerStrips;
     }
 
     @Override
@@ -496,6 +500,7 @@ public class MatchServiceImpl implements MatchService {
                 .map(dto -> new TeamManagerStrips.MatchRef(
                         dto.id(), dto.homeTeamId(), dto.awayTeamId(), dto.seasonId(), dto.leagueId()))
                 .toList()); // docs/specs/164: one batch for the page's card strips
+        ScorerStrips.Result scorers = scorerStrips.load(content.stream().map(MatchDto::id).toList()); // docs/specs/165
 
         return page.map(dto -> {
             boolean homeClub = isClubTeamSide(dto, dto.homeTeamId(), clubByTeamId);
@@ -535,7 +540,7 @@ public class MatchServiceImpl implements MatchService {
                     resultStatusByMatchId.get(dto.id()),
                     emptyMatchIds.contains(dto.id()),
                     dto.stage(), dto.stageLabel(), dto.homePlaceholder(), dto.awayPlaceholder(),
-                    strips.forMatch(dto.id()));
+                    strips.forMatch(dto.id()), scorers.forMatch(dto.id()));
         });
     }
 
@@ -950,12 +955,14 @@ public class MatchServiceImpl implements MatchService {
                 .map(m -> new TeamManagerStrips.MatchRef(
                         m.getId(), m.getHomeTeamId(), m.getAwayTeamId(), m.getSeasonId(), m.getLeagueId()))
                 .toList()); // docs/specs/164
+        ScorerStrips.Result scorers = scorerStrips.load(matches.stream().map(Match::getId).toList()); // docs/specs/165
         return matches.stream()
                 .map(match -> {
                     MatchDto dto = matchMapper.toDto(match)
                             .withResultStatus(resultStatusByMatchId.get(match.getId()))
                             .withDeletable(emptyMatchIds.contains(match.getId()))
-                            .withTeamManagers(strips.forMatch(match.getId()));
+                            .withTeamManagers(strips.forMatch(match.getId()))
+                            .withScorers(scorers.forMatch(match.getId()));
                     return match.getPlayingAreaId() == null
                             ? dto
                             : dto.withPlayingArea(fieldsById.get(match.getPlayingAreaId()));

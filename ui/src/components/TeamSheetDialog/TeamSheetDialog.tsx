@@ -106,6 +106,7 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
   const [leaderTicks, setLeaderTicks] = useState(true)
   const [style, setStyle] = useState<Style>(initialStyle)
   const [batBowl, setBatBowl] = useState(true)
+  // docs/specs/164: the Bowl column is no longer offered; a Selected Side in Batting Order fills Bat Pos with each player's position.
   const [playingBox, setPlayingBox] = useState(true)
   // The Poster's Club Logo switch: our club's logo top right (on unless switched off).
   const [clubLogo, setClubLogo] = useState(true)
@@ -259,13 +260,13 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
     }
     let cancelled = false
     setResult((previous) => ({ ...previous, busy: true }))
-    generateTeamSheetPdf(specs, { preMark, extraLines, tossBoxes, leaderTicks, style, batBowl, playingBox, comment, cover: coverOptions, fileName })
+    generateTeamSheetPdf(specs, { preMark, extraLines, tossBoxes, leaderTicks, style, batBowl, bowl: false, fillBatting: mode === 'side' && sideOrder === 'batting', playingBox, comment, cover: coverOptions, fileName })
       .then((file) => !cancelled && setResult({ file, error: null, busy: false }))
       .catch(() => !cancelled && setResult({ file: null, error: 'The PDF could not be created. Try again.', busy: false }))
     return () => {
       cancelled = true
     }
-  }, [open, specs, preMark, extraLines, tossBoxes, leaderTicks, style, batBowl, playingBox, comment, coverOptions, fileName])
+  }, [open, specs, preMark, extraLines, tossBoxes, leaderTicks, style, batBowl, mode, sideOrder, playingBox, comment, coverOptions, fileName])
 
   const empty = squad.isSuccess && players.length === 0 && mode !== 'side' && !cover
   const noMatches = !cover && mode !== 'blank' && teamMatchList.length === 0
@@ -417,7 +418,7 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
             <CompactSwitch label="Club Logo" checked={clubLogo} onChange={setClubLogo} />
             {mode !== 'blank' && <CompactSwitch label="Team Manager Name" checked={managerName} onChange={setManagerName} />}
             {mode !== 'side' && <CompactSwitch label="Playing Tick Box" checked={playingBox} onChange={setPlayingBox} />}
-            <CompactSwitch label="Bat Pos And Bowl Columns" checked={batBowl} onChange={setBatBowl} />
+            <CompactSwitch label="Bat Pos Column" checked={batBowl} onChange={setBatBowl} />
             <CompactSwitch label="Comment Column" checked={comment} onChange={setComment} />
           </>
         )}
@@ -467,7 +468,7 @@ export function TeamSheetDialog({ open, onClose, clubId, teams, seasonId, season
                       {cover ? (
                         <TeamSheetCoverPreview spec={preview} options={coverOptions} />
                       ) : style === 'poster' ? (
-                        <TeamSheetPosterPreview spec={preview} preMark={preMark} extraLines={extraLines} batBowl={batBowl} playingBox={playingBox} comment={comment} pageCount={pages} />
+                        <TeamSheetPosterPreview spec={preview} preMark={preMark} extraLines={extraLines} batBowl={batBowl} bowl={false} fillBatting={mode === 'side' && sideOrder === 'batting'} playingBox={playingBox} comment={comment} pageCount={pages} />
                       ) : (
                         <TeamSheetPaperPreview spec={preview} preMark={preMark} extraLines={extraLines} tossBoxes={tossBoxes} leaderTicks={leaderTicks} pageCount={pages} />
                       )}

@@ -133,3 +133,16 @@ describe('openProfile', () => {
     expect(localStorage.getItem('profile:activeClub')).toBe('c1')
   })
 })
+
+describe('activeProfileKey, the Match Scorer card (docs/specs/165)', () => {
+  it('matches the clubless scorer console and everything under it, before the generic /account branch', () => {
+    expect(activeProfileKey('/account/scorer', [profile({})])).toBe('SCORER:')
+    expect(activeProfileKey('/account/scorer/matches/m1', [profile({})])).toBe('SCORER:')
+    expect(activeProfileKey('/account/scorer/matches/m1/show', [profile({})])).toBe('SCORER:')
+  })
+
+  it('does not match a look-alike path, and keys the card by kind alone', () => {
+    expect(activeProfileKey('/account/scorers', [profile({})])).toBe('MY_PLAYERS:')
+    expect(profileKey({ kind: 'SCORER' })).toBe('SCORER:')
+  })
+})

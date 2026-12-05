@@ -3029,12 +3029,18 @@ paths:
     get:
       tags:
       - team-manager-assignment-controller
-      description: "docs/specs/164 rule 22: the Assign dialog's picker: club managers of this club first (source CLUB_MANAGER, for a manager who also manages the team), then people assigned as team managers here before (USED_BEFORE, most recent first, at most 30). One row each. Name and email only. Needs Select Team or Edit Team."
+      description: "docs/specs/164 rule 22: the Assign dialog's picker: club managers of this club first (source CLUB_MANAGER, for a manager who also manages the team), then people assigned as team managers or (docs/specs/165) Match Scorers here before (USED_BEFORE, most recent first, at most 30). One row each. Name and email only. Needs Select Team or Edit Team; with a matchId (the Assign Match Scorer dialog) it needs Select Team or Edit Matches held through the section of either side of the match, and the reach covers both sides' sections. 404 for a match of another club."
       operationId: recentTeamManagerPeople
       parameters:
       - name: clubId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: matchId
+        in: query
+        required: false
         schema:
           type: string
           format: uuid
@@ -3047,6 +3053,34 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/TeamManagerPersonDto"
+  /api/v1/manage/clubs/{clubId}/team-managers/recent-notes:
+    get:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164 Notes Used Before: the note bullets this club wrote on earlier team manager assignments, duplicates merged case-insensitively (newest spelling kept), notes of the given team first, then most recently used, then most used, at most 50. Text and the same-team flag only. Needs Select Team or Edit Team; a section-scoped caller sees only notes of assignments on teams in their sections. 404 for a team of another club."
+      operationId: recentTeamManagerNotes
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentNoteDto"
   /api/v1/me/team-manager/matches/{matchId}/links:
     put:
       tags:
@@ -3083,6 +3117,168 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/TeamManagerMatchDto"
+  /api/v1/me/scorer/matches:
+    get:
+      tags:
+      - me-scorer-controller
+      description: "docs/specs/165: the caller's matches inside their active window as Match Scorer: live and upcoming first (soonest first), then recent. No players. Empty for a caller with no active assignment. Cache-Control is private, no-store."
+      operationId: listMyScorerMatches
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScorerMatchSummaryDto"
+  /api/v1/me/scorer/matches/{matchId}:
+    get:
+      tags:
+      - me-scorer-controller
+      description: "docs/specs/165: one match for an assigned Match Scorer: the match, the field location, the playing conditions, the scoring and streaming links and both sides. A side's line-up (full names, batting order, shirt number, captain, wicketkeeper, twelfth man) is returned only when the side is announced and the club holds one; otherwise it is empty. The DTOs have no contact, batting plan, bowling plan, notes, date of birth, address, medical or id field. 404 when not assigned, 403 with code SCORER_ACCESS_ENDED after the window or on a cancelled match. Cache-Control is private, no-store."
+      operationId: getMyScorerMatch
+      parameters:
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: "Forbidden. With the code SCORER_ACCESS_ENDED the access window has closed or the match was cancelled."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: SCORER_ACCESS_ENDED
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ScorerMatchDto"
+  /api/v1/me/scorer/matches/{matchId}/links:
+    put:
+      tags:
+      - me-scorer-controller
+      description: "docs/specs/165 rule 12: set or clear the match's scoring and streaming links (https only, 1024 characters, blank clears; both are checked before either is set), the only edit a Match Scorer has. 400 invalid, 404 when not assigned, 403 with code SCORER_ACCESS_ENDED after the window. Returns the refreshed match."
+      operationId: updateMyScorerLinks
+      parameters:
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScorerLinksRequest"
+        required: true
+      responses:
+        "403":
+          description: "Forbidden. With the code SCORER_ACCESS_ENDED the access window has closed or the match was cancelled."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: SCORER_ACCESS_ENDED
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ScorerMatchDto"
+  /api/v1/manage/clubs/{clubId}/matches/{matchId}/scorers:
+    get:
+      tags:
+      - scorer-assignment-controller
+      description: "docs/specs/165: the active and ended Match Scorer assignments of a match (name, invited flag, active-until). Never an email or phone. Needs Select Team view or Matches view held through the section of either side of the match; 403 no reach, 404 for a match of another club."
+      operationId: listMatchScorers
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScorerAssignmentDto"
+    post:
+      tags:
+      - scorer-assignment-controller
+      description: "docs/specs/165: assigns a person (found or created by email) as Match Scorer of the match, so several scorers per match are allowed. Needs Select Team manage or Edit Matches held through the section of either side of the match. 400 invalid, 403 permission or reach, 404 match not in the club, 409 duplicate or suspended, 429 over the daily invitation limit shared with access grants and team managers. The assignment is kept if the invitation cannot be sent (invitationFailed)."
+      operationId: addMatchScorer
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddScorerRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AddScorerResultDto"
+  /api/v1/manage/clubs/{clubId}/scorers/{assignmentId}:
+    delete:
+      tags:
+      - scorer-assignment-controller
+      description: "docs/specs/165 rule 8: removes a Match Scorer assignment; access ends at once. Same permission as adding; 404 when it is not in this club."
+      operationId: removeMatchScorer
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
   /api/v1/me/team-manager/teams/{teamId}/squad:
     get:
       tags:
@@ -9544,7 +9740,7 @@ paths:
     delete:
       tags:
       - team-manager-assignment-controller
-      description: "docs/specs/164 rule 12: removes an assignment; access ends at once. Same permission as adding its kind; 409 for the caller's own assignment, 404 when it is not in this club."
+      description: "docs/specs/164 rule 12: removes an assignment; access ends at once. Same permission as adding its kind; the caller may remove their own; 404 when it is not in this club."
       operationId: removeTeamManager
       parameters:
       - name: clubId
@@ -13004,6 +13200,11 @@ components:
           description: "docs/specs/164: the currently active team managers of the match's sides, for the card strip."
           items:
             $ref: "#/components/schemas/TeamManagerStripDto"
+        scorers:
+          type: array
+          description: "docs/specs/165: the match's Match Scorers (ended ones included), for the card strip. A name and when access ends."
+          items:
+            $ref: "#/components/schemas/ScorerStripDto"
     PlayoffSideRequest:
       type: object
       description: "docs/specs/155: exactly one of a TBC placeholder text, one of our team ids, or a league team id."
@@ -14451,7 +14652,7 @@ components:
       - kind
     TeamManagerAssignmentDto:
       type: object
-      description: "docs/specs/164: one assignment on the manager side. No email, phone or notes. activeUntil is null when open-ended; self marks the caller's own assignment, which cannot be removed."
+      description: "docs/specs/164: one assignment on the manager side. No email, phone or notes. activeUntil is null when open-ended; self marks the caller's own assignment, which the UI tags You."
       properties:
         id:
           type: string
@@ -14647,6 +14848,13 @@ components:
           format: date-time
         announced:
           type: boolean
+    RecentNoteDto:
+      type: object
+      properties:
+        text:
+          type: string
+        sameTeam:
+          type: boolean
     TeamManagerPersonDto:
       type: object
       properties:
@@ -14773,6 +14981,203 @@ components:
         streamingUrl:
           type: string
           nullable: true
+    ScorerStripDto:
+      type: object
+      description: "docs/specs/165: a Match Scorer on a card strip (ended ones included). A name and when access ends, nothing else."
+      properties:
+        name:
+          type: string
+        activeUntil:
+          type: [string, 'null']
+          format: date-time
+    AddScorerRequest:
+      type: object
+      description: "docs/specs/165: assign a person as Match Scorer of the match in the URL."
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        firstName:
+          type: string
+          maxLength: 100
+        lastName:
+          type: string
+          maxLength: 100
+      required:
+      - email
+      - firstName
+      - lastName
+    ScorerAssignmentDto:
+      type: object
+      description: "docs/specs/165: one Match Scorer assignment on the manager side. No email or phone. self marks the caller's own assignment, which the UI tags You."
+      properties:
+        id:
+          type: string
+          format: uuid
+        matchId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        invited:
+          type: boolean
+        active:
+          type: boolean
+        activeUntil:
+          type: [string, 'null']
+          format: date-time
+        self:
+          type: boolean
+    AddScorerResultDto:
+      type: object
+      properties:
+        assignment:
+          $ref: "#/components/schemas/ScorerAssignmentDto"
+        accountExisted:
+          type: boolean
+        invitationSent:
+          type: boolean
+        invitationFailed:
+          type: boolean
+    UpdateScorerLinksRequest:
+      type: object
+      properties:
+        scoringUrl:
+          type: string
+          maxLength: 1024
+          nullable: true
+        streamingUrl:
+          type: string
+          maxLength: 1024
+          nullable: true
+    ScorerMatchSummaryDto:
+      type: object
+      description: "docs/specs/165: one row of the Match Scorer's My Matches. No players."
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: partial-time
+        phase:
+          type: string
+          enum:
+          - LIVE
+          - UPCOMING
+          - RECENT
+        home:
+          $ref: "#/components/schemas/MyMatchTeamDto"
+        away:
+          $ref: "#/components/schemas/MyMatchTeamDto"
+        leagueName:
+          type: [string, 'null']
+        venue:
+          type: [string, 'null']
+        accessEndsAt:
+          type: [string, 'null']
+          format: date-time
+    ScorerPlayerDto:
+      type: object
+      description: "docs/specs/165 rules 6, 14 and 15: one player as a Match Scorer sees them. Full name, batting position (null for a twelfth man), shirt number and the markers. No contact, plan, notes, date of birth, address, medical or id field exists."
+      properties:
+        position:
+          type: [integer, 'null']
+        name:
+          type: string
+        shirtNumber:
+          type: [integer, 'null']
+        captain:
+          type: boolean
+        wicketkeeper:
+          type: boolean
+        twelfthMan:
+          type: boolean
+    ScorerSideDto:
+      type: object
+      description: "docs/specs/165 rules 5 and 14: one side. lineup is empty unless the side is announced. lineupOnRecord is false for a team the club holds no line-up for (an opposition club's team), so the screen shows the name only."
+      properties:
+        teamName:
+          type: string
+        logoUrl:
+          type: [string, 'null']
+        home:
+          type: boolean
+        announced:
+          type: boolean
+        lineupOnRecord:
+          type: boolean
+        lineup:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScorerPlayerDto"
+    ScorerMatchDto:
+      type: object
+      description: "docs/specs/165: one match for the Match Scorer view. sides holds both sides (the club's own side first, then home before away). No contact, batting plan, bowling plan or notes of any kind, and no person id."
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: partial-time
+        phase:
+          type: string
+          enum:
+          - LIVE
+          - UPCOMING
+          - RECENT
+        status:
+          type: string
+          enum:
+          - UPCOMING
+          - PLAYED
+          - CANCELLED
+          - POSTPONED
+        venue:
+          type: [string, 'null']
+        playingAreaName:
+          type: [string, 'null']
+        playingAreaLatitude:
+          type: [number, 'null']
+        playingAreaLongitude:
+          type: [number, 'null']
+        playingAreaAccessLatitude:
+          type: [number, 'null']
+        playingAreaAccessLongitude:
+          type: [number, 'null']
+        playingAreaAccessNote:
+          type: [string, 'null']
+        league:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/MyMatchRefDto"
+        season:
+          oneOf:
+          - type: 'null'
+          - $ref: "#/components/schemas/MyMatchRefDto"
+        sides:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScorerSideDto"
+        playingConditions:
+          $ref: "#/components/schemas/TeamManagerPlayingConditionsDto"
+        scoringUrl:
+          type: string
+          nullable: true
+        streamingUrl:
+          type: string
+          nullable: true
+        accessEndsAt:
+          type: [string, 'null']
+          format: date-time
     TeamManagerSquadDto:
       type: object
       description: "docs/specs/164 rule 6: a standing team manager's squad page: the season squad with contacts, the assignment's notes and one playing conditions card per league the team plays in that season."
@@ -14833,9 +15238,17 @@ components:
             $ref: "#/components/schemas/MePermissionsDto"
         teamManager:
           $ref: "#/components/schemas/MeTeamManagerDto"
+        scorer:
+          $ref: "#/components/schemas/MeScorerDto"
     MeTeamManagerDto:
       type: object
       description: "docs/specs/164: whether the caller has at least one active team manager assignment."
+      properties:
+        active:
+          type: boolean
+    MeScorerDto:
+      type: object
+      description: "docs/specs/165: whether the caller has at least one active Match Scorer assignment."
       properties:
         active:
           type: boolean
@@ -15213,6 +15626,7 @@ components:
           - MY_PLAYERS
           - MANAGER
           - TEAM_MANAGER
+          - SCORER
           - PLATFORM_ADMIN
         title:
           type: string
@@ -16253,6 +16667,11 @@ components:
           description: "docs/specs/164: the currently active team managers of this team for this match, for the card strip."
           items:
             $ref: "#/components/schemas/TeamManagerStripDto"
+        scorers:
+          type: array
+          description: "docs/specs/165: the match's Match Scorers (ended ones included), the same on both sides of a derby."
+          items:
+            $ref: "#/components/schemas/ScorerStripDto"
     TeamSelectionPickDto:
       type: object
       properties:

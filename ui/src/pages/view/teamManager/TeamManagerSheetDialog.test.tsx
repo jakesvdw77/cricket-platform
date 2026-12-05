@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { tmMatch, tmSquad } from '../../../test/teamManagerFixtures'
+import { tmMatch, tmPlayer, tmSquad } from '../../../test/teamManagerFixtures'
 import { TeamManagerSheetDialog } from './TeamManagerSheetDialog'
 
 const generate = vi.fn()
@@ -30,6 +30,41 @@ describe('TeamManagerSheetDialog', () => {
     expect(lastSheet().players.map((p: { lastName: string }) => p.lastName)).toEqual(['One', 'Two', 'Three', 'Man'])
     expect(lastOptions()).toMatchObject({ style: 'poster', batBowl: true, comment: true, extraLines: false, playingBox: false })
     expect(await screen.findByTestId('team-manager-sheet-ready')).toHaveTextContent('Team Sheet - Riverside U15 A - Coastal U15 - 2099-11-08.pdf')
+  })
+
+  // Fill Batting Order (owner, 2026-12-05): on prints the saved batting order with positions, off lists the same side alphabetically with no positions.
+  it('has Fill Batting Order on by default: the saved batting order, positions printed', async () => {
+    render(<TeamManagerSheetDialog open onClose={vi.fn()} match={tmMatch()} allowSquadModes={false} />)
+    const toggle = await screen.findByLabelText('Fill Batting Order')
+    expect(toggle).toBeChecked()
+    await waitFor(() => expect(generate).toHaveBeenCalled())
+    expect(lastOptions()).toMatchObject({ fillBatting: true, batBowl: true, bowl: false })
+    expect(lastSheet().players.map((p: { lastName: string }) => p.lastName)).toEqual(['One', 'Two', 'Three', 'Man'])
+  })
+
+  it('turning Fill Batting Order off sorts the side by surname then first name, the twelfth man last, and prints no positions', async () => {
+    const lineup = [
+      tmPlayer({ firstName: 'Zed', lastName: 'Adams', battingPosition: 1 }),
+      tmPlayer({ firstName: 'Ann', lastName: 'Young', battingPosition: 2 }),
+      tmPlayer({ firstName: 'Bob', lastName: 'Adams', battingPosition: 3 }),
+      tmPlayer({ firstName: 'Aaron', lastName: 'Zulu', twelfth: true, battingPosition: null }),
+    ]
+    render(<TeamManagerSheetDialog open onClose={vi.fn()} match={tmMatch({ lineup })} allowSquadModes={false} />)
+    await waitFor(() => expect(generate).toHaveBeenCalled())
+    await userEvent.click(await screen.findByLabelText('Fill Batting Order'))
+
+    await waitFor(() => expect(lastOptions().fillBatting).toBe(false))
+    expect(lastSheet().players.map((p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`)).toEqual(['Bob Adams', 'Zed Adams', 'Ann Young', 'Aaron Zulu'])
+
+    await userEvent.click(screen.getByLabelText('Fill Batting Order'))
+    await waitFor(() => expect(lastOptions().fillBatting).toBe(true))
+    expect(lastSheet().players.map((p: { firstName: string }) => p.firstName)).toEqual(['Zed', 'Ann', 'Bob', 'Aaron'])
+  })
+
+  it('offers no Fill Batting Order switch on the squad sheets', async () => {
+    render(<TeamManagerSheetDialog open onClose={vi.fn()} squad={tmSquad()} allowSquadModes />)
+    await screen.findByRole('group', { name: 'Sheet type' })
+    expect(screen.queryByLabelText('Fill Batting Order')).not.toBeInTheDocument()
   })
 
   it('says Skipped when no side is saved, and cannot print', async () => {

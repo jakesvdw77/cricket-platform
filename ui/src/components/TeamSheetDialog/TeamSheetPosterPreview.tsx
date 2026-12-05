@@ -16,6 +16,9 @@ export interface TeamSheetPosterPreviewProps {
   preMark: PreMarkOption
   extraLines: boolean
   batBowl: boolean
+  // docs/specs/164: false leaves the Bowl column out; fillBatting prints each player's batting position (Selected Side only).
+  bowl?: boolean
+  fillBatting?: boolean
   playingBox?: boolean
   comment: boolean
   pageCount: number
@@ -30,7 +33,7 @@ function Logo({ url, label, height = 56 }: { url: string | null | undefined; lab
   return label ? <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: GREEN, textAlign: 'center', lineHeight: 1.2 }}>{label}</Typography> : <Box />
 }
 
-function PlayerRow({ row, preMark, zebra, batBowl, comment, side, playing }: { row: SheetRow; preMark: PreMarkOption; zebra: boolean; batBowl: boolean; comment: boolean; side: boolean; playing: boolean }) {
+function PlayerRow({ row, preMark, zebra, batBowl, bowl, fillBatting, comment, side, playing }: { row: SheetRow; preMark: PreMarkOption; zebra: boolean; batBowl: boolean; bowl: boolean; fillBatting: boolean; comment: boolean; side: boolean; playing: boolean }) {
   const marks = preMarks(row, preMark)
   const cell = { border: `1px solid ${LINE}`, py: 0.4, px: 0.75, fontSize: '0.78rem', bgcolor: zebra ? '#eef2ee' : 'transparent' } as const
   return (
@@ -49,15 +52,19 @@ function PlayerRow({ row, preMark, zebra, batBowl, comment, side, playing }: { r
       </Box>
       <Box component="td" sx={{ ...cell, textAlign: 'center', fontWeight: 700 }}>{row.kind === 'player' && row.player.shirt !== null ? row.player.shirt : ''}</Box>
       <Box component="td" sx={{ ...cell, textAlign: 'center', fontWeight: 700, color: GREEN, fontSize: '0.7rem' }}>{side && row.kind === 'player' ? (row.player.twelfth ? '12th' : [row.player.isCaptain ? 'C' : '', row.player.isKeeper ? 'W/K' : ''].filter(Boolean).join(' ')) : marks.keeper ? 'W/K' : ''}</Box>
-      {batBowl && <Box component="td" sx={cell} />}
-      {batBowl && <Box component="td" sx={cell} />}
+      {batBowl && (
+        <Box component="td" sx={{ ...cell, textAlign: 'center', fontWeight: 700 }}>
+          {fillBatting && side && row.kind === 'player' && !row.player.twelfth && row.player.battingPosition != null ? row.player.battingPosition : ''}
+        </Box>
+      )}
+      {batBowl && bowl && <Box component="td" sx={cell} />}
       {comment && <Box component="td" sx={cell} />}
     </Box>
   )
 }
 
 // docs/specs/153 addendum: a paper-style view of the first page of the Match Poster, close to the PDF the Download button makes.
-export function TeamSheetPosterPreview({ spec, preMark, extraLines, batBowl, playingBox = true, comment, pageCount }: TeamSheetPosterPreviewProps) {
+export function TeamSheetPosterPreview({ spec, preMark, extraLines, batBowl, bowl = true, fillBatting = false, playingBox = true, comment, pageCount }: TeamSheetPosterPreviewProps) {
   const rows = sheetPages(spec.players, extraLines && !spec.selectedSide ? BLANK_LINES : 0, POSTER_ROWS_PER_PAGE)[0] ?? []
   const poster = spec.poster
   const blank = !spec.match.opposition
@@ -115,14 +122,15 @@ export function TeamSheetPosterPreview({ spec, preMark, extraLines, batBowl, pla
       <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', mt: 1 }}>
         <Box component="thead">
           <Box component="tr">
-            {playing && <Box component="th" rowSpan={batBowl ? 2 : 1} sx={head}>Playing</Box>}
-            <Box component="th" rowSpan={batBowl ? 2 : 1} sx={{ ...head, textAlign: 'left' }}>Player</Box>
-            <Box component="th" rowSpan={batBowl ? 2 : 1} sx={head}>Shirt</Box>
-            <Box component="th" rowSpan={batBowl ? 2 : 1} sx={head}>{side ? 'C / W/K' : 'W/K'}</Box>
-            {batBowl && <Box component="th" colSpan={2} sx={head}>Players</Box>}
-            {comment && <Box component="th" rowSpan={batBowl ? 2 : 1} sx={head}>Comment</Box>}
+            {playing && <Box component="th" rowSpan={batBowl && bowl ? 2 : 1} sx={head}>Playing</Box>}
+            <Box component="th" rowSpan={batBowl && bowl ? 2 : 1} sx={{ ...head, textAlign: 'left' }}>Player</Box>
+            <Box component="th" rowSpan={batBowl && bowl ? 2 : 1} sx={head}>Shirt</Box>
+            <Box component="th" rowSpan={batBowl && bowl ? 2 : 1} sx={head}>{side ? 'C / W/K' : 'W/K'}</Box>
+            {batBowl && bowl && <Box component="th" colSpan={2} sx={head}>Players</Box>}
+            {batBowl && !bowl && <Box component="th" sx={head}>Bat Pos</Box>}
+            {comment && <Box component="th" rowSpan={batBowl && bowl ? 2 : 1} sx={head}>Comment</Box>}
           </Box>
-          {batBowl && (
+          {batBowl && bowl && (
             <Box component="tr">
               <Box component="th" sx={{ ...head, fontSize: '0.55rem' }}>Bat Pos</Box>
               <Box component="th" sx={{ ...head, fontSize: '0.55rem' }}>Bowl</Box>
@@ -131,7 +139,7 @@ export function TeamSheetPosterPreview({ spec, preMark, extraLines, batBowl, pla
         </Box>
         <Box component="tbody">
           {rows.map((row, index) => (
-            <PlayerRow key={row.kind === 'player' ? row.player.key : row.key} row={row} preMark={preMark} zebra={index % 2 === 1} batBowl={batBowl} comment={comment} side={side} playing={playing} />
+            <PlayerRow key={row.kind === 'player' ? row.player.key : row.key} row={row} preMark={preMark} zebra={index % 2 === 1} batBowl={batBowl} bowl={bowl} fillBatting={fillBatting} comment={comment} side={side} playing={playing} />
           ))}
         </Box>
       </Box>

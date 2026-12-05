@@ -6,6 +6,7 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined'
 import type { TeamManagerMatchDto, TeamManagerSquadDto } from '../../../api/teamManagerApi'
 import { Button } from '../../../components/Button'
+import { CompactSwitch } from '../../../components/CompactSwitch'
 import { CompactToggleGroup } from '../../../components/CompactToggleGroup'
 import { TeamSheetPosterPreview } from '../../../components/TeamSheetDialog/TeamSheetPosterPreview'
 import { downloadFile } from '../../../utils/share/downloadFile'
@@ -30,7 +31,7 @@ const LABELS: Record<TeamManagerSheetMode, string> = { side: 'Selected Side', sq
 const PRINT_URL_LIFETIME_MS = 60_000
 
 // docs/specs/164-team-manager.md (Print Team Sheet): spec 153's Poster sheet from the data the Team Manager view already loaded. The
-// Poster style with the Bat Pos And Bowl and Comment columns on, Pre-Mark off. Names are full names (a printed sheet). Nothing is stored.
+// Poster style with the Bat Pos (no Bowl) and Comment columns on, Pre-Mark off. Names are full names (a printed sheet). Nothing is stored.
 export function TeamManagerSheetDialog({ open, onClose, match, squad, allowSquadModes }: TeamManagerSheetDialogProps) {
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'))
@@ -42,10 +43,22 @@ export function TeamManagerSheetDialog({ open, onClose, match, squad, allowSquad
   const [chosen, setChosen] = useState<TeamManagerSheetMode>('side')
   const mode: TeamManagerSheetMode = modes.includes(chosen) ? chosen : modes[0]
 
-  const spec = useMemo(() => teamManagerSheetSpec(mode, match, squad), [mode, match, squad])
+  // Fill Batting Order on: the saved batting order, positions printed. Off: the same side alphabetically (surname, then first name), the
+  // twelfth man last, and no positions.
+  const [fillBatting, setFillBatting] = useState(true)
+  const fill = mode === 'side' && fillBatting
+  const baseSpec = useMemo(() => teamManagerSheetSpec(mode, match, squad), [mode, match, squad])
+  const spec = useMemo(() => {
+    if (!baseSpec || mode !== 'side' || fillBatting) return baseSpec
+    const byName = (a: { firstName: string; lastName: string }, b: { firstName: string; lastName: string }) =>
+      a.lastName.localeCompare(b.lastName, undefined, { sensitivity: 'base' }) || a.firstName.localeCompare(b.firstName, undefined, { sensitivity: 'base' })
+    const batting = baseSpec.players.filter((player) => !player.twelfth).sort(byName)
+    return { ...baseSpec, players: [...batting, ...baseSpec.players.filter((player) => player.twelfth)] }
+  }, [baseSpec, mode, fillBatting])
   const noSide = mode === 'side' && !spec
   const fileName = useMemo(() => (spec ? teamManagerSheetFileName(mode, spec, match) : 'Team Sheet.pdf'), [mode, spec, match])
   const preMark = useMemo(() => ({ captain: false, keeper: false }), [])
+  // The Bowl column is left out of this sheet altogether.
 
   const [result, setResult] = useState<{ file: File | null; error: string | null }>({ file: null, error: null })
   useEffect(() => {
@@ -55,13 +68,13 @@ export function TeamManagerSheetDialog({ open, onClose, match, squad, allowSquad
     }
     let cancelled = false
     setResult({ file: null, error: null })
-    generateTeamSheetPdf([spec], { preMark, extraLines: mode !== 'side', style: 'poster', batBowl: true, playingBox: mode !== 'side', comment: true, fileName })
+    generateTeamSheetPdf([spec], { preMark, extraLines: mode !== 'side', style: 'poster', batBowl: true, bowl: false, fillBatting: fill, playingBox: mode !== 'side', comment: true, fileName })
       .then((file) => !cancelled && setResult({ file, error: null }))
       .catch(() => !cancelled && setResult({ file: null, error: 'The PDF could not be created. Try again.' }))
     return () => {
       cancelled = true
     }
-  }, [open, spec, mode, preMark, fileName])
+  }, [open, spec, mode, preMark, fileName, fill])
 
   // Print opens the PDF in a new tab; the object URLs it makes are released after a minute and, at the latest, when the dialog closes.
   const printUrls = useRef<Set<string>>(new Set())
@@ -106,6 +119,7 @@ export function TeamManagerSheetDialog({ open, onClose, match, squad, allowSquad
             ))}
           </CompactToggleGroup>
         )}
+        {mode === 'side' && !noSide && <CompactSwitch label="Fill Batting Order" checked={fillBatting} onChange={setFillBatting} />}
         {noSide ? (
           <Alert severity="info" data-testid="team-manager-sheet-skipped">
             Skipped, no side selected yet.
@@ -114,7 +128,7 @@ export function TeamManagerSheetDialog({ open, onClose, match, squad, allowSquad
           <Alert severity="info">This team has no players in its squad yet.</Alert>
         ) : spec ? (
           <Box sx={{ minWidth: 0, overflow: 'auto' }}>
-            <TeamSheetPosterPreview spec={spec} preMark={preMark} extraLines={mode !== 'side'} batBowl playingBox={mode !== 'side'} comment pageCount={pages} />
+            <TeamSheetPosterPreview spec={spec} preMark={preMark} extraLines={mode !== 'side'} batBowl bowl={false} fillBatting={fill} playingBox={mode !== 'side'} comment pageCount={pages} />
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, textAlign: 'center' }} data-testid="team-manager-sheet-ready">
               {result.file ? `${fileName}. The preview shows the first page.` : (result.error ?? 'Preparing the PDF...')}
             </Typography>

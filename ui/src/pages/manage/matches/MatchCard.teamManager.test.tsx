@@ -93,7 +93,7 @@ describe('MatchRowMenu Assign On The Day Manager', () => {
   it('has one item per side for a derby, each naming its team', async () => {
     menu(makeMatch({ awayTeamId: 'team-2', awayTeamName: null, awayPickedCount: 0 }))
     const items = await open('Actions for 1st XI v 2nd XI')
-    expect(items.map((item) => item.textContent).filter((text) => /Assign/.test(text ?? ''))).toEqual(['Assign On The Day Manager: 1st XI', 'Assign On The Day Manager: 2nd XI'])
+    expect(items.map((item) => item.textContent).filter((text) => /Assign On The Day/.test(text ?? ''))).toEqual(['Assign On The Day Manager: 1st XI', 'Assign On The Day Manager: 2nd XI'])
   })
 
   it('is left out for a caller without SELECTION_MANAGE', async () => {

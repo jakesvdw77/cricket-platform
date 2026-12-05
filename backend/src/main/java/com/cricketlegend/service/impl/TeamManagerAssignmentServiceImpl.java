@@ -7,6 +7,7 @@ import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.Permission;
 import com.cricketlegend.repository.SectionRepository;
 import com.cricketlegend.repository.RoleAssignmentRepository;
+import com.cricketlegend.dto.RecentNoteDto;
 import com.cricketlegend.dto.TeamManagerPersonDto;
 import com.cricketlegend.domain.Section;
 import com.cricketlegend.domain.ScopeType;
@@ -14,6 +15,7 @@ import com.cricketlegend.domain.RoleAssignmentRole;
 import com.cricketlegend.domain.RoleAssignment;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonStatus;
+import com.cricketlegend.domain.ScorerAssignment;
 import com.cricketlegend.domain.Season;
 import com.cricketlegend.domain.Team;
 import com.cricketlegend.domain.TeamManagerAssignment;
@@ -35,6 +37,7 @@ import com.cricketlegend.repository.LeagueRepository;
 import com.cricketlegend.repository.LeagueSeasonRepository;
 import com.cricketlegend.repository.MatchRepository;
 import com.cricketlegend.repository.PersonRepository;
+import com.cricketlegend.repository.ScorerAssignmentRepository;
 import com.cricketlegend.repository.SeasonRepository;
 import com.cricketlegend.repository.TeamManagerAssignmentRepository;
 import com.cricketlegend.repository.TeamRepository;
@@ -49,6 +52,7 @@ import com.cricketlegend.service.support.TeamManagerAccess;
 import com.cricketlegend.service.support.TeamManagerNotes;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.ArrayList;
@@ -95,6 +99,7 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
     private final TeamManagerAccess teamManagerAccess;
     private final RoleAssignmentRepository roleAssignmentRepository;
     private final SectionRepository sectionRepository;
+    private final ScorerAssignmentRepository scorerRepository;
 
     public TeamManagerAssignmentServiceImpl(
             AccessService accessService,
@@ -113,7 +118,8 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
             InvitationLimiter invitationLimiter,
             TeamManagerAccess teamManagerAccess,
             RoleAssignmentRepository roleAssignmentRepository,
-            SectionRepository sectionRepository) {
+            SectionRepository sectionRepository,
+            ScorerAssignmentRepository scorerRepository) {
         this.accessService = accessService;
         this.assignmentRepository = assignmentRepository;
         this.mapper = mapper;
@@ -131,6 +137,7 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
         this.teamManagerAccess = teamManagerAccess;
         this.roleAssignmentRepository = roleAssignmentRepository;
         this.sectionRepository = sectionRepository;
+        this.scorerRepository = scorerRepository;
     }
 
     // ------------------------------------------------------------------ list
@@ -172,19 +179,36 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
 
     @Override
     @Transactional(readOnly = true)
-    public List<TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId) {
+    public List<TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId, UUID matchId) {
+        // docs/specs/165 rule 10: with a matchId the picker serves the Assign Match Scorer dialog, so the gate is the scorer one
+        // (SELECTION_MANAGE or MATCHES_EDIT, held through the section of either side of the match); without it, 164's own gate.
+        Match match = matchId == null ? null : matchRepository.findById(matchId)
+                .filter(m -> clubId.equals(m.getClubId()))
+                .orElseThrow(() -> new NotFoundException("Match not found: " + matchId));
+        Permission second = match == null ? Permission.TEAMS_EDIT : Permission.MATCHES_EDIT;
         if (!accessService.can(authentication, clubId, Permission.SELECTION_MANAGE)
-                && !accessService.can(authentication, clubId, Permission.TEAMS_EDIT)) {
-            throw new AccessDeniedException("Not allowed to assign team managers");
+                && !accessService.can(authentication, clubId, second)) {
+            throw new AccessDeniedException(match == null ? "Not allowed to assign team managers" : "Not allowed to assign scorers");
         }
-        // Reach: the sections this caller can assign in. Empty Optional means club-wide. A section-scoped caller sees neither club-wide
-        // grant holders (spec 150 rule 8) nor people assigned on teams outside their sections, so the picker never widens who they can see.
+        Set<UUID> matchSections = Set.of();
+        if (match != null) {
+            matchSections = accessService.resolveMatchSectionIds(clubId, match.getHomeTeamId(), match.getAwayTeamId());
+            try {
+                accessService.assertCanAnySection(authentication, clubId, Permission.SELECTION_MANAGE, matchSections);
+            } catch (AccessDeniedException e) {
+                accessService.assertCanAnySection(authentication, clubId, Permission.MATCHES_EDIT, matchSections);
+            }
+        }
+        // Reach: the sections this caller can assign in (and, for a match, the sections of both its sides). Empty Optional means
+        // club-wide. A section-scoped caller sees neither club-wide grant holders (spec 150 rule 8) nor people assigned outside
+        // their reach.
         Optional<Set<UUID>> manage = accessService.sectionIdsFor(authentication, clubId, Permission.SELECTION_MANAGE);
-        Optional<Set<UUID>> edit = accessService.sectionIdsFor(authentication, clubId, Permission.TEAMS_EDIT);
+        Optional<Set<UUID>> edit = accessService.sectionIdsFor(authentication, clubId, second);
         boolean clubWide = manage.isEmpty() || edit.isEmpty();
         Set<UUID> reach = new HashSet<>();
         manage.ifPresent(reach::addAll);
         edit.ifPresent(reach::addAll);
+        reach.addAll(matchSections);
 
         // Club managers first (a manager who also manages the team), then people assigned here before. A person appears once.
         List<RoleAssignment> grants = new ArrayList<>();
@@ -203,23 +227,7 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
                 .filter(g -> g.getRole() == RoleAssignmentRole.CLUB_ADMIN || g.getRole() == RoleAssignmentRole.MANAGER)
                 .forEach(g -> managerIds.add(g.getPersonId()));
 
-        List<TeamManagerAssignment> assignments = assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId);
-        Map<UUID, Team> teams = new HashMap<>();
-        if (!clubWide) {
-            teamRepository.findAllById(assignments.stream().map(TeamManagerAssignment::getTeamId).collect(Collectors.toSet()))
-                    .forEach(t -> teams.put(t.getId(), t));
-        }
-        Set<UUID> usedIds = new LinkedHashSet<>();
-        for (TeamManagerAssignment a : assignments) {
-            Team team = teams.get(a.getTeamId());
-            boolean inReach = clubWide || (team != null && reach.contains(team.getSectionId()));
-            if (inReach && !managerIds.contains(a.getPersonId())) {
-                usedIds.add(a.getPersonId());
-            }
-            if (usedIds.size() >= 30) {
-                break;
-            }
-        }
+        Set<UUID> usedIds = usedBefore(clubId, clubWide, reach, managerIds);
         Map<UUID, Person> people = new HashMap<>();
         Set<UUID> all = new HashSet<>(managerIds);
         all.addAll(usedIds);
@@ -231,6 +239,128 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
                 .forEach(p -> out.add(new TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "CLUB_MANAGER")));
         usedIds.stream().map(people::get).filter(TeamManagerAssignmentServiceImpl::usable)
                 .forEach(p -> out.add(new TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "USED_BEFORE")));
+        return out;
+    }
+
+    /**
+     * The people this club assigned before, as a team manager or (docs/specs/165) a Match Scorer, most recent first, at most 30,
+     * not already listed as a club manager. A team manager assignment is in reach when its team's section is; a scorer assignment
+     * when the section of either of its match's teams is.
+     */
+    private Set<UUID> usedBefore(UUID clubId, boolean clubWide, Set<UUID> reach, Set<UUID> managerIds) {
+        record Used(UUID personId, Instant at) {}
+        List<TeamManagerAssignment> assignments = assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId);
+        List<ScorerAssignment> scorers = scorerRepository.findByClubIdOrderByCreatedAtDesc(clubId);
+        Map<UUID, Team> teams = new HashMap<>();
+        Map<UUID, Match> scorerMatches = new HashMap<>();
+        if (!clubWide) {
+            Set<UUID> teamIds = assignments.stream().map(TeamManagerAssignment::getTeamId).collect(Collectors.toSet());
+            matchRepository.findAllById(scorers.stream().map(ScorerAssignment::getMatchId).collect(Collectors.toSet()))
+                    .forEach(m -> {
+                        scorerMatches.put(m.getId(), m);
+                        if (m.getHomeTeamId() != null) {
+                            teamIds.add(m.getHomeTeamId());
+                        }
+                        if (m.getAwayTeamId() != null) {
+                            teamIds.add(m.getAwayTeamId());
+                        }
+                    });
+            teamRepository.findAllById(teamIds).forEach(t -> teams.put(t.getId(), t));
+        }
+        List<Used> candidates = new ArrayList<>();
+        for (TeamManagerAssignment a : assignments) {
+            Team team = teams.get(a.getTeamId());
+            if (clubWide || (team != null && reach.contains(team.getSectionId()))) {
+                candidates.add(new Used(a.getPersonId(), a.getCreatedAt()));
+            }
+        }
+        for (ScorerAssignment a : scorers) {
+            Match m = scorerMatches.get(a.getMatchId());
+            boolean inReach = clubWide || (m != null && accessService
+                    .resolveMatchSectionIds(clubId, m.getHomeTeamId(), m.getAwayTeamId(), teams).stream().anyMatch(reach::contains));
+            if (inReach) {
+                candidates.add(new Used(a.getPersonId(), a.getCreatedAt()));
+            }
+        }
+        candidates.sort(Comparator.comparing(Used::at, Comparator.nullsLast(Comparator.reverseOrder())));
+        Set<UUID> usedIds = new LinkedHashSet<>();
+        for (Used u : candidates) {
+            if (!managerIds.contains(u.personId())) {
+                usedIds.add(u.personId());
+            }
+            if (usedIds.size() >= 30) {
+                break;
+            }
+        }
+        return usedIds;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RecentNoteDto> recentNotes(Authentication authentication, UUID clubId, UUID teamId) {
+        if (teamId != null) {
+            teamInClub(clubId, teamId); // 404 for a team of another club
+        }
+        if (!accessService.can(authentication, clubId, Permission.SELECTION_MANAGE)
+                && !accessService.can(authentication, clubId, Permission.TEAMS_EDIT)) {
+            throw new AccessDeniedException("Not allowed to assign team managers");
+        }
+        Optional<Set<UUID>> manage = accessService.sectionIdsFor(authentication, clubId, Permission.SELECTION_MANAGE);
+        Optional<Set<UUID>> edit = accessService.sectionIdsFor(authentication, clubId, Permission.TEAMS_EDIT);
+        boolean clubWide = manage.isEmpty() || edit.isEmpty();
+        Set<UUID> reach = new HashSet<>();
+        manage.ifPresent(reach::addAll);
+        edit.ifPresent(reach::addAll);
+
+        List<TeamManagerAssignment> assignments = assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId).stream()
+                .filter(a -> a.getNotes() != null && !a.getNotes().isBlank())
+                .toList();
+        Map<UUID, Team> teams = new HashMap<>();
+        if (!clubWide) {
+            teamRepository.findAllById(assignments.stream().map(TeamManagerAssignment::getTeamId).collect(Collectors.toSet()))
+                    .forEach(t -> teams.put(t.getId(), t));
+        }
+        class Used {
+            String text;
+            Instant latest;
+            int count;
+            boolean sameTeam;
+        }
+        Map<String, Used> byKey = new LinkedHashMap<>();
+        // Newest assignment first, so the first spelling met for a note is its most recent one.
+        for (TeamManagerAssignment a : assignments) {
+            Team team = teams.get(a.getTeamId());
+            if (!clubWide && (team == null || !reach.contains(team.getSectionId()))) {
+                continue;
+            }
+            for (String bullet : TeamManagerNotes.fromStored(a.getNotes())) {
+                String text = bullet.trim();
+                if (text.isEmpty()) {
+                    continue;
+                }
+                Used u = byKey.computeIfAbsent(text.toLowerCase(Locale.ROOT), k -> {
+                    Used fresh = new Used();
+                    fresh.text = text;
+                    fresh.latest = a.getCreatedAt();
+                    return fresh;
+                });
+                u.count++;
+                if (u.latest == null || (a.getCreatedAt() != null && a.getCreatedAt().isAfter(u.latest))) {
+                    u.latest = a.getCreatedAt();
+                }
+                if (teamId != null && teamId.equals(a.getTeamId())) {
+                    u.sameTeam = true;
+                }
+            }
+        }
+        List<RecentNoteDto> out = byKey.values().stream()
+                .sorted(Comparator.comparing((Used u) -> !u.sameTeam)
+                        .thenComparing(u -> u.latest, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(u -> -u.count))
+                .limit(50)
+                .map(u -> new RecentNoteDto(u.text, u.sameTeam))
+                .toList();
+        log.info("Recent notes for club {} team {}: {} offered from {} assignments", clubId, teamId, out.size(), assignments.size());
         return out;
     }
 
@@ -323,9 +453,7 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
         TeamManagerAssignment assignment = assignmentInClub(clubId, assignmentId);
         assertMayChange(authentication, clubId, assignment);
         UUID me = accessService.resolveCurrentPersonId(authentication);
-        if (assignment.getPersonId().equals(me)) {
-            throw new ConflictException("Your own assignment cannot be removed"); // rule 12
-        }
+        // Rule 12 (revised 2026-12-05): a person may remove their own assignment; it grants no permission, so nobody is locked out.
         assignmentRepository.delete(assignment);
         log.info("Team manager removed: assignment={} person={} team={} kind={} club={} by={}",
                 assignmentId, assignment.getPersonId(), assignment.getTeamId(), assignment.getKind(), clubId, me);

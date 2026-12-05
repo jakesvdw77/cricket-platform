@@ -19,7 +19,7 @@ export const SaveFailed: Story = { args: { error: new Error('x') } }
 // An out of range figure shows the range in words and is never sent.
 export const InvalidFigure: Story = {
   play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole('textbox', { name: 'On-the-day manager access, hours after the match' })
+    const field = within(canvasElement).getByRole('textbox', { name: 'Team manager and scorer access, hours after the match' })
     await userEvent.clear(field)
     await expect(within(canvasElement).getByText('Enter a whole number from 1 to 168.')).toBeInTheDocument()
   },

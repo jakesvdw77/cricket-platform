@@ -31,24 +31,54 @@ describe('LineupRow and ContactLines', () => {
     await waitForGone()
   })
 
-  it('says "No number on file" with no button when there is no usable number', () => {
+  it('says "No number" with no button when there is no usable number', () => {
     renderRow(tmPlayer({ contacts: [] }))
-    expect(screen.getByText('No number on file')).toBeInTheDocument()
+    expect(screen.getByText('No number')).toBeInTheDocument()
     expect(screen.queryByTestId('call-button')).not.toBeInTheDocument()
   })
 
   it('treats a number that cannot be dialled as no number', () => {
     renderRow(tmPlayer({ contacts: [{ label: 'Sam', phone: 'n/a' }] }))
-    expect(screen.getByText('No number on file')).toBeInTheDocument()
+    expect(screen.getByText('No number')).toBeInTheDocument()
   })
 
-  it('shows the batting number, shirt number and markers', () => {
+  it('shows the batting number and markers, with the phone button and no shirt number', () => {
     render(<ul><LineupRow player={tmPlayer({ shirtNumber: 7, captain: true, keeper: true })} position={3} /></ul>)
     const row = screen.getByTestId('lineup-row')
     expect(within(row).getByLabelText('Position 3')).toBeInTheDocument()
-    expect(within(row).getByText('#7')).toBeInTheDocument()
+    expect(within(row).queryByText('7')).not.toBeInTheDocument()
     expect(within(row).getByText('C')).toBeInTheDocument()
     expect(within(row).getByText('W/K')).toBeInTheDocument()
+  })
+
+  it('puts the phone button at the right of the row, after the name, and no shirt number beside it', () => {
+    render(<ul><LineupRow player={tmPlayer({ shirtNumber: 7 })} position={1} /></ul>)
+    const row = screen.getByTestId('lineup-row')
+    const name = within(row).getByText('Sam Jones')
+    const button = within(row).getByTestId('call-button')
+    expect(name.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(row).queryByLabelText(/Shirt number/)).not.toBeInTheDocument()
+  })
+
+  // docs/specs/165: the Match Scorer's side cards pass contacts={false}: no phone button, no "No number", the shirt number on the right.
+  it('with contacts={false} shows the shirt number on the right and no phone button, no number text and no dialog', () => {
+    render(<ul><LineupRow player={tmPlayer({ shirtNumber: 7, captain: true })} position={1} contacts={false} /></ul>)
+    const row = screen.getByTestId('lineup-row')
+    const name = within(row).getByText('Sam Jones')
+    const shirt = within(row).getByLabelText('Shirt number 7')
+    expect(shirt).toHaveTextContent('7')
+    expect(name.compareDocumentPosition(shirt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(row).getByText('C')).toBeInTheDocument()
+    expect(screen.queryByTestId('call-button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByText('No number')).not.toBeInTheDocument()
+    expect(screen.queryByText('082 111 2222')).not.toBeInTheDocument()
+  })
+
+  it('with contacts={false} shows nothing on the right for a player with no shirt number, even one with no contacts', () => {
+    render(<ul><LineupRow player={tmPlayer({ shirtNumber: null, contacts: [] })} contacts={false} /></ul>)
+    expect(screen.queryByLabelText(/Shirt number/)).not.toBeInTheDocument()
+    expect(screen.queryByText('No number')).not.toBeInTheDocument()
   })
 
   it('has no position column without a position (the squad list)', () => {

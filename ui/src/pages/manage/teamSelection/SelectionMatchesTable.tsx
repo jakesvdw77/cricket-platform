@@ -20,6 +20,7 @@ import { sideMenuItems } from './sideMenuItems'
 import { TeamNameLink } from './TeamNameLink'
 import { TeamManagerCell } from '../../../components/TeamManagerCell'
 import { teamManagerStripText } from '../../../utils/teamManagerStrip'
+import { useAssignScorerDialog } from '../matches/useAssignScorerDialog'
 import { STATUS_LABELS, STATUS_TONES } from './selectionStatus'
 
 export interface SelectionMatchesTableProps {
@@ -100,6 +101,8 @@ function SideRow({
   // docs/specs/164: Assign On The Day Manager from the row's menu (mounted fresh on each open).
   const [assignOpen, setAssignOpen] = useState(false)
   const managerText = teamManagerStripText(side.teamManagers, side.teamId)
+  // docs/specs/165: Assign Scorer from the row's menu (no Scorer column; the strip is on the cards and the Select Team page).
+  const assignScorer = useAssignScorerDialog(clubId ?? '', match.matchId, `${title}, ${when}`, [side.sectionId])
   const items = sideMenuItems({
     side,
     selectTo: to,
@@ -108,6 +111,7 @@ function SideRow({
     onShare: onShare ? () => onShare(match, side) : undefined,
     sharing,
     onAssignManager: clubId ? () => setAssignOpen(true) : undefined,
+    onAssignScorer: clubId && assignScorer.canAssign ? assignScorer.open : undefined,
     locationItems,
   })
   return (
@@ -186,6 +190,7 @@ function SideRow({
         )}
         <ManageMenu trigger="kebab" dense label={`Actions for ${title}`} testId={`selection-actions-${match.matchId}-${side.teamId}`} groups={[{ id: 'actions', heading: 'Actions', items }]} />
         {locationDialogs}
+        {clubId && assignScorer.dialog}
         {clubId && assignOpen && (
           <AssignTeamManagerDialog
             open

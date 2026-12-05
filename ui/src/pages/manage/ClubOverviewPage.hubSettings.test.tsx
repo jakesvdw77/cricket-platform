@@ -97,7 +97,7 @@ describe('ClubOverviewPage Player Hub card', () => {
 
 // docs/specs/164 (Club Profile): how long an on-the-day team manager keeps access, saved on blur through the same PUT.
 describe('ClubOverviewPage on-the-day manager access hours', () => {
-  const hoursField = () => screen.findByRole('textbox', { name: 'On-the-day manager access, hours after the match' })
+  const hoursField = () => screen.findByRole('textbox', { name: 'Team manager and scorer access, hours after the match' })
 
   it('shows the saved hours for a club administrator, and none for anyone else', async () => {
     activateSession.mockResolvedValue({ clubAdminClubIds: ['c1'] })

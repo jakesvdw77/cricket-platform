@@ -26,6 +26,9 @@ import { sortedPicks } from './sortedPicks'
 import { TeamNameLink } from './TeamNameLink'
 import { usePermissions } from '../../../auth/permissions'
 import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
+import { NO_SCORER, scorerStripLabel, scorerStripText } from '../../../utils/scorerStrip'
+import { useAssignScorerDialog } from '../matches/useAssignScorerDialog'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 
 export interface SelectionMatchCardProps {
   clubId: string
@@ -57,6 +60,9 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
   const fullMatch = useSelectionMatch(clubId, match.matchId, Boolean(match.venue))
   const { items: locationItems, dialogs: locationDialogs, directions, weather } = useMatchLocationItems(clubId, fullMatch, { title, leagueFormat })
   const canAnnounce = side.status === 'READY_TO_ANNOUNCE' && side.sideId !== null && Boolean(onAnnounce)
+  // docs/specs/165: the Scorer strip and Assign Scorer item (one per match; this side's section decides the reach).
+  const assignScorer = useAssignScorerDialog(clubId, match.matchId, `${title}, ${formatMatchDateTime(match.matchDate)}`, [side.sectionId])
+  const scorerText = scorerStripText(side.scorers)
   const items = sideMenuItems({
     side,
     selectTo: to,
@@ -65,6 +71,7 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
     onShare: onShare ? () => onShare(match, side) : undefined,
     sharing,
     onAssignManager: () => setAssignOpen(true),
+    onAssignScorer: assignScorer.canAssign ? assignScorer.open : undefined,
     locationItems,
   })
   const canAssign = usePermissions().can('SELECTION_MANAGE', side.sectionId)
@@ -111,6 +118,21 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
           canAssign ? (
             <Box sx={{ position: 'relative', ml: 'auto' }}>
               <Button size="compact" variant="secondary" onClick={() => setAssignOpen(true)} aria-label={`Assign team manager for ${title}`}>
+                Assign
+              </Button>
+            </Box>
+          ) : undefined
+        }
+      />
+      <CardTimeStrip
+        testId="selection-card-scorer"
+        icon={<AssignmentIndOutlinedIcon fontSize="small" />}
+        label={scorerStripLabel(side.scorers)}
+        value={scorerText === NO_SCORER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_SCORER}</Box> : scorerText}
+        action={
+          assignScorer.canAssign ? (
+            <Box sx={{ position: 'relative', ml: 'auto' }}>
+              <Button size="compact" variant="secondary" onClick={assignScorer.open} aria-label={`Assign scorer for ${title}`}>
                 Assign
               </Button>
             </Box>
@@ -177,6 +199,7 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
       )}
     </RecordCard>
     {locationDialogs}
+    {assignScorer.dialog}
     {assignOpen && (
       <AssignTeamManagerDialog
         open

@@ -8,7 +8,8 @@ import { TEAM_MANAGER_HOME } from './utils/teamManagerFormat'
 
 // docs/specs/164 rule 8: the answers the Team Manager pages give instead of a content error: the access window has closed, the record is not
 // there, or the read failed. Shared by the match and squad pages.
-export function EndedState({ title, text }: { title: string; text: string }) {
+// `home` is where the button goes (default: the Team Manager's My Matches; the Match Scorer view passes its own).
+export function EndedState({ title, text, home = TEAM_MANAGER_HOME }: { title: string; text: string; home?: string }) {
   const navigate = useNavigate()
   return (
     <>
@@ -16,7 +17,7 @@ export function EndedState({ title, text }: { title: string; text: string }) {
       <Box data-testid="team-manager-ended" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', justifyItems: 'center', gap: 1.5, py: 5, px: 2, textAlign: 'center', border: `1px dashed ${creamAlpha(0.25)}`, borderRadius: 2 }}>
         <Typography component="h2" sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 24, color: HUB.sand }}>{title}</Typography>
         <Typography sx={{ fontSize: 15, color: HUB.muted, maxWidth: 420 }}>{text}</Typography>
-        <Button size="compact" onClick={() => navigate(TEAM_MANAGER_HOME)} sx={[hubGoldButton, { minHeight: 44 }] as never}>Back To My Matches</Button>
+        <Button size="compact" onClick={() => navigate(home)} sx={[hubGoldButton, { minHeight: 44 }] as never}>Back To My Matches</Button>
       </Box>
     </>
   )

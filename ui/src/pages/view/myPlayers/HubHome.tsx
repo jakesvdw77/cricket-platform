@@ -7,6 +7,7 @@ import { activateSession, useMyInvitations, useMyLinkRequests } from '../../../a
 import { useMyPlayerResults } from '../../../api/meResultsApi'
 import { useMyMessages, useMyMessagesSummary } from '../../../api/myMessageApi'
 import { useMyPlayer, useMyPlayerMatches, useMyPlayerPolls } from '../../../api/myPlayersApi'
+import { useScorerMatches } from '../../../api/scorerApi'
 import { useTeamManagerMatches } from '../../../api/teamManagerApi'
 import { HubPageHeader } from './HubPageHeader'
 import { HubPlayerCard } from './HubPlayerCard'
@@ -64,6 +65,8 @@ export function HubHome({ playerKey }: { playerKey: string }) {
   // docs/specs/164: read only for a person who holds a team manager assignment (the same cached access read the rest of the Hub uses).
   const access = useQuery({ queryKey: ['me', 'activate'], queryFn: activateSession, retry: false }).data
   const managed = useTeamManagerMatches({ enabled: Boolean(access?.teamManager?.active) })
+  // docs/specs/165: the same for a Match Scorer.
+  const scored = useScorerMatches({ enabled: Boolean(access?.scorer?.active) })
 
   const resultRows = results.data?.pages[0]?.rows
 
@@ -90,6 +93,7 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     results: resultRows !== undefined ? { state: 'ready', data: resultRows } : { state: results.isError ? 'error' : 'pending' },
     // A failed or loading manager read never shows a card to everyone else: only a ready, non-empty read does.
     teamManager: managed.data !== undefined ? { state: 'ready', data: managed.data } : undefined,
+    scorer: scored.data !== undefined ? { state: 'ready', data: scored.data } : undefined,
   }
 
   const home = buildHomeCards(input)
@@ -108,6 +112,7 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     selected: () => void matches.refetch(),
     latestResult: () => void results.refetch(),
     teamManager: () => void managed.refetch(),
+    scorer: () => void scored.refetch(),
   }
 
   return (

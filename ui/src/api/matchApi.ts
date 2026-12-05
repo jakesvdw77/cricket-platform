@@ -4,6 +4,7 @@ import type { Page } from './productApi'
 import type { FieldVerificationStatus } from './playingAreaApi'
 import type { MatchResultStatus } from './matchResultApi'
 import type { TeamManagerStrip } from './teamManagerAssignmentApi'
+import type { ScorerStrip } from './scorerAssignmentApi'
 
 // Pre-existing public "upcoming matches" summary (docs/specs/003-club-onboarding.md's own
 // deliberately small rollout slice) — a different, unrelated resource from the club-scoped
@@ -85,6 +86,8 @@ export interface Match {
   // docs/specs/164: the currently active team managers of the match's sides (names only, no side distinction), for the card strip.
   // Optional so older fixtures stay valid; absent means none.
   teamManagers?: TeamManagerStrip[]
+  // docs/specs/165: the match's Match Scorers (ended ones included), for the card strip. Optional so older fixtures stay valid.
+  scorers?: ScorerStrip[]
   createdAt: string
   updatedAt: string
   updatedBy: string | null

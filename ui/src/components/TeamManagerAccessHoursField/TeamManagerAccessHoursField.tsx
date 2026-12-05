@@ -16,7 +16,7 @@ export interface TeamManagerAccessHoursFieldProps {
   error?: unknown
 }
 
-// docs/specs/164 (Club Profile): how long an on-the-day team manager can see the match after it starts. A small whole-number field that
+// docs/specs/164 (Club Profile): how long an on-the-day team manager or a match scorer (docs/specs/165) can see the match after it starts. A small whole-number field that
 // saves on blur, 1 to 168 hours (the server checks the range again). An invalid figure is never sent.
 export function TeamManagerAccessHoursField({ value, onSave, disabled = false, error }: TeamManagerAccessHoursFieldProps) {
   const [draft, setDraft] = useState<number | null>(value ?? null)
@@ -33,13 +33,13 @@ export function TeamManagerAccessHoursField({ value, onSave, disabled = false, e
     ? `Enter a whole number from ${TEAM_MANAGER_HOURS_MIN} to ${TEAM_MANAGER_HOURS_MAX}.`
     : error !== undefined && error !== null
       ? errorDetail(error, 'Could not save the access hours.')
-      : 'How long a stand-in can see the match after it starts.'
+      : 'How long an on-the-day team manager or a match scorer can see the match after it starts.'
 
   return (
     <Box data-testid="team-manager-access-hours" sx={{ maxWidth: { sm: 360 } }}>
       <IntegerField
-        label="On-The-Day Manager Access (Hours After Match)"
-        ariaLabel="On-the-day manager access, hours after the match"
+        label="Team Manager And Scorer Access (Hours After Match)"
+        ariaLabel="Team manager and scorer access, hours after the match"
         value={draft}
         onChange={setDraft}
         onBlur={commit}

@@ -5,5 +5,6 @@ public enum ProfileKind {
     MY_PLAYERS,
     MANAGER,
     TEAM_MANAGER,
+    SCORER,
     PLATFORM_ADMIN
 }
