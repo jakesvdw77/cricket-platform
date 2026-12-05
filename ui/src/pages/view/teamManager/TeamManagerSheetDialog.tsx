@@ -43,13 +43,22 @@ export function TeamManagerSheetDialog({ open, onClose, match, squad, allowSquad
   const [chosen, setChosen] = useState<TeamManagerSheetMode>('side')
   const mode: TeamManagerSheetMode = modes.includes(chosen) ? chosen : modes[0]
 
-  const spec = useMemo(() => teamManagerSheetSpec(mode, match, squad), [mode, match, squad])
+  // Fill Batting Order on: the saved batting order, positions printed. Off: the same side alphabetically (surname, then first name), the
+  // twelfth man last, and no positions.
+  const [fillBatting, setFillBatting] = useState(true)
+  const fill = mode === 'side' && fillBatting
+  const baseSpec = useMemo(() => teamManagerSheetSpec(mode, match, squad), [mode, match, squad])
+  const spec = useMemo(() => {
+    if (!baseSpec || mode !== 'side' || fillBatting) return baseSpec
+    const byName = (a: { firstName: string; lastName: string }, b: { firstName: string; lastName: string }) =>
+      a.lastName.localeCompare(b.lastName, undefined, { sensitivity: 'base' }) || a.firstName.localeCompare(b.firstName, undefined, { sensitivity: 'base' })
+    const batting = baseSpec.players.filter((player) => !player.twelfth).sort(byName)
+    return { ...baseSpec, players: [...batting, ...baseSpec.players.filter((player) => player.twelfth)] }
+  }, [baseSpec, mode, fillBatting])
   const noSide = mode === 'side' && !spec
   const fileName = useMemo(() => (spec ? teamManagerSheetFileName(mode, spec, match) : 'Team Sheet.pdf'), [mode, spec, match])
   const preMark = useMemo(() => ({ captain: false, keeper: false }), [])
-  // Bat Pos is filled from the saved batting order (a Selected Side only). The Bowl column is left out of this sheet altogether.
-  const [fillBatting, setFillBatting] = useState(true)
-  const fill = mode === 'side' && fillBatting
+  // The Bowl column is left out of this sheet altogether.
 
   const [result, setResult] = useState<{ file: File | null; error: string | null }>({ file: null, error: null })
   useEffect(() => {

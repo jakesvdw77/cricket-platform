@@ -125,6 +125,7 @@ export function sidePlayers(
         isCaptain: pick.playerProfileId === side.captainPlayerId,
         isKeeper: pick.playerProfileId === side.wicketKeeperPlayerId,
         twelfth: pick.playerProfileId === side.twelfthManPlayerId,
+        battingPosition: pick.playerProfileId === side.twelfthManPlayerId ? null : (pick.battingOrder ?? null),
       } satisfies SheetPlayer,
       battingOrder: pick.battingOrder,
     }

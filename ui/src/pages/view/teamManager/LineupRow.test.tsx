@@ -31,22 +31,22 @@ describe('LineupRow and ContactLines', () => {
     await waitForGone()
   })
 
-  it('says "No number on file" with no button when there is no usable number', () => {
+  it('says "No number" with no button when there is no usable number', () => {
     renderRow(tmPlayer({ contacts: [] }))
-    expect(screen.getByText('No number on file')).toBeInTheDocument()
+    expect(screen.getByText('No number')).toBeInTheDocument()
     expect(screen.queryByTestId('call-button')).not.toBeInTheDocument()
   })
 
   it('treats a number that cannot be dialled as no number', () => {
     renderRow(tmPlayer({ contacts: [{ label: 'Sam', phone: 'n/a' }] }))
-    expect(screen.getByText('No number on file')).toBeInTheDocument()
+    expect(screen.getByText('No number')).toBeInTheDocument()
   })
 
-  it('shows the batting number, shirt number and markers', () => {
+  it('shows the batting number and markers, with the phone button and no shirt number', () => {
     render(<ul><LineupRow player={tmPlayer({ shirtNumber: 7, captain: true, keeper: true })} position={3} /></ul>)
     const row = screen.getByTestId('lineup-row')
     expect(within(row).getByLabelText('Position 3')).toBeInTheDocument()
-    expect(within(row).getByText('7')).toBeInTheDocument()
+    expect(within(row).queryByText('7')).not.toBeInTheDocument()
     expect(within(row).getByText('C')).toBeInTheDocument()
     expect(within(row).getByText('W/K')).toBeInTheDocument()
   })

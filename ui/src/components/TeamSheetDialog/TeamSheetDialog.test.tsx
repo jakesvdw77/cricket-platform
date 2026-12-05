@@ -181,12 +181,13 @@ describe('TeamSheetDialog (spec 153)', () => {
     expect(generate.mock.calls.at(-1)?.[0][0].poster.sponsorLogoUrls).toEqual(['/media/sponsor.png'])
     expect(screen.queryByRole('checkbox', { name: 'Toss And Elected Boxes' })).not.toBeInTheDocument()
 
-    expect(within(poster).getByText('Bowl')).toBeInTheDocument()
+    expect(within(poster).queryByText('Bowl')).not.toBeInTheDocument()
+    expect(within(poster).getByText('Bat Pos')).toBeInTheDocument()
     expect(within(poster).getByText('Comment')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Bat Pos And Bowl Columns' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Bat Pos Column' }))
     await userEvent.click(screen.getByRole('checkbox', { name: 'Comment Column' }))
     const after = await screen.findByTestId('team-sheet-poster')
-    expect(within(after).queryByText('Bowl')).not.toBeInTheDocument()
+    expect(within(after).queryByText('Bat Pos')).not.toBeInTheDocument()
     expect(within(after).queryByText('Comment')).not.toBeInTheDocument()
   })
 

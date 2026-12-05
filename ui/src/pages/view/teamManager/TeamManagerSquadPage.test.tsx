@@ -29,7 +29,7 @@ describe('TeamManagerSquadPage', () => {
     expect(card.getAllByTestId('lineup-row')).toHaveLength(2)
     expect(card.queryByLabelText(/^Position/)).not.toBeInTheDocument()
     expect(card.getAllByTestId('call-button')).toHaveLength(1)
-    expect(card.getByText('No number on file')).toBeInTheDocument()
+    expect(card.getByText('No number')).toBeInTheDocument()
     expect(card.getByText('Season · 2099/2100')).toBeInTheDocument()
   })
 
