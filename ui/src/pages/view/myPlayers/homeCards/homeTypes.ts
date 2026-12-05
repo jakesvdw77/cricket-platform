@@ -1,11 +1,12 @@
 import type { MyMatchListDto, MyPoll } from '../../../../api/myPlayersApi'
 import type { MyMessageDto } from '../../../../api/myMessageApi'
 import type { MyResultRow } from '../../../../api/meResultsApi'
+import type { TeamManagerMatchSummaryDto } from '../../../../api/teamManagerApi'
 import type { TickerTone } from '../tickerTypes'
 
 // docs/specs/162: the view-model of one Hub Home card. The builders are pure; a card is added with one builder and one entry in the registry
 // (buildHomeCards.ts).
-export type HomeCardKind = 'polls' | 'notifications' | 'invitations' | 'nextMatch' | 'selected' | 'latestResult'
+export type HomeCardKind = 'polls' | 'notifications' | 'invitations' | 'nextMatch' | 'selected' | 'latestResult' | 'teamManager'
 // The kind label of each card (also on a card that is loading or failed).
 export const HOME_KICKERS: Record<HomeCardKind, string> = {
   polls: 'Polls',
@@ -14,6 +15,7 @@ export const HOME_KICKERS: Record<HomeCardKind, string> = {
   nextMatch: 'Next Match',
   selected: 'Selected',
   latestResult: 'Latest Result',
+  teamManager: 'Team Manager',
 }
 export type HomeCardTone = 'attention' | 'quiet'
 
@@ -70,6 +72,8 @@ export interface HomeInput {
   account: HomeSource<AccountPendingData>
   matches: HomeSource<MyMatchListDto>
   results: HomeSource<MyResultRow[]>
+  // docs/specs/164: the matches this person manages. Absent (or ready and empty) for everyone who is not a team manager: no card, no loading state.
+  teamManager?: HomeSource<TeamManagerMatchSummaryDto[]>
 }
 
 // A builder returns the card, or null when the card has nothing to say. It only runs on a ready source.

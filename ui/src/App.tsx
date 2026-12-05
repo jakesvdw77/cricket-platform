@@ -18,6 +18,7 @@ import MyInvitationsPage from './pages/view/MyInvitationsPage'
 import MyPlayersPage from './pages/view/MyPlayersPage'
 import MyAccountPage from './pages/view/MyAccountPage'
 import MyPreferencesPage from './pages/view/MyPreferencesPage'
+import TeamManagerPage from './pages/view/teamManager/TeamManagerPage'
 import MyPlayerPage, { LegacyDetailsRedirect } from './pages/view/MyPlayerPage'
 import AccessPage from './pages/manage/access/AccessPage'
 import PlayerAccountsTab from './pages/manage/access/PlayerAccountsTab'
@@ -145,6 +146,8 @@ function App() {
             <Route path="/account/options" element={<MyAccountPage />} />
             <Route path="/account/preferences" element={<MyPreferencesPage />} />
             <Route path="/account/invitations" element={<MyInvitationsPage />} />
+            {/* docs/specs/164: the Team Manager Hub view has no player key, so it sits outside /account/players/:key. The splat also matches the bare address. */}
+            <Route path="/account/team-manager/*" element={<TeamManagerPage />} />
             <Route path="/account/players/:key" element={<MyPlayerPage />} />
             <Route path="/account/players/:key/details" element={<LegacyDetailsRedirect />} />
             <Route path="/account/players/:key/:section" element={<MyPlayerPage />} />

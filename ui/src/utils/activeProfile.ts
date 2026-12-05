@@ -55,6 +55,8 @@ export function resolveManagerClubId(profiles: Profile[] | undefined, clubAdminC
 }
 
 export function activeProfileKey(pathname: string, profiles: Profile[], clubAdminClubIds?: string[]): string | null {
+  // docs/specs/164: the clubless Team Manager card lives under /account, so it is matched before the generic branch.
+  if (pathname === '/account/team-manager' || pathname.startsWith('/account/team-manager/')) return 'TEAM_MANAGER:'
   if (pathname.startsWith('/account')) return 'MY_PLAYERS:'
   if (pathname.startsWith('/admin')) return 'PLATFORM_ADMIN:'
   if (pathname.startsWith('/manage')) {

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Box, Skeleton, Typography, useMediaQuery, useTheme } from '@mui/material'
 import { Button } from '../../../components/Button'
 import { creamAlpha } from '../../../brandTokens'
-import { useMyInvitations, useMyLinkRequests } from '../../../api/meApi'
+import { activateSession, useMyInvitations, useMyLinkRequests } from '../../../api/meApi'
 import { useMyPlayerResults } from '../../../api/meResultsApi'
 import { useMyMessages, useMyMessagesSummary } from '../../../api/myMessageApi'
 import { useMyPlayer, useMyPlayerMatches, useMyPlayerPolls } from '../../../api/myPlayersApi'
+import { useTeamManagerMatches } from '../../../api/teamManagerApi'
 import { HubPageHeader } from './HubPageHeader'
 import { HubPlayerCard } from './HubPlayerCard'
 import { HomeCard, HomeCardHeading } from './homeCards/HomeCard'
@@ -59,6 +61,10 @@ export function HubHome({ playerKey }: { playerKey: string }) {
   const invitations = useMyInvitations()
   const requests = useMyLinkRequests()
 
+  // docs/specs/164: read only for a person who holds a team manager assignment (the same cached access read the rest of the Hub uses).
+  const access = useQuery({ queryKey: ['me', 'activate'], queryFn: activateSession, retry: false }).data
+  const managed = useTeamManagerMatches({ enabled: Boolean(access?.teamManager?.active) })
+
   const resultRows = results.data?.pages[0]?.rows
 
   let notifications: HomeSource<NotificationsData>
@@ -82,6 +88,8 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     account,
     matches: sourceOf(matches),
     results: resultRows !== undefined ? { state: 'ready', data: resultRows } : { state: results.isError ? 'error' : 'pending' },
+    // A failed or loading manager read never shows a card to everyone else: only a ready, non-empty read does.
+    teamManager: managed.data !== undefined ? { state: 'ready', data: managed.data } : undefined,
   }
 
   const home = buildHomeCards(input)
@@ -99,6 +107,7 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     nextMatch: () => void matches.refetch(),
     selected: () => void matches.refetch(),
     latestResult: () => void results.refetch(),
+    teamManager: () => void managed.refetch(),
   }
 
   return (

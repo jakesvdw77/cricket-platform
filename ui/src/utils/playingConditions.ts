@@ -25,8 +25,12 @@ export function resolveEffectiveMaxOversPerBowler(
 // the read shape a GET returns — `maxOversPerInnings != null` is the group's own "has this been
 // saved" signal (docs/specs/052's UI Requirements item 4): every other required field is always
 // non-null alongside it, per the write endpoint's own "saved as one whole form" rule.
+// docs/specs/164: the function only reads the structured fields, so a LeaguePlayingConditions and the Player Hub's MyPlayingConditionsDto
+// (no ids, no upload details) both fit.
+export type PlayingConditionsFields = Omit<LeaguePlayingConditions, 'id' | 'leagueId' | 'seasonId' | 'documentUrl' | 'uploadedAt' | 'uploadedBy'>
+
 export function resolvePlayingConditionsPayload(
-  record: LeaguePlayingConditions | null | undefined,
+  record: PlayingConditionsFields | null | undefined,
 ): PlayingConditionsPayload | null {
   if (!record || record.maxOversPerInnings == null) {
     return null
