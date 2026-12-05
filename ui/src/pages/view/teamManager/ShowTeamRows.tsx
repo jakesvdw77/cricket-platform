@@ -23,7 +23,7 @@ export function ShowTeamRows({ rows }: { rows: ShowTeamRow[] }) {
       {rows.map((row, index) => (
         <Box component="li" key={`${row.name}-${index}`} data-testid="show-team-row" sx={{ flex: '1 1 0', minHeight: 0, display: 'flex', alignItems: 'center', gap: 'clamp(10px, 2.5vmin, 20px)', borderBottom: `1px solid ${HUB.lineSoft}` }}>
           <Typography component="span" sx={{ flex: 'none', width: '1.6em', fontFamily: HUB.display, fontWeight: 700, fontSize: 'clamp(18px, 3.8vmin, 30px)', color: HUB.sand, textAlign: 'right' }}>{row.position}</Typography>
-          <Typography component="span" sx={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 'clamp(17px, 3.4vmin, 28px)', lineHeight: 1.1, color: HUB.cream, overflowWrap: 'anywhere' }}>{row.name}</Typography>
+          <Typography component="span" sx={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 'clamp(16px, 2.8vmin, 24px)', lineHeight: 1.1, color: HUB.cream, overflowWrap: 'anywhere' }}>{row.name}</Typography>
           <Box sx={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 0.75 }}>
             {row.captain && <Marker text="C" />}
             {row.keeper && <Marker text="W/K" />}
