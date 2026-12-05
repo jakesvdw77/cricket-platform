@@ -10,12 +10,13 @@ import {
   NOTES_MAX_BULLETS,
   useAddTeamManager,
   useRemoveTeamManager,
+  useTeamManagerAccessHours,
   useTeamManagerAssignments,
+  useTeamManagerLeagueOptions,
   useTeamManagerNotes,
   useUpdateTeamManagerNotes,
 } from '../../api/teamManagerAssignmentApi'
 import type { AddTeamManagerResult, TeamManagerAssignment, TeamManagerKind } from '../../api/teamManagerAssignmentApi'
-import { useHubSettings } from '../../hooks/useHubSettings'
 import { errorDetail, errorStatus } from '../../utils/errorDetail'
 import { Button } from '../Button'
 import { CompactToggleGroup } from '../CompactToggleGroup'
@@ -48,9 +49,6 @@ export interface AssignTeamManagerDialogProps {
   matches?: AssignTeamManagerOption[]
   matchId?: string | null
   matchLabel?: string | null
-  // League: the team's league season (spec 164 Flag 10). Without one the League option is not offered.
-  leagueSeasonId?: string | null
-  leagueLabel?: string | null
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -101,8 +99,6 @@ export function AssignTeamManagerDialog({
   matches = [],
   matchId = null,
   matchLabel = null,
-  leagueSeasonId = null,
-  leagueLabel = null,
 }: AssignTeamManagerDialogProps) {
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'))
@@ -110,20 +106,10 @@ export function AssignTeamManagerDialog({
   const add = useAddTeamManager(clubId, teamId)
   const remove = useRemoveTeamManager(clubId)
 
-  const hasSeason = seasons.length > 0 || Boolean(seasonId)
-  const hasMatch = matches.length > 0 || Boolean(matchId)
-  const kinds = useMemo(() => {
-    const list: TeamManagerKind[] = []
-    if (hasSeason && permissions.can('TEAMS_EDIT', sectionId)) list.push('SEASON')
-    // Hidden when the team has no usable league season (spec 164 Flag 10); the code path stays ready for a caller that has one.
-    if (Boolean(leagueSeasonId) && permissions.can('TEAMS_EDIT', sectionId)) list.push('LEAGUE')
-    if (hasMatch && permissions.can('SELECTION_MANAGE', sectionId)) list.push('MATCH')
-    return list
-  }, [hasSeason, hasMatch, leagueSeasonId, permissions, sectionId])
-
   const [kind, setKind] = useState<TeamManagerKind>('SEASON')
   const [chosenSeasonId, setChosenSeasonId] = useState('')
   const [chosenMatchId, setChosenMatchId] = useState('')
+  const [chosenLeagueSeasonId, setChosenLeagueSeasonId] = useState('')
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -132,11 +118,31 @@ export function AssignTeamManagerDialog({
   const [editingId, setEditingId] = useState<string | null>(null)
   const [removing, setRemoving] = useState<TeamManagerAssignment | null>(null)
 
+  const hasSeason = seasons.length > 0 || Boolean(seasonId)
+  const hasMatch = matches.length > 0 || Boolean(matchId)
+  // League: the team's leagues for the chosen season (spec 164 Flag 10). The League scope is offered only when one has a league season.
+  const leagueOptions = useTeamManagerLeagueOptions(clubId, teamId, chosenSeasonId, open && hasSeason && permissions.can('TEAMS_EDIT', sectionId))
+  const usableLeagues = (leagueOptions.data ?? []).filter((option) => option.leagueSeasonId !== null)
+  const hasLeague = usableLeagues.length > 0
+  const kinds = useMemo(() => {
+    const list: TeamManagerKind[] = []
+    if (hasSeason && permissions.can('TEAMS_EDIT', sectionId)) list.push('SEASON')
+    if (hasLeague && permissions.can('TEAMS_EDIT', sectionId)) list.push('LEAGUE')
+    if (hasMatch && permissions.can('SELECTION_MANAGE', sectionId)) list.push('MATCH')
+    return list
+  }, [hasSeason, hasMatch, hasLeague, permissions, sectionId])
+
+  // The league list follows the chosen season: if the picked scope disappears, fall back to the first one left.
+  useEffect(() => {
+    if (kinds.length > 0 && !kinds.includes(kind)) setKind(kinds[0])
+  }, [kinds, kind])
+
   useEffect(() => {
     if (!open) return
     setKind(initialKind && kinds.includes(initialKind) ? initialKind : (kinds[0] ?? 'SEASON'))
     setChosenSeasonId(seasonId ?? seasons[0]?.id ?? '')
     setChosenMatchId(matchId ?? matches[0]?.id ?? '')
+    setChosenLeagueSeasonId('')
     setEmail('')
     setFirstName('')
     setLastName('')
@@ -150,12 +156,13 @@ export function AssignTeamManagerDialog({
   }, [open])
 
   const assignments = useTeamManagerAssignments(clubId, teamId, open)
-  // The helper's hours: the club's setting (readable by a club administrator; others see the wording without the figure).
-  const hubSettings = useHubSettings(clubId, open && kind === 'MATCH')
-  const hours = hubSettings.settings?.teamManagerAccessHours
+  // The helper's hours: the club's setting, readable by every caller who can assign.
+  const hours = useTeamManagerAccessHours(clubId, open && kind === 'MATCH').data
+  // The picked league season, defaulting to the first usable one while the list changes with the season.
+  const leagueSeasonId = usableLeagues.some((option) => option.leagueSeasonId === chosenLeagueSeasonId) ? chosenLeagueSeasonId : (usableLeagues[0]?.leagueSeasonId ?? '')
 
   const scopeReady =
-    kind === 'SEASON' ? chosenSeasonId !== '' : kind === 'LEAGUE' ? Boolean(leagueSeasonId) : chosenMatchId !== ''
+    kind === 'SEASON' ? chosenSeasonId !== '' : kind === 'LEAGUE' ? leagueSeasonId !== '' : chosenMatchId !== ''
   const cleaned = cleanNotes(notes)
   const valid = kinds.includes(kind) && scopeReady && EMAIL.test(email.trim()) && firstName.trim() !== '' && lastName.trim() !== '' && cleaned.length <= NOTES_MAX_BULLETS
 
@@ -168,7 +175,7 @@ export function AssignTeamManagerDialog({
         lastName: lastName.trim(),
         kind,
         ...(kind === 'SEASON' ? { seasonId: chosenSeasonId } : {}),
-        ...(kind === 'LEAGUE' ? { leagueSeasonId: leagueSeasonId as string } : {}),
+        ...(kind === 'LEAGUE' ? { leagueSeasonId } : {}),
         ...(kind === 'MATCH' ? { matchId: chosenMatchId } : {}),
         notes: cleaned,
       },
@@ -250,11 +257,20 @@ export function AssignTeamManagerDialog({
                     {`Season: ${seasons[0]?.label ?? 'the current season'}. Access lasts until the season ends.`}
                   </Typography>
                 ))}
-              {kind === 'LEAGUE' && (
-                <Typography variant="body2" color="text.secondary">
-                  {`League: ${leagueLabel ?? 'this team’s league'}. Access lasts until the league season ends.`}
-                </Typography>
-              )}
+              {kind === 'LEAGUE' &&
+                (usableLeagues.length > 1 ? (
+                  <Input label="League" select value={leagueSeasonId} onChange={(event) => setChosenLeagueSeasonId(event.target.value)} disabled={busy}>
+                    {usableLeagues.map((option) => (
+                      <MenuItem key={option.leagueSeasonId} value={option.leagueSeasonId as string}>
+                        {option.leagueName}
+                      </MenuItem>
+                    ))}
+                  </Input>
+                ) : (
+                  <Typography variant="body2" color="text.secondary">
+                    {`League: ${usableLeagues[0]?.leagueName ?? 'this team’s league'}. Access lasts until the league season ends.`}
+                  </Typography>
+                ))}
               {kind === 'MATCH' &&
                 (matches.length > 1 || (matches.length === 1 && !matchId) ? (
                   <Input label="Match" select value={chosenMatchId} onChange={(event) => setChosenMatchId(event.target.value)} disabled={busy}>

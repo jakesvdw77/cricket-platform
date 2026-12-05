@@ -49,9 +49,18 @@ export interface TeamManagerNotes {
 
 // The strip on a Matches or Team Selection card: a name and a kind, never contact details.
 export interface TeamManagerStrip {
+  // The team the assignment is on, so a derby's strips can be split per side.
+  teamId: string
   name: string
   kind: TeamManagerKind
   activeUntil: string | null
+}
+
+// A league the team plays in for a season. leagueSeasonId is null when the league has no league season row (it cannot be assigned).
+export interface TeamManagerLeagueOption {
+  leagueId: string
+  leagueName: string
+  leagueSeasonId: string | null
 }
 
 export const NOTES_MAX_BULLETS = 10
@@ -60,6 +69,20 @@ export const NOTES_MAX_LENGTH = 200
 const clubBase = (clubId: string) => `/manage/clubs/${clubId}`
 export const teamManagersKey = (clubId: string, teamId: string) => ['managed-club', clubId, 'teams', teamId, 'team-managers'] as const
 export const teamManagerNotesKey = (clubId: string, assignmentId: string) => ['managed-club', clubId, 'team-managers', assignmentId, 'notes'] as const
+export const teamManagerLeagueOptionsKey = (clubId: string, teamId: string, seasonId: string) =>
+  ['managed-club', clubId, 'teams', teamId, 'team-manager-league-options', seasonId] as const
+// Readable by every caller who can assign (the hub-settings read is club administrators only).
+export const teamManagerAccessHoursKey = (clubId: string) => ['managed-club', clubId, 'team-manager-access-hours'] as const
+
+export async function listTeamManagerLeagueOptions(clubId: string, teamId: string, seasonId: string): Promise<TeamManagerLeagueOption[]> {
+  const { data } = await api.get<TeamManagerLeagueOption[]>(`${clubBase(clubId)}/teams/${teamId}/team-manager-league-options`, { params: { seasonId } })
+  return data
+}
+
+export async function getTeamManagerAccessHours(clubId: string): Promise<number> {
+  const { data } = await api.get<{ hours: number }>(`${clubBase(clubId)}/team-manager-access-hours`)
+  return data.hours
+}
 
 export async function listTeamManagerAssignments(clubId: string, teamId: string): Promise<TeamManagerAssignment[]> {
   const { data } = await api.get<TeamManagerAssignment[]>(`${clubBase(clubId)}/teams/${teamId}/team-managers`)
@@ -90,6 +113,22 @@ export function useTeamManagerAssignments(clubId: string | undefined, teamId: st
     queryKey: teamManagersKey(clubId ?? '', teamId ?? ''),
     queryFn: () => listTeamManagerAssignments(clubId as string, teamId as string),
     enabled: enabled && Boolean(clubId) && Boolean(teamId),
+  })
+}
+
+export function useTeamManagerLeagueOptions(clubId: string | undefined, teamId: string | undefined, seasonId: string | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: teamManagerLeagueOptionsKey(clubId ?? '', teamId ?? '', seasonId ?? ''),
+    queryFn: () => listTeamManagerLeagueOptions(clubId as string, teamId as string, seasonId as string),
+    enabled: enabled && Boolean(clubId) && Boolean(teamId) && Boolean(seasonId),
+  })
+}
+
+export function useTeamManagerAccessHours(clubId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: teamManagerAccessHoursKey(clubId ?? ''),
+    queryFn: () => getTeamManagerAccessHours(clubId as string),
+    enabled: enabled && Boolean(clubId),
   })
 }
 

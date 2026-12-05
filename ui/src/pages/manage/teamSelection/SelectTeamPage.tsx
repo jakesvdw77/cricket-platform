@@ -232,8 +232,8 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
     .filter((player) => player.playerProfileId !== side?.twelfthManPlayerId)
     .map((player) => ({ playerId: player.playerProfileId, name: panel.nameOf(player.playerProfileId) }))
 
-  // The match's team managers (the DTO carries no side, so a derby shows both sides' managers together).
-  const managerText = teamManagerStripText(match.teamManagers)
+  // Only this side's team managers (a derby's other side has its own).
+  const managerText = teamManagerStripText(match.teamManagers, teamId)
   const manageAnchor = useRef<HTMLDivElement>(null)
   const [statusAnchor, setStatusAnchor] = useState<HTMLElement | null>(null)
   const location_ = useMatchLocationItems(clubId, match, { title, leagueFormat })

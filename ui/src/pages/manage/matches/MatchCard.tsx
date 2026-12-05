@@ -58,9 +58,14 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
   const location = useLocation()
   // docs/specs/164: the Team Manager strip and its Assign action (the menu carries one item per side for a derby).
   const assign = useAssignManagerDialog(clubId, match, teamsById)
-  const managerText = teamManagerStripText(match.teamManagers)
   const homeTeamName = matchSideName(match, 'home', teamsById)
   const awayTeamName = matchSideName(match, 'away', teamsById)
+  // The strip reads the club's own sides only. A derby names each side ("Under 13A: Sam Jones, Under 13B: -"); a single side reads plain.
+  const sides = ownSides(match)
+  const managerText =
+    sides.length > 1
+      ? sides.map((own) => `${matchSideName(match, own.side, teamsById)}: ${teamManagerStripText(match.teamManagers, own.teamId)}`).join(', ')
+      : teamManagerStripText(match.teamManagers, sides.map((own) => own.teamId))
   const title = `${homeTeamName} vs ${awayTeamName}`
 
   const leagueValue = matchLeagueValue(match, leaguesById, seasonsById)
@@ -143,7 +148,7 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
           trailing={!upcoming ? undefined : <Countdown target={match.matchDate} phrase="to go" ariaPrefix="Starts in" />}
         />
         {/* docs/specs/137: the forecast is its own strip card (like the Starts strip); docs/specs/164: the Team Manager strip names who looks
-            after the match's teams (the DTO has no side, so a derby shows both sides' managers together). */}
+            after the match's teams (split per side for a derby). */}
         <CardForecastStrip testId="match-card-weather" weather={weather} matchDate={match.matchDate} venue={venue} />
         <CardTimeStrip
           testId="match-card-manager"

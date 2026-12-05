@@ -1,6 +1,7 @@
 package com.cricketlegend.service;
 
 import com.cricketlegend.dto.ClubHubSettingsDto;
+import com.cricketlegend.dto.TeamManagerAccessHoursDto;
 import java.util.UUID;
 
 /** A club's Player Hub Club info switches. See docs/specs/148-player-hub-club-info.md. */
@@ -18,4 +19,7 @@ public interface ClubHubSettingsService {
      * off, and {@link com.cricketlegend.exception.NotFoundException} when the club does not exist.
      */
     ClubHubSettingsDto put(UUID clubId, ClubHubSettingsDto settings);
+
+    /** The club's team manager on-the-day access window in hours (24 when no profile row). 404 when the club does not exist. */
+    TeamManagerAccessHoursDto teamManagerAccessHours(UUID clubId);
 }

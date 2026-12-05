@@ -3,6 +3,7 @@ package com.cricketlegend.controller;
 import com.cricketlegend.dto.AddTeamManagerRequest;
 import com.cricketlegend.dto.AddTeamManagerResultDto;
 import com.cricketlegend.dto.TeamManagerAssignmentDto;
+import com.cricketlegend.dto.TeamManagerLeagueOptionDto;
 import com.cricketlegend.dto.TeamManagerNotesDto;
 import com.cricketlegend.dto.UpdateTeamManagerNotesRequest;
 import com.cricketlegend.service.TeamManagerAssignmentService;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -47,6 +49,16 @@ class TeamManagerAssignmentController {
     ResponseEntity<List<TeamManagerAssignmentDto>> list(
             Authentication authentication, @PathVariable UUID clubId, @PathVariable UUID teamId) {
         return ResponseEntity.ok(assignmentService.list(authentication, clubId, teamId));
+    }
+
+    @PreAuthorize(ANY_GRANT)
+    @GetMapping("/teams/{teamId}/team-manager-league-options")
+    ResponseEntity<List<TeamManagerLeagueOptionDto>> leagueOptions(
+            Authentication authentication,
+            @PathVariable UUID clubId,
+            @PathVariable UUID teamId,
+            @RequestParam UUID seasonId) {
+        return ResponseEntity.ok(assignmentService.leagueOptions(authentication, clubId, teamId, seasonId));
     }
 
     @PreAuthorize(ANY_GRANT)

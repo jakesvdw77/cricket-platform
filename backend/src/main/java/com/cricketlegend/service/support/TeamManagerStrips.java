@@ -143,7 +143,7 @@ public class TeamManagerStrips {
                 }
                 out.computeIfAbsent(m.matchId(), k -> new HashMap<>())
                         .computeIfAbsent(a.getTeamId(), k -> new ArrayList<>())
-                        .add(new TeamManagerStripDto(LinkRequestMapper.fullName(person), a.getKind(), held.activeUntil()));
+                        .add(new TeamManagerStripDto(a.getTeamId(), LinkRequestMapper.fullName(person), a.getKind(), held.activeUntil()));
             }
         }
         out.values().forEach(byTeam -> byTeam.values().forEach(list -> list.sort(ORDER)));

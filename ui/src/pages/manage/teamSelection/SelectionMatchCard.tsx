@@ -68,7 +68,7 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
     locationItems,
   })
   const canAssign = usePermissions().can('SELECTION_MANAGE', side.sectionId)
-  const managerText = teamManagerStripText(side.teamManagers)
+  const managerText = teamManagerStripText(side.teamManagers, side.teamId)
   const badges: RecordCardBadge[] = [{ label: STATUS_LABELS[side.status], tone: STATUS_TONES[side.status] }]
   const picks = sortedPicks(side.picks)
   // Time Slots: the list of picks can be folded so the card stays short (owner, 2026-11-05); hidden until the manager shows it (owner, 2026-11-06).

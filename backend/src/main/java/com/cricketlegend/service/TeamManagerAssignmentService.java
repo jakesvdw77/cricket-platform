@@ -3,6 +3,7 @@ package com.cricketlegend.service;
 import com.cricketlegend.dto.AddTeamManagerRequest;
 import com.cricketlegend.dto.AddTeamManagerResultDto;
 import com.cricketlegend.dto.TeamManagerAssignmentDto;
+import com.cricketlegend.dto.TeamManagerLeagueOptionDto;
 import com.cricketlegend.dto.TeamManagerNotesDto;
 import com.cricketlegend.dto.UpdateTeamManagerNotesRequest;
 import java.util.List;
@@ -19,6 +20,13 @@ public interface TeamManagerAssignmentService {
 
     /** Active and ended assignments of a team, without email, phone or notes. 404 for a team of another club. */
     List<TeamManagerAssignmentDto> list(Authentication authentication, UUID clubId, UUID teamId);
+
+    /**
+     * The leagues the team plays in for a season, each with its league season id (null when the league has no dates row for
+     * that season, so it cannot take a LEAGUE assignment). Needs Edit Team in the team's section; 404 for a team of another
+     * club. Creates nothing.
+     */
+    List<TeamManagerLeagueOptionDto> leagueOptions(Authentication authentication, UUID clubId, UUID teamId, UUID seasonId);
 
     /**
      * Assigns a person (found or created by email) to the team, invites or notifies them and keeps the assignment even if the

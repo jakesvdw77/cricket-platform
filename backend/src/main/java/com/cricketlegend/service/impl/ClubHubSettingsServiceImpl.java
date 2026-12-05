@@ -2,6 +2,7 @@ package com.cricketlegend.service.impl;
 
 import com.cricketlegend.domain.ClubProfile;
 import com.cricketlegend.dto.ClubHubSettingsDto;
+import com.cricketlegend.dto.TeamManagerAccessHoursDto;
 import com.cricketlegend.exception.NotFoundException;
 import com.cricketlegend.exception.ValidationException;
 import com.cricketlegend.repository.ClubProfileRepository;
@@ -32,6 +33,14 @@ public class ClubHubSettingsServiceImpl implements ClubHubSettingsService {
         requireClub(clubId);
         // A new ClubProfile carries the column defaults, so a club with no row reads as the defaults.
         return toDto(clubProfileRepository.findById(clubId).orElseGet(ClubProfile::new));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TeamManagerAccessHoursDto teamManagerAccessHours(UUID clubId) {
+        requireClub(clubId);
+        return new TeamManagerAccessHoursDto(
+                clubProfileRepository.findById(clubId).orElseGet(ClubProfile::new).getTeamManagerAccessHours());
     }
 
     @Override

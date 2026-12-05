@@ -14,6 +14,7 @@ import com.cricketlegend.domain.TeamManagerKind;
 import com.cricketlegend.dto.AddTeamManagerRequest;
 import com.cricketlegend.dto.AddTeamManagerResultDto;
 import com.cricketlegend.dto.TeamManagerAssignmentDto;
+import com.cricketlegend.dto.TeamManagerLeagueOptionDto;
 import com.cricketlegend.dto.TeamManagerNotesDto;
 import com.cricketlegend.dto.UpdateTeamManagerNotesRequest;
 import com.cricketlegend.exception.ConflictException;
@@ -126,6 +127,32 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
         accessService.assertCan(authentication, clubId, Permission.SELECTION_VIEW, team.getSectionId());
         UUID me = accessService.resolveCurrentPersonId(authentication);
         return toDtos(assignmentRepository.findByTeamId(teamId), me);
+    }
+
+    // --------------------------------------------------------- league options
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TeamManagerLeagueOptionDto> leagueOptions(
+            Authentication authentication, UUID clubId, UUID teamId, UUID seasonId) {
+        Team team = teamInClub(clubId, teamId);
+        accessService.assertCan(authentication, clubId, permissionFor(TeamManagerKind.LEAGUE), team.getSectionId());
+        Set<UUID> leagueIds = affiliationRepository.findByTeamIdIn(Set.of(teamId)).stream()
+                .filter(a -> seasonId.equals(a.getSeasonId()))
+                .map(a -> a.getLeagueId())
+                .collect(Collectors.toSet());
+        if (leagueIds.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, UUID> leagueSeasonByLeague = new HashMap<>();
+        leagueSeasonRepository.findByLeagueIdInAndSeasonIdIn(leagueIds, Set.of(seasonId))
+                .forEach(ls -> leagueSeasonByLeague.put(ls.getLeagueId(), ls.getId()));
+        return leagueRepository.findAllById(leagueIds).stream()
+                .filter(league -> clubId.equals(league.getClubId()))
+                .map(league -> new TeamManagerLeagueOptionDto(
+                        league.getId(), league.getName(), leagueSeasonByLeague.get(league.getId())))
+                .sorted(Comparator.comparing(TeamManagerLeagueOptionDto::leagueName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
     // ------------------------------------------------------------------- add

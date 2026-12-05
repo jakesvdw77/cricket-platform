@@ -9280,6 +9280,60 @@ paths:
       responses:
         "204":
           description: No Content
+  /api/v1/manage/clubs/{clubId}/team-manager-access-hours:
+    get:
+      tags:
+      - club-hub-settings-controller
+      description: "docs/specs/164: the club's team manager on-the-day access window in hours (24 by default). Club reference data: any grant at the club."
+      operationId: getTeamManagerAccessHours
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeamManagerAccessHoursDto"
+  /api/v1/manage/clubs/{clubId}/teams/{teamId}/team-manager-league-options:
+    get:
+      tags:
+      - team-manager-assignment-controller
+      description: "docs/specs/164: the leagues the team plays in for a season, each with its league season id (null when the league has no dates row for that season). Needs Edit Team in the team's section; 404 for a team of another club. Creates nothing."
+      operationId: leagueOptions
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: seasonId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamManagerLeagueOptionDto"
   /api/v1/manage/clubs/{clubId}/teams/{teamId}/team-managers:
     get:
       tags:
@@ -14251,8 +14305,12 @@ components:
             type: string
     TeamManagerStripDto:
       type: object
-      description: "docs/specs/164: a currently active team manager on a card strip. No email, phone, id or note."
+      description: "docs/specs/164: a currently active team manager on a card strip. No email, phone or note."
       properties:
+        teamId:
+          type: string
+          format: uuid
+          description: "The team the assignment is on, so a derby's strips can be split per side."
         name:
           type: string
         kind:
@@ -14264,6 +14322,25 @@ components:
         activeUntil:
           type: [string, 'null']
           format: date-time
+    TeamManagerLeagueOptionDto:
+      type: object
+      description: "docs/specs/164: a league the team plays in for a season. leagueSeasonId is null when the league has no league_season row for that season (League assignment unavailable)."
+      properties:
+        leagueId:
+          type: string
+          format: uuid
+        leagueName:
+          type: string
+        leagueSeasonId:
+          type: [string, 'null']
+          format: uuid
+    TeamManagerAccessHoursDto:
+      type: object
+      description: "docs/specs/164: the club's on-the-day access window in hours."
+      properties:
+        hours:
+          type: integer
+          format: int32
     TeamManagerContactDto:
       type: object
       description: "docs/specs/164 rule 8: a number to call and who answers it. Never an email."

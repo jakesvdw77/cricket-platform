@@ -4,8 +4,10 @@ import type { TeamManagerStrip } from '../api/teamManagerAssignmentApi'
 // Team page so they cannot drift. 'Armand Joubert', 'Armand Joubert and 1 more', 'Armand Joubert (On The Day)'; '-' when nobody.
 export const NO_TEAM_MANAGER = '–'
 
-export function teamManagerStripText(managers: TeamManagerStrip[] | undefined): string {
-  const list = managers ?? []
+// teamIds limits the list to those teams' managers (one side of a match); omit it to read every manager.
+export function teamManagerStripText(managers: TeamManagerStrip[] | undefined, teamIds?: string | string[]): string {
+  const wanted = teamIds === undefined ? null : Array.isArray(teamIds) ? teamIds : [teamIds]
+  const list = (managers ?? []).filter((manager) => wanted === null || wanted.includes(manager.teamId))
   if (list.length === 0) return NO_TEAM_MANAGER
   const [first, ...rest] = list
   const name = first.kind === 'MATCH' ? `${first.name} (On The Day)` : first.name
