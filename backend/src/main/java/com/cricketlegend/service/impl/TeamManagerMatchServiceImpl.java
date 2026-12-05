@@ -9,12 +9,9 @@ import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.MatchPhase;
 import com.cricketlegend.domain.MatchSide;
 import com.cricketlegend.domain.MatchSideBowlingPlan;
-import com.cricketlegend.domain.MatchSidePlayer;
-import com.cricketlegend.domain.MatchSquadMember;
 import com.cricketlegend.domain.MyMatchStatus;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PlayerProfile;
-import com.cricketlegend.domain.PlayingRole;
 import com.cricketlegend.domain.Season;
 import com.cricketlegend.domain.Team;
 import com.cricketlegend.domain.TeamManagerAssignment;
@@ -33,7 +30,6 @@ import com.cricketlegend.dto.TeamManagerPlayingConditionsDto;
 import com.cricketlegend.dto.TeamManagerSquadDto;
 import com.cricketlegend.dto.UpdateTeamManagerLinksRequest;
 import com.cricketlegend.exception.NotFoundException;
-import com.cricketlegend.exception.ValidationException;
 import com.cricketlegend.mapper.MyLeagueMapper;
 import com.cricketlegend.repository.ClubProfileRepository;
 import com.cricketlegend.repository.LeagueAffiliationRepository;
@@ -42,9 +38,7 @@ import com.cricketlegend.repository.LeaguePlayingConditionsRepository;
 import com.cricketlegend.repository.LeagueSeasonRepository;
 import com.cricketlegend.repository.MatchRepository;
 import com.cricketlegend.repository.MatchSideBowlingPlanRepository;
-import com.cricketlegend.repository.MatchSidePlayerRepository;
 import com.cricketlegend.repository.MatchSideRepository;
-import com.cricketlegend.repository.MatchSquadMemberRepository;
 import com.cricketlegend.repository.PersonRepository;
 import com.cricketlegend.repository.PlayerProfileRepository;
 import com.cricketlegend.repository.SeasonRepository;
@@ -55,6 +49,8 @@ import com.cricketlegend.service.ResultService;
 import com.cricketlegend.service.TeamManagerMatchService;
 import com.cricketlegend.service.support.HttpsLink;
 import com.cricketlegend.service.support.LeagueSide;
+import com.cricketlegend.service.support.PlayingConditionsReader;
+import com.cricketlegend.service.support.SideLineupLoader;
 import com.cricketlegend.service.support.ServerClock;
 import com.cricketlegend.service.support.TeamManagerAccess;
 import com.cricketlegend.service.support.TeamManagerContacts;
@@ -71,7 +67,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -110,9 +105,7 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
     private final LeaguePlayingConditionsRepository conditionsRepository;
     private final SeasonRepository seasonRepository;
     private final MatchSideRepository sideRepository;
-    private final MatchSidePlayerRepository sidePlayerRepository;
     private final MatchSideBowlingPlanRepository bowlingPlanRepository;
-    private final MatchSquadMemberRepository matchSquadRepository;
     private final TeamSquadMemberRepository teamSquadRepository;
     private final PlayerProfileRepository profileRepository;
     private final PersonRepository personRepository;
@@ -120,6 +113,8 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
     private final ResultService resultService;
     private final MyFieldService fieldService;
     private final MyLeagueMapper leagueMapper;
+    private final SideLineupLoader lineupLoader;
+    private final PlayingConditionsReader conditionsReader;
 
     TeamManagerMatchServiceImpl(
             TeamManagerAccess access,
@@ -131,16 +126,16 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
             LeaguePlayingConditionsRepository conditionsRepository,
             SeasonRepository seasonRepository,
             MatchSideRepository sideRepository,
-            MatchSidePlayerRepository sidePlayerRepository,
             MatchSideBowlingPlanRepository bowlingPlanRepository,
-            MatchSquadMemberRepository matchSquadRepository,
             TeamSquadMemberRepository teamSquadRepository,
             PlayerProfileRepository profileRepository,
             PersonRepository personRepository,
             ClubProfileRepository clubProfileRepository,
             ResultService resultService,
             MyFieldService fieldService,
-            MyLeagueMapper leagueMapper) {
+            MyLeagueMapper leagueMapper,
+            SideLineupLoader lineupLoader,
+            PlayingConditionsReader conditionsReader) {
         this.access = access;
         this.matchRepository = matchRepository;
         this.teamRepository = teamRepository;
@@ -150,9 +145,7 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
         this.conditionsRepository = conditionsRepository;
         this.seasonRepository = seasonRepository;
         this.sideRepository = sideRepository;
-        this.sidePlayerRepository = sidePlayerRepository;
         this.bowlingPlanRepository = bowlingPlanRepository;
-        this.matchSquadRepository = matchSquadRepository;
         this.teamSquadRepository = teamSquadRepository;
         this.profileRepository = profileRepository;
         this.personRepository = personRepository;
@@ -160,6 +153,8 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
         this.resultService = resultService;
         this.fieldService = fieldService;
         this.leagueMapper = leagueMapper;
+        this.lineupLoader = lineupLoader;
+        this.conditionsReader = conditionsReader;
     }
 
     // ------------------------------------------------------------------ list
@@ -261,7 +256,7 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
         Lineup lineup = buildLineup(m, teamId, side);
         int contactCount = lineup.players().stream().mapToInt(p -> p.contacts().size()).sum();
 
-        TeamManagerPlayingConditionsDto conditions = conditionsFor(
+        TeamManagerPlayingConditionsDto conditions = conditionsReader.conditionsFor(
                 league, m.getSeasonId(), season == null ? null : season.getLabel());
         log.info("Team manager match read: assignment={} match={} team={} players={} contacts={}",
                 assignment.getId(), m.getId(), teamId, lineup.players().size(), contactCount);
@@ -316,28 +311,14 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
     public TeamManagerMatchDto updateLinks(Authentication authentication, UUID matchId, UpdateTeamManagerLinksRequest request) {
         TeamManagerAccess.Held held = access.requireForMatch(authentication, matchId);
         Match m = matchRepository.findById(matchId).orElseThrow(() -> new NotFoundException("Match not found"));
-        String scoring = validLink(request.scoringUrl(), "scoringUrl");
-        String streaming = validLink(request.streamingUrl(), "streamingUrl"); // both checked before either is set
+        String scoring = HttpsLink.validateForWrite(request.scoringUrl(), "scoringUrl");
+        String streaming = HttpsLink.validateForWrite(request.streamingUrl(), "streamingUrl"); // both checked before either is set
         m.setScoringUrl(scoring);
         m.setStreamingUrl(streaming);
         matchRepository.save(m);
         log.info("Team manager links updated: assignment={} match={} scoring={} streaming={}", held.assignment().getId(), matchId,
                 m.getScoringUrl() != null, m.getStreamingUrl() != null);
         return match(authentication, matchId);
-    }
-
-    /**
-     * Blank clears the link; otherwise it must be an https URL with a host (the same rule the Hub re-applies on read). Deliberately stricter
-     * than the club manager's write ({@code MatchServiceImpl.validateLink} also allows http): a stand-in may only save a link the Hub will show.
-     */
-    private static String validLink(String value, String field) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        if (HttpsLink.parse(value) == null) {
-            throw new ValidationException(field + " must be an https link");
-        }
-        return value.trim();
     }
 
     @Override
@@ -485,7 +466,7 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
                 : leagueRepository.findAllById(ids).stream().collect(Collectors.toMap(League::getId, Function.identity()));
     }
 
-    private static MatchPhase phaseOf(Match m, boolean hasPublishedResult, Instant now) {
+    static MatchPhase phaseOf(Match m, boolean hasPublishedResult, Instant now) {
         Instant start = MatchPhase.startOf(ServerClock.localDate(m.getMatchDate()), ServerClock.localTime(m.getMatchDate()));
         return MatchPhase.of(m.isActive(), hasPublishedResult, start, now);
     }
@@ -496,98 +477,25 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
 
     // ---------------------------------------------------------- match helpers
 
-    /** The line-up, captain and keeper of one side, built in one place. */
+    /** The line-up, captain and keeper of one side with the rule 8 contacts added to the shared loader's rows. */
     private record Lineup(List<TeamManagerPlayerDto> players, TeamManagerPlayerDto captain, TeamManagerPlayerDto keeper) {}
 
     /** The XI in batting order (positionless after the positioned), then the twelfth man; empty with no saved side. */
     private Lineup buildLineup(Match m, UUID teamId, MatchSide side) {
-        if (side == null) {
-            return new Lineup(List.of(), null, null);
-        }
-        List<MatchSidePlayer> rows = new ArrayList<>(sidePlayerRepository.findByMatchSideIdOrderByBattingOrderAsc(side.getId()));
-        rows.sort(Comparator.comparing(MatchSidePlayer::getBattingOrder, Comparator.nullsLast(Comparator.naturalOrder())));
-        UUID twelfth = side.getTwelfthManPlayerId();
-
-        Set<UUID> profileIds = new HashSet<>();
-        rows.forEach(r -> profileIds.add(r.getPlayerProfileId()));
-        if (twelfth != null) {
-            profileIds.add(twelfth);
-        }
-        if (side.getCaptainPlayerId() != null) {
-            profileIds.add(side.getCaptainPlayerId());
-        }
-        if (side.getWicketKeeperPlayerId() != null) {
-            profileIds.add(side.getWicketKeeperPlayerId());
-        }
-        Map<UUID, PlayerProfile> profiles = profilesById(profileIds);
-        Map<UUID, Person> people = peopleOf(profiles.values());
-        Map<UUID, Integer> matchShirts = new HashMap<>();
-        for (MatchSquadMember member : matchSquadRepository.findByMatchIdAndTeamId(m.getId(), teamId)) {
-            if (member.getJerseyNumber() != null) {
-                matchShirts.put(member.getPlayerProfileId(), member.getJerseyNumber());
-            }
-        }
-        Map<UUID, Integer> seasonShirts = new HashMap<>();
-        for (TeamSquadMember member : teamSquadRepository.findByTeamIdAndSeasonId(teamId, m.getSeasonId())) {
-            if (member.getJerseyNumber() != null) {
-                seasonShirts.put(member.getPlayerProfileId(), member.getJerseyNumber());
-            }
-        }
+        SideLineupLoader.Loaded loaded = lineupLoader.load(m, teamId, side);
         LocalDate today = LocalDate.now();
-        Function<MatchSidePlayer, TeamManagerPlayerDto> toPlayer = row -> playerDto(
-                row.getPlayerProfileId(), row.getBattingOrder(), row.getRole(), false, side, profiles, people,
-                matchShirts, seasonShirts, today);
-
-        List<TeamManagerPlayerDto> players = new ArrayList<>();
-        Set<UUID> listed = new HashSet<>();
-        for (MatchSidePlayer row : rows) {
-            if (listed.add(row.getPlayerProfileId())) {
-                TeamManagerPlayerDto dto = toPlayer.apply(row);
-                if (dto != null) {
-                    players.add(dto);
-                }
-            }
-        }
-        if (twelfth != null && listed.add(twelfth)) {
-            TeamManagerPlayerDto dto = playerDto(twelfth, null, null, true, side, profiles, people, matchShirts,
-                    seasonShirts, today);
-            if (dto != null) {
-                players.add(dto);
-            }
-        }
-        TeamManagerPlayerDto captain = side.getCaptainPlayerId() == null ? null
-                : playerDto(side.getCaptainPlayerId(), battingOrderOf(rows, side.getCaptainPlayerId()), null,
-                        side.getCaptainPlayerId().equals(twelfth), side, profiles, people, matchShirts, seasonShirts, today);
-        TeamManagerPlayerDto keeper = side.getWicketKeeperPlayerId() == null ? null
-                : playerDto(side.getWicketKeeperPlayerId(), battingOrderOf(rows, side.getWicketKeeperPlayerId()), null,
-                        side.getWicketKeeperPlayerId().equals(twelfth), side, profiles, people, matchShirts, seasonShirts,
-                        today);
-        return new Lineup(players, captain, keeper);
+        return new Lineup(
+                loaded.players().stream().map(p -> playerDto(p, today)).toList(),
+                loaded.captain() == null ? null : playerDto(loaded.captain(), today),
+                loaded.keeper() == null ? null : playerDto(loaded.keeper(), today));
     }
 
-    private static Integer battingOrderOf(List<MatchSidePlayer> rows, UUID profileId) {
-        return rows.stream().filter(r -> r.getPlayerProfileId().equals(profileId)).map(MatchSidePlayer::getBattingOrder)
-                .findFirst().orElse(null);
-    }
-
-    /** One player with the full name, the shirt (match, then season, then standing number) and the rule 8 contacts. */
-    private static TeamManagerPlayerDto playerDto(
-            UUID profileId, Integer battingPosition, PlayingRole role, boolean twelfth, MatchSide side,
-            Map<UUID, PlayerProfile> profiles, Map<UUID, Person> people, Map<UUID, Integer> matchShirts,
-            Map<UUID, Integer> seasonShirts, LocalDate today) {
-        PlayerProfile profile = profiles.get(profileId);
-        Person person = profile == null ? null : people.get(profile.getPersonId());
-        if (profile == null || person == null) {
-            return null;
-        }
-        Integer shirt = Optional.ofNullable(matchShirts.get(profileId))
-                .or(() -> Optional.ofNullable(seasonShirts.get(profileId)))
-                .orElse(profile.getJerseyNumber());
-        List<TeamManagerContactDto> contacts = TeamManagerContacts.of(profile, person, today);
+    /** One loaded player with the full name and the rule 8 contacts (the only place a contact is chosen for this view). */
+    private static TeamManagerPlayerDto playerDto(SideLineupLoader.LoadedPlayer p, LocalDate today) {
+        List<TeamManagerContactDto> contacts = TeamManagerContacts.of(p.profile(), p.person(), today);
         return new TeamManagerPlayerDto(
-                person.getFirstName(), person.getLastName(), shirt, battingPosition,
-                profileId.equals(side.getCaptainPlayerId()), profileId.equals(side.getWicketKeeperPlayerId()), twelfth,
-                role, contacts);
+                p.person().getFirstName(), p.person().getLastName(), p.shirt(), p.battingPosition(), p.captain(), p.keeper(),
+                p.twelfth(), p.role(), contacts);
     }
 
     private Map<UUID, PlayerProfile> profilesById(Collection<UUID> ids) {
@@ -602,17 +510,6 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
     }
 
     // ------------------------------------------------------ playing conditions
-
-    /** One league and season's conditions; the league is null for a friendly, the conditions null when none are saved. */
-    private TeamManagerPlayingConditionsDto conditionsFor(League league, UUID seasonId, String seasonLabel) {
-        if (league == null) {
-            return new TeamManagerPlayingConditionsDto(null, seasonLabel, null, null);
-        }
-        Optional<LeaguePlayingConditions> found = conditionsRepository.findByLeagueIdAndSeasonId(league.getId(), seasonId);
-        return new TeamManagerPlayingConditionsDto(
-                league.getName(), seasonLabel, found.map(LeaguePlayingConditions::getUploadedAt).orElse(null),
-                found.map(leagueMapper::toConditions).orElse(null));
-    }
 
     /** One card per league the team plays in that season, by league name; the conditions null where none are saved. */
     private List<TeamManagerPlayingConditionsDto> squadConditions(Team team, UUID seasonId, Season season) {

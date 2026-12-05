@@ -1,5 +1,6 @@
 package com.cricketlegend.service.support;
 
+import com.cricketlegend.exception.ValidationException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
@@ -29,6 +30,20 @@ public final class HttpsLink {
         } catch (URISyntaxException e) {
             return null;
         }
+    }
+
+    /**
+     * The value to store for a manager-side link write (docs/specs/164 rule 20, docs/specs/165 rule 12): blank clears (null);
+     * otherwise it must be an https URL with a host, trimmed. Anything else is a 400 naming the field.
+     */
+    public static String validateForWrite(String value, String field) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        if (parse(value) == null) {
+            throw new ValidationException(field + " must be an https link");
+        }
+        return value.trim();
     }
 
     public static String host(URI uri) {
