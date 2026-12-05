@@ -307,18 +307,18 @@ class TeamManagerAssignmentControllerIntegrationTest extends AbstractTeamManager
     }
 
     @Test
-    void removalNeedsThePermissionOfTheKindEndsAccessAtOnceAndNeverRemovesTheCallersOwn() throws Exception {
+    void removalNeedsThePermissionOfTheKindEndsAccessAtOnceAndMayRemoveTheCallersOwn() throws Exception {
         TeamManagerAssignment day = assignMatch(w, existing, m);
         Person viewer = withRole(VIEWER_ROLE, ScopeType.CLUB, w.club().getId());
         Person coordinator = withRole(COORDINATOR_ROLE, ScopeType.CLUB, w.club().getId());
         TeamManagerAssignment own = assignSeason(w, coordinator);
 
         mockMvc.perform(delete(BASE + "/team-managers/{id}", w.club().getId(), day.getId()).with(as(viewer))).andExpect(status().isForbidden());
-        mockMvc.perform(delete(BASE + "/team-managers/{id}", w.club().getId(), own.getId()).with(as(coordinator))).andExpect(status().isConflict());
         mockMvc.perform(delete(BASE + "/team-managers/{id}", w.club().getId(), day.getId()).with(as(coordinator))).andExpect(status().isNoContent());
 
         assertThat(assignmentRepository.findById(day.getId())).isEmpty();
-        assertThat(assignmentRepository.findById(own.getId())).isPresent();
+        mockMvc.perform(delete(BASE + "/team-managers/{id}", w.club().getId(), own.getId()).with(as(coordinator))).andExpect(status().isNoContent());
+        assertThat(assignmentRepository.findById(own.getId())).isEmpty();
         // access ended at once
         mockMvc.perform(get("/api/v1/me/team-manager/matches/{m}", m.getId()).with(as(existing))).andExpect(status().isNotFound());
         // unknown id and another club's id are 404

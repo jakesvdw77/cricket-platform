@@ -752,15 +752,15 @@ class TeamManagerAssignmentServiceImplTest {
     }
 
     @Test
-    void aPersonCanNeverRemoveTheirOwnAssignment() {
+    void aPersonCanRemoveTheirOwnAssignment() {
         Person me = person("Me", "Myself", "me@x.test", PersonStatus.ACTIVE);
         me.setId(callerId);
         TeamManagerAssignment own = assignment(me, TeamManagerKind.SEASON);
         when(assignmentRepository.findById(own.getId())).thenReturn(Optional.of(own));
 
-        assertThatThrownBy(() -> service.remove(caller, clubId, own.getId())).isInstanceOf(ConflictException.class);
+        service.remove(caller, clubId, own.getId());
 
-        verify(assignmentRepository, never()).delete(any(TeamManagerAssignment.class));
+        verify(assignmentRepository).delete(own);
     }
 
     @Test

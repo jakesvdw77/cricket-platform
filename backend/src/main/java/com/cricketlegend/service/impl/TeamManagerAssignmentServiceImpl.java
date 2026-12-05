@@ -382,9 +382,7 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
         TeamManagerAssignment assignment = assignmentInClub(clubId, assignmentId);
         assertMayChange(authentication, clubId, assignment);
         UUID me = accessService.resolveCurrentPersonId(authentication);
-        if (assignment.getPersonId().equals(me)) {
-            throw new ConflictException("Your own assignment cannot be removed"); // rule 12
-        }
+        // Rule 12 (revised 2026-12-05): a person may remove their own assignment; it grants no permission, so nobody is locked out.
         assignmentRepository.delete(assignment);
         log.info("Team manager removed: assignment={} person={} team={} kind={} club={} by={}",
                 assignmentId, assignment.getPersonId(), assignment.getTeamId(), assignment.getKind(), clubId, me);
