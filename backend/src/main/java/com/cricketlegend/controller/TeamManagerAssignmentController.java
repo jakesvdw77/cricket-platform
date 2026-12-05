@@ -64,8 +64,8 @@ public class TeamManagerAssignmentController {
     @PreAuthorize(ANY_GRANT)
     @GetMapping("/team-managers/recent-people")
     ResponseEntity<List<com.cricketlegend.dto.TeamManagerPersonDto>> recentPeople(
-            Authentication authentication, @PathVariable UUID clubId) {
-        return ResponseEntity.ok(assignmentService.recentPeople(authentication, clubId));
+            Authentication authentication, @PathVariable UUID clubId, @RequestParam(required = false) UUID matchId) {
+        return ResponseEntity.ok(assignmentService.recentPeople(authentication, clubId, matchId));
     }
 
     @PreAuthorize(ANY_GRANT)

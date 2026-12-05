@@ -14,6 +14,7 @@ import com.cricketlegend.domain.RoleAssignment;
 import com.cricketlegend.domain.RoleAssignmentRole;
 import com.cricketlegend.domain.ScopeType;
 import com.cricketlegend.dto.MeAccessDto;
+import com.cricketlegend.dto.MeScorerDto;
 import com.cricketlegend.dto.MeTeamManagerDto;
 import com.cricketlegend.dto.ProfileDto;
 import com.cricketlegend.repository.PersonRepository;
@@ -153,7 +154,8 @@ public class MeServiceImpl implements MeService {
                 clubAdminClubIds,
                 profiles,
                 accessService.permissionsFor(authentication),
-                new MeTeamManagerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.TEAM_MANAGER)));
+                new MeTeamManagerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.TEAM_MANAGER)),
+                new MeScorerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.SCORER)));
     }
 
     // Requires email_verified on the JWT before binding keycloakUserId to a Person by email —

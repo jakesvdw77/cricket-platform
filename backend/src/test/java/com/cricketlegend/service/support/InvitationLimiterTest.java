@@ -20,7 +20,8 @@ class InvitationLimiterTest {
     private final RoleAssignmentRepository grants = mock(RoleAssignmentRepository.class);
     private final TeamManagerAssignmentRepository assignments = mock(TeamManagerAssignmentRepository.class);
     private final UUID clubId = UUID.randomUUID();
-    private final InvitationLimiter limiter = new InvitationLimiter(grants, assignments, 20);
+    private final InvitationLimiter limiter = new InvitationLimiter(
+            grants, assignments, mock(com.cricketlegend.repository.ScorerAssignmentRepository.class), 20);
 
     private void counts(long grantCount, long assignmentCount) {
         when(grants.countInvitationsSince(eq(clubId), any(Instant.class))).thenReturn(grantCount);

@@ -106,7 +106,8 @@ class TeamManagerAssignmentServiceImplTest {
                 accessService, assignmentRepository, Mappers.getMapper(TeamManagerAssignmentMapper.class), teamRepository,
                 matchRepository, seasonRepository, leagueSeasonRepository, leagueRepository, affiliationRepository,
                 personRepository, personService, keycloak, emailService, limiter, teamManagerAccess,
-                roleAssignmentRepository, sectionRepository);
+                roleAssignmentRepository, sectionRepository,
+                mock(com.cricketlegend.repository.ScorerAssignmentRepository.class));
 
         team = Team.builder().id(UUID.randomUUID()).clubId(clubId).sectionId(sectionId).name("1st XI").build();
         season = Season.builder().id(UUID.randomUUID()).clubId(clubId).label("2031").build();

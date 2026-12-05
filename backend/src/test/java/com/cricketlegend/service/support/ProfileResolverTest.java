@@ -68,7 +68,8 @@ class ProfileResolverTest {
     @BeforeEach
     void setUp() {
         resolver = new ProfileResolver(accessService, roleAssignmentRepository, sectionRepository, clubRepository,
-                personLinkRepository, myPlayerAccess, linkRequestManagementService, teamManagerAccess);
+                personLinkRepository, myPlayerAccess, linkRequestManagementService, teamManagerAccess,
+                org.mockito.Mockito.mock(ScorerAccess.class));
         me = Person.builder().id(UUID.randomUUID()).firstName("Me").lastName("Myself").build();
         when(roleAssignmentRepository.findByPersonId(me.getId())).thenReturn(grants);
         when(sectionRepository.findAllById(any())).thenAnswer(i -> {

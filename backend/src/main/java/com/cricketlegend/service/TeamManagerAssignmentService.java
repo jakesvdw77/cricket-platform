@@ -29,7 +29,16 @@ public interface TeamManagerAssignmentService {
     List<TeamManagerLeagueOptionDto> leagueOptions(Authentication authentication, UUID clubId, UUID teamId, UUID seasonId);
 
     /** Rule 22: people this club has assigned before (club managers first, then people assigned before, at most 30 of those), for the Assign dialog's picker. Needs Select Team or Edit Team. */
-    List<com.cricketlegend.dto.TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId);
+    default List<com.cricketlegend.dto.TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId) {
+        return recentPeople(authentication, clubId, null);
+    }
+
+    /**
+     * Rule 22, widened by docs/specs/165 rule 10: with a {@code matchId} the gate is the Match Scorer one (Select Team or Edit
+     * Matches, held through the section of either side of the match; 404 for a match of another club) and the reach covers both
+     * sides' sections. "Assigned Before" always includes people assigned as Match Scorer, within the caller's reach.
+     */
+    List<com.cricketlegend.dto.TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId, UUID matchId);
 
     /**
      * Assigns a person (found or created by email) to the team, invites or notifies them and keeps the assignment even if the

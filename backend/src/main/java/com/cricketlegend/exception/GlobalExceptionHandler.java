@@ -172,6 +172,14 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /** docs/specs/165: 403 with the stable {@code code} SCORER_ACCESS_ENDED. */
+    @ExceptionHandler(ScorerAccessEndedException.class)
+    ProblemDetail handleScorerAccessEnded(ScorerAccessEndedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        problem.setProperty("code", ScorerAccessEndedException.CODE);
+        return problem;
+    }
+
     @ExceptionHandler(InvalidPublicTokenException.class)
     ProblemDetail handleInvalidPublicToken(InvalidPublicTokenException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
