@@ -108,6 +108,7 @@ import SubscriptionList from './pages/admin/SubscriptionList'
 import SubscriptionFormPage from './pages/admin/SubscriptionFormPage'
 import EmailSettings from './pages/admin/EmailSettings'
 import { EmptyState } from './components/EmptyState'
+import GuidePage from './pages/view/GuidePage'
 import SectionAvailabilityRedirect from './pages/manage/SectionAvailabilityRedirect'
 import AvailabilityHubLayout from './pages/manage/availability/AvailabilityHubLayout'
 import AvailabilityCoveragePage from './pages/manage/availability/coverage/AvailabilityCoveragePage'
@@ -138,6 +139,8 @@ function App() {
                 as of docs/specs/016, a CLUB_ADMIN's) RoleAssignment has no club scope resolved
                 from the URL (docs/specs/001), so these run on the root domain directly as well
                 as every club subdomain, without resolving any Club. */}
+            {/* docs/specs/167: a tutorial guide on its own public page, on the root domain and every club address. */}
+            <Route path="/guides/:id" element={<GuidePage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/post-login" element={<PostLoginRedirect />} />

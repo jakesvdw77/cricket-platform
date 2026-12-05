@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import LandingPage from './LandingPage'
 
 const submitLead = vi.fn()
@@ -135,5 +135,37 @@ describe('LandingPage content', () => {
     renderLandingPage()
 
     expect(screen.getByTestId('brand-mark')).toHaveAttribute('src', '/favicon.svg')
+  })
+})
+
+describe('LandingPage Guides section', () => {
+  const list = {
+    guides: [
+      { id: 'team-manager', title: 'Team Manager Guide', summary: 'From the email to the team sheet.', audience: 'TEAM_MANAGER', durationSeconds: 138, video: 'tm.mp4', poster: 'tm.jpg', captions: 'tm.vtt', lastChecked: '2026-12-05' },
+    ],
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('shows a Guides section and nav link with a playable card when the list has guides', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => list }))
+    renderLandingPage()
+    expect(await screen.findByRole('heading', { name: 'Guides' })).toBeInTheDocument()
+    expect(document.getElementById('guides')).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '#guides')
+    expect(screen.getByRole('heading', { name: 'Team Manager Guide' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Open the Team Manager Guide page/ })).toHaveAttribute('href', '/guides/team-manager')
+    // Between the offer and the lead capture.
+    const ids = Array.from(document.querySelectorAll('section[id]')).map((node) => node.id)
+    expect(ids.indexOf('guides')).toBeGreaterThan(ids.indexOf('offer'))
+    expect(ids.indexOf('guides')).toBeLessThan(ids.indexOf('lead-capture'))
+  })
+
+  it('hides the section and the nav link entirely when there are no guides', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }))
+    renderLandingPage()
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    expect(document.getElementById('guides')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Guides' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'What your club gets' })).toBeInTheDocument()
   })
 })

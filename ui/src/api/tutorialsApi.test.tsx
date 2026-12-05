@@ -1,0 +1,64 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { formatGuideLength, getGuides, groupGuides, guideUrl, parseGuides, useGuides } from './tutorialsApi'
+import type { Guide } from './tutorialsApi'
+
+const entry = (id: string, audience: string, extra: Record<string, unknown> = {}) => ({ id, title: `T ${id}`, audience, video: `${id}.mp4`, durationSeconds: 60, ...extra })
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('tutorialsApi', () => {
+  it('parses guides, ignores unknown fields and falls back to General for an unknown audience', () => {
+    const guides = parseGuides({ guides: [entry('a', 'SCORER', { poster: 'a.jpg', surprise: 1 }), entry('b', 'NOPE')], extra: true })
+    expect(guides).toHaveLength(2)
+    expect(guides[0]).toMatchObject({ id: 'a', audience: 'SCORER', poster: 'a.jpg', captions: null, summary: '' })
+    expect(guides[0]).not.toHaveProperty('surprise')
+    expect(guides[1].audience).toBe('GENERAL')
+  })
+
+  it('drops entries without an id, title or video, and repeated ids', () => {
+    expect(parseGuides({ guides: [{ id: 'x' }, null, 'text', entry('a', 'SCORER'), entry('a', 'PARENT')] })).toHaveLength(1)
+    expect(parseGuides(null)).toEqual([])
+    expect(parseGuides({ guides: 'no' })).toEqual([])
+  })
+
+  it('reads the list without credentials and gives an empty list for a 404, bad JSON or a network failure', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ guides: [entry('a', 'PARENT')] }) })
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await getGuides()).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledWith('/tutorials/index.json', expect.objectContaining({ credentials: 'omit' }))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }))
+    expect(await getGuides()).toEqual([])
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => { throw new SyntaxError('html') } }))
+    expect(await getGuides()).toEqual([])
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    expect(await getGuides()).toEqual([])
+  })
+
+  it('groups in the order Team Manager, Scorer, Parent, Club Manager, General and drops empty groups', () => {
+    const guides = parseGuides({ guides: [entry('g', 'GENERAL'), entry('c', 'CLUB_MANAGER'), entry('t', 'TEAM_MANAGER'), entry('t2', 'TEAM_MANAGER'), entry('s', 'SCORER')] }) as Guide[]
+    const groups = groupGuides(guides)
+    expect(groups.map((group) => group.label)).toEqual(['Team Manager', 'Scorer', 'Club Manager', 'General'])
+    expect(groups[0].guides.map((guide) => guide.id)).toEqual(['t', 't2'])
+    expect(groupGuides([])).toEqual([])
+  })
+
+  it('builds file urls and formats lengths as m:ss', () => {
+    expect(guideUrl('a.mp4')).toBe('/tutorials/a.mp4')
+    expect(formatGuideLength(138)).toBe('2:18')
+    expect(formatGuideLength(5)).toBe('0:05')
+    expect(formatGuideLength(600)).toBe('10:00')
+  })
+
+  it('useGuides resolves to an empty list, not an error, when the file is missing', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }))
+    const client = new QueryClient()
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    const { result } = renderHook(() => useGuides(), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data).toEqual([])
+    expect(result.current.isError).toBe(false)
+  })
+})
