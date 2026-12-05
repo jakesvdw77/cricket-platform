@@ -19,6 +19,12 @@ import { formatMatchDateTime } from '../availability/pollHelpers'
 import { matchStatusFor } from './matchResultHelpers'
 import { useAvailabilityNavigation } from './useAvailabilityNavigation'
 import { MatchRowMenu } from './MatchRowMenu'
+import { useAssignManagerDialog } from './useAssignManagerDialog'
+import { matchSectionIds, useAssignScorerDialog } from './useAssignScorerDialog'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
+import { Button } from '../../../components/Button'
+import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
+import { NO_SCORER, scorerStripLabel, scorerStripText } from '../../../utils/scorerStrip'
 import { NoFieldFlag, showsNoFieldFlag } from './NoFieldFlag'
 import { StageChip } from './StageChip'
 import { SelectionBlock } from './SelectionBlock'
@@ -53,9 +59,20 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
   const directions = useMatchDirections(clubId, match)
   const weather = useMatchFieldWeather(clubId, match, undefined, match.leagueId ? leaguesById.get(match.leagueId)?.format : null)
   const location = useLocation()
+  // docs/specs/164: the Team Manager strip and its Assign action (the menu carries one item per side for a derby).
+  const assign = useAssignManagerDialog(clubId, match, teamsById)
   const homeTeamName = matchSideName(match, 'home', teamsById)
   const awayTeamName = matchSideName(match, 'away', teamsById)
+  // The strip reads the club's own sides only. A derby names each side ("Under 13A: Sam Jones, Under 13B: -"); a single side reads plain.
+  const sides = ownSides(match)
+  const managerText =
+    sides.length > 1
+      ? sides.map((own) => `${matchSideName(match, own.side, teamsById)}: ${teamManagerStripText(match.teamManagers, own.teamId)}`).join(', ')
+      : teamManagerStripText(match.teamManagers, sides.map((own) => own.teamId))
   const title = `${homeTeamName} vs ${awayTeamName}`
+  // docs/specs/165: the Scorer strip and its Assign action (one per match, not per side).
+  const scorerText = scorerStripText(match.scorers)
+  const assignScorer = useAssignScorerDialog(clubId, match.id, `${title}, ${formatMatchDateTime(match.matchDate)}`, matchSectionIds(match, teamsById))
 
   const leagueValue = matchLeagueValue(match, leaguesById, seasonsById)
   // The strip reads the kickoff: a countdown and the amber tone before it, "Played" (neutral, no countdown) after.
@@ -136,12 +153,43 @@ export function MatchCard({ clubId, match, teamsById, leaguesById, seasonsById, 
           value={formatMatchDateTime(match.matchDate)}
           trailing={!upcoming ? undefined : <Countdown target={match.matchDate} phrase="to go" ariaPrefix="Starts in" />}
         />
-        {/* docs/specs/137: the forecast is its own strip card (like the Starts strip) and the Team Manager is a placeholder card until a team can
-            have a manager (roadmap: full spec required). */}
+        {/* docs/specs/137: the forecast is its own strip card (like the Starts strip); docs/specs/164: the Team Manager strip names who looks
+            after the match's teams (split per side for a derby). */}
         <CardForecastStrip testId="match-card-weather" weather={weather} matchDate={match.matchDate} venue={venue} />
-        <CardTimeStrip testId="match-card-manager" icon={<PersonOutlineOutlinedIcon fontSize="small" />} label="Team Manager" value={<Box component="span" sx={{ color: 'text.secondary' }}>–</Box>} />
+        <CardTimeStrip
+          testId="match-card-manager"
+          icon={<PersonOutlineOutlinedIcon fontSize="small" />}
+          label="Team Manager"
+          value={managerText === NO_TEAM_MANAGER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_TEAM_MANAGER}</Box> : managerText}
+          action={
+            assign.targets.length === 1 ? (
+              <Box sx={{ position: 'relative', ml: 'auto' }}>
+                <Button size="compact" variant="secondary" onClick={() => assign.open(assign.targets[0].teamId)} aria-label={`Assign on the day manager for ${matchName}`}>
+                  Assign
+                </Button>
+              </Box>
+            ) : undefined
+          }
+        />
+        <CardTimeStrip
+          testId="match-card-scorer"
+          icon={<AssignmentIndOutlinedIcon fontSize="small" />}
+          label={scorerStripLabel(match.scorers)}
+          value={scorerText === NO_SCORER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_SCORER}</Box> : scorerText}
+          action={
+            assignScorer.canAssign ? (
+              <Box sx={{ position: 'relative', ml: 'auto' }}>
+                <Button size="compact" variant="secondary" onClick={assignScorer.open} aria-label={`Assign scorer for ${matchName}`}>
+                  Assign
+                </Button>
+              </Box>
+            ) : undefined
+          }
+        />
         <SelectionBlock rows={selectionRows(match, teamsById)} />
         {pollMenu}
+        {assign.dialog}
+        {assignScorer.dialog}
     </RecordCard>
   )
 }

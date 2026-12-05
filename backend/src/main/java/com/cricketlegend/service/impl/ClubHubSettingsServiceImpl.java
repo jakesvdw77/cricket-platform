@@ -2,6 +2,7 @@ package com.cricketlegend.service.impl;
 
 import com.cricketlegend.domain.ClubProfile;
 import com.cricketlegend.dto.ClubHubSettingsDto;
+import com.cricketlegend.dto.TeamManagerAccessHoursDto;
 import com.cricketlegend.exception.NotFoundException;
 import com.cricketlegend.exception.ValidationException;
 import com.cricketlegend.repository.ClubProfileRepository;
@@ -35,11 +36,23 @@ public class ClubHubSettingsServiceImpl implements ClubHubSettingsService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public TeamManagerAccessHoursDto teamManagerAccessHours(UUID clubId) {
+        requireClub(clubId);
+        return new TeamManagerAccessHoursDto(
+                clubProfileRepository.findById(clubId).orElseGet(ClubProfile::new).getTeamManagerAccessHours());
+    }
+
+    @Override
     @Transactional
     public ClubHubSettingsDto put(UUID clubId, ClubHubSettingsDto settings) {
         requireClub(clubId);
         if (!settings.directoryShown() && (settings.directoryPhoneShown() || settings.directoryEmailShown())) {
             throw new ValidationException("The directory must be on before its phone numbers or email addresses can be shown");
+        }
+        Integer hours = settings.teamManagerAccessHours();
+        if (hours != null && (hours < 1 || hours > 168)) {
+            throw new ValidationException("The team manager access window must be between 1 and 168 hours");
         }
         ClubProfile profile = clubProfileRepository.findById(clubId).orElseGet(() -> {
             ClubProfile created = new ClubProfile();
@@ -54,6 +67,9 @@ public class ClubHubSettingsServiceImpl implements ClubHubSettingsService {
         profile.setHubInfoDirectory(settings.directoryShown());
         profile.setHubInfoDirectoryPhone(settings.directoryPhoneShown());
         profile.setHubInfoDirectoryEmail(settings.directoryEmailShown());
+        if (hours != null) {
+            profile.setTeamManagerAccessHours(hours);
+        }
         return toDto(clubProfileRepository.save(profile));
     }
 
@@ -66,7 +82,8 @@ public class ClubHubSettingsServiceImpl implements ClubHubSettingsService {
                 profile.isHubInfoLogoDownload(),
                 profile.isHubInfoDirectory(),
                 profile.isHubInfoDirectoryPhone(),
-                profile.isHubInfoDirectoryEmail());
+                profile.isHubInfoDirectoryEmail(),
+                profile.getTeamManagerAccessHours());
     }
 
     private void requireClub(UUID clubId) {

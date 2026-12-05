@@ -181,12 +181,13 @@ describe('TeamSheetDialog (spec 153)', () => {
     expect(generate.mock.calls.at(-1)?.[0][0].poster.sponsorLogoUrls).toEqual(['/media/sponsor.png'])
     expect(screen.queryByRole('checkbox', { name: 'Toss And Elected Boxes' })).not.toBeInTheDocument()
 
-    expect(within(poster).getByText('Bowl')).toBeInTheDocument()
+    expect(within(poster).queryByText('Bowl')).not.toBeInTheDocument()
+    expect(within(poster).getByText('Bat Pos')).toBeInTheDocument()
     expect(within(poster).getByText('Comment')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Bat Pos And Bowl Columns' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Bat Pos Column' }))
     await userEvent.click(screen.getByRole('checkbox', { name: 'Comment Column' }))
     const after = await screen.findByTestId('team-sheet-poster')
-    expect(within(after).queryByText('Bowl')).not.toBeInTheDocument()
+    expect(within(after).queryByText('Bat Pos')).not.toBeInTheDocument()
     expect(within(after).queryByText('Comment')).not.toBeInTheDocument()
   })
 
@@ -199,6 +200,43 @@ describe('TeamSheetDialog (spec 153)', () => {
     await waitFor(() => expect(generate.mock.calls.at(-1)?.[0][0].poster.clubLogoUrl).toBe('/media/club.png'))
     await userEvent.click(toggle)
     await waitFor(() => expect(generate.mock.calls.at(-1)?.[0][0].poster.clubLogoUrl).toBeNull())
+  })
+
+  // docs/specs/164: the team manager's name under the venue on the Poster, behind a Team Manager Name switch (on by default).
+  describe('Team Manager Name (spec 164)', () => {
+    const managed = [match('m1', '2026-11-19T14:30:00', 'Midlands CC', { teamManagers: [{ teamId: 't1', name: 'Armand Joubert', kind: 'SEASON', activeUntil: null }] })]
+    const lastSpec = () => generate.mock.calls.at(-1)?.[0][0]
+
+    it('is on by default on the Poster and puts the manager in the spec, and takes it out when switched off', async () => {
+      renderDialog({ matches: managed, initialMode: 'one', initialMatchId: 'm1', initialStyle: undefined })
+      const toggle = await screen.findByRole('checkbox', { name: 'Team Manager Name' })
+      expect(toggle).toBeChecked()
+      await waitFor(() => expect(lastSpec().match.teamManager).toBe('Armand Joubert'))
+      await userEvent.click(toggle)
+      await waitFor(() => expect(lastSpec().match.teamManager).toBeUndefined())
+    })
+
+    it('is hidden for a blank sheet', async () => {
+      renderDialog({ matches: managed, initialMode: 'blank', initialStyle: undefined })
+      await screen.findByTestId('team-sheet-poster')
+      expect(screen.queryByRole('checkbox', { name: 'Team Manager Name' })).not.toBeInTheDocument()
+      // The control must exist for a match sheet for the "hidden" claim to mean anything.
+      await userEvent.click(screen.getByRole('button', { name: 'One Match' }))
+      expect(await screen.findByRole('checkbox', { name: 'Team Manager Name' })).toBeInTheDocument()
+    })
+
+    it('puts the manager in the Poster spec by default, and none in the plain style or when the match has no manager', async () => {
+      renderDialog({ matches: managed, initialMode: 'one', initialMatchId: 'm1', initialStyle: undefined })
+      await waitFor(() => expect(lastSpec()?.match.teamManager).toBe('Armand Joubert'))
+      expect(within(await screen.findByTestId('team-sheet-poster')).getByText(/TEAM MANAGER: Armand Joubert/)).toBeInTheDocument()
+    })
+
+    it('prints no manager for the plain style', async () => {
+      renderDialog({ matches: managed, initialMode: 'one', initialMatchId: 'm1', initialStyle: 'plain' })
+      await screen.findByTestId('team-sheet-paper')
+      await waitFor(() => expect(generate).toHaveBeenCalled())
+      expect(lastSpec().match.teamManager).toBeUndefined()
+    })
   })
 
   it('shows the team affiliation as the first tile of the footer, and only three sponsors beside it', async () => {

@@ -6,7 +6,7 @@ import { HUB, HUB_GROUND_SOLID } from './hubStyle'
 import { LeagueLogo } from './HubLeagueCard'
 import { HubLeagueResults, HubLeagueSchedule } from './HubLeagueGames'
 import { HubLeagueShare } from './HubLeagueShare'
-import { HubLeagueConditions, HubLeagueDetails, HubLeagueFields, HubLeagueSocialLinks, HubLeagueTabBar, HubLeagueTeams, panelId, tabId, tagSx } from './HubLeagueTabs'
+import { HubLeagueConditions, NO_CONDITIONS_TEXT, HubLeagueDetails, HubLeagueFields, HubLeagueSocialLinks, HubLeagueTabBar, HubLeagueTeams, panelId, tabId, tagSx } from './HubLeagueTabs'
 import type { LeagueTab } from './leagueFormat'
 
 // docs/specs/123 (League page): one read-only league for the selected player. The tabs share ONE query. Share makes the standard poster in one tap.
@@ -66,7 +66,7 @@ export function HubLeague({ playerKey, leagueId, seasonId, clubName, tab, onTab 
       </Box>
       <Box role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} tabIndex={0} sx={{ outline: 'none', '&:focus-visible': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 } }}>
         {tab === 'details' && <HubLeagueDetails dto={dto} />}
-        {tab === 'conditions' && <HubLeagueConditions dto={dto} />}
+        {tab === 'conditions' && <HubLeagueConditions conditions={dto.playingConditions} emptyText={NO_CONDITIONS_TEXT} />}
         {tab === 'teams' && <HubLeagueTeams dto={dto} />}
         {tab === 'schedule' && <HubLeagueSchedule dto={dto} playerKey={playerKey} />}
         {tab === 'results' && <HubLeagueResults dto={dto} playerKey={playerKey} />}

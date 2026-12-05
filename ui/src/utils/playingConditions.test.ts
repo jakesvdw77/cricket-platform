@@ -108,3 +108,33 @@ describe('describeBallsPerOver and describeFreeHit (docs/specs/124)', () => {
     expect(resolvePlayingConditionsPayload(old)).toMatchObject({ maxBallsPerOver: null, freeHitOnNoBall: true })
   })
 })
+
+// docs/specs/164: the Hub's own conditions DTO (no ids, no upload details) is accepted as it is.
+describe('resolvePlayingConditionsPayload with the Hub shape', () => {
+  it('maps a MyPlayingConditionsDto, including balls per over and the free hit', () => {
+    const hub = {
+      documentUrl: 'https://files.example/c.pdf',
+      maxOversPerInnings: 40,
+      powerplayOvers: 10,
+      maxOversPerBowler: null,
+      maxBallsPerOver: 8,
+      freeHitOnNoBall: false,
+      fieldingRestrictionsNotes: null,
+      allowSubstitutions: false,
+      pointsForWin: 5,
+      pointsForLoss: 0,
+      pointsForDraw: 2,
+      pointsForNoResult: 1,
+      pointsForForfeitWin: 5,
+      bonusPointsEnabled: false,
+      bonusBattingOversThreshold: null,
+      bonusBowlingRestrictionPercentage: null,
+      additionalNotes: 'Wet outfield rule applies.',
+    }
+    expect(resolvePlayingConditionsPayload(hub)).toMatchObject({ maxOversPerInnings: 40, maxBallsPerOver: 8, freeHitOnNoBall: false, additionalNotes: 'Wet outfield rule applies.' })
+  })
+
+  it('is null for a Hub shape that was never saved', () => {
+    expect(resolvePlayingConditionsPayload(({ maxOversPerInnings: null } as never))).toBeNull()
+  })
+})

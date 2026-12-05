@@ -7,6 +7,7 @@ import ScoreboardOutlinedIcon from '@mui/icons-material/ScoreboardOutlined'
 import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined'
 import SportsScoreOutlinedIcon from '@mui/icons-material/SportsScoreOutlined'
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined'
 import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -18,12 +19,16 @@ import type { Team } from '../../../api/teamApi'
 import type { League } from '../../../api/leagueApi'
 import type { Season } from '../../../api/seasonApi'
 import { currentOrigin, withReturnTo } from '../../../utils/returnTo'
+import { formatMatchDateTime } from '../../../utils/matchDateTime'
 import { selectTeamPath } from '../teamSelection/selectionLinks'
 import { resultActionFor, resultImportActionFor } from './matchResultHelpers'
 import { NO_CLUB_TEAM_REASON, matchSideName, ownSides, pollDestination } from './matchCardHelpers'
 import type { PollDestination } from './matchCardHelpers'
 import { useTeamSheetShare } from './useTeamSheetShare'
 import { useMatchLocationItems } from '../../../hooks/useMatchLocationItems'
+import { useAssignManagerDialog } from './useAssignManagerDialog'
+import { matchSectionIds, useAssignScorerDialog } from './useAssignScorerDialog'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 
 export interface MatchRowMenuProps {
   clubId: string
@@ -79,6 +84,10 @@ export function MatchRowMenu({ clubId, match, teamsById, leaguesById, seasonsByI
   const location_ = useMatchLocationItems(clubId, match, { title: `${home} v ${away}`, leagueFormat: match.leagueId ? leaguesById.get(match.leagueId)?.format : null })
 
   const [printOpen, setPrintOpen] = useState(false)
+  // docs/specs/164: Assign On The Day Manager (one item per club side the caller may assign for).
+  const assign = useAssignManagerDialog(clubId, match, teamsById)
+  // docs/specs/165: Assign Scorer (one item per match, hidden without SELECTION_MANAGE or MATCHES_EDIT).
+  const assignScorer = useAssignScorerDialog(clubId, match.id, `${home} v ${away}, ${formatMatchDateTime(match.matchDate)}`, matchSectionIds(match, teamsById))
   const hasOwnTeam = ownSides(match).length > 0
   // docs/specs/153: the sheet is printed for our side(s) of this match.
   const sheetTeams = ownSides(match).flatMap((own) => {
@@ -101,6 +110,14 @@ export function MatchRowMenu({ clubId, match, teamsById, leaguesById, seasonsByI
       reason: NO_CLUB_TEAM_REASON,
     },
     ...availabilityMenuItems(pollDestination(match, teamsById), leaveTo, noTeamReason),
+    ...assign.targets.map((target) => ({
+      id: `assign-manager-${target.teamId}`,
+      requires: 'SELECTION_MANAGE' as const,
+      title: assign.targets.length > 1 ? `Assign On The Day Manager: ${target.teamName}` : 'Assign On The Day Manager',
+      icon: <ManageAccountsOutlinedIcon fontSize="small" />,
+      onClick: () => assign.open(target.teamId),
+    })),
+    ...(assignScorer.canAssign ? [{ id: 'assign-scorer', title: 'Assign Scorer', icon: <AssignmentIndOutlinedIcon fontSize="small" />, onClick: assignScorer.open }] : []),
     ...(resultAction ? [{ id: 'result', title: titleCase(resultAction.label), icon: <SportsScoreOutlinedIcon fontSize="small" />, to: leaveTo(resultAction.to) }] : []),
     ...(importAction ? [{ id: 'import-result', requires: 'RESULTS_EDIT' as const, title: titleCase(importAction.label), icon: <UploadFileOutlinedIcon fontSize="small" />, to: leaveTo(importAction.to) }] : []),
     ...(match.scoringUrl
@@ -126,6 +143,8 @@ export function MatchRowMenu({ clubId, match, teamsById, leaguesById, seasonsByI
         groups={[{ id: 'actions', heading: 'Actions', items }]}
       />
       {shareDialog}
+      {assign.dialog}
+      {assignScorer.dialog}
       {printOpen && (
         <TeamSheetDialog
           open

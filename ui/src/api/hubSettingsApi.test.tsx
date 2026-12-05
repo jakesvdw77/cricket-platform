@@ -87,3 +87,22 @@ describe('useHubSettings', () => {
     expect(result.current.settings).toEqual(makeHubSettings())
   })
 })
+
+// docs/specs/164: the PUT carries the team manager access hours, and saving refreshes the Assign dialog's own read of them.
+describe('team manager access hours', () => {
+  it('sends the hours with the whole set and refreshes the access hours read', async () => {
+    routeApi(http, { [`GET ${URL}`]: makeHubSettings({ teamManagerAccessHours: 24 }), [`PUT ${URL}`]: ({ body }: { body?: unknown }) => body })
+    const client = newQueryClient()
+    const spy = vi.spyOn(client, 'invalidateQueries')
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    const { result } = renderHook(() => useHubSettings('c1'), { wrapper })
+    await waitFor(() => expect(result.current.settings?.teamManagerAccessHours).toBe(24))
+
+    act(() => result.current.setSettings(makeHubSettings({ teamManagerAccessHours: 48 })))
+
+    await waitFor(() => expect(http.put).toHaveBeenCalledWith(URL, makeHubSettings({ teamManagerAccessHours: 48 })))
+    await waitFor(() => expect(spy.mock.calls.map((call) => call[0]?.queryKey)).toContainEqual(['managed-club', 'c1', 'team-manager-access-hours']))
+    expect(client.getQueryData(hubSettingsKey('c1'))).toMatchObject({ teamManagerAccessHours: 48 })
+  })
+})
+

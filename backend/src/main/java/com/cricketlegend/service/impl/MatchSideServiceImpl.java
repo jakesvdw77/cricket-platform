@@ -4,9 +4,12 @@ import com.cricketlegend.config.AccessService;
 import com.cricketlegend.domain.Permission;
 import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.MatchSide;
+import com.cricketlegend.domain.MatchSideBowlingPlan;
 import com.cricketlegend.domain.MatchSidePlayer;
 import com.cricketlegend.domain.PlayingRole;
 import com.cricketlegend.dto.AddMatchSidePlayerRequest;
+import com.cricketlegend.dto.BowlingPlanDto;
+import com.cricketlegend.dto.BowlingPlanRequest;
 import com.cricketlegend.dto.CreateMatchSideRequest;
 import com.cricketlegend.dto.AnnounceMatchSideRequest;
 import com.cricketlegend.dto.LineupOrderRequest;
@@ -24,11 +27,13 @@ import com.cricketlegend.exception.TwelfthManNotAllowedException;
 import com.cricketlegend.exception.ValidationException;
 import com.cricketlegend.mapper.MatchSideMapper;
 import com.cricketlegend.repository.MatchRepository;
+import com.cricketlegend.repository.MatchSideBowlingPlanRepository;
 import com.cricketlegend.repository.MatchSidePlayerRepository;
 import com.cricketlegend.repository.MatchSideRepository;
 import com.cricketlegend.service.MatchSideService;
 import com.cricketlegend.service.support.SelectionRules;
 import com.cricketlegend.service.support.SelectionSideWriter;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +41,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,11 +63,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MatchSideServiceImpl implements MatchSideService {
 
+    private static final Logger log = LoggerFactory.getLogger(MatchSideServiceImpl.class);
+
     private static final int NAMES_SHOWN = 3;
+    private static final int BOWLING_PLAN_MAX_ROWS = 11;
+    private static final int BOWLING_PLAN_MAX_OVERS = 50;
+    private static final int BOWLING_PLAN_NOTE_MAX = 80;
 
     private final MatchRepository matchRepository;
     private final MatchSideRepository matchSideRepository;
     private final MatchSidePlayerRepository matchSidePlayerRepository;
+    private final MatchSideBowlingPlanRepository bowlingPlanRepository;
     private final SelectionRules selectionRules;
     private final SelectionSideWriter sideWriter;
     private final MatchSideMapper matchSideMapper;
@@ -70,6 +83,7 @@ public class MatchSideServiceImpl implements MatchSideService {
             MatchRepository matchRepository,
             MatchSideRepository matchSideRepository,
             MatchSidePlayerRepository matchSidePlayerRepository,
+            MatchSideBowlingPlanRepository bowlingPlanRepository,
             SelectionRules selectionRules,
             SelectionSideWriter sideWriter,
             MatchSideMapper matchSideMapper,
@@ -77,6 +91,7 @@ public class MatchSideServiceImpl implements MatchSideService {
         this.matchRepository = matchRepository;
         this.matchSideRepository = matchSideRepository;
         this.matchSidePlayerRepository = matchSidePlayerRepository;
+        this.bowlingPlanRepository = bowlingPlanRepository;
         this.selectionRules = selectionRules;
         this.sideWriter = sideWriter;
         this.matchSideMapper = matchSideMapper;
@@ -170,6 +185,10 @@ public class MatchSideServiceImpl implements MatchSideService {
             }
         }
 
+        if (twelfthId != null) {
+            // The twelfth man is not in the XI, so he leaves the bowling plan (docs/specs/164 rule 16).
+            sideWriter.dropFromBowlingPlan(sideId, twelfthId);
+        }
         side.setCaptainPlayerId(captainId);
         side.setWicketKeeperPlayerId(keeperId);
         side.setTwelfthManPlayerId(twelfthId);
@@ -374,6 +393,84 @@ public class MatchSideServiceImpl implements MatchSideService {
         side = matchSideRepository.save(side);
 
         return toDto(side, selectionRules.limits(match));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BowlingPlanDto getBowlingPlan(Authentication authentication, UUID clubId, UUID matchId, UUID sideId) {
+        Match match = findMatchOrThrowForClub(clubId, matchId);
+        assertCanAdministerMatch(authentication, clubId, match, Permission.SELECTION_VIEW);
+        findSideOrThrowForMatch(matchId, sideId);
+        return toPlanDto(bowlingPlanRepository.findByMatchSideIdOrderByPosition(sideId));
+    }
+
+    @Override
+    @Transactional
+    public BowlingPlanDto putBowlingPlan(
+            Authentication authentication, UUID clubId, UUID matchId, UUID sideId, BowlingPlanRequest request) {
+        Match match = findMatchOrThrowForClub(clubId, matchId);
+        assertCanAdministerMatch(authentication, clubId, match, Permission.SELECTION_MANAGE);
+        MatchSide side = findSideOrThrowForMatch(matchId, sideId);
+        List<BowlingPlanRequest.Row> requested =
+                request == null || request.rows() == null ? List.of() : request.rows();
+
+        if (requested.size() > BOWLING_PLAN_MAX_ROWS) {
+            throw new ValidationException("A bowling plan holds at most " + BOWLING_PLAN_MAX_ROWS + " bowlers");
+        }
+        Set<UUID> seen = new HashSet<>();
+        List<MatchSideBowlingPlan> rows = new ArrayList<>();
+        for (BowlingPlanRequest.Row row : requested) {
+            if (row == null || row.playerId() == null) {
+                throw new ValidationException("Every bowling plan row needs a playerId");
+            }
+            if (!seen.add(row.playerId())) {
+                throw new ValidationException("A player can appear in the bowling plan only once");
+            }
+            Integer overs = row.plannedOvers();
+            if (overs != null && (overs < 1 || overs > BOWLING_PLAN_MAX_OVERS)) {
+                throw new ValidationException("plannedOvers must be between 1 and " + BOWLING_PLAN_MAX_OVERS);
+            }
+            String note = row.note() == null ? null : row.note().trim();
+            if (note != null && note.isEmpty()) {
+                note = null;
+            }
+            if (note != null && note.length() > BOWLING_PLAN_NOTE_MAX) {
+                throw new ValidationException("A note can be at most " + BOWLING_PLAN_NOTE_MAX + " characters");
+            }
+            rows.add(MatchSideBowlingPlan.builder()
+                    .matchSideId(sideId)
+                    .position(rows.size() + 1)
+                    .playerId(row.playerId())
+                    .plannedOvers(overs)
+                    .note(note)
+                    .build());
+        }
+
+        Set<UUID> xi = matchSidePlayerRepository.findByMatchSideIdOrderByBattingOrderAsc(sideId).stream()
+                .map(MatchSidePlayer::getPlayerProfileId)
+                .filter(id -> !id.equals(side.getTwelfthManPlayerId()))
+                .collect(Collectors.toSet());
+        if (!xi.containsAll(seen)) {
+            throw new ConflictException("Every bowler in the plan must be in this side's playing XI");
+        }
+
+        bowlingPlanRepository.deleteByMatchSideId(sideId);
+        bowlingPlanRepository.flush();
+        bowlingPlanRepository.saveAll(rows);
+        log.info("Bowling plan saved: club={} match={} side={} rows={}", clubId, matchId, sideId, rows.size());
+        return toPlanDto(rows);
+    }
+
+    private BowlingPlanDto toPlanDto(List<MatchSideBowlingPlan> rows) {
+        Map<UUID, PlayerNameDto> names = selectionRules.playerInfo(
+                rows.stream().map(MatchSideBowlingPlan::getPlayerId).toList());
+        return new BowlingPlanDto(rows.stream()
+                .map(row -> {
+                    PlayerNameDto name = names.get(row.getPlayerId());
+                    return new BowlingPlanDto.Row(row.getPlayerId(), name == null ? null : name.firstName(),
+                            name == null ? null : name.lastName(), row.getPlannedOvers(), row.getNote());
+                })
+                .toList());
     }
 
     private void requireRoom(int currentCount, SelectionLimitsDto limits) {

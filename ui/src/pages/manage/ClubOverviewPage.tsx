@@ -20,6 +20,7 @@ import { activateSession } from '../../api/meApi'
 import { useShareSettings } from '../../hooks/useShareSettings'
 import { useHubSettings } from '../../hooks/useHubSettings'
 import { HubSettingsCard } from '../../components/HubSettingsCard'
+import { TeamManagerAccessHoursField } from '../../components/TeamManagerAccessHoursField'
 import { InfoCard } from '../../components/InfoCard'
 import { Button } from '../../components/Button'
 import { LogoAvatar } from '../../components/LogoAvatar'
@@ -440,6 +441,14 @@ export default function ClubOverviewPage() {
             disabled={hubSettings.isLoading || hubSettings.isSaving}
             error={hubSettings.saveFailed ? hubSettings.saveError : undefined}
           />
+          {/* docs/specs/164: how long an on-the-day team manager keeps access; saves on blur through the same PUT as the switches. */}
+          <Box sx={{ mt: 2 }}>
+            <TeamManagerAccessHoursField
+              value={hubSettings.settings?.teamManagerAccessHours}
+              onSave={(hours) => hubSettings.settings && hubSettings.setSettings({ ...hubSettings.settings, teamManagerAccessHours: hours })}
+              disabled={hubSettings.isLoading || hubSettings.isSaving}
+            />
+          </Box>
         </InfoCard>
       )}
 

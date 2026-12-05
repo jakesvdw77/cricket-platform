@@ -27,9 +27,11 @@ export function opponentLabel(match: Match, teamId: string, teamsById: Map<strin
   return sideDisplayName(match.homeTeamId, match.homeTeamName, teamsById)
 }
 
+// Owner, 2026-12-05: no shirt number in front of the name on the Team Selection pages (a name with and without a number shifts the layout);
+// the number appears when an announced team is viewed (the match page's Playing XI and the Hub).
 export function playerName(entry: SelectionPoolEntry | undefined): string {
   return entry
-    ? squadDisplayName({ firstName: entry.firstName, lastName: entry.lastName, squadJerseyNumber: entry.jerseyNumber })
+    ? squadDisplayName({ firstName: entry.firstName, lastName: entry.lastName, squadJerseyNumber: null })
     : 'Unknown player'
 }
 

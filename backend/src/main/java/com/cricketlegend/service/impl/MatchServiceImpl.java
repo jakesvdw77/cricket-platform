@@ -47,6 +47,8 @@ import com.cricketlegend.service.support.MatchEmptiness;
 import com.cricketlegend.service.support.PlayingAreaMatchResolver;
 import com.cricketlegend.service.support.ResultStatusResolver;
 import com.cricketlegend.service.support.ServerClock;
+import com.cricketlegend.service.support.ScorerStrips;
+import com.cricketlegend.service.support.TeamManagerStrips;
 import com.cricketlegend.service.support.schedule.LeagueScheduleIdentity;
 import com.cricketlegend.service.support.schedule.ScheduleRule;
 import java.net.URI;
@@ -112,6 +114,8 @@ public class MatchServiceImpl implements MatchService {
     private final LeagueSeasonDates leagueSeasonDates;
     private final MatchEmptiness matchEmptiness;
     private final MatchScheduleRules scheduleRules;
+    private final TeamManagerStrips teamManagerStrips;
+    private final ScorerStrips scorerStrips;
 
     public MatchServiceImpl(
             MatchRepository matchRepository,
@@ -131,7 +135,9 @@ public class MatchServiceImpl implements MatchService {
             ResultStatusResolver resultStatusResolver,
             LeagueSeasonDates leagueSeasonDates,
             MatchEmptiness matchEmptiness,
-            MatchScheduleRules scheduleRules) {
+            MatchScheduleRules scheduleRules,
+            TeamManagerStrips teamManagerStrips,
+            ScorerStrips scorerStrips) {
         this.matchRepository = matchRepository;
         this.matchSideRepository = matchSideRepository;
         this.matchSidePlayerRepository = matchSidePlayerRepository;
@@ -150,6 +156,8 @@ public class MatchServiceImpl implements MatchService {
         this.leagueSeasonDates = leagueSeasonDates;
         this.matchEmptiness = matchEmptiness;
         this.scheduleRules = scheduleRules;
+        this.teamManagerStrips = teamManagerStrips;
+        this.scorerStrips = scorerStrips;
     }
 
     @Override
@@ -488,6 +496,12 @@ public class MatchServiceImpl implements MatchService {
         Map<UUID, List<MatchPollCoverageService.PollRef>> pollsByMatchId =
                 clubSideMatchIds.isEmpty() ? Map.of() : matchPollCoverageService.pollsForMatches(clubSideMatchIds);
 
+        TeamManagerStrips.Result strips = teamManagerStrips.load(content.stream()
+                .map(dto -> new TeamManagerStrips.MatchRef(
+                        dto.id(), dto.homeTeamId(), dto.awayTeamId(), dto.seasonId(), dto.leagueId()))
+                .toList()); // docs/specs/164: one batch for the page's card strips
+        ScorerStrips.Result scorers = scorerStrips.load(content.stream().map(MatchDto::id).toList()); // docs/specs/165
+
         return page.map(dto -> {
             boolean homeClub = isClubTeamSide(dto, dto.homeTeamId(), clubByTeamId);
             boolean awayClub = isClubTeamSide(dto, dto.awayTeamId(), clubByTeamId);
@@ -525,7 +539,8 @@ public class MatchServiceImpl implements MatchService {
                     field(fieldsById, dto.playingAreaId(), PlayingArea::getAccessNote),
                     resultStatusByMatchId.get(dto.id()),
                     emptyMatchIds.contains(dto.id()),
-                    dto.stage(), dto.stageLabel(), dto.homePlaceholder(), dto.awayPlaceholder());
+                    dto.stage(), dto.stageLabel(), dto.homePlaceholder(), dto.awayPlaceholder(),
+                    strips.forMatch(dto.id()), scorers.forMatch(dto.id()));
         });
     }
 
@@ -936,11 +951,18 @@ public class MatchServiceImpl implements MatchService {
         Map<UUID, MatchResultStatus> resultStatusByMatchId =
                 resultStatusResolver.statusesFor(matches.stream().map(Match::getId).toList());
         Set<UUID> emptyMatchIds = matchEmptiness.emptyAmong(matches.stream().map(Match::getId).toList(), resultStatusByMatchId);
+        TeamManagerStrips.Result strips = teamManagerStrips.load(matches.stream()
+                .map(m -> new TeamManagerStrips.MatchRef(
+                        m.getId(), m.getHomeTeamId(), m.getAwayTeamId(), m.getSeasonId(), m.getLeagueId()))
+                .toList()); // docs/specs/164
+        ScorerStrips.Result scorers = scorerStrips.load(matches.stream().map(Match::getId).toList()); // docs/specs/165
         return matches.stream()
                 .map(match -> {
                     MatchDto dto = matchMapper.toDto(match)
                             .withResultStatus(resultStatusByMatchId.get(match.getId()))
-                            .withDeletable(emptyMatchIds.contains(match.getId()));
+                            .withDeletable(emptyMatchIds.contains(match.getId()))
+                            .withTeamManagers(strips.forMatch(match.getId()))
+                            .withScorers(scorers.forMatch(match.getId()));
                     return match.getPlayingAreaId() == null
                             ? dto
                             : dto.withPlayingArea(fieldsById.get(match.getPlayingAreaId()));

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Box, Chip, Link as MuiLink, Typography } from '@mui/material'
 import { lighten } from '@mui/material/styles'
 import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
+import { AssignTeamManagerDialog } from '../../../components/AssignTeamManagerDialog'
 import { Button } from '../../../components/Button'
 import { ManageMenu } from '../../../components/ManageMenu'
 import { ToolbarCard } from '../../../components/ToolbarCard'
@@ -16,6 +18,9 @@ import { useSelectTeamPath } from './selectionLinks'
 import { useSelectionMatch } from './useSelectionMatch'
 import { sideMenuItems } from './sideMenuItems'
 import { TeamNameLink } from './TeamNameLink'
+import { TeamManagerCell } from '../../../components/TeamManagerCell'
+import { teamManagerStripText } from '../../../utils/teamManagerStrip'
+import { useAssignScorerDialog } from '../matches/useAssignScorerDialog'
 import { STATUS_LABELS, STATUS_TONES } from './selectionStatus'
 
 export interface SelectionMatchesTableProps {
@@ -38,14 +43,14 @@ export interface SelectionMatchesTableProps {
 }
 
 // docs/specs/093-team-selection-hub.md, revamped by docs/specs/137: the flat zebra table of the Matches view - one row per club side (a derby has
-// two). Desktop: When, Match, Team, Selection, Status, then the actions (a ready side's quick Announce Team button and the row's one
+// two). Desktop: When, Match, Team, Team Manager, Selection, Status, then the actions (a ready side's quick Announce Team button and the row's one
 // kebab). A phone keeps Match (the time under it), Picked and the kebab. The whole row opens the Select Team page; no chevron.
 // Compact row action: the theme's small button is too tall for a dense table row.
 const rowActionSx = { whiteSpace: 'nowrap', minHeight: 28, py: 0.25, px: 1.5, fontSize: '0.75rem', lineHeight: 1.5 } as const
 
 const COLUMNS = {
   xs: 'minmax(0, 1fr) 54px 44px',
-  sm: '150px minmax(200px, 2fr) minmax(110px, 1fr) 170px 150px 190px',
+  sm: '150px minmax(200px, 2fr) minmax(110px, 1fr) minmax(110px, 1fr) 170px 150px 190px',
 }
 
 const gridSx = {
@@ -93,6 +98,11 @@ function SideRow({
   const canAnnounce = side.status === 'READY_TO_ANNOUNCE' && side.sideId !== null && Boolean(onAnnounce)
   const fullMatch = useSelectionMatch(clubId, match.matchId, Boolean(clubId) && Boolean(match.venue))
   const { items: locationItems, dialogs: locationDialogs } = useMatchLocationItems(clubId, fullMatch, { title, leagueFormat })
+  // docs/specs/164: Assign On The Day Manager from the row's menu (mounted fresh on each open).
+  const [assignOpen, setAssignOpen] = useState(false)
+  const managerText = teamManagerStripText(side.teamManagers, side.teamId)
+  // docs/specs/165: Assign Scorer from the row's menu (no Scorer column; the strip is on the cards and the Select Team page).
+  const assignScorer = useAssignScorerDialog(clubId ?? '', match.matchId, `${title}, ${when}`, [side.sectionId])
   const items = sideMenuItems({
     side,
     selectTo: to,
@@ -100,6 +110,8 @@ function SideRow({
     announcing,
     onShare: onShare ? () => onShare(match, side) : undefined,
     sharing,
+    onAssignManager: clubId ? () => setAssignOpen(true) : undefined,
+    onAssignScorer: clubId && assignScorer.canAssign ? assignScorer.open : undefined,
     locationItems,
   })
   return (
@@ -144,6 +156,9 @@ function SideRow({
           {side.home ? 'Home' : 'Away'}
         </Typography>
       </Box>
+      <Box role="cell" sx={{ ...desktopOnly, minWidth: 0 }} {...DESKTOP_ONLY} data-testid="selection-row-team-manager">
+        <TeamManagerCell text={managerText} assigned={Boolean(side.teamManagers?.length)} />
+      </Box>
       <Box role="cell" sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'flex-end', sm: 'flex-start' }, minWidth: 0 }} data-testid="selection-row-selection">
         <Typography variant="caption" color="text.secondary" sx={{ ...phoneOnly, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
           {`${side.pickedCount}/${max}`}
@@ -175,6 +190,20 @@ function SideRow({
         )}
         <ManageMenu trigger="kebab" dense label={`Actions for ${title}`} testId={`selection-actions-${match.matchId}-${side.teamId}`} groups={[{ id: 'actions', heading: 'Actions', items }]} />
         {locationDialogs}
+        {clubId && assignScorer.dialog}
+        {clubId && assignOpen && (
+          <AssignTeamManagerDialog
+            open
+            onClose={() => setAssignOpen(false)}
+            clubId={clubId}
+            teamId={side.teamId}
+            teamName={side.teamName}
+            sectionId={side.sectionId}
+            initialKind="MATCH"
+            matchId={match.matchId}
+            matchLabel={`${title}, ${when}`}
+          />
+        )}
       </Box>
     </Box>
   )
@@ -204,6 +233,7 @@ export function SelectionMatchesTable({ matches, onAnnounce, announcingSideId = 
         <Box role="columnheader" sx={{ ...desktopOnly, order: -1 }} {...DESKTOP_ONLY}>When</Box>
         <Box role="columnheader">Match</Box>
         <Box role="columnheader" sx={desktopOnly} {...DESKTOP_ONLY}>Team</Box>
+        <Box role="columnheader" sx={desktopOnly} {...DESKTOP_ONLY}>Team Manager</Box>
         <Box role="columnheader" sx={{ textAlign: { xs: 'right', sm: 'left' } }}>
           <Box component="span" sx={phoneOnly}>Picked</Box>
           <Box component="span" sx={desktopOnly} {...DESKTOP_ONLY}>Selection</Box>

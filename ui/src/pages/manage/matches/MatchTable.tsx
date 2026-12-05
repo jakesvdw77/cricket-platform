@@ -23,6 +23,8 @@ import { ProgressMeter } from '../../../components/ProgressMeter'
 import { announcedBadges, matchLeagueValue, ownSides, pollBadgeFor, pollDestination, selectionRows, matchSideName } from './matchCardHelpers'
 import type { PollDestination } from './matchCardHelpers'
 import { MatchLogoPair } from './MatchLogoPair'
+import { TeamManagerCell } from '../../../components/TeamManagerCell'
+import { teamManagerStripText } from '../../../utils/teamManagerStrip'
 
 export interface MatchTableProps {
   clubId: string
@@ -41,11 +43,11 @@ export interface MatchTableProps {
 
 const NOT_ON_FILE = '–'
 
-// Desktop: When, Match, Venue, Selection, Announced, Poll, Status, actions. A phone has no Status column (the chips sit under the name); it keeps Match (with the time under the names), Picked and
+// Desktop: When, Match, Venue, Team Manager, Selection, Announced, Poll, Status, actions. A phone has no Status column (the chips sit under the name); it keeps Match (with the time under the names), Picked and
 // the actions button. No chevron: the whole row is the link.
 const COLUMNS = {
   xs: 'minmax(0, 1fr) 54px 44px',
-  sm: '150px minmax(200px, 2fr) minmax(120px, 1fr) 170px minmax(130px, 1fr) 110px 130px 44px',
+  sm: '150px minmax(200px, 2fr) minmax(120px, 1fr) minmax(110px, 1fr) 170px minmax(130px, 1fr) 110px 130px 44px',
 }
 
 const gridSx = {
@@ -110,6 +112,7 @@ function MatchRow({
 
   // `venue` carries the field's name when the match is linked to a field (docs/specs/099); a field links to its page.
   const venueText = match.venue?.trim() || 'TBC'
+  const managerText = teamManagerStripText(match.teamManagers, ownSides(match).map((own) => own.teamId))
   const venueTo = match.playingAreaId ? leaveTo(`/manage/fixtures/fields/${match.playingAreaId}`) : undefined
   const rows = selectionRows(match, teamsById)
   const first = rows[0]
@@ -202,6 +205,9 @@ function MatchRow({
           {showsNoFieldFlag(match) && <NoFieldFlag />}
         </Typography>
       </Box>
+      <Box role="cell" sx={{ ...desktopOnly, minWidth: 0 }} {...DESKTOP_ONLY} data-testid="match-row-team-manager">
+        <TeamManagerCell text={managerText} assigned={Boolean(match.teamManagers?.length)} />
+      </Box>
       <Box role="cell" sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, justifyContent: { xs: 'flex-end', sm: 'flex-start' } }} data-testid="match-row-selection">
         {!first ? (
           <Typography variant="body2" color="text.secondary">
@@ -278,6 +284,7 @@ export function MatchTable({ clubId, matches, teamsById, leaguesById, seasonsByI
         <Box role="columnheader" sx={{ ...desktopOnly, order: -1 }} {...DESKTOP_ONLY}>When</Box>
         <Box role="columnheader">Match</Box>
         <Box role="columnheader" sx={desktopOnly} {...DESKTOP_ONLY}>Venue</Box>
+        <Box role="columnheader" sx={desktopOnly} {...DESKTOP_ONLY}>Team Manager</Box>
         <Box role="columnheader" sx={{ textAlign: { xs: 'right', sm: 'left' } }}>
           <Box component="span" sx={phoneOnly}>Picked</Box>
           <Box component="span" sx={desktopOnly} {...DESKTOP_ONLY}>Selection</Box>

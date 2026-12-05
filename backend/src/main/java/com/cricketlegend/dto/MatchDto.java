@@ -39,6 +39,12 @@ import java.util.UUID;
  * a match is completed when its result is published. Computed in batch on the list and single-match paths; normalised
  * here to {@code NONE} when not set.
  *
+ * <p>{@code teamManagers} (docs/specs/164) are the currently active team managers of the match's sides, for the card strip;
+ * set by the list and single-match paths, an empty list elsewhere.
+ *
+ * <p>{@code scorers} (docs/specs/165) are the match's Match Scorers (ended ones included), for the card strip; a name and
+ * when access ends, nothing else.
+ *
  * <p>{@code deletable} (docs/specs/109-delete-empty-match.md) is true when nothing is recorded against the match (no
  * result, poll, squad, team selection or availability window), so the screens can offer Delete. Batched like the result
  * status; false where not computed.
@@ -83,11 +89,58 @@ public record MatchDto(
         String stage,
         String stageLabel,
         boolean homePlaceholder,
-        boolean awayPlaceholder) {
+        boolean awayPlaceholder,
+        List<TeamManagerStripDto> teamManagers,
+        List<ScorerStripDto> scorers) {
 
     public MatchDto {
         polls = polls == null ? List.of() : polls;
         resultStatus = resultStatus == null ? MatchResultStatus.NONE : resultStatus;
+        teamManagers = teamManagers == null ? List.of() : teamManagers;
+        scorers = scorers == null ? List.of() : scorers;
+    }
+
+    /** Without the Match Scorer strip (docs/specs/165): normalised to an empty list. */
+    public MatchDto(
+            UUID id, UUID clubId, UUID homeTeamId, String homeTeamName, UUID awayTeamId, String awayTeamName,
+            String homeTeamLogoUrl, String awayTeamLogoUrl, UUID leagueId, UUID seasonId, Instant matchDate,
+            String venue, boolean active, boolean homeSideAnnounced, boolean awaySideAnnounced, Instant createdAt,
+            Instant updatedAt, UUID updatedBy, Integer homePickedCount, Integer awayPickedCount,
+            Integer playingXiSize, List<MatchPollDto> polls, UUID homeLeagueTeamId, UUID awayLeagueTeamId,
+            String scoringUrl, String streamingUrl, UUID playingAreaId, String playingAreaName,
+            PlayingAreaVerificationStatus playingAreaVerificationStatus, BigDecimal playingAreaLatitude,
+            BigDecimal playingAreaLongitude, BigDecimal playingAreaAccessLatitude,
+            BigDecimal playingAreaAccessLongitude, String playingAreaAccessNote, MatchResultStatus resultStatus,
+            boolean deletable, String stage, String stageLabel, boolean homePlaceholder, boolean awayPlaceholder,
+            List<TeamManagerStripDto> teamManagers) {
+        this(id, clubId, homeTeamId, homeTeamName, awayTeamId, awayTeamName, homeTeamLogoUrl, awayTeamLogoUrl,
+                leagueId, seasonId, matchDate, venue, active, homeSideAnnounced, awaySideAnnounced, createdAt,
+                updatedAt, updatedBy, homePickedCount, awayPickedCount, playingXiSize, polls, homeLeagueTeamId,
+                awayLeagueTeamId, scoringUrl, streamingUrl, playingAreaId, playingAreaName,
+                playingAreaVerificationStatus, playingAreaLatitude, playingAreaLongitude, playingAreaAccessLatitude,
+                playingAreaAccessLongitude, playingAreaAccessNote, resultStatus, deletable, stage, stageLabel,
+                homePlaceholder, awayPlaceholder, teamManagers, null);
+    }
+
+    /** Without the team manager strip (docs/specs/164): normalised to an empty list. */
+    public MatchDto(
+            UUID id, UUID clubId, UUID homeTeamId, String homeTeamName, UUID awayTeamId, String awayTeamName,
+            String homeTeamLogoUrl, String awayTeamLogoUrl, UUID leagueId, UUID seasonId, Instant matchDate,
+            String venue, boolean active, boolean homeSideAnnounced, boolean awaySideAnnounced, Instant createdAt,
+            Instant updatedAt, UUID updatedBy, Integer homePickedCount, Integer awayPickedCount,
+            Integer playingXiSize, List<MatchPollDto> polls, UUID homeLeagueTeamId, UUID awayLeagueTeamId,
+            String scoringUrl, String streamingUrl, UUID playingAreaId, String playingAreaName,
+            PlayingAreaVerificationStatus playingAreaVerificationStatus, BigDecimal playingAreaLatitude,
+            BigDecimal playingAreaLongitude, BigDecimal playingAreaAccessLatitude,
+            BigDecimal playingAreaAccessLongitude, String playingAreaAccessNote, MatchResultStatus resultStatus,
+            boolean deletable, String stage, String stageLabel, boolean homePlaceholder, boolean awayPlaceholder) {
+        this(id, clubId, homeTeamId, homeTeamName, awayTeamId, awayTeamName, homeTeamLogoUrl, awayTeamLogoUrl,
+                leagueId, seasonId, matchDate, venue, active, homeSideAnnounced, awaySideAnnounced, createdAt,
+                updatedAt, updatedBy, homePickedCount, awayPickedCount, playingXiSize, polls, homeLeagueTeamId,
+                awayLeagueTeamId, scoringUrl, streamingUrl, playingAreaId, playingAreaName,
+                playingAreaVerificationStatus, playingAreaLatitude, playingAreaLongitude, playingAreaAccessLatitude,
+                playingAreaAccessLongitude, playingAreaAccessNote, resultStatus, deletable, stage, stageLabel,
+                homePlaceholder, awayPlaceholder, (List<TeamManagerStripDto>) null);
     }
 
     /** Without the stage and placeholder fields (docs/specs/155): a pool match with two real sides. */
@@ -134,7 +187,7 @@ public record MatchDto(
                 updatedAt, updatedBy, homePickedCount, awayPickedCount, playingXiSize, polls, homeLeagueTeamId,
                 awayLeagueTeamId, scoringUrl, streamingUrl, playingAreaId, name, status, latitude, longitude,
                 accessLatitude, accessLongitude, accessNote, resultStatus, deletable, stage, stageLabel, homePlaceholder,
-                awayPlaceholder);
+                awayPlaceholder, teamManagers, scorers);
     }
 
     /** A copy carrying the match's result status (docs/specs/100-match-results-core.md). */
@@ -146,7 +199,7 @@ public record MatchDto(
                 awayLeagueTeamId, scoringUrl, streamingUrl, playingAreaId, playingAreaName,
                 playingAreaVerificationStatus, playingAreaLatitude, playingAreaLongitude, playingAreaAccessLatitude,
                 playingAreaAccessLongitude, playingAreaAccessNote, status, deletable, stage, stageLabel, homePlaceholder,
-                awayPlaceholder);
+                awayPlaceholder, teamManagers, scorers);
     }
 
     /** A copy carrying whether the match is deletable (docs/specs/109-delete-empty-match.md). */
@@ -158,6 +211,30 @@ public record MatchDto(
                 awayLeagueTeamId, scoringUrl, streamingUrl, playingAreaId, playingAreaName,
                 playingAreaVerificationStatus, playingAreaLatitude, playingAreaLongitude, playingAreaAccessLatitude,
                 playingAreaAccessLongitude, playingAreaAccessNote, resultStatus, deletable, stage, stageLabel, homePlaceholder,
-                awayPlaceholder);
+                awayPlaceholder, teamManagers, scorers);
+    }
+
+    /** A copy carrying the match's Match Scorers, ended ones included (docs/specs/165). */
+    public MatchDto withScorers(List<ScorerStripDto> scorers) {
+        return new MatchDto(
+                id, clubId, homeTeamId, homeTeamName, awayTeamId, awayTeamName, homeTeamLogoUrl, awayTeamLogoUrl,
+                leagueId, seasonId, matchDate, venue, active, homeSideAnnounced, awaySideAnnounced, createdAt,
+                updatedAt, updatedBy, homePickedCount, awayPickedCount, playingXiSize, polls, homeLeagueTeamId,
+                awayLeagueTeamId, scoringUrl, streamingUrl, playingAreaId, playingAreaName,
+                playingAreaVerificationStatus, playingAreaLatitude, playingAreaLongitude, playingAreaAccessLatitude,
+                playingAreaAccessLongitude, playingAreaAccessNote, resultStatus, deletable, stage, stageLabel,
+                homePlaceholder, awayPlaceholder, teamManagers, scorers);
+    }
+
+    /** A copy carrying the currently active team managers of the match's sides (docs/specs/164). */
+    public MatchDto withTeamManagers(List<TeamManagerStripDto> managers) {
+        return new MatchDto(
+                id, clubId, homeTeamId, homeTeamName, awayTeamId, awayTeamName, homeTeamLogoUrl, awayTeamLogoUrl,
+                leagueId, seasonId, matchDate, venue, active, homeSideAnnounced, awaySideAnnounced, createdAt,
+                updatedAt, updatedBy, homePickedCount, awayPickedCount, playingXiSize, polls, homeLeagueTeamId,
+                awayLeagueTeamId, scoringUrl, streamingUrl, playingAreaId, playingAreaName,
+                playingAreaVerificationStatus, playingAreaLatitude, playingAreaLongitude, playingAreaAccessLatitude,
+                playingAreaAccessLongitude, playingAreaAccessNote, resultStatus, deletable, stage, stageLabel,
+                homePlaceholder, awayPlaceholder, managers, scorers);
     }
 }

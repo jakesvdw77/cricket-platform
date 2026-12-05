@@ -12,6 +12,7 @@ import { makeResultList } from '../../../test/hubResultFixtures'
 import { message } from '../../../test/homeFixtures'
 import { makeMyPlayer } from '../../../test/myPlayerFixtures'
 import { NOW, pollRow, resultRow } from '../../../test/tickerFixtures'
+import { tmSummary } from '../../../test/teamManagerFixtures'
 
 vi.mock('../../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 
@@ -128,6 +129,46 @@ describe('HubHome cards', () => {
     const card = await screen.findByTestId('home-card-invitations')
     expect(card).toHaveTextContent('2 waiting')
     expect(within(card).getByRole('link', { name: 'Link request' })).toHaveAttribute('href', '/account/players/k1/account/requests?from=home')
+  })
+})
+
+// docs/specs/164 (Hub Home): a person who also manages a team sees the next managed match; everyone else is unchanged and makes no read.
+describe('HubHome Team Manager card', () => {
+  const MANAGED = [tmSummary({ matchId: 'tm1', date: '2026-11-08', time: '09:00', home: { name: 'Villagers' }, away: { name: 'Eagles' } })]
+  const managerReads = () => http.get.mock.calls.filter((call) => call[0] === '/me/team-manager/matches')
+
+  it('shows the card after Selected and before Latest Result, linking to the Team Manager match with ?from=home', async () => {
+    renderHome({ ...FULL, 'POST /me/activate': { teamManager: { active: true } }, 'GET /me/team-manager/matches': MANAGED })
+    await screen.findByTestId('home-card-teamManager')
+    expect(cardIds()).toEqual(['polls', 'notifications', 'invitations', 'nextMatch', 'selected', 'teamManager', 'latestResult'])
+    const card = screen.getByTestId('home-card-teamManager')
+    expect(card).toHaveTextContent('Villagers v Eagles')
+    expect(within(card).getByRole('link')).toHaveAttribute('href', '/account/team-manager/matches/tm1?from=home')
+  })
+
+  it('makes no manager read, and shows no card, for a person with no assignment', async () => {
+    renderHome({ ...FULL, 'POST /me/activate': { teamManager: { active: false } }, 'GET /me/team-manager/matches': MANAGED })
+    await screen.findByTestId('home-card-latestResult')
+    expect(managerReads()).toHaveLength(0)
+    expect(screen.queryByTestId('home-card-teamManager')).not.toBeInTheDocument()
+  })
+
+  it('makes no manager read when the access answer is missing', async () => {
+    renderHome({ ...FULL, 'GET /me/team-manager/matches': MANAGED })
+    await screen.findByTestId('home-card-latestResult')
+    expect(managerReads()).toHaveLength(0)
+  })
+
+  it('shows no card, and no error card, when the manager read fails or finds nothing', async () => {
+    const failed = renderHome({ ...FULL, 'POST /me/activate': { teamManager: { active: true } }, 'GET /me/team-manager/matches': httpError(500) })
+    await screen.findByTestId('home-card-latestResult')
+    await waitFor(() => expect(managerReads().length).toBeGreaterThan(0))
+    expect(screen.queryByTestId('home-card-teamManager')).not.toBeInTheDocument()
+    failed.unmount()
+
+    renderHome({ ...FULL, 'POST /me/activate': { teamManager: { active: true } }, 'GET /me/team-manager/matches': [] })
+    await screen.findByTestId('home-card-latestResult')
+    expect(screen.queryByTestId('home-card-teamManager')).not.toBeInTheDocument()
   })
 })
 

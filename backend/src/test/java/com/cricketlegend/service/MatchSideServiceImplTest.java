@@ -76,6 +76,9 @@ class MatchSideServiceImplTest {
     private MatchSidePlayerRepository matchSidePlayerRepository;
 
     @Mock
+    private com.cricketlegend.repository.MatchSideBowlingPlanRepository bowlingPlanRepository;
+
+    @Mock
     private SelectionRules selectionRules;
 
     @Mock
@@ -91,8 +94,8 @@ class MatchSideServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new MatchSideServiceImpl(
-                matchRepository, matchSideRepository, matchSidePlayerRepository, selectionRules,
-                new SelectionSideWriter(matchSidePlayerRepository), matchSideMapper, accessService);
+                matchRepository, matchSideRepository, matchSidePlayerRepository, bowlingPlanRepository, selectionRules,
+                new SelectionSideWriter(matchSidePlayerRepository, bowlingPlanRepository), matchSideMapper, accessService);
         org.mockito.Mockito.lenient().when(matchSideMapper.toDto(any(), any(), any(), any())).thenReturn(null);
         org.mockito.Mockito.lenient().when(selectionRules.limits(any())).thenReturn(ELEVEN_PLUS_TWELFTH);
     }

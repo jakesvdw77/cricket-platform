@@ -3,7 +3,7 @@ import { Box, Chip, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined'
 import { LEAGUE_FORMAT_LABELS } from '../../../api/leagueApi'
-import type { MyLeagueDto } from '../../../api/myPlayersApi'
+import type { MyLeagueDto, MyPlayingConditionsDto } from '../../../api/myPlayersApi'
 import { creamAlpha } from '../../../brandTokens'
 import { HUB } from './hubStyle'
 import { Fact, FactTile } from './HubFacts'
@@ -98,9 +98,13 @@ export function HubLeagueDetails({ dto }: { dto: MyLeagueDto }) {
   )
 }
 
-export function HubLeagueConditions({ dto }: { dto: MyLeagueDto }) {
-  const c = dto.playingConditions
-  if (!c) return <Box sx={emptyLine}>No playing conditions set for this season yet.</Box>
+export const NO_CONDITIONS_TEXT = 'No playing conditions set for this season yet.'
+
+// docs/specs/164: takes the conditions themselves so the Team Manager card reuses it. `dto` is the older way in (a league page's DTO) and is
+// read only when `conditions` is not passed.
+export function HubLeagueConditions({ conditions, dto, emptyText = NO_CONDITIONS_TEXT }: { conditions?: MyPlayingConditionsDto | null; dto?: MyLeagueDto; emptyText?: string }) {
+  const c = conditions !== undefined ? conditions : (dto?.playingConditions ?? null)
+  if (!c) return <Box sx={emptyLine}>{emptyText}</Box>
   const facts: [string, string | number | null][] = [
     ['Overs per innings', c.maxOversPerInnings],
     ['Powerplay overs', c.powerplayOvers],
@@ -119,7 +123,7 @@ export function HubLeagueConditions({ dto }: { dto: MyLeagueDto }) {
   const shown = facts.filter(([, value]) => value != null) as [string, string | number][]
   const notes = [c.fieldingRestrictionsNotes, c.additionalNotes].filter(Boolean)
   const pdf = isHttps(c.documentUrl) ? c.documentUrl : null
-  if (shown.length === 0 && notes.length === 0 && !pdf) return <Box sx={emptyLine}>No playing conditions set for this season yet.</Box>
+  if (shown.length === 0 && notes.length === 0 && !pdf) return <Box sx={emptyLine}>{emptyText}</Box>
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
       {shown.length > 0 && (

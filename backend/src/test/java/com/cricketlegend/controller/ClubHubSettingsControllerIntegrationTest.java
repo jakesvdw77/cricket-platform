@@ -105,7 +105,7 @@ class ClubHubSettingsControllerIntegrationTest {
     }
 
     @Test
-    void theClubAdminWritesAndReadsBackAllEightSwitchesWithExactlyThoseKeys() throws Exception {
+    void theClubAdminWritesAndReadsBackAllEightSwitchesAndTheAccessHoursWithExactlyThoseKeys() throws Exception {
         Club club = newClub("riverside");
         JwtRequestPostProcessor admin = grant(RoleAssignmentRole.CLUB_ADMIN, ScopeType.CLUB, club.getId());
 
@@ -121,7 +121,7 @@ class ClubHubSettingsControllerIntegrationTest {
         Set<String> keys = new TreeSet<>();
         new ObjectMapper().readTree(body).fieldNames().forEachRemaining(keys::add);
         assertThat(keys).containsExactlyInAnyOrder("identityShown", "contactShown", "linksShown", "logosShown",
-                "logoDownloadAllowed", "directoryShown", "directoryPhoneShown", "directoryEmailShown");
+                "logoDownloadAllowed", "directoryShown", "directoryPhoneShown", "directoryEmailShown", "teamManagerAccessHours");
         mockMvc.perform(get(URL, club.getId()).with(admin))
                 .andExpect(jsonPath("$.contactShown").value(false))
                 .andExpect(jsonPath("$.directoryEmailShown").value(true));
@@ -202,5 +202,54 @@ class ClubHubSettingsControllerIntegrationTest {
         assertThat(stored.getPhone()).isEqualTo("0215550000");
         assertThat(stored.getType().name()).isEqualTo("CLUB");
         assertThat(stored.isHubInfoDirectory()).isFalse();
+    }
+
+    // docs/specs/164: the on-the-day access window.
+
+    private static String withHours(String hours) {
+        return ALL_ON.substring(0, ALL_ON.length() - 1) + ",\"teamManagerAccessHours\":" + hours + "}";
+    }
+
+    @Test
+    void theAccessHoursRoundTripAndAnOmittedValueKeepsTheSavedOne() throws Exception {
+        Club club = newClub("riverside");
+        JwtRequestPostProcessor admin = grant(RoleAssignmentRole.CLUB_ADMIN, ScopeType.CLUB, club.getId());
+
+        mockMvc.perform(put(URL, club.getId()).with(admin).contentType(MediaType.APPLICATION_JSON).content(withHours("72")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.teamManagerAccessHours").value(72));
+        mockMvc.perform(put(URL, club.getId()).with(admin).contentType(MediaType.APPLICATION_JSON).content(ALL_ON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.teamManagerAccessHours").value(72));
+        mockMvc.perform(get(URL, club.getId()).with(admin)).andExpect(jsonPath("$.teamManagerAccessHours").value(72));
+        assertThat(clubProfileRepository.findById(club.getId()).orElseThrow().getTeamManagerAccessHours()).isEqualTo(72);
+    }
+
+    @Test
+    void hoursOutsideOneToOneHundredAndSixtyEightAreA400AndTheDatabaseCheckIsNeverReached() throws Exception {
+        Club club = newClub("riverside");
+        JwtRequestPostProcessor admin = grant(RoleAssignmentRole.CLUB_ADMIN, ScopeType.CLUB, club.getId());
+
+        for (String bad : new String[] {"0", "169", "-1"}) {
+            mockMvc.perform(put(URL, club.getId()).with(admin).contentType(MediaType.APPLICATION_JSON).content(withHours(bad)))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(clubProfileRepository.findById(club.getId())).isEmpty();
+    }
+
+    @Test
+    void theAccessHoursReadIsOpenToAnyGrantButNotToAPersonWithNone() throws Exception {
+        Club club = newClub("riverside");
+        JwtRequestPostProcessor viewer = grant(RoleAssignmentRole.CLUB_ADMIN, ScopeType.CLUB, club.getId());
+        String sub = "sub-" + UUID.randomUUID();
+        personRepository.save(Person.builder().firstName("No").lastName("Grant").email(sub + "@example.com").keycloakUserId(sub).build());
+
+        mockMvc.perform(get("/api/v1/manage/clubs/{clubId}/team-manager-access-hours", club.getId()).with(viewer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hours").value(24));
+        mockMvc.perform(get("/api/v1/manage/clubs/{clubId}/team-manager-access-hours", club.getId()).with(withSubject(sub)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/manage/clubs/{clubId}/team-manager-access-hours", club.getId()))
+                .andExpect(status().isUnauthorized());
     }
 }

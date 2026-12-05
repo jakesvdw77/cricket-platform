@@ -4,6 +4,10 @@ import { nextMatchCard } from './nextMatchCard'
 import { notificationsCard } from './notificationsCard'
 import { pollsCard } from './pollsCard'
 import { selectedCard } from './selectedCard'
+import { scorerCard } from './scorerCard'
+import { teamManagerCard } from './teamManagerCard'
+import type { ScorerMatchSummaryDto } from '../../../../api/scorerApi'
+import type { TeamManagerMatchSummaryDto } from '../../../../api/teamManagerApi'
 import type { HomeBuilder, HomeCardKind, HomeCardTone, HomeCards, HomeInput, HomeSlot, HomeSource } from './homeTypes'
 
 // docs/specs/162 rules 3 and 10: the fixed card order (attention first), each card hidden when it has nothing to say, a failing or loading
@@ -19,12 +23,17 @@ function entry<T>(id: HomeCardKind, tone: HomeCardTone, pick: (input: HomeInput)
   return { id, tone, run: (input) => ({ source: pick(input), build: (given) => builder(pick(given).data as T, given) }) }
 }
 
+const NO_MANAGED: HomeSource<TeamManagerMatchSummaryDto[]> = { state: 'ready', data: [] }
+const NO_SCORED: HomeSource<ScorerMatchSummaryDto[]> = { state: 'ready', data: [] }
+
 export const HOME_REGISTRY: Entry[] = [
   entry('polls', 'attention', (input) => input.polls, pollsCard),
   entry('notifications', 'attention', (input) => input.notifications, notificationsCard),
   entry('invitations', 'attention', (input) => input.account, invitationsCard),
   entry('nextMatch', 'quiet', (input) => input.matches, nextMatchCard),
   entry('selected', 'quiet', (input) => input.matches, selectedCard),
+  entry('teamManager', 'quiet', (input) => input.teamManager ?? NO_MANAGED, teamManagerCard),
+  entry('scorer', 'quiet', (input) => input.scorer ?? NO_SCORED, scorerCard),
   entry('latestResult', 'quiet', (input) => input.results, latestResultCard),
 ]
 

@@ -19,7 +19,10 @@ import { HUB } from './hubStyle'
 //    so it is always in the same place. No venue reads "TBC" with no button; a free-text venue is plain text (no position, no button).
 // The position comes from the row (no second call: a row has no map link or address, so the chain here is the stored position or nothing).
 
-type FixtureRow = Pick<MyLeagueFixtureDto, 'date' | 'time'> & MatchFieldPosition
+// Everything the two weather pieces read, passed directly (no player key, no extra request): a league fixture, a Hub match, or the Team
+// Manager's match (docs/specs/164) all fit. `time` may be missing (09:00 is used); HubWeatherPanel also reads `phase` (UPCOMING or LIVE only).
+export type HubWeatherInput = { date: MyLeagueFixtureDto['date']; time?: string | null } & MatchFieldPosition
+type FixtureRow = HubWeatherInput
 
 export function HubWeatherBadge({ row, format }: { row: FixtureRow; format?: string | null }) {
   const field = fieldFromMatch(row)

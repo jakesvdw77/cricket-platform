@@ -268,6 +268,16 @@ export function useMatchSidePanel({ clubId, match, teamId, teamName, teamsById }
         return nextPosition <= battingPlaces ? { playerProfileId, battingOrder: nextPosition++ } : { playerProfileId }
       })
       await applyMutation.mutateAsync(entries)
+      // A new player who finds the batting order full becomes the 12th man when the side allows one and none is chosen,
+      // so nobody is left waiting without a place.
+      const overflow = entries.find((entry) => !currentIds.has(entry.playerProfileId) && entry.battingOrder == null)
+      if (side && overflow && side.limits.twelfthManAllowed && !side.twelfthManPlayerId) {
+        await updateMatchSide(clubId, matchId, sideId as string, {
+          captainPlayerId: side.captainPlayerId,
+          wicketKeeperPlayerId: side.wicketKeeperPlayerId,
+          twelfthManPlayerId: overflow.playerProfileId,
+        })
+      }
       invalidateSelection()
       closeSelectDialog()
       return { ok: true }

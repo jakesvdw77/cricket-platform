@@ -32,6 +32,11 @@ import { listPolls } from '../../api/matchAvailabilityApi'
 import { getMatchSquad } from '../../api/matchSquadApi'
 import { resultActionFor, resultBadgeFor, resultImportActionFor } from './matches/matchResultHelpers'
 import { MatchKeyFigures } from './matchDetail/MatchKeyFigures'
+import { teamManagerStripText } from '../../utils/teamManagerStrip'
+import { scorerStripLabel, scorerStripText } from '../../utils/scorerStrip'
+import { formatMatchDateTime } from '../../utils/matchDateTime'
+import { matchSectionIds, useAssignScorerDialog } from './matches/useAssignScorerDialog'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import { useMatchDirections, useMatchFieldWeather } from '../../hooks/useMatchWeather'
 import { GetDirectionsButton, directionsMenuItems, useGetDirections } from '../../components/GetDirectionsButton'
 import { MatchTeamCard } from './matchDetail/MatchTeamCard'
@@ -217,6 +222,8 @@ function MatchView({ clubId, match, teamsById, leaguesById, seasonsById }: Match
   const directionsTarget = useMatchDirections(clubId, match)
   const directions = useGetDirections(directionsTarget)
   const share = useTeamSheetShare({ clubId, match: overlay, teamsById, leaguesById, seasonsById })
+  // docs/specs/165 rule 19: Assign Scorer in the Manage Match menu (hidden without SELECTION_MANAGE or MATCHES_EDIT).
+  const assignScorer = useAssignScorerDialog(clubId, match.id, `${sideName(match.homeTeamId, match.homeTeamName, teamsById)} v ${sideName(match.awayTeamId, match.awayTeamName, teamsById)}, ${formatMatchDateTime(match.matchDate)}`, matchSectionIds(match, teamsById))
   // docs/specs/127 and 130: Back returns to where the page was opened from (default: the Matches list); every link that leaves the page
   // carries this page as its origin, labelled "{Home} v {Away}" (at most 60 characters).
   const location = useLocation()
@@ -285,6 +292,9 @@ function MatchView({ clubId, match, teamsById, leaguesById, seasonsById }: Match
               : []),
             ...selectItems,
             ...availabilityMenuItems(destination, leaveTo, availabilityReason, 'Ask the players if they can play.'),
+            ...(assignScorer.canAssign
+              ? [{ id: 'assign-scorer', title: 'Assign Scorer', description: 'Someone to read both teams and key them into the scoring app.', icon: <AssignmentIndOutlinedIcon fontSize="small" />, onClick: assignScorer.open }]
+              : []),
             ...directionsMenuItems(directionsTarget, directions.start),
             shareMatchItem,
           ],
@@ -423,6 +433,9 @@ function MatchView({ clubId, match, teamsById, leaguesById, seasonsById }: Match
                 playingXiSize={hasLeague ? (side?.limits?.maxSelected ?? null) : null}
                 selectTo={leaveTo(selectTeamPath(match.id, side?.id ?? null, entry.side === 'home'))}
                 onShare={shareTeamSheet(entry)}
+                teamManager={teamManagerStripText(match.teamManagers, entry.teamId)}
+                scorer={scorerStripText(match.scorers)}
+                scorerLabel={scorerStripLabel(match.scorers)}
               />
             )
           })}
@@ -430,6 +443,7 @@ function MatchView({ clubId, match, teamsById, leaguesById, seasonsById }: Match
       )}
 
       {share.shareDialog}
+      {assignScorer.dialog}
       {directions.sheet}
     </Box>
   )
