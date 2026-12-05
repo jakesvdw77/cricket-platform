@@ -32,7 +32,12 @@
             </td>
         </tr>
     </table>
-    <p style="margin:24px 0 0; color:#52655c; font-size:13px;">
+    <p style="margin:20px 0 0; color:#14231c; font-size:14px;">
+        New to this?
+        <a th:href="${guideUrl}" href="#" style="color:#2f6e4f; font-weight:600;">Watch the short guide</a>
+        to see what to do, step by step.
+    </p>
+    <p style="margin:16px 0 0; color:#52655c; font-size:13px;">
         Not expecting this? You can ignore the email. Questions? Write to
         <a th:href="'mailto:' + ${supportAddress}" th:text="${supportAddress}"
            style="color:#2f6e4f;">support@cricketlegend.co.za</a>.
