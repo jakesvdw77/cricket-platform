@@ -9,8 +9,14 @@ auth.{$ROOT_DOMAIN} {
 	reverse_proxy keycloak:8080
 }
 
-# The app: marketing root, www, and each club subdomain
-{$ROOT_DOMAIN}, www.{$ROOT_DOMAIN}, {$CLUB_HOSTS} {
+# www is not a second site: the app treats only the bare root domain as the marketing page (and Keycloak's valid
+# redirect addresses list only that), so www goes to the root with the same path and query.
+www.{$ROOT_DOMAIN} {
+	redir https://{$ROOT_DOMAIN}{uri} permanent
+}
+
+# The app: marketing root and each club subdomain
+{$ROOT_DOMAIN}, {$CLUB_HOSTS} {
 	encode zstd gzip
 	request_body {
 		max_size 10MB
