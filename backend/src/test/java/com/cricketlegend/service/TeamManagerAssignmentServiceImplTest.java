@@ -677,6 +677,34 @@ class TeamManagerAssignmentServiceImplTest {
     }
 
     @Test
+    void aSectionScopedCallerNeverSeesClubWideManagersOrPeopleAssignedOnTeamsOutsideTheirSections() {
+        UUID otherSectionId = UUID.randomUUID();
+        Team outside = Team.builder().id(UUID.randomUUID()).clubId(clubId).sectionId(otherSectionId).name("U13").build();
+        Person clubWide = person("Cleo", "ClubWide", "cleo@x.test", PersonStatus.ACTIVE);
+        Person mine = person("Mia", "Mine", "mia@x.test", PersonStatus.ACTIVE);
+        Person elsewhere = person("Eli", "Elsewhere", "eli@x.test", PersonStatus.ACTIVE);
+        Person inside = person("Ian", "Inside", "ian@x.test", PersonStatus.ACTIVE);
+        people(clubWide, mine, elsewhere, inside);
+        when(accessService.can(caller, clubId, Permission.SELECTION_MANAGE)).thenReturn(true);
+        when(accessService.sectionIdsFor(caller, clubId, Permission.SELECTION_MANAGE)).thenReturn(Optional.of(Set.of(sectionId)));
+        when(accessService.sectionIdsFor(caller, clubId, Permission.TEAMS_EDIT)).thenReturn(Optional.of(Set.of()));
+        // The club-wide grants are never even read for this caller; only grants in their own section are.
+        when(sectionRepository.findByClubId(clubId)).thenReturn(List.of(
+                Section.builder().id(sectionId).clubId(clubId).build(), Section.builder().id(otherSectionId).clubId(clubId).build()));
+        when(roleAssignmentRepository.findByScopeTypeAndScopeIdIn(eq(ScopeType.SECTION), eq(List.of(sectionId))))
+                .thenReturn(List.of(clubGrant(mine, RoleAssignmentRole.MANAGER, ScopeType.SECTION, sectionId)));
+        TeamManagerAssignment elsewhereAssignment = TeamManagerAssignment.builder().id(UUID.randomUUID()).clubId(clubId)
+                .personId(elsewhere.getId()).teamId(outside.getId()).kind(TeamManagerKind.SEASON).seasonId(season.getId()).build();
+        when(assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)).thenReturn(List.of(elsewhereAssignment, used(inside)));
+        when(teamRepository.findAllById(any())).thenReturn(List.of(team, outside));
+
+        List<TeamManagerPersonDto> result = service.recentPeople(caller, clubId);
+
+        assertThat(result).extracting(TeamManagerPersonDto::email).containsExactly("mia@x.test", "ian@x.test");
+        verify(roleAssignmentRepository, never()).findByScopeTypeAndScopeId(eq(ScopeType.CLUB), any());
+    }
+
+    @Test
     void recentPeopleIsOpenToSelectionManageOrTeamsEditAndRefusesEveryoneElse() {
         when(roleAssignmentRepository.findByScopeTypeAndScopeId(any(), any())).thenReturn(List.of());
         when(sectionRepository.findByClubId(clubId)).thenReturn(List.of());

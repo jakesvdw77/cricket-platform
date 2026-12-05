@@ -18,6 +18,7 @@ import { useSelectTeamPath } from './selectionLinks'
 import { useSelectionMatch } from './useSelectionMatch'
 import { sideMenuItems } from './sideMenuItems'
 import { TeamNameLink } from './TeamNameLink'
+import { TeamManagerCell } from '../../../components/TeamManagerCell'
 import { teamManagerStripText } from '../../../utils/teamManagerStrip'
 import { STATUS_LABELS, STATUS_TONES } from './selectionStatus'
 
@@ -152,9 +153,7 @@ function SideRow({
         </Typography>
       </Box>
       <Box role="cell" sx={{ ...desktopOnly, minWidth: 0 }} {...DESKTOP_ONLY} data-testid="selection-row-team-manager">
-        <Typography variant="body2" noWrap component="div" title={managerText} sx={{ color: side.teamManagers?.length ? 'text.primary' : 'text.secondary' }}>
-          {managerText}
-        </Typography>
+        <TeamManagerCell text={managerText} assigned={Boolean(side.teamManagers?.length)} />
       </Box>
       <Box role="cell" sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'flex-end', sm: 'flex-start' }, minWidth: 0 }} data-testid="selection-row-selection">
         <Typography variant="caption" color="text.secondary" sx={{ ...phoneOnly, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>

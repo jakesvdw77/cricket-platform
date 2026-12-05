@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/manage/clubs/{clubId}")
-class TeamManagerAssignmentController {
+public class TeamManagerAssignmentController {
 
     private static final String VIEW =
             "@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).SELECTION_VIEW)";

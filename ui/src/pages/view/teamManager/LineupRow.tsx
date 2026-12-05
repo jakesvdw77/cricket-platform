@@ -5,7 +5,7 @@ import PhoneIcon from '@mui/icons-material/Phone'
 import { creamAlpha } from '../../../brandTokens'
 import type { TeamManagerPlayerDto } from '../../../api/teamManagerApi'
 import { phoneHref } from '../myPlayers/clubInfo/clubInfoFormat'
-import { HUB, HUB_GROUND_SOLID, hubGoldButton, hubOutlineButton } from '../myPlayers/hubStyle'
+import { HUB, hubDialogPaperSx, hubGoldButton, hubOutlineButton } from '../myPlayers/hubStyle'
 import { fullName } from './utils/teamManagerFormat'
 
 // docs/specs/164: one player of the line-up or squad. The batting number (when given), the full name, the shirt number and the C, W/K and 12th
@@ -32,7 +32,7 @@ export function ContactLines({ player }: { player: TeamManagerPlayerDto }) {
       >
         <PhoneIcon fontSize="small" />
       </IconButton>
-      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs" PaperProps={{ sx: { bgcolor: HUB_GROUND_SOLID, color: HUB.cream, border: `1px solid ${HUB.line}`, borderRadius: '8px', backgroundImage: 'none' } }}>
+      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs" PaperProps={{ sx: hubDialogPaperSx }}>
         <DialogTitle sx={{ fontSize: 20, fontWeight: 700, overflowWrap: 'anywhere' }}>{name}</DialogTitle>
         <DialogContent sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
           {usable.map((contact) => (

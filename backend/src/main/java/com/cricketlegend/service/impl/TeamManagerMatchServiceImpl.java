@@ -326,7 +326,10 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
         return match(authentication, matchId);
     }
 
-    /** Blank clears the link; otherwise it must be an https URL with a host (the same rule the Hub re-applies on read). */
+    /**
+     * Blank clears the link; otherwise it must be an https URL with a host (the same rule the Hub re-applies on read). Deliberately stricter
+     * than the club manager's write ({@code MatchServiceImpl.validateLink} also allows http): a stand-in may only save a link the Hub will show.
+     */
     private static String validLink(String value, String field) {
         if (value == null || value.isBlank()) {
             return null;

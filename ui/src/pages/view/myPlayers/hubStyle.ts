@@ -32,6 +32,15 @@ export const HUB_GROUND = 'rgba(5, 30, 22, 0.92)'
 // The same ground fully opaque, for a bar that content scrolls under (the phone's sticky pill row).
 export const HUB_GROUND_SOLID = 'rgb(5, 31, 22)'
 
+// The dark paper of a Hub dialog (a MUI Dialog's PaperProps.sx): solid Hub ground, cream text, hairline border.
+export const hubDialogPaperSx = {
+  bgcolor: HUB_GROUND_SOLID,
+  color: HUB.cream,
+  border: `1px solid ${HUB.line}`,
+  borderRadius: '8px',
+  backgroundImage: 'none',
+} as const
+
 export const hubGoldButton = {
   bgcolor: HUB.gold,
   color: HUB.ink,

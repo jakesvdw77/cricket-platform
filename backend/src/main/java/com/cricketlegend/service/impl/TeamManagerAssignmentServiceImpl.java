@@ -5,6 +5,9 @@ import com.cricketlegend.domain.League;
 import com.cricketlegend.domain.LeagueSeason;
 import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.Permission;
+import com.cricketlegend.repository.SectionRepository;
+import com.cricketlegend.repository.RoleAssignmentRepository;
+import com.cricketlegend.dto.TeamManagerPersonDto;
 import com.cricketlegend.domain.Section;
 import com.cricketlegend.domain.ScopeType;
 import com.cricketlegend.domain.RoleAssignmentRole;
@@ -46,6 +49,8 @@ import com.cricketlegend.service.support.TeamManagerAccess;
 import com.cricketlegend.service.support.TeamManagerNotes;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -88,8 +93,8 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
     private final TeamManagerEmailService emailService;
     private final InvitationLimiter invitationLimiter;
     private final TeamManagerAccess teamManagerAccess;
-    private final com.cricketlegend.repository.RoleAssignmentRepository roleAssignmentRepository;
-    private final com.cricketlegend.repository.SectionRepository sectionRepository;
+    private final RoleAssignmentRepository roleAssignmentRepository;
+    private final SectionRepository sectionRepository;
 
     public TeamManagerAssignmentServiceImpl(
             AccessService accessService,
@@ -107,8 +112,8 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
             TeamManagerEmailService emailService,
             InvitationLimiter invitationLimiter,
             TeamManagerAccess teamManagerAccess,
-            com.cricketlegend.repository.RoleAssignmentRepository roleAssignmentRepository,
-            com.cricketlegend.repository.SectionRepository sectionRepository) {
+            RoleAssignmentRepository roleAssignmentRepository,
+            SectionRepository sectionRepository) {
         this.accessService = accessService;
         this.assignmentRepository = assignmentRepository;
         this.mapper = mapper;
@@ -167,24 +172,48 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
 
     @Override
     @Transactional(readOnly = true)
-    public List<com.cricketlegend.dto.TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId) {
+    public List<TeamManagerPersonDto> recentPeople(Authentication authentication, UUID clubId) {
         if (!accessService.can(authentication, clubId, Permission.SELECTION_MANAGE)
                 && !accessService.can(authentication, clubId, Permission.TEAMS_EDIT)) {
-            throw new org.springframework.security.access.AccessDeniedException("Not allowed to assign team managers");
+            throw new AccessDeniedException("Not allowed to assign team managers");
         }
+        // Reach: the sections this caller can assign in. Empty Optional means club-wide. A section-scoped caller sees neither club-wide
+        // grant holders (spec 150 rule 8) nor people assigned on teams outside their sections, so the picker never widens who they can see.
+        Optional<Set<UUID>> manage = accessService.sectionIdsFor(authentication, clubId, Permission.SELECTION_MANAGE);
+        Optional<Set<UUID>> edit = accessService.sectionIdsFor(authentication, clubId, Permission.TEAMS_EDIT);
+        boolean clubWide = manage.isEmpty() || edit.isEmpty();
+        Set<UUID> reach = new HashSet<>();
+        manage.ifPresent(reach::addAll);
+        edit.ifPresent(reach::addAll);
+
         // Club managers first (a manager who also manages the team), then people assigned here before. A person appears once.
-        List<RoleAssignment> grants = new ArrayList<>(roleAssignmentRepository.findByScopeTypeAndScopeId(ScopeType.CLUB, clubId));
-        List<UUID> sectionIds = sectionRepository.findByClubId(clubId).stream().map(Section::getId).toList();
+        List<RoleAssignment> grants = new ArrayList<>();
+        if (clubWide) {
+            grants.addAll(roleAssignmentRepository.findByScopeTypeAndScopeId(ScopeType.CLUB, clubId));
+        }
+        List<UUID> sectionIds = sectionRepository.findByClubId(clubId).stream()
+                .map(Section::getId)
+                .filter(id -> clubWide || reach.contains(id))
+                .toList();
         if (!sectionIds.isEmpty()) {
             grants.addAll(roleAssignmentRepository.findByScopeTypeAndScopeIdIn(ScopeType.SECTION, sectionIds));
         }
-        java.util.LinkedHashSet<UUID> managerIds = new java.util.LinkedHashSet<>();
+        Set<UUID> managerIds = new LinkedHashSet<>();
         grants.stream()
                 .filter(g -> g.getRole() == RoleAssignmentRole.CLUB_ADMIN || g.getRole() == RoleAssignmentRole.MANAGER)
                 .forEach(g -> managerIds.add(g.getPersonId()));
-        java.util.LinkedHashSet<UUID> usedIds = new java.util.LinkedHashSet<>();
-        for (TeamManagerAssignment a : assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId)) {
-            if (!managerIds.contains(a.getPersonId())) {
+
+        List<TeamManagerAssignment> assignments = assignmentRepository.findByClubIdOrderByCreatedAtDesc(clubId);
+        Map<UUID, Team> teams = new HashMap<>();
+        if (!clubWide) {
+            teamRepository.findAllById(assignments.stream().map(TeamManagerAssignment::getTeamId).collect(Collectors.toSet()))
+                    .forEach(t -> teams.put(t.getId(), t));
+        }
+        Set<UUID> usedIds = new LinkedHashSet<>();
+        for (TeamManagerAssignment a : assignments) {
+            Team team = teams.get(a.getTeamId());
+            boolean inReach = clubWide || (team != null && reach.contains(team.getSectionId()));
+            if (inReach && !managerIds.contains(a.getPersonId())) {
                 usedIds.add(a.getPersonId());
             }
             if (usedIds.size() >= 30) {
@@ -192,21 +221,21 @@ public class TeamManagerAssignmentServiceImpl implements TeamManagerAssignmentSe
             }
         }
         Map<UUID, Person> people = new HashMap<>();
-        java.util.Set<UUID> all = new java.util.HashSet<>(managerIds);
+        Set<UUID> all = new HashSet<>(managerIds);
         all.addAll(usedIds);
         personRepository.findAllById(all).forEach(p -> people.put(p.getId(), p));
-        List<com.cricketlegend.dto.TeamManagerPersonDto> out = new ArrayList<>();
+        List<TeamManagerPersonDto> out = new ArrayList<>();
         managerIds.stream().map(people::get)
-                .filter(p -> usable(p))
+                .filter(TeamManagerAssignmentServiceImpl::usable)
                 .sorted(Comparator.comparing((Person p) -> p.getFirstName() + " " + p.getLastName(), String.CASE_INSENSITIVE_ORDER))
-                .forEach(p -> out.add(new com.cricketlegend.dto.TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "CLUB_MANAGER")));
-        usedIds.stream().map(people::get).filter(p -> usable(p))
-                .forEach(p -> out.add(new com.cricketlegend.dto.TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "USED_BEFORE")));
+                .forEach(p -> out.add(new TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "CLUB_MANAGER")));
+        usedIds.stream().map(people::get).filter(TeamManagerAssignmentServiceImpl::usable)
+                .forEach(p -> out.add(new TeamManagerPersonDto(p.getFirstName(), p.getLastName(), p.getEmail(), "USED_BEFORE")));
         return out;
     }
 
     private static boolean usable(Person p) {
-        return p != null && p.getStatus() != com.cricketlegend.domain.PersonStatus.SUSPENDED && p.getEmail() != null && !p.getEmail().isBlank();
+        return p != null && p.getStatus() != PersonStatus.SUSPENDED && p.getEmail() != null && !p.getEmail().isBlank();
     }
 
     // ------------------------------------------------------------------- add

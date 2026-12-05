@@ -271,9 +271,9 @@ export default function TeamDetailPage() {
   const captainName = captain ? `${captain.firstName} ${captain.lastName}` : null
   const playerCount = squad.length
   const matches = matchesQuery.data?.content ?? []
-  // docs/specs/164: this team's matches still to play, for the dialog's This Match Only picker.
+  // docs/specs/164: this team's matches still to play, or started in the last 24 hours (an on-the-day manager is often assigned that morning), for the dialog's This Match Only picker.
   const upcomingMatchOptions = matches
-    .filter((match) => (match.homeTeamId === team.id || match.awayTeamId === team.id) && match.active && new Date(match.matchDate).getTime() >= Date.now())
+    .filter((match) => (match.homeTeamId === team.id || match.awayTeamId === team.id) && match.active && new Date(match.matchDate).getTime() >= Date.now() - 24 * 60 * 60 * 1000)
     .sort((a, b) => a.matchDate.localeCompare(b.matchDate))
     .map((match) => ({ id: match.id, label: `${formatMatchDateTime(match.matchDate)} · ${match.homeTeamName ?? 'TBC'} v ${match.awayTeamName ?? 'TBC'}` }))
   const matchCount = matches.filter((match) => match.homeTeamId === team.id || match.awayTeamId === team.id).length

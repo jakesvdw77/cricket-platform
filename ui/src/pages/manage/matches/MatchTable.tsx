@@ -23,6 +23,7 @@ import { ProgressMeter } from '../../../components/ProgressMeter'
 import { announcedBadges, matchLeagueValue, ownSides, pollBadgeFor, pollDestination, selectionRows, matchSideName } from './matchCardHelpers'
 import type { PollDestination } from './matchCardHelpers'
 import { MatchLogoPair } from './MatchLogoPair'
+import { TeamManagerCell } from '../../../components/TeamManagerCell'
 import { teamManagerStripText } from '../../../utils/teamManagerStrip'
 
 export interface MatchTableProps {
@@ -205,9 +206,7 @@ function MatchRow({
         </Typography>
       </Box>
       <Box role="cell" sx={{ ...desktopOnly, minWidth: 0 }} {...DESKTOP_ONLY} data-testid="match-row-team-manager">
-        <Typography variant="body2" noWrap component="div" title={managerText} sx={{ color: match.teamManagers?.length ? 'text.primary' : 'text.secondary' }}>
-          {managerText}
-        </Typography>
+        <TeamManagerCell text={managerText} assigned={Boolean(match.teamManagers?.length)} />
       </Box>
       <Box role="cell" sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, justifyContent: { xs: 'flex-end', sm: 'flex-start' } }} data-testid="match-row-selection">
         {!first ? (

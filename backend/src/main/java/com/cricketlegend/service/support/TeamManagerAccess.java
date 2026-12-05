@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,7 +117,7 @@ public class TeamManagerAccess {
 
     // ------------------------------------------------------------------ internals
 
-    private Held pickActive(List<TeamManagerAssignment> candidates, java.util.function.Supplier<NotFoundException> none) {
+    private Held pickActive(List<TeamManagerAssignment> candidates, Supplier<NotFoundException> none) {
         if (candidates.isEmpty()) {
             throw none.get();
         }

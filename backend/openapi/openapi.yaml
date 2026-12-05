@@ -3009,6 +3009,16 @@ paths:
           type: string
           format: uuid
       responses:
+        "403":
+          description: "Forbidden. With the code TEAM_MANAGER_ACCESS_ENDED the access window has closed or the match was cancelled."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: TEAM_MANAGER_ACCESS_ENDED
         "200":
           description: OK
           content:
@@ -3057,6 +3067,16 @@ paths:
               $ref: "#/components/schemas/UpdateTeamManagerLinksRequest"
         required: true
       responses:
+        "403":
+          description: "Forbidden. With the code TEAM_MANAGER_ACCESS_ENDED the access window has closed or the match was cancelled."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: TEAM_MANAGER_ACCESS_ENDED
         "200":
           description: OK
           content:
@@ -3077,6 +3097,16 @@ paths:
           type: string
           format: uuid
       responses:
+        "403":
+          description: "Forbidden. With the code TEAM_MANAGER_ACCESS_ENDED the access window has closed or the match was cancelled."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: TEAM_MANAGER_ACCESS_ENDED
         "200":
           description: OK
           content:
