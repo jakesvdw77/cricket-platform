@@ -58,12 +58,14 @@ export function LineupRow({ player, position, contacts = true }: { player: TeamM
     <Box data-testid="lineup-row" component="li" sx={{ listStyle: 'none', display: 'grid', gridTemplateColumns: numbered ? '44px minmax(0, 1fr)' : 'minmax(0, 1fr)', columnGap: 1, alignItems: 'start', p: '10px 16px', borderTop: `1px solid ${HUB.lineSoft}`, '&:first-of-type': { borderTop: 0 }, '&:hover': { bgcolor: creamAlpha(0.04) } }}>
       {numbered && <Typography aria-label={`Position ${position}`} sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 22, color: HUB.sand, lineHeight: '28px' }}>{position}</Typography>}
       <Box sx={{ minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.5 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75 }}>
-          <Typography component="span" sx={{ fontSize: 17, fontWeight: 700, color: HUB.cream, overflowWrap: 'anywhere' }}>{fullName(player)}</Typography>
-          {player.shirtNumber != null && <Typography component="span" sx={{ fontSize: 14, color: HUB.muted }}>#{player.shirtNumber}</Typography>}
-          {player.captain && <Marker text="C" />}
-          {player.keeper && <Marker text="W/K" />}
-          {player.twelfth && <Marker text="12th" />}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75 }}>
+            <Typography component="span" sx={{ fontSize: 17, fontWeight: 700, color: HUB.cream, overflowWrap: 'anywhere' }}>{fullName(player)}</Typography>
+            {player.captain && <Marker text="C" />}
+            {player.keeper && <Marker text="W/K" />}
+            {player.twelfth && <Marker text="12th" />}
+          </Box>
+          {player.shirtNumber != null && <Typography component="span" aria-label={`Shirt number ${player.shirtNumber}`} sx={{ flex: 'none', fontFamily: HUB.display, fontWeight: 700, fontSize: 18, lineHeight: '28px', color: HUB.cream, textAlign: 'right', minWidth: '2ch' }}>{player.shirtNumber}</Typography>}
         </Box>
         {contacts && <ContactLines player={player} />}
       </Box>

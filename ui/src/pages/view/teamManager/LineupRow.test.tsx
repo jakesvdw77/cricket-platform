@@ -46,7 +46,7 @@ describe('LineupRow and ContactLines', () => {
     render(<ul><LineupRow player={tmPlayer({ shirtNumber: 7, captain: true, keeper: true })} position={3} /></ul>)
     const row = screen.getByTestId('lineup-row')
     expect(within(row).getByLabelText('Position 3')).toBeInTheDocument()
-    expect(within(row).getByText('#7')).toBeInTheDocument()
+    expect(within(row).getByText('7')).toBeInTheDocument()
     expect(within(row).getByText('C')).toBeInTheDocument()
     expect(within(row).getByText('W/K')).toBeInTheDocument()
   })

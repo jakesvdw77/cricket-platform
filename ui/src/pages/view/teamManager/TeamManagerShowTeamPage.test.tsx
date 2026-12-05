@@ -25,7 +25,7 @@ describe('TeamManagerShowTeamPage', () => {
     renderPage(tmMatch())
     const rows = await screen.findAllByTestId('show-team-row')
 
-    expect(rows.map((row) => row.textContent)).toEqual(['1Opener OneC#7', '2Keeper TwoW/K#21', '3Third Three', '12Twelfth Man'])
+    expect(rows.map((row) => row.textContent)).toEqual(['1Opener OneC7', '2Keeper TwoW/K21', '3Third Three', '12Twelfth Man'])
     expect(screen.getByRole('heading', { name: 'Riverside U15 A' })).toBeInTheDocument()
     expect(screen.getByLabelText('Riverside U15 A v Coastal U15')).toHaveTextContent('v Coastal U15 · Sun 8 Nov · 09:00')
   })
