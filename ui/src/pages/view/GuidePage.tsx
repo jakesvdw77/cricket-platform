@@ -2,14 +2,12 @@ import { Link as RouterLink, useParams } from 'react-router-dom'
 import { Box, Container, Link, Typography } from '@mui/material'
 import { Button } from '../../components/Button'
 import { GuideVideo } from '../../components/GuideCard'
-import { formatGuideLength, guideAudienceLabel, useGuides } from '../../api/tutorialsApi'
+import { formatGuideLength, guideAudienceLabel, paramForAudience, useGuides } from '../../api/tutorialsApi'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
 // docs/specs/167-tutorial-guides.md rule 4: one guide on its own public page (the link to put in an email). It has no shell and
 // needs no sign-in, so it works on the root domain and on every club address.
-const isRootDomain = () => window.location.hostname === (import.meta.env.VITE_ROOT_DOMAIN?.split(':')[0] ?? 'localhost')
-
 function formatChecked(value: string | null): string | null {
   if (!value) return null
   const date = new Date(`${value}T00:00:00`)
@@ -23,8 +21,8 @@ export default function GuidePage() {
   const others = (guides ?? []).filter((entry) => entry.id !== id)
   useDocumentTitle(guide ? `${guide.title} | Cricket Legend` : 'Guide | Cricket Legend')
 
-  // On the root domain the list is the landing page's Guides section; a club address has no public home, so it goes to "/".
-  const backHref = isRootDomain() ? '/#guides' : '/'
+  // The public guides listing (docs/specs/167 slice 2), on the root domain and on every club address; the guide's own role is preselected.
+  const backHref = guide && paramForAudience(guide.audience) ? `/guides?for=${paramForAudience(guide.audience)}` : '/guides'
   const checked = guide ? formatChecked(guide.lastChecked) : null
 
   return (
@@ -72,6 +70,9 @@ export default function GuidePage() {
             <Typography id="more-guides" component="h2" variant="h6" sx={{ mb: 1 }}>
               More guides
             </Typography>
+            <Link component={RouterLink} to="/guides" underline="always" sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontWeight: 600, mb: 1 }}>
+              See all guides
+            </Link>
             <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1 }}>
               {others.map((other) => (
                 <li key={other.id}>

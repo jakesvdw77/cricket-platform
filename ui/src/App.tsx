@@ -32,6 +32,7 @@ import ManagerOverviewPage from './pages/manage/ManagerOverviewPage'
 import ManageClubProfilePage from './pages/manage/ManageClubProfilePage'
 import ClubOverviewPage from './pages/manage/ClubOverviewPage'
 import GalleryPage from './pages/manage/GalleryPage'
+import TutorialsPage from './pages/manage/TutorialsPage'
 import CommunicationPage from './pages/manage/communication/CommunicationPage'
 import ComposeMessagePage from './pages/manage/communication/ComposeMessagePage'
 import MessageDetailPage from './pages/manage/communication/MessageDetailPage'
@@ -109,6 +110,7 @@ import SubscriptionFormPage from './pages/admin/SubscriptionFormPage'
 import EmailSettings from './pages/admin/EmailSettings'
 import { EmptyState } from './components/EmptyState'
 import GuidePage from './pages/view/GuidePage'
+import GuidesPage from './pages/view/GuidesPage'
 import SectionAvailabilityRedirect from './pages/manage/SectionAvailabilityRedirect'
 import AvailabilityHubLayout from './pages/manage/availability/AvailabilityHubLayout'
 import AvailabilityCoveragePage from './pages/manage/availability/coverage/AvailabilityCoveragePage'
@@ -140,6 +142,7 @@ function App() {
                 from the URL (docs/specs/001), so these run on the root domain directly as well
                 as every club subdomain, without resolving any Club. */}
             {/* docs/specs/167: a tutorial guide on its own public page, on the root domain and every club address. */}
+            <Route path="/guides" element={<GuidesPage />} />
             <Route path="/guides/:id" element={<GuidePage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -328,6 +331,8 @@ function App() {
                   "Coming soon" EmptyState precedent as results/permissions above. */}
               {/* docs/specs/157-photo-gallery.md: the club photo gallery. */}
               <Route path="gallery" element={<GalleryPage />} />
+              {/* docs/specs/167-tutorial-guides.md slice 2: the club manager's Tutorials page (Help menu group). */}
+              <Route path="tutorials" element={<TutorialsPage />} />
               {/* docs/specs/093-team-selection-hub.md: Squads became Team selection - one layout route (header +
                   Matches | Players | Time slots | Batting order switch); the old URL redirects. */}
               <Route path="squads" element={<Navigate to="/manage/team-selection" replace />} />

@@ -79,7 +79,7 @@ describe('managerNav', () => {
     const labels = (name: string) => MANAGER_NAV.find((group) => group.label === name)?.items.map((item) => item.label)
     expect(labels('Schedule')).toEqual(['Seasons', 'Leagues', 'Matches', 'Availability', 'Team selection', 'Results', 'Leaderboards'])
     expect(labels('People')).toEqual(['Teams', 'Players', 'Communication'])
-    expect(MANAGER_NAV.map((group) => group.label)).toEqual([null, 'Schedule', 'People', 'Club'])
+    expect(MANAGER_NAV.map((group) => group.label)).toEqual([null, 'Schedule', 'People', 'Club', 'Help'])
   })
 
   it('puts Fields in the Club group directly after Club profile, and not in Schedule', () => {
@@ -91,6 +91,16 @@ describe('managerNav', () => {
     const fields = items.find((item) => item.id === 'fields')
     expect(fields?.to).toBe('/manage/fixtures/fields')
     expect(fields?.icon).toBe('nav/ground-oval')
+  })
+
+  it('ends with a Help group holding Tutorials, visible to every manager and highlighted on its page', () => {
+    const help = MANAGER_NAV[MANAGER_NAV.length - 1]
+    expect(help.label).toBe('Help')
+    expect(help.items.map((item) => item.label)).toEqual(['Tutorials'])
+    expect(help.items[0]).toMatchObject({ id: 'tutorials', to: '/manage/tutorials' })
+    expect(help.items[0].needs).toBeUndefined()
+    expect(visibleNavGroups(MANAGER_NAV, () => false).map((group) => group.label)).toContain('Help')
+    expect(activeNavId(MANAGER_NAV, '/manage/tutorials')).toBe('tutorials')
   })
 
   it('has no Polls, Player availability, Match-day cover or Notifications item (the hub tabs and the header bell reach them)', () => {
