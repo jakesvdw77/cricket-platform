@@ -18,6 +18,7 @@ export function makeSide(overrides: Partial<TeamSelectionSide> = {}): TeamSelect
     home: true,
     opponentName: 'Oakfield CC',
     announced: false,
+    showBattingOrder: true,
     status: 'NOT_STARTED',
     limits: { battingPlaces: 11, twelfthManAllowed: true, maxSelected: 12 },
     pickedCount: 0,

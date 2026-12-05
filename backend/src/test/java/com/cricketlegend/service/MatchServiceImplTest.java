@@ -121,6 +121,11 @@ class MatchServiceImplTest {
     @Mock
     private com.cricketlegend.service.MatchScheduleRules scheduleRules;
 
+    @Mock
+    private com.cricketlegend.service.support.TeamManagerStrips teamManagerStrips;
+    @Mock
+    private com.cricketlegend.service.support.ScorerStrips scorerStrips;
+
     private MatchServiceImpl matchService;
     private final UUID clubIdForLinks = UUID.randomUUID();
     private final Authentication authentication = new TestingAuthenticationToken(
@@ -135,7 +140,11 @@ class MatchServiceImplTest {
                 leagueRepository, seasonRepository, leagueTeamRepository, teamRepository, sectionRepository, matchMapper,
                 accessService, playingAreaRepository, playingAreaMatchResolver, resultStatusResolver,
                 new com.cricketlegend.service.support.LeagueSeasonDates(leagueSeasonRepository), matchEmptiness,
-                scheduleRules);
+                scheduleRules, teamManagerStrips, scorerStrips);
+        org.mockito.Mockito.lenient().when(teamManagerStrips.load(any()))
+                .thenReturn(com.cricketlegend.service.support.TeamManagerStrips.Result.none());
+        org.mockito.Mockito.lenient().when(scorerStrips.load(any()))
+                .thenReturn(com.cricketlegend.service.support.ScorerStrips.Result.none());
         // no scheduling findings by default (docs/specs/132): the rules have their own tests
         org.mockito.Mockito.lenient().when(scheduleRules.check(any(), any(), any())).thenReturn(java.util.List.of());
         org.mockito.Mockito.lenient().when(scheduleRules.checkBatch(any(), org.mockito.ArgumentMatchers.anyList()))

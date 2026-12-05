@@ -14,6 +14,7 @@ const side = (overrides: Partial<MatchSide> = {}): MatchSide => ({
   twelfthManPlayerId: null,
   players: [],
   announced: false,
+  showBattingOrder: true,
   limits: { battingPlaces: 11, twelfthManAllowed: true, maxSelected: 12 },
   ...overrides,
 })
@@ -37,6 +38,43 @@ function renderCard(props: Partial<Parameters<typeof MatchTeamCard>[0]> = {}) {
     </MemoryRouter>,
   )
 }
+
+describe('MatchTeamCard Team Manager line (docs/specs/164)', () => {
+  it('shows the line when a value is given, the dash included', () => {
+    renderCard({ teamManager: 'Armand Joubert (On The Day)' })
+    expect(screen.getByTestId('card-team-manager')).toHaveTextContent('Team Manager: Armand Joubert (On The Day)')
+  })
+
+  it('shows the dash when nobody is assigned', () => {
+    renderCard({ teamManager: '–' })
+    expect(screen.getByTestId('card-team-manager')).toHaveTextContent('Team Manager: –')
+  })
+
+  it('leaves the line out when the page gives none', () => {
+    renderCard()
+    expect(screen.queryByTestId('card-team-manager')).not.toBeInTheDocument()
+  })
+})
+
+describe('MatchTeamCard Scorer line (docs/specs/165)', () => {
+  it('says Scorer with one name, or the dash when nobody is assigned', () => {
+    const first = renderCard({ scorer: 'Sam Scorer' })
+    expect(screen.getByTestId('card-scorer')).toHaveTextContent('Scorer: Sam Scorer')
+    first.unmount()
+    renderCard({ scorer: '–' })
+    expect(screen.getByTestId('card-scorer')).toHaveTextContent('Scorer: –')
+  })
+
+  it('says Scorers when several are named', () => {
+    renderCard({ scorer: 'Sam Scorer, Ann Lee', scorerLabel: 'Scorers' })
+    expect(screen.getByTestId('card-scorer')).toHaveTextContent('Scorers: Sam Scorer, Ann Lee')
+  })
+
+  it('leaves the line out when the page gives none', () => {
+    renderCard()
+    expect(screen.queryByTestId('card-scorer')).not.toBeInTheDocument()
+  })
+})
 
 describe('MatchTeamCard', () => {
   it('shows the heading, the announced chip and the empty selection', () => {

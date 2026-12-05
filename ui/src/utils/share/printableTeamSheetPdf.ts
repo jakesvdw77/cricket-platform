@@ -59,6 +59,10 @@ export interface TeamSheetPdfOptions {
   cover?: CoverOptions
   // Poster style only: the Bat Pos and Bowl column pair, and a Comment column (both off unless switched on).
   batBowl?: boolean
+  // docs/specs/164: false leaves the Bowl column out (the team manager's sheet, so no bowling plan can be read off it); default true.
+  bowl?: boolean
+  // docs/specs/164: print each player's batting position in Bat Pos (a Selected Side only; the twelfth man gets none).
+  fillBatting?: boolean
   // Poster: the Playing tick box column (default on).
   playingBox?: boolean
   comment?: boolean

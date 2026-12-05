@@ -10,10 +10,12 @@ const listMatchSides = vi.fn()
 const createMatchSide = vi.fn()
 const announceMatchSide = vi.fn()
 const unannounceMatchSide = vi.fn()
+const setLineupOrder = vi.fn()
 const removeMatchSidePlayer = vi.fn()
 const getSelectionPool = vi.fn()
 const applySelection = vi.fn()
 const getMatchSquad = vi.fn()
+const updateMatchSide = vi.fn()
 
 vi.mock('../../../api/matchApi', () => ({ listPreviousMatches: () => Promise.resolve([]) }))
 vi.mock('../../../api/playerApi', () => ({ createPlayer: vi.fn() }))
@@ -28,8 +30,9 @@ vi.mock('../../../api/matchSideApi', () => ({
   createMatchSide: (...args: unknown[]) => createMatchSide(...args),
   announceMatchSide: (...args: unknown[]) => announceMatchSide(...args),
   unannounceMatchSide: (...args: unknown[]) => unannounceMatchSide(...args),
+  setLineupOrder: (...args: unknown[]) => setLineupOrder(...args),
   removeMatchSidePlayer: (...args: unknown[]) => removeMatchSidePlayer(...args),
-  updateMatchSide: vi.fn(),
+  updateMatchSide: (...args: unknown[]) => updateMatchSide(...args),
   updateMatchSidePlayerRole: vi.fn(),
   reorderMatchSidePlayers: vi.fn(),
 }))
@@ -57,6 +60,7 @@ function makeSide(overrides: Partial<MatchSide> = {}): MatchSide {
       { playerProfileId: 'p2', battingOrder: 2, role: 'BOWLER', firstName: 'Bob', lastName: 'Birch' },
     ],
     announced: false,
+    showBattingOrder: true,
     limits: { battingPlaces: 2, twelfthManAllowed: false, maxSelected: 2 },
     ...overrides,
   }
@@ -110,6 +114,53 @@ describe('useMatchSidePanel', () => {
     expect(overviewInvalidated(spy)).toBe(true)
   })
 
+  // A new player who finds the batting order full becomes the 12th man when the side allows one and none is chosen.
+  describe('pick: the automatic 12th man', () => {
+    const FULL = { battingPlaces: 2, twelfthManAllowed: true, maxSelected: 3 }
+
+    it('makes the overflow player the 12th man, keeping the captain and wicketkeeper', async () => {
+      listMatchSides.mockResolvedValue([makeSide({ limits: FULL, captainPlayerId: 'p1', wicketKeeperPlayerId: 'p2' })])
+      applySelection.mockResolvedValue(makeSide())
+      updateMatchSide.mockResolvedValue(makeSide())
+      const { result } = setup()
+      await waitFor(() => expect(result.current.settingUp).toBe(false))
+
+      await act(async () => {
+        await result.current.dialog.apply(['p1', 'p2', 'p3'])
+      })
+
+      expect(applySelection).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', { players: [{ playerProfileId: 'p1' }, { playerProfileId: 'p2' }, { playerProfileId: 'p3' }] })
+      expect(updateMatchSide).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', { captainPlayerId: 'p1', wicketKeeperPlayerId: 'p2', twelfthManPlayerId: 'p3' })
+    })
+
+    it('does nothing when the side allows no 12th man, one is already chosen, or the new player has a place', async () => {
+      applySelection.mockResolvedValue(makeSide())
+
+      listMatchSides.mockResolvedValue([makeSide({ limits: { ...FULL, twelfthManAllowed: false, maxSelected: 2 } })])
+      const none = setup()
+      await waitFor(() => expect(none.result.current.settingUp).toBe(false))
+      await act(async () => {
+        await none.result.current.dialog.apply(['p1', 'p2', 'p3'])
+      })
+
+      listMatchSides.mockResolvedValue([makeSide({ limits: FULL, twelfthManPlayerId: 'p1' })])
+      const chosen = setup()
+      await waitFor(() => expect(chosen.result.current.settingUp).toBe(false))
+      await act(async () => {
+        await chosen.result.current.dialog.apply(['p1', 'p2', 'p3'])
+      })
+
+      listMatchSides.mockResolvedValue([makeSide({ limits: { battingPlaces: 11, twelfthManAllowed: true, maxSelected: 12 } })])
+      const placed = setup()
+      await waitFor(() => expect(placed.result.current.settingUp).toBe(false))
+      await act(async () => {
+        await placed.result.current.dialog.apply(['p1', 'p2', 'p3'])
+      })
+
+      expect(updateMatchSide).not.toHaveBeenCalled()
+    })
+  })
+
   it('refusal: a 409 returns the rule message and rejections, writes nothing back and does not refresh the overview', async () => {
     const rejection = { playerProfileId: 'p3', playerName: 'Cal Cox', reason: 'TAKEN_FOR_SLOT', message: 'Cal is already in 2nd XI.', taken: null }
     applySelection.mockRejectedValue(
@@ -155,9 +206,32 @@ describe('useMatchSidePanel', () => {
     expect(announceMatchSide).not.toHaveBeenCalled()
     act(() => result.current.announce())
 
-    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'match-1', 'side-1'))
+    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', undefined))
     await waitFor(() => expect(result.current.confirmAnnounce).toBe(false))
     await waitFor(() => expect(overviewInvalidated(spy)).toBe(true))
+  })
+
+  it('announce passes the chosen line-up order to the endpoint (docs/specs/163)', async () => {
+    announceMatchSide.mockResolvedValue(makeSide({ announced: true, showBattingOrder: false }))
+    const { result } = setup()
+    await waitFor(() => expect(result.current.settingUp).toBe(false))
+
+    act(() => result.current.announce({ showBattingOrder: false }))
+
+    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', false))
+  })
+
+  it('changing the line-up order calls its own endpoint and refreshes the overview, never un-announcing (docs/specs/163)', async () => {
+    listMatchSides.mockResolvedValue([makeSide({ announced: true })])
+    setLineupOrder.mockResolvedValue(makeSide({ announced: true, showBattingOrder: false }))
+    const { result, spy } = setup()
+    await waitFor(() => expect(result.current.settingUp).toBe(false))
+
+    act(() => result.current.setLineupOrder(false))
+
+    await waitFor(() => expect(setLineupOrder).toHaveBeenCalledWith('club-1', 'match-1', 'side-1', false))
+    await waitFor(() => expect(overviewInvalidated(spy)).toBe(true))
+    expect(unannounceMatchSide).not.toHaveBeenCalled()
   })
 
   it('announce is blocked with the server\'s own wording when a player has no batting position', async () => {

@@ -44,6 +44,8 @@ public class ProfileResolver {
     private final PersonLinkRepository personLinkRepository;
     private final MyPlayerAccess myPlayerAccess;
     private final LinkRequestManagementService linkRequestManagementService;
+    private final TeamManagerAccess teamManagerAccess;
+    private final ScorerAccess scorerAccess;
 
     public ProfileResolver(
             AccessService accessService,
@@ -52,7 +54,9 @@ public class ProfileResolver {
             ClubRepository clubRepository,
             PersonLinkRepository personLinkRepository,
             MyPlayerAccess myPlayerAccess,
-            LinkRequestManagementService linkRequestManagementService) {
+            LinkRequestManagementService linkRequestManagementService,
+            TeamManagerAccess teamManagerAccess,
+            ScorerAccess scorerAccess) {
         this.accessService = accessService;
         this.roleAssignmentRepository = roleAssignmentRepository;
         this.sectionRepository = sectionRepository;
@@ -60,9 +64,11 @@ public class ProfileResolver {
         this.personLinkRepository = personLinkRepository;
         this.myPlayerAccess = myPlayerAccess;
         this.linkRequestManagementService = linkRequestManagementService;
+        this.teamManagerAccess = teamManagerAccess;
+        this.scorerAccess = scorerAccess;
     }
 
-    /** The caller's cards: Player Hub, then manager cards by club name, then the platform admin card. */
+    /** The caller's cards: Player Hub, then manager cards by club name, the Team Manager card, the Match Scorer card, then the platform admin card. */
     public List<ProfileDto> resolve(Authentication authentication, Jwt jwt, Person person) {
         List<ProfileDto> profiles = new ArrayList<>();
         if (person != null) {
@@ -71,6 +77,16 @@ public class ProfileResolver {
                 profiles.add(mine);
             }
             profiles.addAll(managers(authentication, person));
+            // docs/specs/164: one clubless card, only while at least one assignment is active.
+            if (!teamManagerAccess.activeFor(person.getId()).isEmpty()) {
+                profiles.add(new ProfileDto(ProfileKind.TEAM_MANAGER, "Team Manager", null, null, null, null,
+                        "/account/team-manager", 0));
+            }
+            // docs/specs/165: one clubless card, only while at least one Match Scorer assignment is active.
+            if (!scorerAccess.activeFor(person.getId()).isEmpty()) {
+                profiles.add(new ProfileDto(ProfileKind.SCORER, "Match Scorer", null, null, null, null,
+                        "/account/scorer", 0));
+            }
         }
         if (accessService.isPlatformAdmin(authentication)) {
             profiles.add(new ProfileDto(ProfileKind.PLATFORM_ADMIN, "Platform admin", null, null, null, null, "/admin", 0));

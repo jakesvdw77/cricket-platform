@@ -426,6 +426,8 @@ export interface MyMatchSideDto {
   logoUrl?: string | null
   mine: boolean
   announced: boolean
+  // docs/specs/163: false means an alphabetical list with no batting numbers (the server already sorted it).
+  showBattingOrder: boolean
   players: MyMatchPlayerDto[]
 }
 

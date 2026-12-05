@@ -90,6 +90,7 @@ function makeSide(overrides: Partial<MatchSide> = {}): MatchSide {
     twelfthManPlayerId: null,
     players: [],
     announced: false,
+    showBattingOrder: true,
     limits: { battingPlaces: 11, twelfthManAllowed: true, maxSelected: 12 },
     ...overrides,
   }
@@ -818,7 +819,7 @@ describe('MatchDetailPage', () => {
 
       expect(await screen.findByTestId('match-team-card-home')).toBeInTheDocument()
       expect(screen.queryByTestId('match-team-card-away')).not.toBeInTheDocument()
-      expect(screen.getAllByTestId(/^match-team-card-/)).toHaveLength(1)
+      expect(screen.getAllByTestId(/^match-team-card-(home|away)$/)).toHaveLength(1)
       expect(screen.getByText('1st XI · Home')).toBeInTheDocument()
     })
 
@@ -828,19 +829,39 @@ describe('MatchDetailPage', () => {
       )
       renderPage(PATH, 'test-club-id')
       await screen.findByTestId('match-team-card-home')
-      expect(screen.getAllByTestId(/^match-team-card-/)).toHaveLength(1)
+      expect(screen.getAllByTestId(/^match-team-card-(home|away)$/)).toHaveLength(1)
     })
 
     it('renders two cards, home first, for a derby', async () => {
       await renderLoaded()
 
-      const cards = await screen.findAllByTestId(/^match-team-card-/)
+      const cards = await screen.findAllByTestId(/^match-team-card-(home|away)$/)
       expect(cards.map((card) => card.getAttribute('data-testid'))).toEqual([
         'match-team-card-home',
         'match-team-card-away',
       ])
       expect(screen.getByText('1st XI · Home')).toBeInTheDocument()
       expect(screen.getByText('2nd XI · Away')).toBeInTheDocument()
+    })
+
+    // docs/specs/164 acceptance 10: each own side names its own team manager, "-" when none, "(On The Day)" for a stand-in.
+    it('shows a Team Manager line on each team panel, read per side', async () => {
+      await renderLoaded(
+        makeMatch({
+          teamManagers: [
+            { teamId: 'team-1', name: 'Home Boss', kind: 'SEASON', activeUntil: null },
+            { teamId: 'team-2', name: 'Away Boss', kind: 'MATCH', activeUntil: null },
+          ],
+        }),
+      )
+      expect(await screen.findByTestId('match-team-card-home-team-manager')).toHaveTextContent('Team Manager: Home Boss')
+      expect(screen.getByTestId('match-team-card-away-team-manager')).toHaveTextContent('Team Manager: Away Boss (On The Day)')
+    })
+
+    it('shows the dash for a side with nobody assigned', async () => {
+      getMatch.mockResolvedValueOnce(makeMatch({ awayTeamId: null, awayTeamName: 'Riverside Occasionals' }))
+      renderPage(PATH, 'test-club-id')
+      expect(await screen.findByTestId('match-team-card-home-team-manager')).toHaveTextContent('Team Manager: –')
     })
 
     it('renders no cards and a note when neither side is a club team', async () => {
@@ -852,7 +873,7 @@ describe('MatchDetailPage', () => {
       expect(
         await screen.findByText('None of your teams is playing in this match, so there is no team to select.'),
       ).toBeInTheDocument()
-      expect(screen.queryByTestId(/^match-team-card-/)).not.toBeInTheDocument()
+      expect(screen.queryByTestId(/^match-team-card-(home|away)$/)).not.toBeInTheDocument()
     })
 
     it('shows N of M picked with the progress bar and legend, using the league XI size', async () => {

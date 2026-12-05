@@ -2,7 +2,7 @@ import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { TeamActionsMenu } from './TeamActionsMenu'
 import { baseTheme } from '../../theme'
 
@@ -54,5 +54,20 @@ describe('TeamActionsMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Manage Team' }))
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Edit Team', 'View Stats'])
     expect(screen.getByRole('menuitem', { name: 'Edit Team' }).getAttribute('href')).toContain('returnLabel=Team')
+  })
+
+  // docs/specs/164: the Team page's Manage Team menu carries Assign Team Manager when it is given a handler.
+  it('lists Assign Team Manager and runs the handler, only when one is passed', async () => {
+    const onAssignManager = vi.fn()
+    renderMenu({ trigger: 'button', onAssignManager })
+    await userEvent.click(screen.getByRole('button', { name: /Manage Team/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Assign Team Manager/ }))
+    expect(onAssignManager).toHaveBeenCalledTimes(1)
+  })
+
+  it('has no Assign Team Manager item without a handler', async () => {
+    renderMenu()
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for 1st XI' }))
+    expect(screen.queryByRole('menuitem', { name: /Assign Team Manager/ })).not.toBeInTheDocument()
   })
 })

@@ -4,6 +4,8 @@ import { announceMatchSide, updateMatchSide } from '../../../api/matchSideApi'
 export interface AnnounceRoleChoices {
   captainPlayerId?: string
   wicketKeeperPlayerId?: string
+  // docs/specs/163: how the Player Hub lists the XI; absent leaves the side's setting.
+  showBattingOrder?: boolean
 }
 
 export interface SideRoles {
@@ -28,5 +30,5 @@ export async function announceWithRoles(
       twelfthManPlayerId: current.twelfthManPlayerId,
     })
   }
-  return announceMatchSide(clubId, matchId, sideId)
+  return announceMatchSide(clubId, matchId, sideId, choices?.showBattingOrder)
 }

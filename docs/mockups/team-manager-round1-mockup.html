@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team Manager - round 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--cream:#F7F3E8;--gold:#E8B83D;--sand:#E2D5B0;--muted:rgba(247,243,232,.68);--line:rgba(247,243,232,.28);--soft:rgba(247,243,232,.14);--ink:#06241A;--win:#7CD39A;--next:#8FC4F2;--disp:"Barlow Condensed",sans-serif;--body:"Barlow",sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--body);color:var(--cream);background:linear-gradient(180deg,#0e4a30,#0a3322 60%,#072419);padding:26px 20px 100px}
+h1{font:700 30px var(--disp);letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px}
+h2{font:700 21px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--sand);margin:38px 0 4px}
+.lead,.why{color:var(--muted);max-width:980px;line-height:1.5;margin:0 0 12px;font-size:14.5px}.why b,.lead b{color:var(--gold)}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.console{border:1px solid var(--line);border-radius:6px;background:rgba(7,36,26,.92);width:860px;max-width:100%;overflow:hidden}
+.console.phone{width:375px}
+.top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.band{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;padding:12px 18px;flex-wrap:wrap}
+.band h3{margin:0;font:700 26px var(--disp);letter-spacing:.05em;text-transform:uppercase}.band small{color:var(--muted);font-size:14px}
+.body{padding:14px 18px 18px;display:grid;gap:14px}.phone .body{padding:12px 14px 16px}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+.card{border:1px solid var(--soft);background:rgba(255,255,255,.04);border-radius:8px;overflow:hidden}
+.ch{padding:10px 16px;border-bottom:1px solid var(--soft);font:600 12px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border:1px solid var(--gold);border-radius:11px;font:600 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.chip.q{border-color:var(--line);color:var(--muted)}.chip.n{border-color:var(--next);color:var(--next)}.chip.w{border-color:var(--win);color:var(--win)}
+.mc{padding:14px 16px;display:grid;gap:6px;border-bottom:1px solid var(--soft)}.mc:last-child{border:0}
+.mc .k{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.mc h4{margin:0;font:700 26px var(--disp);letter-spacing:.04em;text-transform:uppercase}.mc .d{color:var(--muted);font-size:14.5px}.mc .e{font:600 14px var(--body);color:var(--gold)}
+.lh{font:700 18px var(--disp);letter-spacing:.1em;color:var(--sand);padding:12px 16px 4px}
+.p{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--soft);min-height:60px}.p:last-child{border:0}
+.n{font:700 24px var(--disp);color:var(--gold);text-align:center}.p b{font:600 18px var(--body);display:block}.p small{color:var(--muted);font-size:13.5px}
+.mk{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.mk i{font:700 11px var(--disp);letter-spacing:.08em;font-style:normal;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--cream)}
+.call{width:44px;height:44px;border:1px solid var(--gold);border-radius:4px;background:rgba(0,0,0,.28);display:grid;place-items:center;color:var(--gold);font-size:18px}.call.off{border-color:var(--line);color:var(--muted);width:auto;padding:0 10px;font:500 13px var(--body)}
+.btn{height:36px;padding:0 16px;border-radius:4px;display:inline-flex;align-items:center;gap:8px;font:600 14px var(--body);white-space:nowrap}.btn.f{background:var(--gold);color:var(--ink)}.btn.o{border:1px solid var(--gold);color:var(--gold)}
+.round{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.banner{border:1px solid var(--gold);background:rgba(232,184,61,.1);border-radius:8px;padding:10px 14px;font-size:14.5px;line-height:1.4}.banner b{color:var(--gold)}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:30px 16px;display:grid;justify-items:center;gap:8px;text-align:center}.empty b{font:700 20px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--sand)}.empty span{color:var(--muted);font-size:14.5px}
+.wx{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(247,243,232,.08);font:600 15px var(--disp);letter-spacing:.02em;color:var(--cream);white-space:nowrap}.wx i{font-style:normal;color:var(--gold);font-size:16px}
+.wp{border-top:1px solid var(--soft);border-bottom:1px solid var(--soft);padding:0}.wph{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}.wph h4{margin:0;font:700 17px var(--disp);letter-spacing:.1em;text-transform:uppercase}.wph .r{display:flex;align-items:center;gap:8px;font:600 17px var(--disp);letter-spacing:.02em}.wph .r i{font-style:normal;color:var(--gold)}.chev{width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.wpl{padding:0 4px 12px;display:grid;gap:4px;color:var(--sand);font-size:14.5px}
+.foot{border-top:1px solid var(--line);padding:12px 18px;font:600 14px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.kv{padding:12px 16px;display:grid;gap:3px;border-bottom:1px solid var(--soft)}.kv:last-child{border:0}.kv small{color:var(--muted);font-size:13px}.kv b{font:600 17px var(--body)}
+/* manager side, light */
+.mgr{background:#F4F1E8;color:#10281E;border-radius:6px;width:520px;max-width:100%;padding:16px;display:grid;gap:10px;font-size:14px}.mgr.wide{width:760px}
+.mgr h4{margin:0;font:700 18px var(--disp);letter-spacing:.08em;text-transform:uppercase}.mgr small{color:#52645A}
+.fld{border:1px solid #B9AE8C;border-radius:4px;height:40px;background:#fff;display:flex;align-items:center;padding:0 12px;color:#52645A}.fld.lock{background:#ECE8DA}
+.seg{display:inline-flex;border:1px solid #1B5E3A;border-radius:4px;overflow:hidden;width:max-content;max-width:100%}.seg span{height:32px;padding:0 14px;display:flex;align-items:center;font:600 13px var(--body)}.seg .on{background:#1B5E3A;color:#fff}
+.mb{height:32px;padding:0 16px;border-radius:4px;display:inline-flex;align-items:center;font:600 14px var(--body)}.mb.f{background:#1B5E3A;color:#fff}.mb.o{border:1px solid #1B5E3A;color:#1B5E3A}
+.who{display:flex;justify-content:space-between;align-items:center;border:1px solid #D8D0B4;border-radius:6px;background:#fff;padding:8px 12px}
+.strip{border:1px solid #D8D0B4;border-radius:6px;background:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}.strip small{display:block}
+.tag{display:inline-block;height:20px;line-height:18px;padding:0 8px;border:1px solid #1B5E3A;border-radius:4px;color:#1B5E3A;font-size:12px;margin-left:6px}
+.sw{display:flex;align-items:center;gap:10px}
+</style></head><body>
+<h1>Team Manager (spec 164)</h1>
+<p class="lead">Made-up data (Riverside Cricket Club, invented people); nothing is built. The <b>Hub</b> screens use the look the owner already knows. The <b>manager</b> screens (light) are the small additions on <code>/manage</code>. Phone is 375 px and drawn first; the wide version uses the width. Decisions in <b>gold</b> are defaults from the spec's open questions.</p>
+
+<h2>1 · My Matches (Hub, Team Manager item)</h2>
+<p class="why">Opened from the new <b>Team Manager</b> menu item, or straight in for a stand-in with no players of their own. An on-the-day match shows the chip and when access ends; a season match shows the Season chip. Today first, then upcoming, then recent matches still inside their window.</p>
+<div class="row">
+<div class="console"><div class="band"><h3>Team Manager</h3><small>Riverside CC</small></div><div class="body">
+<div class="card">
+<div class="lh">Today</div>
+<div class="mc"><div class="k"><span>U15 A · League</span><span class="chip">On The Day</span></div><h4>Riverside U15 v Pretoria High</h4><div class="d" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Sat 5 Dec · 09:00 · Riverside Oval</span><span class="wx"><i>&#9728;</i> 24-31 C, rain 4-39%</span></div><div class="e">Access ends Sun 6 Dec, 09:00</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip w">Team Announced</span></div></div>
+<div class="lh">Upcoming</div>
+<div class="mc"><div class="k"><span>1st XI · Premier League</span><span class="chip q">Season</span></div><h4>Riverside v Eastside</h4><div class="d">Sat 12 Dec · 13:00 · Eastside Park</div><span class="chip q">Not Announced Yet</span></div>
+<div class="mc"><div class="k"><span>1st XI · Premier League</span><span class="chip q">Season</span></div><h4>Riverside v Hillcrest</h4><div class="d">Sat 19 Dec · 13:00 · Riverside Oval</div></div>
+</div></div><div class="foot">&larr; Back to menu</div></div>
+<div class="console phone"><div class="top"><span>Menu</span><span>Home</span></div><div class="body">
+<div class="card"><div class="lh">Today</div><div class="mc"><div class="k"><span>U15 A</span><span class="chip">On The Day</span></div><h4>Riverside U15 v Pretoria High</h4><div class="d">Sat 5 Dec · 09:00<br>Riverside Oval</div><span class="wx" style="width:max-content"><i>&#9728;</i> 24-31 C, rain 4-39%</span><div class="e">Access ends Sun 6 Dec, 09:00</div><span class="chip w" style="width:max-content">Team Announced</span></div></div>
+<div class="empty"><b>No Other Matches</b><span>Matches appear here while the access is open.</span></div></div><div class="foot">&larr; Back to menu</div></div></div>
+
+<h2>2 · Match page: line-up in batting order, call, print</h2>
+<p class="why">Always the <b>batting order</b>, even when the team was announced to parents as alphabetical (spec 163). A <b>Captain And Wicketkeeper</b> card sits at the top, each with a call button. The <b>weather</b> is the Player Hub's own (reused, not rebuilt): the cream-outlined badge with the gold sun on a card, and the collapsible <b>Weather Forecast</b> panel under the banner (collapsed on the phone, open on the wide screen). Today and the next six days only; otherwise nothing is shown, as in the Hub. The <b>Playing Conditions</b> card (very important) sits directly under it, with a header button that jumps there: fact tiles from the Hub's league tab, then View Full Document, Download PDF and Download Summary. Under the line-up, optional <b>Bowling Plan</b> and <b>Notes From The Club</b> cards appear only when the club wrote them. Each line-up row has a 44 px call button under the contact's name (a junior shows the parent or guardian). No email, birth date or address anywhere. <b>Print Team Sheet</b> is the one filled button and opens spec 153's Selected Side sheet in batting order. The wide screen puts the match card beside the line-up.</p>
+<div class="row">
+<div class="console phone"><div class="top"><span>&larr; Back</span><span>Home</span></div><div class="band" style="flex-direction:column;gap:4px;align-items:flex-start"><h3>Riverside U15 v Pretoria High</h3><small>Sat 5 Dec · 09:00 · Riverside Oval</small></div><div class="body">
+<div class="banner"><b>On the day.</b> Access to this match ends Sun 6 Dec, 09:00.</div>
+<div class="wp"><div class="wph"><h4>Weather Forecast</h4><div class="r"><i>&#9728;</i> 24-31 C, rain 4-39%<span class="chev">&#9662;</span></div></div></div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn f">Print Team Sheet</span><span class="btn o">Playing Conditions</span><span class="round" title="Get Directions">&#9906;</span></div>
+<div class="card"><div class="ch"><span>Captain And Wicketkeeper</span></div>
+<div class="p" style="grid-template-columns:70px 1fr auto"><span class="n" style="font-size:14px;letter-spacing:.1em">CAPTAIN</span><div><b>Liam Naidoo</b><small>#7 · Nadia Naidoo (parent) · 082 555 0111</small></div><span class="call">&#9990;</span></div>
+<div class="p" style="grid-template-columns:70px 1fr auto"><span class="n" style="font-size:14px;letter-spacing:.1em">KEEPER</span><div><b>Sipho Dlamini</b><small>#12 · Mpho Dlamini (parent) · 083 555 0199</small></div><span class="call">&#9990;</span></div></div>
+<div class="card" id="pc"><div class="ch"><span>Playing Conditions</span><span class="chip q">TVL Division 1 T20 · 2026/27</span></div>
+<div class="kv"><small>Overs per innings</small><b>20 · powerplay 6 overs</b></div>
+<div class="kv"><small>Maximum overs per bowler</small><b>4</b></div>
+<div class="kv"><small>Balls per over</small><b>At most 8, wides and no balls included</b></div>
+<div class="kv"><small>Free hit after a no ball</small><b>Yes</b></div>
+<div class="kv"><small>Points</small><b>Win 4 · Draw 2 · No result 2 · Forfeit 4</b></div>
+<div class="kv"><small>Bonus point</small><b>Chase inside 15 overs, or restrict to under 60%</b></div>
+<div class="kv" style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn o">View Full Document</span><span class="btn o">Download PDF</span><span class="btn o">Download Summary</span></div></div>
+<div class="card"><div class="ch"><span>Line-up</span><span class="chip w">Announced</span></div>
+<div class="p"><span class="n">1</span><div><b>Liam Naidoo<span class="mk"><i>C</i></span></b><small>Nadia Naidoo (parent) · 082 555 0111</small></div><span class="call">&#9990;</span></div>
+<div class="p"><span class="n">2</span><div><b>Ethan Botha</b><small>Anika Botha (parent) · 082 555 0113</small></div><span class="call">&#9990;</span></div>
+<div class="p"><span class="n">3</span><div><b>Sipho Dlamini<span class="mk"><i>W/K</i></span></b><small>Mpho Dlamini (parent) · 083 555 0199</small></div><span class="call">&#9990;</span></div>
+<div class="p"><span class="n">4</span><div><b>Jaden Smit</b><small>No number on file</small></div><span class="call off">No number</span></div>
+<div class="p"><span class="n">5</span><div><b>Ruan van Wyk</b><small>Sarah van Wyk (parent) · 071 555 0170</small></div><span class="call">&#9990;</span></div>
+<div class="p" style="color:var(--muted)"><span class="n">&hellip;</span><div><small>Players 6 to 11 and the twelfth man follow</small></div><span></span></div>
+</div><div class="card"><div class="ch"><span>Bowling Plan</span><span class="chip q">Suggestion</span></div>
+<div class="p"><span class="n">1</span><div><b>Ethan Botha</b><small>Opens, pace</small></div><span class="chip q">4 ov</span></div>
+<div class="p"><span class="n">2</span><div><b>Ruan van Wyk</b><small>Opens, swing</small></div><span class="chip q">4 ov</span></div>
+<div class="p"><span class="n">3</span><div><b>Jaden Smit</b><small>First change, spin</small></div><span class="chip q">4 ov</span></div>
+<div class="p"><span class="n">4</span><div><b>Kabelo Mokoena</b><small>Death overs</small></div><span class="chip q">3 ov</span></div>
+<div class="kv"><small>A suggestion from the club. The match decides.</small></div></div>
+<div class="card"><div class="ch"><span>Notes From The Club</span></div>
+<div class="kv"><b>&bull; Meet at the pavilion at 08:15, warm-up at 08:30</b></div>
+<div class="kv"><b>&bull; Toss at 08:50. Captain takes the team sheet to the umpires</b></div>
+<div class="kv"><b>&bull; Kabelo is 12th man, bowl him last if anyone is hurt</b></div>
+<div class="kv"><b>&bull; Call the club on 012 555 0142 about anything else</b></div></div>
+</div><div class="foot">&larr; Back to matches</div></div>
+<div class="console"><div class="band"><h3>Riverside U15 v Pretoria High</h3><small>Sat 5 Dec · 09:00 · Riverside Oval</small></div><div class="body">
+<div class="banner"><b>On the day.</b> Access to this match ends Sun 6 Dec, 09:00.</div>
+<div class="wp"><div class="wph"><h4>Weather Forecast</h4><div class="r"><i>&#9728;</i> 24-31 degrees, rain 4-39%<span class="chev">&#9652;</span></div></div><div class="wpl"><span>Dry until about 13:00, showers likely after 14:00</span><span>Wind 12 to 20 km/h, gusts to 31 km/h</span><span>UV high around midday</span></div></div>
+
+<div class="cols"><div style="display:grid;gap:14px"><div class="card"><div class="ch"><span>Captain And Wicketkeeper</span></div>
+<div class="p" style="grid-template-columns:70px 1fr auto"><span class="n" style="font-size:14px;letter-spacing:.1em">CAPTAIN</span><div><b>Liam Naidoo</b><small>#7 · Nadia Naidoo (parent) · 082 555 0111</small></div><span class="call">&#9990;</span></div>
+<div class="p" style="grid-template-columns:70px 1fr auto"><span class="n" style="font-size:14px;letter-spacing:.1em">KEEPER</span><div><b>Sipho Dlamini</b><small>#12 · Mpho Dlamini (parent) · 083 555 0199</small></div><span class="call">&#9990;</span></div></div>
+<div class="card" id="pc"><div class="ch"><span>Playing Conditions</span><span class="chip q">TVL Division 1 T20 · 2026/27</span></div>
+<div class="kv"><small>Overs per innings</small><b>20 · powerplay 6 overs</b></div>
+<div class="kv"><small>Maximum overs per bowler</small><b>4</b></div>
+<div class="kv"><small>Balls per over</small><b>At most 8, wides and no balls included</b></div>
+<div class="kv"><small>Free hit after a no ball</small><b>Yes</b></div>
+<div class="kv"><small>Points</small><b>Win 4 · Draw 2 · No result 2 · Forfeit 4</b></div>
+<div class="kv"><small>Bonus point</small><b>Chase inside 15 overs, or restrict to under 60%</b></div>
+<div class="kv" style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn o">View Full Document</span><span class="btn o">Download PDF</span><span class="btn o">Download Summary</span></div></div>
+<div class="card"><div class="ch"><span>Line-up</span><span class="chip w">Announced</span></div>
+<div class="p"><span class="n">1</span><div><b>Liam Naidoo<span class="mk"><i>C</i></span></b><small>Nadia Naidoo (parent) · 082 555 0111</small></div><span class="call">&#9990;</span></div>
+<div class="p"><span class="n">2</span><div><b>Ethan Botha</b><small>Anika Botha (parent) · 082 555 0113</small></div><span class="call">&#9990;</span></div>
+<div class="p"><span class="n">3</span><div><b>Sipho Dlamini<span class="mk"><i>W/K</i></span></b><small>Mpho Dlamini (parent) · 083 555 0199</small></div><span class="call">&#9990;</span></div>
+<div class="p"><span class="n">4</span><div><b>Jaden Smit</b><small>No number on file</small></div><span class="call off">No number</span></div>
+<div class="p"><span class="n">12th</span><div><b>Kabelo Mokoena</b><small>Thandi Mokoena (parent) · 084 555 0123</small></div><span class="call">&#9990;</span></div></div></div>
+<div style="display:grid;gap:14px"><div class="card"><div class="ch"><span>Match</span></div><div class="kv"><small>Opposition</small><b>Pretoria High</b></div><div class="kv"><small>Date and time</small><b>Sat 5 Dec · 09:00</b></div><div class="kv"><small>Venue</small><b>Riverside Oval</b></div><div class="kv" style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn f">Print Team Sheet</span><span class="btn o">Playing Conditions</span><span class="round" title="Get Directions">&#9906;</span></div></div><div class="card"><div class="ch"><span>Bowling Plan</span><span class="chip q">Suggestion</span></div>
+<div class="p"><span class="n">1</span><div><b>Ethan Botha</b><small>Opens, pace</small></div><span class="chip q">4 ov</span></div>
+<div class="p"><span class="n">2</span><div><b>Ruan van Wyk</b><small>Opens, swing</small></div><span class="chip q">4 ov</span></div>
+<div class="p"><span class="n">3</span><div><b>Jaden Smit</b><small>First change, spin</small></div><span class="chip q">4 ov</span></div>
+<div class="p"><span class="n">4</span><div><b>Kabelo Mokoena</b><small>Death overs</small></div><span class="chip q">3 ov</span></div>
+<div class="kv"><small>A suggestion from the club. The match decides.</small></div></div>
+<div class="card"><div class="ch"><span>Notes From The Club</span></div>
+<div class="kv"><b>&bull; Meet at the pavilion at 08:15, warm-up at 08:30</b></div>
+<div class="kv"><b>&bull; Toss at 08:50. Captain takes the team sheet to the umpires</b></div>
+<div class="kv"><b>&bull; Kabelo is 12th man, bowl him last if anyone is hurt</b></div>
+<div class="kv"><b>&bull; Call the club on 012 555 0142 about anything else</b></div></div>
+</div></div>
+</div><div class="foot">&larr; Back to matches</div></div></div>
+
+<h2>3 · Other states</h2>
+<p class="why"><b>Not announced yet:</b> the manager sees the working side marked as such. <b>No side saved:</b> nothing of the players is shown (default). <b>Ended:</b> the server answered 403, so the page says so and the match leaves the list. Standing managers also get a <b>Squad</b> page, same rows, whole squad.</p>
+<div class="row">
+<div class="console phone"><div class="top"><span>&larr; Back</span><span>Home</span></div><div class="band" style="flex-direction:column;gap:4px;align-items:flex-start"><h3>Riverside v Eastside</h3><small>Sat 12 Dec · 13:00</small></div><div class="body"><div class="card"><div class="ch"><span>Line-up</span><span class="chip q">Not Announced Yet</span></div><div class="p"><span class="n">1</span><div><b>Liam Naidoo</b><small>Working side, not shown to players yet</small></div><span class="call">&#9990;</span></div></div></div></div>
+<div class="console phone"><div class="top"><span>&larr; Back</span><span>Home</span></div><div class="band" style="flex-direction:column;gap:4px;align-items:flex-start"><h3>Riverside v Hillcrest</h3><small>Sat 19 Dec · 13:00</small></div><div class="body"><div class="empty"><b>No Team Selected Yet</b><span>The line-up and numbers appear once a side is saved.</span></div></div></div>
+<div class="console phone"><div class="top"><span>&larr; Back</span><span>Home</span></div><div class="band"><h3>Access Ended</h3></div><div class="body"><div class="empty"><b>Access To This Match Has Ended</b><span>On the day access closes 24 hours after the match.</span><span class="btn o">Back To Matches</span></div></div></div>
+</div>
+
+<h2>4 · Manager side: the strip, Assign dialog, club setting</h2>
+<p class="why">The "Team Manager: -" placeholder on the Matches and Team Selection cards now shows the name; clicking it opens the dialog. The same dialog opens from <b>Manage Team</b> ("Assign Team Manager"), the match menu and the Select Team page ("Assign On The Day Manager"). Hidden, not disabled, without permission. The Club Profile gets one setting.</p>
+<div class="row">
+<div class="mgr"><h4>Card strips</h4>
+<div class="strip"><div><small>Team Manager</small><b>Armand Joubert</b></div><span class="mb o">Assign</span></div>
+<div class="strip"><div><small>Team Manager</small><b>Mpho Dlamini (On The Day)</b></div><span class="mb o">Assign</span></div>
+<div class="strip"><div><small>Team Manager</small><b>-</b></div><span class="mb o">Assign</span></div>
+<h4 style="margin-top:8px">Club Profile · Hub Settings</h4>
+<small>On-The-Day Manager Access (Hours After Match)</small><div class="fld">24</div><small>Between 1 and 168. How long a stand-in can see the match after it starts.</small></div>
+<div class="mgr"><h4>Assign Team Manager · Riverside U15 A</h4>
+<div class="seg"><span>Whole Season</span><span>League</span><span class="on">This Match Only</span></div>
+<div class="fld">Riverside U15 v Pretoria High · Sat 5 Dec 09:00</div>
+<div class="fld">mpho.dlamini@example.com</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="fld lock">Mpho</div><div class="fld lock">Dlamini</div></div>
+<div style="font:600 13px var(--body)">Notes For The Team Manager</div>
+<div class="fld" style="height:auto;padding:8px 12px;display:grid;gap:6px;align-items:start"><span>&bull; Meet at the pavilion at 08:15, warm-up at 08:30</span><span>&bull; Toss at 08:50. Captain takes the sheet to the umpires</span><span style="color:#52645A">+ Add Bullet</span></div>
+<small>The team manager can read these. Up to 10 bullets of 200 characters.</small>
+<small>Known person, no invitation needed. Access ends 24 hours after the match.</small>
+<div style="font:600 13px var(--body);margin-top:4px">Already assigned</div>
+<div class="who"><span>Armand Joubert<span class="tag">Season</span></span><span>&#8942;</span></div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><span class="mb o">Cancel</span><span class="mb f">Assign Team Manager</span></div></div>
+</div>
+<h2>5 · Select Team page: Bowling Plan (Optional)</h2>
+<p class="why">A card under the batting order for people who select the team. Bowlers come from the side's XI only; reorder with the same drag handle as the batting order. It is a suggestion for the team manager and is never shown to players or parents.</p>
+<div class="row"><div class="mgr wide"><h4>Bowling Plan (Optional)</h4>
+<div class="who"><span>&#8942;&#8942; 1 &nbsp; <b>Ethan Botha</b></span><span style="display:flex;gap:8px"><span class="fld" style="height:32px;width:70px">4</span><span class="fld" style="height:32px;width:200px">Opens, pace</span></span></div>
+<div class="who"><span>&#8942;&#8942; 2 &nbsp; <b>Ruan van Wyk</b></span><span style="display:flex;gap:8px"><span class="fld" style="height:32px;width:70px">4</span><span class="fld" style="height:32px;width:200px">Opens, swing</span></span></div>
+<div class="who"><span>&#8942;&#8942; 3 &nbsp; <b>Jaden Smit</b></span><span style="display:flex;gap:8px"><span class="fld" style="height:32px;width:70px">4</span><span class="fld" style="height:32px;width:200px">First change, spin</span></span></div>
+<small>Overs and Note are optional. Liam Naidoo and 7 others are still in the XI and can be added.</small>
+<div style="display:flex;gap:8px;justify-content:space-between"><span class="mb o">Add Bowler</span><span style="display:flex;gap:8px"><span class="mb o">Clear Plan</span><span class="mb f">Save</span></span></div></div></div>
+<p class="why" style="margin-top:14px">Not shown: the Remove confirmation (names the person, the team and the scope, says the account stays), the invitation-sent snackbar, and the 409 messages for a duplicate or suspended person.</p>
+</body></html>

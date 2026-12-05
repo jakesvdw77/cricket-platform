@@ -9,10 +9,13 @@ import com.cricketlegend.service.support.ProfileResolver;
 import com.cricketlegend.service.support.VerifiedEmail;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.cricketlegend.domain.ProfileKind;
 import com.cricketlegend.domain.RoleAssignment;
 import com.cricketlegend.domain.RoleAssignmentRole;
 import com.cricketlegend.domain.ScopeType;
 import com.cricketlegend.dto.MeAccessDto;
+import com.cricketlegend.dto.MeScorerDto;
+import com.cricketlegend.dto.MeTeamManagerDto;
 import com.cricketlegend.dto.ProfileDto;
 import com.cricketlegend.repository.PersonRepository;
 import com.cricketlegend.repository.RoleAssignmentRepository;
@@ -143,13 +146,16 @@ public class MeServiceImpl implements MeService {
                         .map(RoleAssignment::getScopeId)
                         .toList();
 
+        List<ProfileDto> profiles = profileResolver.resolve(authentication, jwt, person);
         return new MeAccessDto(
                 person == null ? null : person.getId(),
                 person == null ? null : person.getStatus(),
                 platformAdmin,
                 clubAdminClubIds,
-                profileResolver.resolve(authentication, jwt, person),
-                accessService.permissionsFor(authentication));
+                profiles,
+                accessService.permissionsFor(authentication),
+                new MeTeamManagerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.TEAM_MANAGER)),
+                new MeScorerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.SCORER)));
     }
 
     // Requires email_verified on the JWT before binding keycloakUserId to a Person by email —

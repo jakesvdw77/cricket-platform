@@ -1,7 +1,11 @@
 package com.cricketlegend.service;
 
 import com.cricketlegend.dto.AddMatchSidePlayerRequest;
+import com.cricketlegend.dto.BowlingPlanDto;
+import com.cricketlegend.dto.BowlingPlanRequest;
 import com.cricketlegend.dto.CreateMatchSideRequest;
+import com.cricketlegend.dto.AnnounceMatchSideRequest;
+import com.cricketlegend.dto.LineupOrderRequest;
 import com.cricketlegend.dto.MatchSideDto;
 import com.cricketlegend.dto.ReorderMatchSidePlayersRequest;
 import com.cricketlegend.dto.UpdateMatchSidePlayerRequest;
@@ -88,8 +92,38 @@ public interface MatchSideService {
      * position or the side is over its limits (docs/specs/076-team-selection.md section 8) — see
      * docs/specs/040-announce-team.md.
      */
-    MatchSideDto announce(Authentication authentication, UUID clubId, UUID matchId, UUID sideId);
+    default MatchSideDto announce(Authentication authentication, UUID clubId, UUID matchId, UUID sideId) {
+        return announce(authentication, clubId, matchId, sideId, null);
+    }
+
+    /**
+     * As above, and sets whether the Player Hub lists the XI in batting order (docs/specs/163-announce-lineup-order.md).
+     * A null request, or a null {@code showBattingOrder}, keeps the side's current setting.
+     */
+    MatchSideDto announce(
+            Authentication authentication, UUID clubId, UUID matchId, UUID sideId, AnnounceMatchSideRequest request);
+
+    /**
+     * Sets whether the Player Hub lists the side's XI in batting order or alphabetically (docs/specs/163). Does not
+     * un-announce and does not touch the XI.
+     */
+    MatchSideDto setLineupOrder(
+            Authentication authentication, UUID clubId, UUID matchId, UUID sideId, LineupOrderRequest request);
 
     /** Clears the announced flag. Always succeeds if the side exists — no precondition. */
     MatchSideDto unannounce(Authentication authentication, UUID clubId, UUID matchId, UUID sideId);
+
+    /**
+     * docs/specs/164 rule 16: the side's bowling plan in order, empty when none. Needs {@code SELECTION_VIEW} on the
+     * match's section; 404 if the side is not on the match.
+     */
+    BowlingPlanDto getBowlingPlan(Authentication authentication, UUID clubId, UUID matchId, UUID sideId);
+
+    /**
+     * Replaces the whole plan (an empty list clears it), position = index + 1. 400 over 11 rows, a duplicate player,
+     * overs outside 1 to 50 or a note over 80 characters; 409 if a player is not in the side's XI (the twelfth man is
+     * not). Does not un-announce and does not touch the XI.
+     */
+    BowlingPlanDto putBowlingPlan(
+            Authentication authentication, UUID clubId, UUID matchId, UUID sideId, BowlingPlanRequest request);
 }

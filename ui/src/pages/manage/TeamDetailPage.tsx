@@ -29,6 +29,8 @@ import { RecordIconButton } from '../../components/RecordIconButton'
 import { SponsorQuickViewDialog } from '../../components/SponsorQuickViewDialog'
 import { TeamSheetDialog, sheetTeamOf } from '../../components/TeamSheetDialog'
 import { ShareSquadDialog } from '../../components/ShareSquadDialog'
+import { AssignTeamManagerDialog } from '../../components/AssignTeamManagerDialog'
+import { useTeamManagerAssignments } from '../../api/teamManagerAssignmentApi'
 import { SocialLinksRow } from '../../components/marketing/SocialLinksRow'
 import { badgeSx } from '../../components/RecordCard'
 import { playerAvatarSrc } from '../../components/BrandIcon'
@@ -44,6 +46,7 @@ import { listMatches } from '../../api/matchApi'
 import { breadcrumbFor } from '../../utils/sectionBreadcrumb'
 import { initialsFromName } from '../../utils/initials'
 import { pickDefaultSeasonId } from '../../utils/defaultSeason'
+import { formatMatchDateTime } from '../../utils/matchDateTime'
 import { badgeFor } from './TeamDirectory'
 
 const NOT_ON_FILE = '–'
@@ -129,11 +132,16 @@ export default function TeamDetailPage() {
   // docs/specs/151: the Analysis page reads the squad and each player's cricket information.
   const permissions = usePermissions()
   const canAnalyse = permissions.can('TEAMS_VIEW') && permissions.can('PLAYERS_VIEW')
+  // docs/specs/164: the team's standing managers (Whole Season for the pill's season, or League) shown as a figure; match-only managers are not
+  // the team's manager and stay on their match.
+  const managerAssignments = useTeamManagerAssignments(clubId, teamId, permissions.can('SELECTION_VIEW', sectionId)).data
   const [openContactId, setOpenContactId] = useState<string | null>(null)
   const [openSponsorId, setOpenSponsorId] = useState<string | null>(null)
   // docs/specs/153: the Print Team Sheet dialog (mounted fresh on each open).
   const [printOpen, setPrintOpen] = useState(false)
   const [shareSquadOpen, setShareSquadOpen] = useState(false)
+  // docs/specs/164: the Assign Team Manager dialog (mounted fresh on each open).
+  const [assignOpen, setAssignOpen] = useState(false)
 
   const {
     data: team,
@@ -256,9 +264,18 @@ export default function TeamDetailPage() {
     `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`),
   )
   const captain = squad.find((member) => member.isCaptain)
+  const standingManagers = (managerAssignments ?? []).filter(
+    (assignment) => assignment.active && (assignment.kind === 'LEAGUE' || (assignment.kind === 'SEASON' && assignment.seasonId === selectedSeasonId)),
+  )
+  const standingManagerText = standingManagers.length === 0 ? NOT_ON_FILE : standingManagers.length === 1 ? standingManagers[0].name : `${standingManagers[0].name} and ${standingManagers.length - 1} more`
   const captainName = captain ? `${captain.firstName} ${captain.lastName}` : null
   const playerCount = squad.length
   const matches = matchesQuery.data?.content ?? []
+  // docs/specs/164: this team's matches still to play, or started in the last 24 hours (an on-the-day manager is often assigned that morning), for the dialog's This Match Only picker.
+  const upcomingMatchOptions = matches
+    .filter((match) => (match.homeTeamId === team.id || match.awayTeamId === team.id) && match.active && new Date(match.matchDate).getTime() >= Date.now() - 24 * 60 * 60 * 1000)
+    .sort((a, b) => a.matchDate.localeCompare(b.matchDate))
+    .map((match) => ({ id: match.id, label: `${formatMatchDateTime(match.matchDate)} · ${match.homeTeamName ?? 'TBC'} v ${match.awayTeamName ?? 'TBC'}` }))
   const matchCount = matches.filter((match) => match.homeTeamId === team.id || match.awayTeamId === team.id).length
 
   const contacts = teamContactsQuery.data ?? []
@@ -323,7 +340,7 @@ export default function TeamDetailPage() {
               </>
             }
           >
-            <TeamActionsMenu trigger="button" teamName={team.name} editTo={editTo} statsTo={statsPath} originLabel="Team" onPrintSheet={() => setPrintOpen(true)} onShareSquad={() => setShareSquadOpen(true)} />
+            <TeamActionsMenu trigger="button" teamName={team.name} editTo={editTo} statsTo={statsPath} originLabel="Team" onPrintSheet={() => setPrintOpen(true)} onShareSquad={() => setShareSquadOpen(true)} onAssignManager={() => setAssignOpen(true)} />
           </HeaderActions>
         }
       />
@@ -333,6 +350,7 @@ export default function TeamDetailPage() {
         items={[
           { id: 'players', testId: 'team-figure-players', value: String(playerCount), label: 'Players In Squad', shortLabel: 'Players' },
           { id: 'matches', testId: 'team-figure-matches', value: String(matchCount), label: 'Matches This Season', shortLabel: 'Matches' },
+          { id: 'manager', testId: 'team-figure-manager', value: standingManagerText, label: 'Team Manager' },
           { id: 'captain', testId: 'team-figure-captain', value: captainName ?? NOT_ON_FILE, label: 'Captain' },
           { id: 'ground', testId: 'team-figure-ground', value: team.groundName || NOT_ON_FILE, label: 'Ground' },
         ]}
@@ -460,6 +478,20 @@ export default function TeamDetailPage() {
           team={team}
           seasonId={selectedSeasonId}
           seasonLabel={seasons.find((season) => season.id === selectedSeasonId)?.label ?? null}
+        />
+      )}
+
+      {assignOpen && (
+        <AssignTeamManagerDialog
+          open
+          onClose={() => setAssignOpen(false)}
+          clubId={clubId}
+          teamId={team.id}
+          teamName={team.name}
+          sectionId={team.sectionId}
+          seasons={seasons.map((season) => ({ id: season.id, label: season.label }))}
+          seasonId={selectedSeasonId || null}
+          matches={upcomingMatchOptions}
         />
       )}
 

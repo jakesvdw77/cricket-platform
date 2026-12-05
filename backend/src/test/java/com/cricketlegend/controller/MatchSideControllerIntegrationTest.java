@@ -222,6 +222,40 @@ class MatchSideControllerIntegrationTest {
                 .andExpect(jsonPath("$.length()").value(1));
     }
 
+    // docs/specs/163: how the Player Hub lists the XI; a new side shows the batting order, and changing it never un-announces.
+    @Test
+    void lineupOrderDefaultsToTheBattingOrderAndChangesWithoutAnnouncing() throws Exception {
+        Club club = clubRepository.save(newClub("Riverside CC", "riverside-cc"));
+        Section section = sectionRepository.save(newSection(club.getId(), "Men"));
+        Team team = teamRepository.save(newTeam(club.getId(), section.getId(), "1st XI"));
+        Season season = seasonRepository.save(newSeason(club.getId(), "2026"));
+        Match match = matchRepository.save(newMatchWithoutLeague(club.getId(), team.getId(), season.getId()));
+        JwtRequestPostProcessor admin = grantClubAdmin("club-admin-sub", club.getId());
+
+        String created = mockMvc.perform(post("/api/v1/manage/clubs/{clubId}/matches/{matchId}/sides", club.getId(), match.getId())
+                        .with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"teamId\": \"" + team.getId() + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.showBattingOrder").value(true))
+                .andReturn().getResponse().getContentAsString();
+        String sideId = com.jayway.jsonpath.JsonPath.read(created, "$.id");
+
+        mockMvc.perform(put("/api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/lineup-order", club.getId(), match.getId(), sideId)
+                        .with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"showBattingOrder\": false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.showBattingOrder").value(false))
+                .andExpect(jsonPath("$.announced").value(false));
+
+        mockMvc.perform(put("/api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/lineup-order", club.getId(), match.getId(), sideId)
+                        .with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
     @Test
     void clubAdminGets403OnAllEndpointsForADifferentClub() throws Exception {
         Club clubX = clubRepository.save(newClub("Riverside CC", "riverside-cc"));

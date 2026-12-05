@@ -12,4 +12,6 @@ public record MeAccessDto(
         boolean platformAdmin,
         List<UUID> clubAdminClubIds,
         List<ProfileDto> profiles, // docs/specs/119: the chooser cards, additive
-        List<MePermissionsDto> permissions) {} // docs/specs/150: what the caller may do per club, additive
+        List<MePermissionsDto> permissions, // docs/specs/150: what the caller may do per club, additive
+        MeTeamManagerDto teamManager, // docs/specs/164: an active team manager assignment, additive
+        MeScorerDto scorer) {} // docs/specs/165: an active Match Scorer assignment, additive

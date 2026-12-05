@@ -152,6 +152,10 @@ function drawCrests(doc: jsPDF, sheet: TeamSheetSpec, imageOf: ImageOf, y: numbe
       line += 5.5
       text(doc, `VENUE: ${sheet.match.venue}`, centre, line, 9, 'normal', MUTED, 'center')
     }
+    if (sheet.match.teamManager) {
+      line += 5.5
+      text(doc, `TEAM MANAGER: ${sheet.match.teamManager}`, centre, line, 9, 'normal', MUTED, 'center')
+    }
     after = line + 5
   } else {
     // Blank match: DATE, TIME and VENUE as write-on lines across the page.
@@ -182,7 +186,7 @@ function columns(options: TeamSheetPdfOptions, side: boolean): Columns {
   const shirt = 15
   const wk = side ? 22 : 14
   const bat = options.batBowl ? 16 : 0
-  const bowl = options.batBowl ? 16 : 0
+  const bowl = options.batBowl && options.bowl !== false ? 16 : 0
   const comment = options.comment ? 38 : 0
   return { playing, shirt, wk, bat, bowl, comment, player: WIDTH - playing - shirt - wk - bat - bowl - comment }
 }
@@ -214,9 +218,13 @@ function drawTable(doc: jsPDF, rows: SheetRow[], options: TeamSheetPdfOptions, s
   cell(x, cols.wk, side ? 'C / W/K' : 'W/K', headH, y)
   x += cols.wk
   if (options.batBowl) {
-    cell(x, cols.bat + cols.bowl, 'PLAYERS', 4.5, y)
-    cell(x, cols.bat, 'BAT POS', 4.5, y + 4.5)
-    cell(x + cols.bat, cols.bowl, 'BOWL', 4.5, y + 4.5)
+    if (cols.bowl > 0) {
+      cell(x, cols.bat + cols.bowl, 'PLAYERS', 4.5, y)
+      cell(x, cols.bat, 'BAT POS', 4.5, y + 4.5)
+      cell(x + cols.bat, cols.bowl, 'BOWL', 4.5, y + 4.5)
+    } else {
+      cell(x, cols.bat, 'BAT POS', headH, y)
+    }
     x += cols.bat + cols.bowl
   }
   if (options.comment) cell(x, cols.comment, 'COMMENT', headH, y)
@@ -252,6 +260,9 @@ function drawTable(doc: jsPDF, rows: SheetRow[], options: TeamSheetPdfOptions, s
         : preMarks(row, options.preMark).keeper
           ? 'W/K'
           : ''
+      if (options.fillBatting && side && !row.player.twelfth && row.player.battingPosition != null && cols.bat > 0) {
+        text(doc, String(row.player.battingPosition), LEFT + cols.playing + cols.player + cols.shirt + cols.wk + cols.bat / 2, mid + 1.4, 10, 'bold', INK, 'center')
+      }
       if (tag) text(doc, tag, LEFT + cols.playing + cols.player + cols.shirt + cols.wk / 2, mid + 1.2, 8, 'bold', GREEN, 'center')
     }
     y += ROW

@@ -166,6 +166,24 @@ describe('HubMatch upcoming', () => {
   })
 })
 
+describe('HubMatch alphabetical line-up (docs/specs/163)', () => {
+  it('draws no batting numbers for an alphabetical side and keeps the markers', async () => {
+    const home = matchDto().home
+    renderMatch(
+      matchDto({
+        selection: 'SELECTED',
+        home: { ...home, announced: true, showBattingOrder: false, players: [player('A.B.', { captain: true }), player('J.K.', { keeper: true }), player('M.S.', { twelfth: true })] },
+      }),
+    )
+
+    const [mine] = await screen.findAllByTestId('match-side')
+    const rows = within(mine).getAllByTestId('match-player')
+    expect(rows[0]).toHaveTextContent(/^A\.B\. \(C\)$/)
+    expect(rows[1]).toHaveTextContent(/^J\.K\. \(WK\)$/)
+    expect(rows[2]).toHaveTextContent(/^M\.S\. \(12th\)$/)
+  })
+})
+
 describe('HubMatch live', () => {
   const live = (overrides: Partial<MyMatchDto> = {}) => matchDto({ phase: 'LIVE', startedAt: new Date(Date.now() - 80 * 60_000).toISOString(), liveScore: LIVE_SCORE, stream: STREAM, selection: 'SELECTED', ...overrides })
 

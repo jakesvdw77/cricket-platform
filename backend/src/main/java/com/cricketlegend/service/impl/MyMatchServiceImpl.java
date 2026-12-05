@@ -47,6 +47,7 @@ import com.cricketlegend.service.ResultService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.LeagueResultText;
 import com.cricketlegend.service.support.LeagueSide;
+import com.cricketlegend.service.support.LineupAlphabetical;
 import com.cricketlegend.service.support.LiveScoreResolver;
 import com.cricketlegend.service.support.MyMatchContext;
 import com.cricketlegend.service.support.MySelectionRule;
@@ -366,7 +367,12 @@ class MyMatchServiceImpl implements MyMatchService {
         if (announced) {
             Set<UUID> listed = new HashSet<>();
             List<MatchSidePlayer> rows = new ArrayList<>(ctx.playersBySide().getOrDefault(side.getId(), List.of()));
-            rows.sort(Comparator.comparing(MatchSidePlayer::getBattingOrder, Comparator.nullsLast(Comparator.naturalOrder())));
+            if (side.isShowBattingOrder()) {
+                rows.sort(Comparator.comparing(MatchSidePlayer::getBattingOrder, Comparator.nullsLast(Comparator.naturalOrder())));
+            } else {
+                // docs/specs/163: alphabetical by the real surname then first name; the batting order never reaches the payload.
+                rows.sort(Comparator.comparing(row -> alphabeticalKey(row.getPlayerProfileId(), people)));
+            }
             LocalDate today = LocalDate.now();
             for (MatchSidePlayer row : rows) {
                 listed.add(row.getPlayerProfileId());
@@ -381,7 +387,12 @@ class MyMatchServiceImpl implements MyMatchService {
                         twelfth.equals(side.getCaptainPlayerId()), twelfth.equals(side.getWicketKeeperPlayerId()), true));
             }
         }
-        return new MyMatchSideDto(named.name(), named.logoUrl(), mine, announced, players);
+        return new MyMatchSideDto(named.name(), named.logoUrl(), mine, announced, side == null || side.isShowBattingOrder(), players);
+    }
+
+    private static String alphabeticalKey(UUID profileId, Map<UUID, Person> people) {
+        Person person = people.get(profileId);
+        return person == null ? "" : LineupAlphabetical.key(person.getFirstName(), person.getLastName());
     }
 
     private static String displayName(UUID profileId, Map<UUID, Person> people, boolean initialsAll, LocalDate today) {

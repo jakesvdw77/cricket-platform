@@ -43,11 +43,14 @@ interface Options {
   resultAvailable?: boolean
   onOpenResult?: () => void
   matchPatch?: Record<string, unknown>
+  // docs/specs/163: our side was announced as Alphabetical (showBattingOrder false).
+  alphabetical?: boolean
 }
 
-function renderDialog({ selected = true, days = 3, initialContent, initialScope, disabledFormats, onClose = () => {}, resultAvailable, onOpenResult, matchPatch = {} }: Options = {}) {
+function renderDialog({ selected = true, days = 3, initialContent, initialScope, disabledFormats, onClose = () => {}, resultAvailable, onOpenResult, matchPatch = {}, alphabetical = false }: Options = {}) {
   const match = fixtureMatch({ matchDate: inDays(days), ...matchPatch })
   const sides: [ReturnType<typeof fixtureSide>, ReturnType<typeof fixtureSide>] = [fixtureSide('t-home', 'Irene Villagers U15', 0, selected), fixtureSide('t-away', 'Pretoria A', 5, false)]
+  if (alphabetical && sides[0].side) sides[0].side.showBattingOrder = false
   return render(
     <ThemeProvider theme={baseTheme}>
       <QueryClientProvider client={seeded(disabledFormats)}>
@@ -216,6 +219,26 @@ describe('format screens', () => {
     const message = (await screen.findByRole('textbox', { name: 'Message text' })) as HTMLTextAreaElement
     expect(message.value).toContain('1. A. Botha (C)')
     for (const first of FULL_FIRST_NAMES) expect(message.value).not.toContain(first)
+  })
+
+  it('docs/specs/163: a team announced as Alphabetical opens the share on Alphabetical, even when Batting Order was remembered', async () => {
+    renderDialog({ alphabetical: true })
+    await choose('Team Sheet', 'WhatsApp')
+    const message = (await screen.findByRole('textbox', { name: 'Message text' })) as HTMLTextAreaElement
+
+    expect(message.value).not.toContain('1. A. Botha')
+    expect(message.value).toContain('A. Botha')
+    expect(screen.getByRole('button', { name: 'Alphabetical' })).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Batting Order' }))
+    expect(((await screen.findByRole('textbox', { name: 'Message text' })) as HTMLTextAreaElement).value).toContain('1. A. Botha (C)')
+  })
+
+  it('docs/specs/163: a team on Batting Order keeps the remembered order choice', async () => {
+    renderDialog()
+    await choose('Team Sheet', 'WhatsApp')
+
+    expect(await screen.findByRole('button', { name: 'Batting Order' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('Include Weather is off with its reason when there is no forecast', async () => {

@@ -22,6 +22,8 @@ export interface HubMenuProps {
   levelKey: string
   // When set, focus moves to that row (the first child after opening a sub menu, the parent after going up).
   focusId?: string
+  // The nav's accessible name (the Team Manager shell reuses this menu); defaults to the Player Hub's.
+  ariaLabel?: string
 }
 
 function Pill({ children, dashed }: { children: string; dashed?: boolean }) {
@@ -80,7 +82,7 @@ const barSx = {
   '@media (prefers-reduced-motion: no-preference)': { transition: 'background-color .15s, color .15s' },
 } as const
 
-export function HubMenu({ items: allItems, selectedId, counts, onSelect, levelKey, focusId }: HubMenuProps) {
+export function HubMenu({ items: allItems, selectedId, counts, onSelect, levelKey, focusId, ariaLabel = 'Player sections' }: HubMenuProps) {
   // docs/specs/145: a route-only item (Account, which moved to the header avatar) is never a row.
   const items = allItems.filter((item) => item.inMenu !== false)
   const listRef = useRef<HTMLUListElement>(null)
@@ -110,7 +112,7 @@ export function HubMenu({ items: allItems, selectedId, counts, onSelect, levelKe
   }
 
   return (
-    <Box component="nav" aria-label="Player sections">
+    <Box component="nav" aria-label={ariaLabel}>
       <Box component="ul" ref={listRef} onKeyDown={onKeyDown} sx={{ listStyle: 'none', m: 0, p: 0 }}>
         {items.map((item, index) => {
           const parent = isParent(item)

@@ -33,7 +33,7 @@ describe('MatchTable', () => {
   it('renders a header row and one row per match, with the teams and the league and season under them', () => {
     renderTable([makeMatch({ id: 'm1', leagueId: 'league-1', matchDate: '2026-10-15T07:15:00' }), makeMatch({ id: 'm2', matchDate: '2026-10-16T07:15:00' })])
     expect(screen.getByRole('table', { name: 'Matches' })).toBeInTheDocument()
-    for (const name of ['When', 'Match', 'Venue', 'Announced', 'Poll', 'Status', 'Actions']) {
+    for (const name of ['When', 'Match', 'Venue', 'Team Manager', 'Announced', 'Poll', 'Status', 'Actions']) {
       expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
     }
     expect(screen.getAllByTestId('match-row')).toHaveLength(2)
@@ -125,11 +125,43 @@ describe('MatchTable', () => {
   it('keeps the desktop-only columns marked so a phone can drop them', () => {
     renderTable([makeMatch({ matchDate: '2026-10-15T07:15:00' })])
     const row = screen.getByTestId('match-row')
-    for (const id of ['match-row-when', 'match-row-venue', 'match-row-announced', 'match-row-poll', 'match-row-status']) {
+    for (const id of ['match-row-when', 'match-row-venue', 'match-row-team-manager', 'match-row-announced', 'match-row-poll', 'match-row-status']) {
       expect(within(row).getByTestId(id)).toHaveAttribute('data-desktop-only', 'true')
     }
     expect(within(row).getByTestId('match-row-selection')).not.toHaveAttribute('data-desktop-only')
     expect(within(row).getByTestId('match-row-phone-when')).toBeInTheDocument()
+  })
+
+  // docs/specs/164 acceptance 10: the Team Manager column, between Venue and Selection, desktop only.
+  describe('Team Manager column (docs/specs/164)', () => {
+    const manager = (patch: Record<string, unknown> = {}) => ({ teamId: 'team-1', name: 'Armand Joubert', kind: 'SEASON' as const, activeUntil: null, ...patch })
+    const cell = () => screen.getByTestId('match-row-team-manager')
+
+    it('sits between Venue and Selection in the header', () => {
+      renderTable([makeMatch({ matchDate: '2026-10-15T07:15:00' })])
+      const headers = screen.getAllByRole('columnheader').map((header) => header.textContent)
+      expect(headers.indexOf('Team Manager')).toBe(headers.indexOf('Venue') + 1)
+      expect(headers[headers.indexOf('Team Manager') + 1]).toMatch(/Selection/)
+    })
+
+    it('shows the dash when nobody is assigned', () => {
+      renderTable([makeMatch({ matchDate: '2026-10-15T07:15:00' })])
+      expect(cell()).toHaveTextContent('–')
+    })
+
+    it('names the standing manager, and an on-the-day one with (On The Day)', () => {
+      renderTable([makeMatch({ id: 'a', matchDate: '2026-10-15T07:15:00', teamManagers: [manager()] }), makeMatch({ id: 'b', matchDate: '2026-10-16T07:15:00', teamManagers: [manager({ name: 'Sam Stand-In', kind: 'MATCH' })] })])
+      const cells = screen.getAllByTestId('match-row-team-manager')
+      expect(cells[0]).toHaveTextContent('Armand Joubert')
+      expect(cells[1]).toHaveTextContent('Sam Stand-In (On The Day)')
+      expect(within(cells[0]).getByTitle('Armand Joubert')).toBeInTheDocument()
+    })
+
+    it('says "and N more" for several managers of the club side, and ignores a manager of another team', () => {
+      renderTable([makeMatch({ matchDate: '2026-10-15T07:15:00', teamManagers: [manager({ name: 'A One' }), manager({ name: 'B Two' }), manager({ teamId: 'other', name: 'Not Ours' })] })])
+      expect(cell()).toHaveTextContent('A One and 1 more')
+      expect(cell()).not.toHaveTextContent('Not Ours')
+    })
   })
 
   it('links the whole row to the match, and renders no link without a viewTo', () => {

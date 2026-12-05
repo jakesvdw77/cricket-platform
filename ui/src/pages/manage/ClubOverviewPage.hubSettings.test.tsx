@@ -94,3 +94,55 @@ describe('ClubOverviewPage Player Hub card', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Allow Logo Download' })).toHaveAttribute('aria-pressed', 'true'))
   })
 })
+
+// docs/specs/164 (Club Profile): how long an on-the-day team manager keeps access, saved on blur through the same PUT.
+describe('ClubOverviewPage on-the-day manager access hours', () => {
+  const hoursField = () => screen.findByRole('textbox', { name: 'Team manager and scorer access, hours after the match' })
+
+  it('shows the saved hours for a club administrator, and none for anyone else', async () => {
+    activateSession.mockResolvedValue({ clubAdminClubIds: ['c1'] })
+    getHubSettings.mockResolvedValue(makeHubSettings({ teamManagerAccessHours: 24 }))
+    const first = renderPage()
+    const field = await hoursField()
+    await waitFor(() => expect(field).toHaveValue('24'))
+    first.unmount()
+
+    activateSession.mockResolvedValue({ clubAdminClubIds: ['other-club'] })
+    renderPage()
+    await screen.findByText('Riverside Cricket Club')
+    await waitFor(() => expect(activateSession).toHaveBeenCalled())
+    expect(screen.queryByTestId('team-manager-access-hours')).not.toBeInTheDocument()
+  })
+
+  it('saves a new figure on blur, as part of the whole settings, and not before', async () => {
+    const user = userEvent.setup()
+    activateSession.mockResolvedValue({ clubAdminClubIds: ['c1'] })
+    getHubSettings.mockResolvedValue(makeHubSettings({ teamManagerAccessHours: 24 }))
+    renderPage()
+    const field = await hoursField()
+    await waitFor(() => expect(field).toBeEnabled())
+
+    await user.clear(field)
+    await user.type(field, '36')
+    expect(updateHubSettings).not.toHaveBeenCalled()
+    await user.tab()
+
+    await waitFor(() => expect(updateHubSettings).toHaveBeenCalledWith('c1', makeHubSettings({ teamManagerAccessHours: 36 })))
+  })
+
+  it('never sends a figure outside 1 to 168', async () => {
+    const user = userEvent.setup()
+    activateSession.mockResolvedValue({ clubAdminClubIds: ['c1'] })
+    getHubSettings.mockResolvedValue(makeHubSettings({ teamManagerAccessHours: 24 }))
+    renderPage()
+    const field = await hoursField()
+    await waitFor(() => expect(field).toBeEnabled())
+
+    await user.clear(field)
+    await user.type(field, '0')
+    expect(await screen.findByText('Enter a whole number from 1 to 168.')).toBeInTheDocument()
+    await user.tab()
+    expect(updateHubSettings).not.toHaveBeenCalled()
+  })
+})
+

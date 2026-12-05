@@ -1,8 +1,10 @@
 package com.cricketlegend.service.support;
 
 import com.cricketlegend.domain.MatchSide;
+import com.cricketlegend.domain.MatchSideBowlingPlan;
 import com.cricketlegend.domain.MatchSidePlayer;
 import com.cricketlegend.domain.PlayingRole;
+import com.cricketlegend.repository.MatchSideBowlingPlanRepository;
 import com.cricketlegend.repository.MatchSidePlayerRepository;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -28,8 +30,12 @@ public class SelectionSideWriter {
 
     private final MatchSidePlayerRepository matchSidePlayerRepository;
 
-    public SelectionSideWriter(MatchSidePlayerRepository matchSidePlayerRepository) {
+    private final MatchSideBowlingPlanRepository bowlingPlanRepository;
+
+    public SelectionSideWriter(
+            MatchSidePlayerRepository matchSidePlayerRepository, MatchSideBowlingPlanRepository bowlingPlanRepository) {
         this.matchSidePlayerRepository = matchSidePlayerRepository;
+        this.bowlingPlanRepository = bowlingPlanRepository;
     }
 
     /**
@@ -43,6 +49,7 @@ public class SelectionSideWriter {
         }
         for (UUID playerId : playerIds) {
             matchSidePlayerRepository.deleteByMatchSideIdAndPlayerProfileId(side.getId(), playerId);
+            dropFromBowlingPlan(side.getId(), playerId);
             if (playerId.equals(side.getCaptainPlayerId())) {
                 side.setCaptainPlayerId(null);
             }
@@ -54,6 +61,29 @@ public class SelectionSideWriter {
             }
         }
         matchSidePlayerRepository.flush();
+    }
+
+    /**
+     * Deletes the player's row of the side's bowling plan, if any (docs/specs/164 rule 16: a player who leaves the XI
+     * leaves the plan), and closes the gap so positions stay 1..k in order. Flushes. No-op when there is no such row.
+     */
+    public void dropFromBowlingPlan(UUID sideId, UUID playerId) {
+        List<MatchSideBowlingPlan> plan = bowlingPlanRepository.findByMatchSideIdOrderByPosition(sideId);
+        if (plan.stream().noneMatch(row -> row.getPlayerId().equals(playerId))) {
+            return;
+        }
+        List<MatchSideBowlingPlan> kept = plan.stream().filter(row -> !row.getPlayerId().equals(playerId))
+                .map(row -> MatchSideBowlingPlan.builder().matchSideId(sideId).position(0)
+                        .playerId(row.getPlayerId()).plannedOvers(row.getPlannedOvers()).note(row.getNote()).build())
+                .toList();
+        bowlingPlanRepository.deleteByMatchSideId(sideId);
+        bowlingPlanRepository.flush();
+        int position = 1;
+        for (MatchSideBowlingPlan row : kept) {
+            row.setPosition(position++);
+        }
+        bowlingPlanRepository.saveAll(kept);
+        bowlingPlanRepository.flush();
     }
 
     /** Inserts one selection row ({@code battingOrder} null leaves him waiting). */

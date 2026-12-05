@@ -17,6 +17,8 @@ export interface SheetPlayer {
   isKeeper: boolean
   // Selected Side only: the side's twelfth man, listed last.
   twelfth?: boolean
+  // docs/specs/164: the batting position (1 to 11) when the sheet is asked to fill the Bat Pos column; null for the twelfth man or no order.
+  battingPosition?: number | null
 }
 
 // A table row: a squad player, or an empty line to write a late or guest player on.
@@ -33,6 +35,8 @@ export interface SheetMatchInfo {
   oppositionLogoUrl?: string | null
   // docs/specs/155: the match's stage (Playoff, Semi-final, ...), printed under the date by the Poster; null for a pool match.
   stage?: string | null
+  // docs/specs/164: the team manager's full name, printed under the venue by the Poster when the Team Manager Name switch is on.
+  teamManager?: string | null
 }
 
 export const EMPTY_MATCH_INFO: SheetMatchInfo = { league: null, opposition: null, date: null, time: null, venue: null, overs: null }
@@ -121,6 +125,7 @@ export function sidePlayers(
         isCaptain: pick.playerProfileId === side.captainPlayerId,
         isKeeper: pick.playerProfileId === side.wicketKeeperPlayerId,
         twelfth: pick.playerProfileId === side.twelfthManPlayerId,
+        battingPosition: pick.playerProfileId === side.twelfthManPlayerId ? null : (pick.battingOrder ?? null),
       } satisfies SheetPlayer,
       battingOrder: pick.battingOrder,
     }

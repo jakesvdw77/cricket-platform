@@ -3,6 +3,7 @@ import { Box, Collapse, Link, Typography } from '@mui/material'
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined'
 import { BrandIcon } from '../../../components/BrandIcon'
 import { Button } from '../../../components/Button'
+import { AssignTeamManagerDialog } from '../../../components/AssignTeamManagerDialog'
 import { CardTimeStrip } from '../../../components/CardTimeStrip'
 import { Countdown, useCountdown } from '../../../components/Countdown'
 import { ManageMenu } from '../../../components/ManageMenu'
@@ -23,6 +24,11 @@ import { STATUS_LABELS, STATUS_TONES } from './selectionStatus'
 import { sideMenuItems } from './sideMenuItems'
 import { sortedPicks } from './sortedPicks'
 import { TeamNameLink } from './TeamNameLink'
+import { usePermissions } from '../../../auth/permissions'
+import { NO_TEAM_MANAGER, teamManagerStripText } from '../../../utils/teamManagerStrip'
+import { NO_SCORER, scorerStripLabel, scorerStripText } from '../../../utils/scorerStrip'
+import { useAssignScorerDialog } from '../matches/useAssignScorerDialog'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 
 export interface SelectionMatchCardProps {
   clubId: string
@@ -54,6 +60,9 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
   const fullMatch = useSelectionMatch(clubId, match.matchId, Boolean(match.venue))
   const { items: locationItems, dialogs: locationDialogs, directions, weather } = useMatchLocationItems(clubId, fullMatch, { title, leagueFormat })
   const canAnnounce = side.status === 'READY_TO_ANNOUNCE' && side.sideId !== null && Boolean(onAnnounce)
+  // docs/specs/165: the Scorer strip and Assign Scorer item (one per match; this side's section decides the reach).
+  const assignScorer = useAssignScorerDialog(clubId, match.matchId, `${title}, ${formatMatchDateTime(match.matchDate)}`, [side.sectionId])
+  const scorerText = scorerStripText(side.scorers)
   const items = sideMenuItems({
     side,
     selectTo: to,
@@ -61,12 +70,18 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
     announcing,
     onShare: onShare ? () => onShare(match, side) : undefined,
     sharing,
+    onAssignManager: () => setAssignOpen(true),
+    onAssignScorer: assignScorer.canAssign ? assignScorer.open : undefined,
     locationItems,
   })
+  const canAssign = usePermissions().can('SELECTION_MANAGE', side.sectionId)
+  const managerText = teamManagerStripText(side.teamManagers, side.teamId)
   const badges: RecordCardBadge[] = [{ label: STATUS_LABELS[side.status], tone: STATUS_TONES[side.status] }]
   const picks = sortedPicks(side.picks)
   // Time Slots: the list of picks can be folded so the card stays short (owner, 2026-11-05); hidden until the manager shows it (owner, 2026-11-06).
   const [teamShown, setTeamShown] = useState(false)
+  // docs/specs/164: the Assign Team Manager dialog, preset to This Match Only (mounted fresh on each open).
+  const [assignOpen, setAssignOpen] = useState(false)
 
   return (
     <Box data-testid={`${testId}-${match.matchId}-${side.teamId}`} sx={{ display: 'flex', '& > *': { flex: 1, minWidth: 0 } }}>
@@ -92,9 +107,38 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
         value={formatMatchDateTime(match.matchDate)}
         trailing={!match.upcoming || started ? undefined : <Countdown target={match.matchDate} phrase="to go" ariaPrefix="Starts in" />}
       />
-      {/* docs/specs/137: the forecast is its own strip card and the Team Manager a placeholder card until a team can have a manager. */}
+      {/* docs/specs/137: the forecast is its own strip card; docs/specs/164: the Team Manager strip names who looks after the team. */}
       <CardForecastStrip testId="selection-card-weather" weather={weather} matchDate={match.matchDate} />
-      <CardTimeStrip testId="selection-card-manager" icon={<PersonOutlineOutlinedIcon fontSize="small" />} label="Team Manager" value={<Box component="span" sx={{ color: 'text.secondary' }}>–</Box>} />
+      <CardTimeStrip
+        testId="selection-card-manager"
+        icon={<PersonOutlineOutlinedIcon fontSize="small" />}
+        label="Team Manager"
+        value={managerText === NO_TEAM_MANAGER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_TEAM_MANAGER}</Box> : managerText}
+        action={
+          canAssign ? (
+            <Box sx={{ position: 'relative', ml: 'auto' }}>
+              <Button size="compact" variant="secondary" onClick={() => setAssignOpen(true)} aria-label={`Assign team manager for ${title}`}>
+                Assign
+              </Button>
+            </Box>
+          ) : undefined
+        }
+      />
+      <CardTimeStrip
+        testId="selection-card-scorer"
+        icon={<AssignmentIndOutlinedIcon fontSize="small" />}
+        label={scorerStripLabel(side.scorers)}
+        value={scorerText === NO_SCORER ? <Box component="span" sx={{ color: 'text.secondary' }}>{NO_SCORER}</Box> : scorerText}
+        action={
+          assignScorer.canAssign ? (
+            <Box sx={{ position: 'relative', ml: 'auto' }}>
+              <Button size="compact" variant="secondary" onClick={assignScorer.open} aria-label={`Assign scorer for ${title}`}>
+                Assign
+              </Button>
+            </Box>
+          ) : undefined
+        }
+      />
       <SelectionBlock rows={[{ teamName: side.teamName, picked: side.pickedCount, playingXiSize: side.limits.maxSelected }]} />
       {showPicks && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -155,6 +199,20 @@ export function SelectionMatchCard({ clubId, leagueFormat = null, match, side, o
       )}
     </RecordCard>
     {locationDialogs}
+    {assignScorer.dialog}
+    {assignOpen && (
+      <AssignTeamManagerDialog
+        open
+        onClose={() => setAssignOpen(false)}
+        clubId={clubId}
+        teamId={side.teamId}
+        teamName={side.teamName}
+        sectionId={side.sectionId}
+        initialKind="MATCH"
+        matchId={match.matchId}
+        matchLabel={`${title}, ${formatMatchDateTime(match.matchDate)}`}
+      />
+    )}
     </Box>
   )
 }

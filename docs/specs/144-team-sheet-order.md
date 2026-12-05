@@ -44,4 +44,4 @@ No change to how the XI, captain, wicketkeeper, roles or the 12th man are chosen
 4. Unanswered, so the draft defaults stand: the numbers are dropped in the alphabetical list; the label is "Order" with "Batting Order | Alphabetical"; the 12th man is always last; one frontend-only PR.
 
 ## Rollout Notes
-Frontend only; no migration. Update `131` (control strips), `docs/roadmap.md` (row `144`) in the same PR.
+Frontend only; no migration. **Amended by `163`:** the Order toggle's default follows the side's announce setting (a team announced as Alphabetical opens on Alphabetical). Update `131` (control strips), `docs/roadmap.md` (row `144`) in the same PR.

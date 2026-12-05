@@ -17,5 +17,6 @@ public record MatchSideDto(
         UUID twelfthManPlayerId,
         List<MatchSidePlayerDto> players,
         boolean announced,
+        boolean showBattingOrder,
         SelectionLimitsDto limits) {
 }

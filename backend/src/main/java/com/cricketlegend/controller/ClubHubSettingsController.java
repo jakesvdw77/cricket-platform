@@ -1,6 +1,7 @@
 package com.cricketlegend.controller;
 
 import com.cricketlegend.dto.ClubHubSettingsDto;
+import com.cricketlegend.dto.TeamManagerAccessHoursDto;
 import com.cricketlegend.service.ClubHubSettingsService;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -35,5 +36,12 @@ public class ClubHubSettingsController {
     public ResponseEntity<ClubHubSettingsDto> updateHubSettings(
             @PathVariable UUID clubId, @RequestBody ClubHubSettingsDto request) {
         return ResponseEntity.ok(clubHubSettingsService.put(clubId, request));
+    }
+
+    /** docs/specs/164: club reference data (spec 150), readable by every grant so anyone who can assign sees the window. */
+    @PreAuthorize("@access.hasAnyGrant(authentication, #clubId)")
+    @GetMapping("/api/v1/manage/clubs/{clubId}/team-manager-access-hours")
+    public ResponseEntity<TeamManagerAccessHoursDto> getTeamManagerAccessHours(@PathVariable UUID clubId) {
+        return ResponseEntity.ok(clubHubSettingsService.teamManagerAccessHours(clubId));
     }
 }

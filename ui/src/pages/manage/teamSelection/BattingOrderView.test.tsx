@@ -169,7 +169,7 @@ describe('BattingOrderView', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Announce team, Vets A v Vets B, Vets A' }))
     expect(announceMatchSide).not.toHaveBeenCalled()
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Announce anyway' }))
-    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'm-3', 's-a'))
+    await waitFor(() => expect(announceMatchSide).toHaveBeenCalledWith('club-1', 'm-3', 's-a', true))
   })
 
   it('keeps the two sides of a derby in separate columns with their own gauges', async () => {

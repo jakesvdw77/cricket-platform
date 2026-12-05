@@ -13,7 +13,8 @@ export interface HubSettingsCardProps {
   error?: unknown
 }
 
-type Flag = keyof HubSettings
+// The on/off switches only (the team manager access hours is a number with its own field).
+type Flag = Exclude<keyof HubSettings, 'teamManagerAccessHours'>
 
 const TOP: { flag: Flag; label: string }[] = [
   { flag: 'identityShown', label: 'Show Club Details' },

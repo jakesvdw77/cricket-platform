@@ -81,6 +81,17 @@ public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecific
             @Param("clubId") UUID clubId, @Param("teamIds") Collection<UUID> teamIds, @Param("before") Instant before,
             Pageable pageable);
 
+    /**
+     * docs/specs/164 (team manager list): ACTIVE matches of the given seasons starting at or after {@code from} in which
+     * one of {@code teamIds} plays, soonest first. The caller bounds it with a {@link Pageable} and keeps the matches a
+     * standing assignment really covers.
+     */
+    @Query("SELECT m FROM Match m WHERE m.active = true AND m.seasonId IN :seasonIds AND m.matchDate >= :from "
+            + "AND (m.homeTeamId IN :teamIds OR m.awayTeamId IN :teamIds) ORDER BY m.matchDate ASC, m.id ASC")
+    List<Match> findActiveForTeamsInSeasonsFrom(
+            @Param("seasonIds") Collection<UUID> seasonIds, @Param("teamIds") Collection<UUID> teamIds,
+            @Param("from") Instant from, Pageable pageable);
+
     Page<Match> findByClubId(UUID clubId, Pageable pageable);
 
     /**
