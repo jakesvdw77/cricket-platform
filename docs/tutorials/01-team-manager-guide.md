@@ -15,8 +15,8 @@ Narration pace is about 2.5 words a second. Each scene's clip is cut to its audi
 | 7 | Notes from the club card. | Further down, the club may leave notes for you, such as when to arrive or what to bring. Read them before the match. | approved 2026-12-05 |
 | 8 | Tap the phone icon beside a player; the number dialog opens, then closes. | To contact a player, tap the phone icon. The number is only shown when you ask for it, with a button to call. | approved |
 | 9 | Tap Show Team: the large batting order, then Back. | Tap Show Team to display the batting order in large print. It is perfect for showing the scorer on your phone. Tap Back to return. | approved |
-| 10 | Tap Print Team Sheet: the sheet, then the Print and Download PDF buttons. | Before the match, ask the scorers or the umpires whether they would like a printed team sheet. If they do, tap Print Team Sheet. You can print it straight away, or download it as a PDF. | draft, awaiting approval |
-| 11 | The Fill Batting Order switch turned off (alphabetical, positions empty) then on again. | The switch at the top is called Fill Batting Order. Leave it on when the batting order is already known, and every player's batting position is filled in. Switch it off to list the players alphabetically, and the batting positions stay empty. | draft, awaiting approval |
+| 10 | Tap Print Team Sheet: the sheet, then the Print and Download PDF buttons. | You will be at the ground on match day, so print the team sheet beforehand. Ask the club manager whether a printout is needed, for example for the scorers or the umpires. To make one, tap Print Team Sheet, then print it or download it as a PDF. | approved 2026-12-05 |
+| 11 | The Fill Batting Order switch turned off (alphabetical, positions empty) then on again. | The switch at the top is called Fill Batting Order. If the batting order is already known, leave it on, and each player's batting position is filled in. If the order will only be decided on the day, switch it off. The sheet then lists the players alphabetically, with the batting positions left empty, so you can write them in at the ground. | approved 2026-12-05 |
 | 12 | Closing card with the support address. | That is all you need on the day. Your access ends automatically after the match. If you need help, write to support at cricketlegend dot co dot za. | approved |
 
 ## Coverage table (docs/standards/tutorials.md rule 1)
@@ -53,7 +53,7 @@ Every function an on-the-day team manager can use, and where it is shown. A row 
 - [x] The invitation email rendered from the template with demo values.
 - [x] Phone viewport 390 x 844.
 - [ ] Gaps in the coverage table resolved (narrated, or moved to another tutorial with a reason).
-- [ ] Narration of scenes 10 and 11 approved.
+- [x] Narration of scenes 10 and 11 approved (2026-12-05).
 
 ## Open decisions
 
