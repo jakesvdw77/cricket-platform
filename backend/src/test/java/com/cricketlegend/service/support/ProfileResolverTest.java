@@ -266,4 +266,52 @@ class ProfileResolverTest {
         assertThat(resolver.resolve(auth, jwt(true), null)).extracting(ProfileDto::kind)
                 .containsExactly(ProfileKind.PLATFORM_ADMIN);
     }
+
+    // ---- docs/specs/164: the Team Manager card ----
+
+    private void activeAssignment() {
+        when(teamManagerAccess.activeFor(me.getId())).thenReturn(List.of(
+                new TeamManagerAccess.Held(com.cricketlegend.domain.TeamManagerAssignment.builder().id(UUID.randomUUID()).build(), true, null)));
+    }
+
+    @Test
+    void anActiveAssignmentGivesOneCluelessTeamManagerCardLandingOnTheHubView() {
+        activeAssignment();
+
+        assertThat(resolver.resolve(auth, jwt(true), me)).singleElement().satisfies(p -> {
+            assertThat(p.kind()).isEqualTo(ProfileKind.TEAM_MANAGER);
+            assertThat(p.title()).isEqualTo("Team Manager");
+            assertThat(p.clubId()).isNull();
+            assertThat(p.clubName()).isNull();
+            assertThat(p.clubSlug()).isNull();
+            assertThat(p.landing()).isEqualTo("/account/team-manager");
+            assertThat(p.pendingCount()).isZero();
+        });
+    }
+
+    @Test
+    void noActiveAssignmentMeansNoTeamManagerCard() {
+        when(teamManagerAccess.activeFor(me.getId())).thenReturn(List.of());
+
+        assertThat(resolver.resolve(auth, jwt(true), me)).isEmpty();
+    }
+
+    @Test
+    void aLoginWithNoPersonGetsNoTeamManagerCardAndTheAccessIsNeverAsked() {
+        resolver.resolve(auth, jwt(true), null);
+
+        verify(teamManagerAccess, never()).activeFor(any());
+    }
+
+    @Test
+    void theTeamManagerCardComesAfterTheManagerCardsAndBeforeThePlatformAdminCard() {
+        Club hillcrest = club("Hillcrest CC");
+        grant(RoleAssignmentRole.CLUB_ADMIN, ScopeType.CLUB, hillcrest.getId());
+        when(myPlayerAccess.list(auth)).thenReturn(List.of(held("l1", "Ann", "Alpha")));
+        when(accessService.isPlatformAdmin(auth)).thenReturn(true);
+        activeAssignment();
+
+        assertThat(resolver.resolve(auth, jwt(true), me)).extracting(ProfileDto::kind).containsExactly(
+                ProfileKind.MY_PLAYERS, ProfileKind.MANAGER, ProfileKind.TEAM_MANAGER, ProfileKind.PLATFORM_ADMIN);
+    }
 }

@@ -36,6 +36,12 @@ vi.mock('../../../api/matchApi', () => ({
     listPreviousMatches(clubId, teamId, seasonId, params),
 }))
 
+vi.mock('../../../components/AssignTeamManagerDialog', () => ({
+  AssignTeamManagerDialog: (props: { teamName: string; initialKind?: string; matchId?: string | null }) => (
+    <div role="dialog" aria-label="Assign stub">{`${props.teamName} ${props.initialKind} ${props.matchId}`}</div>
+  ),
+}))
+
 vi.mock('../matches/useTeamSheetShare', async () => ({ useTeamSheetShare: (await import('./teamSelectionShareMock')).useFakeTeamSheetShare }))
 
 vi.mock('../../../api/playerApi', () => ({
@@ -73,6 +79,13 @@ vi.mock('../../../api/matchSideApi', () => ({
   announceMatchSide: (clubId: string, matchId: string, sideId: string) => announceMatchSide(clubId, matchId, sideId),
   unannounceMatchSide: (clubId: string, matchId: string, sideId: string) => unannounceMatchSide(clubId, matchId, sideId),
   setLineupOrder: vi.fn(),
+  // docs/specs/164 rule 16: the Bowling Plan card on the page reads and writes through these hooks (an empty, idle plan here; the card has its own tests).
+  BOWLING_PLAN_MAX_ROWS: 11,
+  BOWLING_PLAN_MAX_OVERS: 50,
+  BOWLING_PLAN_NOTE_MAX: 80,
+  bowlingPlanKey: () => ['bowling-plan'],
+  useBowlingPlan: () => ({ data: { rows: [] }, isError: false }),
+  usePutBowlingPlan: () => ({ mutate: vi.fn(), reset: vi.fn(), isError: false, isPending: false, error: null }),
 }))
 
 // docs/specs/076-team-selection.md: the selection pool (names and availability of the selected players, and the dialog's
@@ -372,8 +385,9 @@ describe('SelectTeamPage', () => {
 
       await user.click(screen.getByRole('button', { name: 'Manage Team' }))
       const titles = (await screen.findAllByRole('menuitem')).map((item) => item.textContent ?? '')
-      expect(titles).toHaveLength(4)
-      expect(titles[3]).toMatch(/^Share Team/)
+      expect(titles).toHaveLength(5)
+      expect(titles[3]).toMatch(/^Assign On The Day Manager/)
+      expect(titles[4]).toMatch(/^Share Team/)
     })
 
     it('shows the venue as part of the one sub-header line, with no directions button, and a Team Manager placeholder card and a Forecast card that says when it is not available (137)', async () => {
@@ -808,16 +822,53 @@ describe('SelectTeamPage', () => {
 
     const rowOrder = () => screen.getAllByTestId(/^selection-row-/).map((row) => row.getAttribute('data-testid'))
 
-    it('shows the selected count in the strip and the Manage Team menu in order: Select Players, Availability, Announce Team, Share Team last', async () => {
+    it('shows the selected count in the strip and the Manage Team menu in order: Select Players, Availability, Announce Team, Assign On The Day Manager, Share Team last (164)', async () => {
       const user = await openHomeXi()
       expect(screen.getByTestId('select-selected-value')).toHaveTextContent('2 of 12')
       await user.click(screen.getByRole('button', { name: 'Manage Team' }))
       const titles = (await screen.findAllByRole('menuitem')).map((item) => item.textContent ?? '')
-      expect(titles).toHaveLength(4)
+      expect(titles).toHaveLength(5)
       expect(titles[0]).toMatch(/^Select Players/)
       expect(titles[1]).toMatch(/^Availability/)
       expect(titles[2]).toMatch(/^Announce Team/)
-      expect(titles[3]).toMatch(/^Share Team/)
+      expect(titles[3]).toMatch(/^Assign On The Day Manager/)
+      expect(titles[4]).toMatch(/^Share Team/)
+    })
+
+    // docs/specs/164: the Team Manager strip names only this side's managers, and Assign opens the dialog on This Match Only.
+    it('shows this side\'s team manager in the strip and ignores the other side\'s', async () => {
+      getMatch.mockResolvedValue(
+        makeMatch({
+          teamManagers: [
+            { teamId: 'team-1', name: 'Home Boss', kind: 'MATCH', activeUntil: null },
+            { teamId: 'team-2', name: 'Away Boss', kind: 'SEASON', activeUntil: null },
+          ],
+        }),
+      )
+      listMatchSides.mockResolvedValue([makeSide({ teamId: 'team-1', players: FULL_PLAYERS })])
+      getSelectionPool.mockResolvedValue(NAMED_POOL())
+      renderPage(HOME)
+      await screen.findByRole('heading', { name: '1st XI v 2nd XI' })
+      await waitFor(() => expect(screen.getByTestId('select-manager')).toHaveTextContent('Home Boss (On The Day)'))
+      expect(screen.getByTestId('select-manager')).not.toHaveTextContent('Away Boss')
+    })
+
+    it('opens Assign Team Manager on This Match Only from the strip button and from the Manage Team menu', async () => {
+      const user = await openHomeXi()
+      await user.click(await screen.findByRole('button', { name: /^Assign on the day manager for/ }))
+      expect(await screen.findByRole('dialog', { name: 'Assign stub' })).toHaveTextContent('1st XI MATCH match-1')
+    })
+
+    it('opens the same dialog from the Manage Team menu', async () => {
+      const user = await openHomeXi()
+      await user.click(screen.getByRole('button', { name: 'Manage Team' }))
+      await user.click(await screen.findByRole('menuitem', { name: /^Assign On The Day Manager/ }))
+      expect(await screen.findByRole('dialog', { name: 'Assign stub' })).toBeInTheDocument()
+    })
+
+    it('shows the Bowling Plan card under the batting order once a side exists (rule 16)', async () => {
+      await openHomeXi()
+      expect(await screen.findByTestId('bowling-plan-card')).toHaveTextContent('Bowling Plan (Optional)')
     })
 
     describe('Captain and Wicketkeeper pickers', () => {

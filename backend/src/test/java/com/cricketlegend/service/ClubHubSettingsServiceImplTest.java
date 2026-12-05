@@ -140,4 +140,67 @@ class ClubHubSettingsServiceImplTest {
         assertThat(existing.getShareDisabledFormats()).isEqualTo("{\"RESULT\":[\"TV\"]}");
         assertThat(existing.isHubInfoIdentity()).isFalse();
     }
+
+    // docs/specs/164: the on-the-day team manager access window, written only here.
+
+    private ClubHubSettingsDto withHours(Integer hours) {
+        return new ClubHubSettingsDto(true, true, true, true, false, false, false, false, hours);
+    }
+
+    @Test
+    void theAccessHoursAreSavedAndReturned() {
+        ClubProfile existing = ClubProfile.builder().clubId(clubId).build();
+        when(clubRepository.existsById(clubId)).thenReturn(true);
+        when(clubProfileRepository.findById(clubId)).thenReturn(Optional.of(existing));
+        when(clubProfileRepository.save(any(ClubProfile.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClubHubSettingsDto result = service.put(clubId, withHours(72));
+
+        assertThat(result.teamManagerAccessHours()).isEqualTo(72);
+        assertThat(existing.getTeamManagerAccessHours()).isEqualTo(72);
+    }
+
+    @Test
+    void theBoundaryHoursOneAndOneHundredAndSixtyEightAreAccepted() {
+        ClubProfile existing = ClubProfile.builder().clubId(clubId).build();
+        when(clubRepository.existsById(clubId)).thenReturn(true);
+        when(clubProfileRepository.findById(clubId)).thenReturn(Optional.of(existing));
+        when(clubProfileRepository.save(any(ClubProfile.class))).thenAnswer(i -> i.getArgument(0));
+
+        assertThat(service.put(clubId, withHours(1)).teamManagerAccessHours()).isEqualTo(1);
+        assertThat(service.put(clubId, withHours(168)).teamManagerAccessHours()).isEqualTo(168);
+    }
+
+    @Test
+    void zeroAndOneHundredAndSixtyNineHoursAreRejectedAndNothingIsSaved() {
+        when(clubRepository.existsById(clubId)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.put(clubId, withHours(0))).isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> service.put(clubId, withHours(169))).isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> service.put(clubId, withHours(-5))).isInstanceOf(ValidationException.class);
+        verify(clubProfileRepository, never()).save(any());
+    }
+
+    @Test
+    void aNullHoursValueKeepsTheSavedWindow() {
+        ClubProfile existing = ClubProfile.builder().clubId(clubId).teamManagerAccessHours(48).build();
+        when(clubRepository.existsById(clubId)).thenReturn(true);
+        when(clubProfileRepository.findById(clubId)).thenReturn(Optional.of(existing));
+        when(clubProfileRepository.save(any(ClubProfile.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClubHubSettingsDto result = service.put(clubId, withHours(null));
+
+        assertThat(result.teamManagerAccessHours()).isEqualTo(48);
+    }
+
+    @Test
+    void theAccessHoursReadDefaultsTo24WithNoProfileRowAndRefusesAnUnknownClub() {
+        when(clubRepository.existsById(clubId)).thenReturn(true);
+        when(clubProfileRepository.findById(clubId)).thenReturn(Optional.empty());
+        assertThat(service.teamManagerAccessHours(clubId).hours()).isEqualTo(24);
+
+        UUID unknown = UUID.randomUUID();
+        when(clubRepository.existsById(unknown)).thenReturn(false);
+        assertThatThrownBy(() -> service.teamManagerAccessHours(unknown)).isInstanceOf(NotFoundException.class);
+    }
 }

@@ -128,6 +128,27 @@ describe('HubLeagueConditions', () => {
     render(<HubLeagueConditions dto={leagueDto({ playingConditions: null })} />)
     expect(screen.getByText('No playing conditions set for this season yet.')).toBeInTheDocument()
   })
+
+  // docs/specs/164: the Team Manager card passes the conditions themselves (and its own empty wording).
+  it('takes the conditions as a prop, which win over a dto', () => {
+    render(<HubLeagueConditions conditions={conditions({ maxOversPerInnings: 40 })} dto={leagueDto({ playingConditions: conditions({ maxOversPerInnings: 20 }) })} />)
+    expect(tile('Overs per innings')).toHaveTextContent('40')
+  })
+
+  it('uses the given empty text for no conditions, and for conditions with nothing to show', () => {
+    const { unmount } = render(<HubLeagueConditions conditions={null} emptyText="No playing conditions have been set for this league" />)
+    expect(screen.getByText('No playing conditions have been set for this league')).toBeInTheDocument()
+    unmount()
+
+    const blank = conditions({ maxOversPerInnings: null as never, powerplayOvers: null as never, maxOversPerBowler: null, maxBallsPerOver: null, freeHitOnNoBall: null as never, allowSubstitutions: null as never, pointsForWin: null as never, pointsForLoss: null as never, pointsForDraw: null as never, pointsForNoResult: null as never, pointsForForfeitWin: null as never, documentUrl: null })
+    render(<HubLeagueConditions conditions={blank} emptyText="Nothing set here" />)
+    expect(screen.getByText('Nothing set here')).toBeInTheDocument()
+  })
+
+  it('keeps the old wording with neither prop given', () => {
+    render(<HubLeagueConditions />)
+    expect(screen.getByText('No playing conditions set for this season yet.')).toBeInTheDocument()
+  })
 })
 
 describe('HubLeagueTeams', () => {

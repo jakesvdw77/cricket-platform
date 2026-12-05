@@ -112,6 +112,18 @@ describe('generateTeamSheetPdf (spec 153)', () => {
       expect(printed()).toEqual(expect.arrayContaining(['VCASA CLUB CHAMPS 2026', '19-21 NOV 2026', 'Titans Veterans Cricket', 'VCASA', 'BOLAND VETERANS', 'MIDLANDS CC', 'DATE: Thu 19 Nov 2026 - 14H30', 'Andre', 'BOTHA', 'TEAM SHEET']))
     })
 
+    // docs/specs/164: the TEAM MANAGER line sits under the venue, only when the spec carries a manager (the dialog's switch decides that).
+    it('prints a TEAM MANAGER line under the venue only when the match carries a team manager', async () => {
+      await generateTeamSheetPdf([spec([player(1)], { match: { ...matchInfo, teamManager: 'Armand Joubert' }, poster })], { preMark: false, style: 'poster', fileName: 'x.pdf' })
+      const lines = printed()
+      expect(lines).toContain('TEAM MANAGER: Armand Joubert')
+      expect(lines.indexOf('TEAM MANAGER: Armand Joubert')).toBe(lines.indexOf('VENUE: Durbanville CC B') + 1)
+
+      textSpy.mockClear()
+      await generateTeamSheetPdf([spec([player(1)], { match: matchInfo, poster })], { preMark: false, style: 'poster', fileName: 'x.pdf' })
+      expect(printed().some((line) => line.startsWith('TEAM MANAGER'))).toBe(false)
+    })
+
     // Owner, 2026-11-17: the league's affiliation (VCASA) is top left and the team's affiliation top right; the tournament badge is the hero.
     it('puts the league affiliation top left and the team affiliation in the footer, as its first tile', async () => {
       await generateTeamSheetPdf([spec([player(1)], { match: matchInfo, poster })], { preMark: false, style: 'poster', fileName: 'x.pdf' })

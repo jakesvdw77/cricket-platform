@@ -39,6 +39,23 @@ function renderCard(props: Partial<Parameters<typeof MatchTeamCard>[0]> = {}) {
   )
 }
 
+describe('MatchTeamCard Team Manager line (docs/specs/164)', () => {
+  it('shows the line when a value is given, the dash included', () => {
+    renderCard({ teamManager: 'Armand Joubert (On The Day)' })
+    expect(screen.getByTestId('card-team-manager')).toHaveTextContent('Team Manager: Armand Joubert (On The Day)')
+  })
+
+  it('shows the dash when nobody is assigned', () => {
+    renderCard({ teamManager: '–' })
+    expect(screen.getByTestId('card-team-manager')).toHaveTextContent('Team Manager: –')
+  })
+
+  it('leaves the line out when the page gives none', () => {
+    renderCard()
+    expect(screen.queryByTestId('card-team-manager')).not.toBeInTheDocument()
+  })
+})
+
 describe('MatchTeamCard', () => {
   it('shows the heading, the announced chip and the empty selection', () => {
     renderCard()

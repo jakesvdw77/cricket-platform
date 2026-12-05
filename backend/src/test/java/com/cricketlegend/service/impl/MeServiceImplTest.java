@@ -405,4 +405,41 @@ class MeServiceImplTest {
             assertThat(adult.getKeycloakUserId()).isEqualTo(subject);
         }
     }
+
+    // docs/specs/164: MeAccessDto.teamManager says only whether a Team Manager card exists (no ids).
+
+    private MeAccessDto resolveWithProfiles(java.util.List<com.cricketlegend.dto.ProfileDto> profiles) {
+        String subject = "55555555-5555-5555-5555-555555555555";
+        Person person = person(UUID.randomUUID(), PersonStatus.ACTIVE);
+        var authentication = new TestingAuthenticationToken(subject, null, List.of());
+        Jwt jwt = jwtWithEmail(subject, "jane.doe@example.com");
+        when(accessService.isPlatformAdmin(authentication)).thenReturn(false);
+        when(personRepository.findByKeycloakUserId(subject)).thenReturn(Optional.of(person));
+        when(roleAssignmentRepository.findByPersonId(person.getId())).thenReturn(List.of());
+        when(profileResolver.resolve(any(), any(), any())).thenReturn(profiles);
+        return meService.activateAndResolveAccess(authentication, jwt);
+    }
+
+    @Test
+    void aTeamManagerCardMakesTheAccessSayTeamManagerActive() {
+        MeAccessDto result = resolveWithProfiles(List.of(new com.cricketlegend.dto.ProfileDto(
+                com.cricketlegend.domain.ProfileKind.TEAM_MANAGER, "Team Manager", null, null, null, null, "/account/team-manager", 0)));
+
+        assertThat(result.teamManager().active()).isTrue();
+    }
+
+    @Test
+    void noTeamManagerCardMeansTheAccessSaysTeamManagerInactiveNotNull() {
+        MeAccessDto result = resolveWithProfiles(List.of(new com.cricketlegend.dto.ProfileDto(
+                com.cricketlegend.domain.ProfileKind.MANAGER, "Club manager", null, null, null, null, "/manage", 0)));
+
+        assertThat(result.teamManager()).isNotNull();
+        assertThat(result.teamManager().active()).isFalse();
+    }
+
+    @Test
+    void theTeamManagerBlockCarriesNoIdsAtAll() {
+        assertThat(com.cricketlegend.dto.MeTeamManagerDto.class.getRecordComponents()).extracting(c -> c.getName())
+                .containsExactly("active");
+    }
 }

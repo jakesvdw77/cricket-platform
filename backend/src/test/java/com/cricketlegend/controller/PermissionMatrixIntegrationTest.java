@@ -58,6 +58,16 @@ class PermissionMatrixIntegrationTest {
             new Endpoint(HttpMethod.GET, "/team-selection", Permission.SELECTION_VIEW),
             new Endpoint(HttpMethod.POST, "/matches/{x}/sides/{x}/announce", Permission.SELECTION_MANAGE),
             new Endpoint(HttpMethod.PUT, "/matches/{x}/sides/{x}/lineup-order", Permission.SELECTION_MANAGE),
+            // docs/specs/164 rule 16: the bowling plan is read with SELECTION_VIEW and written with SELECTION_MANAGE (the PUT
+            // body is optional, so a denied caller is refused before an empty plan could be treated as a clear).
+            new Endpoint(HttpMethod.GET, "/matches/{x}/sides/{x}/bowling-plan", Permission.SELECTION_VIEW),
+            new Endpoint(HttpMethod.PUT, "/matches/{x}/sides/{x}/bowling-plan", Permission.SELECTION_MANAGE),
+            // docs/specs/164 rule 9: the list of a team's managers needs SELECTION_VIEW; recent-people needs SELECTION_MANAGE or
+            // TEAMS_EDIT (every built-in role holds both or neither, so SELECTION_MANAGE stands for the pair here). POST, PATCH
+            // and DELETE are in TeamManagerAssignmentControllerIntegrationTest: their permission depends on the assignment's kind.
+            new Endpoint(HttpMethod.GET, "/teams/{x}/team-managers", Permission.SELECTION_VIEW),
+            new Endpoint(HttpMethod.GET, "/team-managers/recent-people", Permission.SELECTION_MANAGE),
+            new Endpoint(HttpMethod.GET, "/team-manager-access-hours", null),
             new Endpoint(HttpMethod.GET, "/player-availability", Permission.AVAILABILITY_VIEW),
             new Endpoint(HttpMethod.DELETE, "/matches/{x}/polls/{x}", Permission.AVAILABILITY_MANAGE),
             new Endpoint(HttpMethod.GET, "/leaderboards", Permission.STATS_VIEW),

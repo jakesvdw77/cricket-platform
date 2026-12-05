@@ -21,7 +21,7 @@ describe('SelectionMatchesTable', () => {
   it('renders the header and one row per club side', () => {
     renderTable(sampleMatches())
     expect(screen.getByRole('table', { name: 'Team selection by match' })).toBeInTheDocument()
-    for (const name of [/^When$/, /^Match$/, /^Team$/, /Selection/, /^Status$/]) {
+    for (const name of [/^When$/, /^Match$/, /^Team$/, /^Team Manager$/, /Selection/, /^Status$/]) {
       expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
     }
     expect(screen.getAllByTestId('selection-row')).toHaveLength(4)
@@ -62,6 +62,40 @@ describe('SelectionMatchesTable', () => {
     expect(row.querySelectorAll('[data-desktop-only="true"]').length).toBeGreaterThanOrEqual(5)
     expect(screen.getByTestId('selection-row-phone-when')).toBeInTheDocument()
     expect(within(row).getByText('0/12')).toBeInTheDocument()
+  })
+
+  // docs/specs/164 acceptance 10: the Team Manager column, between Team and Selection, desktop only, per side.
+  describe('Team Manager column (docs/specs/164)', () => {
+    const strip = (teamId: string, name: string, kind: 'SEASON' | 'MATCH' = 'SEASON') => ({ teamId, name, kind, activeUntil: null })
+
+    it('sits between Team and Selection and is desktop only', () => {
+      renderTable(sampleMatches().slice(0, 1))
+      const headers = screen.getAllByRole('columnheader').map((header) => header.textContent)
+      expect(headers.indexOf('Team Manager')).toBe(headers.indexOf('Team') + 1)
+      expect(screen.getByTestId('selection-row-team-manager')).toHaveAttribute('data-desktop-only', 'true')
+    })
+
+    it('shows the dash for nobody, a plain name, and (On The Day) for a match-only manager', () => {
+      const matches = [
+        makeMatch({ matchId: 'a', sides: [makeSide({ sideId: 's1' })] }),
+        makeMatch({ matchId: 'b', sides: [makeSide({ sideId: 's2', teamManagers: [strip('team-1', 'Armand Joubert')] })] }),
+        makeMatch({ matchId: 'c', sides: [makeSide({ sideId: 's3', teamManagers: [strip('team-1', 'Sam Stand-In', 'MATCH')] })] }),
+      ]
+      renderTable(matches)
+      expect(screen.getAllByTestId('selection-row-team-manager').map((cell) => cell.textContent)).toEqual(['–', 'Armand Joubert', 'Sam Stand-In (On The Day)'])
+    })
+
+    it('reads each side of a derby on its own', () => {
+      const derby = makeMatch({
+        matchId: 'derby',
+        sides: [
+          makeSide({ sideId: 's-a', teamId: 'team-1', teamManagers: [strip('team-1', 'Home Boss')] }),
+          makeSide({ sideId: 's-b', teamId: 'team-2', teamName: 'Vets B', home: false, teamManagers: [strip('team-2', 'Away Boss', 'MATCH')] }),
+        ],
+      })
+      renderTable([derby])
+      expect(screen.getAllByTestId('selection-row-team-manager').map((cell) => cell.textContent)).toEqual(['Home Boss', 'Away Boss (On The Day)'])
+    })
   })
 
   it('links the whole row and the kebab\'s Select Players to the select page helper', async () => {

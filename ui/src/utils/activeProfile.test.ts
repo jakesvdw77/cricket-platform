@@ -93,6 +93,23 @@ describe('activeProfileKey', () => {
   })
 })
 
+describe('activeProfileKey, the Team Manager card (docs/specs/164)', () => {
+  it('matches the clubless Team Manager console and everything under it, before the generic /account branch', () => {
+    expect(activeProfileKey('/account/team-manager', [profile({})])).toBe('TEAM_MANAGER:')
+    expect(activeProfileKey('/account/team-manager/matches/m1', [profile({})])).toBe('TEAM_MANAGER:')
+    expect(activeProfileKey('/account/team-manager/squad/t1/', [profile({})])).toBe('TEAM_MANAGER:')
+  })
+
+  it('leaves the rest of /account to the player card, and does not match a look-alike path', () => {
+    expect(activeProfileKey('/account/players/k1', [profile({})])).toBe('MY_PLAYERS:')
+    expect(activeProfileKey('/account/team-managers', [profile({})])).toBe('MY_PLAYERS:')
+  })
+
+  it('keys the card by kind alone (no club)', () => {
+    expect(profileKey({ kind: 'TEAM_MANAGER' })).toBe('TEAM_MANAGER:')
+  })
+})
+
 describe('openProfile', () => {
   it('navigates to the landing of the card', () => {
     const navigate = vi.fn()

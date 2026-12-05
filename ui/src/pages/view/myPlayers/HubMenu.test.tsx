@@ -124,4 +124,15 @@ describe('HubMenu', () => {
     renderMenu({ items: club.children, levelKey: 'club', focusId: 'club.fields' })
     expect(screen.getByRole('button', { name: 'Field Directory' })).toHaveFocus()
   })
+
+  // docs/specs/164: the Team Manager shell reuses this menu under its own accessible name.
+  it('names the navigation for the Player Hub by default, and takes another name', () => {
+    const first = render(<HubMenu items={HUB_NAV} counts={counts} onSelect={vi.fn()} levelKey="root" />)
+    expect(screen.getByRole('navigation', { name: 'Player sections' })).toBeInTheDocument()
+    first.unmount()
+    render(<HubMenu items={[{ id: 'matches', label: 'My Matches' }]} counts={counts} onSelect={vi.fn()} levelKey="root" ariaLabel="Team Manager sections" />)
+    expect(screen.getByRole('navigation', { name: 'Team Manager sections' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Player sections' })).not.toBeInTheDocument()
+  })
 })
+

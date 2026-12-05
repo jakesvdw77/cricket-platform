@@ -22,6 +22,7 @@ const listSponsorContacts = vi.fn()
 const listSeasons = vi.fn()
 const listSquad = vi.fn()
 const listMatches = vi.fn()
+const useTeamManagerAssignments = vi.fn()
 
 vi.mock('../../api/teamApi', () => ({
   listTeamsForClub: (clubId: string) => listTeamsForClub(clubId),
@@ -49,6 +50,15 @@ vi.mock('../../api/seasonApi', () => ({
 
 vi.mock('../../api/teamSquadApi', () => ({
   listSquad: (clubId: string, teamId: string, seasonId: string) => listSquad(clubId, teamId, seasonId),
+}))
+
+vi.mock('../../api/teamManagerAssignmentApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/teamManagerAssignmentApi')>()),
+  useTeamManagerAssignments: (...args: unknown[]) => useTeamManagerAssignments(...args),
+}))
+
+vi.mock('../../components/AssignTeamManagerDialog', () => ({
+  AssignTeamManagerDialog: (props: { teamName: string; seasonId?: string | null }) => <div role="dialog" aria-label="Assign stub">{`${props.teamName} ${props.seasonId}`}</div>,
 }))
 
 vi.mock('../../api/matchApi', () => ({
@@ -238,6 +248,7 @@ beforeEach(() => {
   listSeasons.mockResolvedValue([])
   listSquad.mockResolvedValue([])
   listMatches.mockResolvedValue(makeMatchesPage([]))
+  useTeamManagerAssignments.mockReturnValue({ data: [] })
 })
 
 function counterValue(id: string) {
@@ -635,3 +646,55 @@ describe('TeamDetailPage', () => {
     }
   })
 })
+
+// docs/specs/164: the Team Manager figure (standing managers of the selected season or league only) and the Assign Team Manager action.
+describe('TeamDetailPage Team Manager figure', () => {
+  const assignment = (patch: Record<string, unknown> = {}) => ({
+    id: 'a1', teamId: 'team-1', name: 'Armand Joubert', kind: 'SEASON', scopeLabel: '2026', seasonId: 'season-1', leagueSeasonId: null, matchId: null, invited: false, active: true, activeUntil: null, self: false, ...patch,
+  })
+  const open = async () => {
+    listTeamsForClub.mockResolvedValueOnce([makeTeam({ id: 'team-1' })])
+    listSeasons.mockResolvedValueOnce([makeSeason({ id: 'season-1' })])
+    renderPage('/manage/sections/section-1/teams/team-1', 'test-club-id')
+    await screen.findByTestId('team-figure-manager')
+  }
+
+  it('shows the dash when nobody is assigned', async () => {
+    await open()
+    expect(counterValue('manager')).toHaveTextContent('–')
+    expect(screen.getByTestId('team-figure-manager')).toHaveTextContent('Team Manager')
+  })
+
+  it('names the active standing manager of the selected season', async () => {
+    useTeamManagerAssignments.mockReturnValue({ data: [assignment()] })
+    await open()
+    await waitFor(() => expect(counterValue('manager')).toHaveTextContent('Armand Joubert'))
+  })
+
+  it('says "and N more" for several standing managers, a league one included', async () => {
+    useTeamManagerAssignments.mockReturnValue({ data: [assignment(), assignment({ id: 'a2', name: 'Lee League', kind: 'LEAGUE', seasonId: null, leagueSeasonId: 'ls1' })] })
+    await open()
+    await waitFor(() => expect(counterValue('manager')).toHaveTextContent('Armand Joubert and 1 more'))
+  })
+
+  it('ignores a match-only stand-in, an ended assignment and another season\'s manager', async () => {
+    useTeamManagerAssignments.mockReturnValue({
+      data: [
+        assignment({ id: 'a2', name: 'Stand In', kind: 'MATCH', seasonId: null, matchId: 'm1' }),
+        assignment({ id: 'a3', name: 'Ended One', active: false }),
+        assignment({ id: 'a4', name: 'Last Year', seasonId: 'season-0' }),
+      ],
+    })
+    await open()
+    expect(counterValue('manager')).toHaveTextContent('–')
+  })
+
+  it('opens Assign Team Manager from Manage Team, for this team and the selected season', async () => {
+    const user = userEvent.setup()
+    await open()
+    await user.click(screen.getByRole('button', { name: /Manage Team/ }))
+    await user.click(await screen.findByRole('menuitem', { name: /Assign Team Manager/ }))
+    expect(await screen.findByRole('dialog', { name: 'Assign stub' })).toHaveTextContent('1st XI season-1')
+  })
+})
+
