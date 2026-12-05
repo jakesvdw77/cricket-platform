@@ -13,6 +13,7 @@ import { HUB, hubGoldButton, hubOutlineButton } from '../myPlayers/hubStyle'
 import { CaptainKeeperCard } from './CaptainKeeperCard'
 import { LineupRow } from './LineupRow'
 import { StatusChip, TeamManagerCard } from './TeamManagerCard'
+import { TeamManagerBowlingPlanCard } from './TeamManagerBowlingPlanCard'
 import { TeamManagerNotesCard } from './TeamManagerNotesCard'
 import { TeamManagerPlayingConditionsCard } from './TeamManagerPlayingConditionsCard'
 import { TeamManagerSheetDialog } from './TeamManagerSheetDialog'
@@ -107,7 +108,7 @@ export default function TeamManagerMatchPage() {
           <Box sx={{ order: 1, minWidth: 0 }}><CaptainKeeperCard captain={match.captain} keeper={match.keeper} /></Box>
           <Box sx={{ order: 2, minWidth: 0 }}><TeamManagerPlayingConditionsCard playingConditions={match.playingConditions} id={CONDITIONS_ID} /></Box>
           <Box sx={{ order: 3, minWidth: 0 }}><Lineup match={match} /></Box>
-          {/* Slice E: the Bowling Plan card goes here, under the line-up (order 4). */}
+          <Box sx={{ order: 4, minWidth: 0, ...slot }}><TeamManagerBowlingPlanCard bowlingPlan={match.bowlingPlan} /></Box>
         </Box>
         <Box sx={{ display: { xs: 'contents', lg: 'grid' }, gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
           <Box sx={{ order: { xs: 0, lg: 1 }, minWidth: 0, ...slot }}><HubWeatherPanel match={match} /></Box>

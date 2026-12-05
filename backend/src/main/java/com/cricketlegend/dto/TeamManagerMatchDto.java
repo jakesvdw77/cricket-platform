@@ -44,4 +44,5 @@ public record TeamManagerMatchDto(
         TeamManagerPlayerDto keeper,
         List<TeamManagerPlayerDto> lineup,
         List<String> notes,
-        TeamManagerPlayingConditionsDto playingConditions) {}
+        TeamManagerPlayingConditionsDto playingConditions,
+        List<TeamManagerBowlerDto> bowlingPlan) {}

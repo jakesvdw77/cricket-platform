@@ -5631,6 +5631,75 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MatchSideDto"
+  /api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/bowling-plan:
+    get:
+      tags:
+      - match-side-controller
+      operationId: getBowlingPlan
+      description: "docs/specs/164 rule 16: the side's optional bowling plan in order, empty when none. Needs SELECTION_VIEW. 404 if the side is not on the match."
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sideId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BowlingPlanDto"
+    put:
+      tags:
+      - match-side-controller
+      operationId: putBowlingPlan
+      description: "docs/specs/164 rule 16: replaces the whole plan in order (an empty list clears it). Needs SELECTION_MANAGE. 400 over 11 rows, a duplicate player, plannedOvers outside 1 to 50 or a note over 80 characters; 409 if a player is not in the side's XI (the twelfth man is not); 404 if the side is not on the match. Does not un-announce and does not change the XI."
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sideId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BowlingPlanRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BowlingPlanDto"
   /api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/announce:
     post:
       tags:
@@ -13440,6 +13509,70 @@ components:
       properties:
         showBattingOrder:
           type: [boolean, 'null']
+    BowlingPlanDto:
+      type: object
+      description: "docs/specs/164 rule 16: the rows in order, empty when there is no plan."
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/BowlingPlanRow"
+    BowlingPlanRow:
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        plannedOvers:
+          type: integer
+          format: int32
+          nullable: true
+        note:
+          type: string
+          nullable: true
+    BowlingPlanRequest:
+      type: object
+      description: "docs/specs/164 rule 16: the whole plan in order. An empty list clears it."
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/BowlingPlanRequestRow"
+    BowlingPlanRequestRow:
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        plannedOvers:
+          type: integer
+          format: int32
+          nullable: true
+        note:
+          type: string
+          nullable: true
+    TeamManagerBowlerDto:
+      type: object
+      description: "docs/specs/164 rule 16: one suggested bowler, full names, no ids. Never on a parent or player read."
+      properties:
+        position:
+          type: integer
+          format: int32
+        firstName:
+          type: string
+        lastName:
+          type: string
+        plannedOvers:
+          type: integer
+          format: int32
+          nullable: true
+        note:
+          type: string
+          nullable: true
     LineupOrderRequest:
       type: object
       description: "docs/specs/163: showBattingOrder is required; a missing body or value is a 400 after the permission check."
@@ -14527,6 +14660,10 @@ components:
             type: string
         playingConditions:
           $ref: "#/components/schemas/TeamManagerPlayingConditionsDto"
+        bowlingPlan:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamManagerBowlerDto"
     TeamManagerSquadDto:
       type: object
       description: "docs/specs/164 rule 6: a standing team manager's squad page: the season squad with contacts, the assignment's notes and one playing conditions card per league the team plays in that season."

@@ -8,6 +8,7 @@ import com.cricketlegend.domain.LeaguePlayingConditions;
 import com.cricketlegend.domain.Match;
 import com.cricketlegend.domain.MatchPhase;
 import com.cricketlegend.domain.MatchSide;
+import com.cricketlegend.domain.MatchSideBowlingPlan;
 import com.cricketlegend.domain.MatchSidePlayer;
 import com.cricketlegend.domain.MatchSquadMember;
 import com.cricketlegend.domain.MyMatchStatus;
@@ -24,6 +25,7 @@ import com.cricketlegend.dto.MyFieldDto;
 import com.cricketlegend.dto.MyMatchRefDto;
 import com.cricketlegend.dto.MyMatchTeamDto;
 import com.cricketlegend.dto.TeamManagerContactDto;
+import com.cricketlegend.dto.TeamManagerBowlerDto;
 import com.cricketlegend.dto.TeamManagerMatchDto;
 import com.cricketlegend.dto.TeamManagerMatchSummaryDto;
 import com.cricketlegend.dto.TeamManagerPlayerDto;
@@ -37,6 +39,7 @@ import com.cricketlegend.repository.LeagueRepository;
 import com.cricketlegend.repository.LeaguePlayingConditionsRepository;
 import com.cricketlegend.repository.LeagueSeasonRepository;
 import com.cricketlegend.repository.MatchRepository;
+import com.cricketlegend.repository.MatchSideBowlingPlanRepository;
 import com.cricketlegend.repository.MatchSidePlayerRepository;
 import com.cricketlegend.repository.MatchSideRepository;
 import com.cricketlegend.repository.MatchSquadMemberRepository;
@@ -105,6 +108,7 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
     private final SeasonRepository seasonRepository;
     private final MatchSideRepository sideRepository;
     private final MatchSidePlayerRepository sidePlayerRepository;
+    private final MatchSideBowlingPlanRepository bowlingPlanRepository;
     private final MatchSquadMemberRepository matchSquadRepository;
     private final TeamSquadMemberRepository teamSquadRepository;
     private final PlayerProfileRepository profileRepository;
@@ -125,6 +129,7 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
             SeasonRepository seasonRepository,
             MatchSideRepository sideRepository,
             MatchSidePlayerRepository sidePlayerRepository,
+            MatchSideBowlingPlanRepository bowlingPlanRepository,
             MatchSquadMemberRepository matchSquadRepository,
             TeamSquadMemberRepository teamSquadRepository,
             PlayerProfileRepository profileRepository,
@@ -143,6 +148,7 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
         this.seasonRepository = seasonRepository;
         this.sideRepository = sideRepository;
         this.sidePlayerRepository = sidePlayerRepository;
+        this.bowlingPlanRepository = bowlingPlanRepository;
         this.matchSquadRepository = matchSquadRepository;
         this.teamSquadRepository = teamSquadRepository;
         this.profileRepository = profileRepository;
@@ -270,7 +276,32 @@ class TeamManagerMatchServiceImpl implements TeamManagerMatchService {
                 season == null ? null : new MyMatchRefDto(season.getId(), season.getLabel()),
                 assignment.getKind(), held.activeUntil(), side != null && side.isAnnounced(), side != null,
                 lineup.captain(), lineup.keeper(), lineup.players(),
-                TeamManagerNotes.fromStored(assignment.getNotes()), conditions);
+                TeamManagerNotes.fromStored(assignment.getNotes()), conditions, bowlingPlanOf(side));
+    }
+
+    /** The side's bowling plan in order with full names and no ids; empty with no saved side or no plan. */
+    private List<TeamManagerBowlerDto> bowlingPlanOf(MatchSide side) {
+        if (side == null) {
+            return List.of();
+        }
+        List<MatchSideBowlingPlan> rows = bowlingPlanRepository.findByMatchSideIdOrderByPosition(side.getId());
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, PlayerProfile> profiles = profilesById(rows.stream().map(MatchSideBowlingPlan::getPlayerId).toList());
+        Map<UUID, Person> people = peopleOf(profiles.values());
+        List<TeamManagerBowlerDto> bowlers = new ArrayList<>();
+        int position = 1;
+        for (MatchSideBowlingPlan row : rows) {
+            PlayerProfile profile = profiles.get(row.getPlayerId());
+            Person person = profile == null ? null : people.get(profile.getPersonId());
+            if (person == null) {
+                continue;
+            }
+            bowlers.add(new TeamManagerBowlerDto(
+                    position++, person.getFirstName(), person.getLastName(), row.getPlannedOvers(), row.getNote()));
+        }
+        return bowlers;
     }
 
     // ----------------------------------------------------------------- squad

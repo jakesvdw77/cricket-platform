@@ -18,6 +18,7 @@ import { HeaderActions, HeaderShareButton } from '../../../components/HeaderShar
 import { KeyFigureTile } from '../../../components/KeyFigureTile'
 import { ManageMenu } from '../../../components/ManageMenu'
 import { ManageScreenHeader } from '../../../components/ManageScreenHeader'
+import { BowlingPlanCard } from '../../../components/BowlingPlanCard'
 import { badgeSx } from '../../../components/RecordCard'
 import { TeamSelectionList } from '../../../components/TeamSelectionList'
 import { getMatch } from '../../../api/matchApi'
@@ -192,6 +193,7 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
   const [assignOpen, setAssignOpen] = useState(false)
   const teamSectionId = teamsById.get(teamId)?.sectionId ?? null
   const canAssign = usePermissions().can('SELECTION_MANAGE', teamSectionId)
+  const canManageSelection = canAssign
 
   // The header Availability button follows the match card's destination rule (docs/specs/075 section 3): getMatch returns
   // no polls, so they are rebuilt from the coverage and polls queries this page already runs.
@@ -487,6 +489,16 @@ function SelectTeamContent({ clubId, match, teamId, sideLabel, sides, teamsById,
               <Typography variant="body2" color="text.secondary">
                 Tap a player's name for captain, wicketkeeper, batting position and more. Drag the handle to reorder.
               </Typography>
+              {/* docs/specs/164 rule 16: the optional Bowling Plan, from the XI (the twelfth man is not in it). */}
+              <BowlingPlanCard
+                clubId={clubId}
+                matchId={match.id}
+                sideId={side.id}
+                players={panel.listPlayers
+                  .filter((player) => player.playerProfileId !== side.twelfthManPlayerId)
+                  .map((player) => ({ playerId: player.playerProfileId, name: player.name }))}
+                canEdit={canManageSelection}
+              />
               {panel.pool && (
                 <AvailablePlayersSection
                   entries={panel.pool.entries}

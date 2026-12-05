@@ -2,6 +2,8 @@ package com.cricketlegend.controller;
 
 import com.cricketlegend.dto.AddMatchSidePlayerRequest;
 import com.cricketlegend.dto.AnnounceMatchSideRequest;
+import com.cricketlegend.dto.BowlingPlanDto;
+import com.cricketlegend.dto.BowlingPlanRequest;
 import com.cricketlegend.dto.CreateMatchSideRequest;
 import com.cricketlegend.dto.LineupOrderRequest;
 import com.cricketlegend.dto.MatchSideDto;
@@ -147,5 +149,24 @@ public class MatchSideController {
     public ResponseEntity<MatchSideDto> unannounce(
             Authentication authentication, @PathVariable UUID clubId, @PathVariable UUID matchId, @PathVariable UUID sideId) {
         return ResponseEntity.ok(matchSideService.unannounce(authentication, clubId, matchId, sideId));
+    }
+
+    @PreAuthorize("@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).SELECTION_VIEW)")
+    @GetMapping("/api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/bowling-plan")
+    public ResponseEntity<BowlingPlanDto> getBowlingPlan(
+            Authentication authentication, @PathVariable UUID clubId, @PathVariable UUID matchId, @PathVariable UUID sideId) {
+        return ResponseEntity.ok(matchSideService.getBowlingPlan(authentication, clubId, matchId, sideId));
+    }
+
+    @PreAuthorize("@access.can(authentication, #clubId, T(com.cricketlegend.domain.Permission).SELECTION_MANAGE)")
+    @PutMapping("/api/v1/manage/clubs/{clubId}/matches/{matchId}/sides/{sideId}/bowling-plan")
+    public ResponseEntity<BowlingPlanDto> putBowlingPlan(
+            Authentication authentication,
+            @PathVariable UUID clubId,
+            @PathVariable UUID matchId,
+            @PathVariable UUID sideId,
+            // Optional so a caller without access is refused (403) before a missing body is treated as an empty plan.
+            @RequestBody(required = false) BowlingPlanRequest request) {
+        return ResponseEntity.ok(matchSideService.putBowlingPlan(authentication, clubId, matchId, sideId, request));
     }
 }

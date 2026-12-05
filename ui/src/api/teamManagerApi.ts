@@ -50,6 +50,14 @@ export interface TeamManagerMatchSummaryDto {
   announced: boolean
 }
 
+export interface TeamManagerBowler {
+  position: number
+  firstName: string
+  lastName: string
+  plannedOvers?: number | null
+  note?: string | null
+}
+
 export interface TeamManagerMatchDto {
   matchId: string
   teamId: string
@@ -80,6 +88,8 @@ export interface TeamManagerMatchDto {
   lineup: TeamManagerPlayerDto[]
   notes: string[]
   playingConditions?: TeamManagerPlayingConditionsDto | null
+  // docs/specs/164 rule 16: the club's optional bowling plan, in order; empty when there is none.
+  bowlingPlan?: TeamManagerBowler[]
 }
 
 export interface TeamManagerSquadDto {
