@@ -130,11 +130,11 @@ This page never embeds Keycloak's login form itself and never calls `/api/v1/me/
 
 The page was rebuilt in the manager look (dark green header and hero, cream ground, white cards, display-face headings, gold CTAs; `pages/view/LandingPage`, copy in `landingContent.ts`). Where this note conflicts with the stories, UI requirements or acceptance criteria above (testimonials, the social links row, the `TestimonialCard` and `SocialLinksRow` use on this page), this note wins. Content rules for any future edit:
 
-- **Honest claims only.** Every line describes something the product does today, or sits under "On the way". No uptime, security, mobile app, SMS or payment claims.
+- **Honest claims only.** Every line describes something the product does today. No uptime, security, mobile app, SMS or payment claims. (Owner, 2026-12-06: the "On the way" section is gone because those items are built, and the six cards describe everything the product does; scoring applications are never named, they are "popular scoring applications".)
 - **No testimonials, no invented customers, no social links, no numbers or prices.** The only named club is Irene Villagers Cricket Club, worded modestly ("being built alongside"), as the owner approved.
 - **No mention of membership or live scoring.**
-- **"On the way" lists what is planned but not built** (messages to your club, a home page for each club, player schedule and stats, photo gallery) in dashed boxes. When one ships, move it into "What your club gets".
-- Sections and anchors: hero, What your club gets (`#offer`), the Irene Villagers band, On the way (`#soon`), Get started (`#lead-capture`, the lead form unchanged in fields, validation and API), footer ("© Cricket Legend", "Set up by hand for each club"). Log in still opens the club-finder dialog.
+- **No "coming soon" section** (removed 2026-12-06). When something new is built, add it to the matching card; do not announce plans.
+- Sections and anchors: hero, What your club gets (`#offer`), the Irene Villagers band, Guides (`#guides`, when there are guides), Get started (`#lead-capture`, the lead form unchanged in fields, validation and API), footer ("© Cricket Legend", "Set up by hand for each club"). Log in still opens the club-finder dialog.
 - The Cricket Legend mark (`components/BrandMark`, the green favicon tile) never sits on a white tile; a real club logo may.
 
 ## Test Plan
