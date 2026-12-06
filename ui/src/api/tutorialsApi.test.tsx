@@ -65,12 +65,33 @@ describe('tutorialsApi', () => {
     const guides = parseGuides({ guides: [entry('s', 'SCORER'), entry('t2', 'TEAM_MANAGER', { order: 2 }), entry('t1', 'TEAM_MANAGER', { order: 1 })] })
     expect(guidesFor(guides, 'TEAM_MANAGER').map((guide) => guide.id)).toEqual(['t1', 't2'])
     expect(guidesFor(guides, 'PARENT')).toEqual([])
-    expect(guideAudienceLabel('PARENT')).toBe('Parent Or Player')
+    expect(guideAudienceLabel('PARENT')).toBe('Parent')
+    expect(guideAudienceLabel('PLAYER')).toBe('Player')
+    expect(audienceFromParam('parent')).toBe('PARENT')
+    expect(audienceFromParam('player')).toBe('PLAYER')
     expect(audienceFromParam('club-manager')).toBe('CLUB_MANAGER')
     expect(audienceFromParam('nope')).toBeNull()
     expect(audienceFromParam(null)).toBeNull()
     expect(paramForAudience('SCORER')).toBe('scorer')
     expect(paramForAudience('GENERAL')).toBeUndefined()
+  })
+
+  it('parses alsoFor, dropping unknown, duplicate and own-audience values and ignoring a non-array', () => {
+    const guides = parseGuides({ guides: [entry('a', 'PARENT', { alsoFor: ['PLAYER', 'PLAYER', 'NOPE', 'PARENT', 7] }), entry('b', 'PARENT', { alsoFor: 'PLAYER' }), entry('c', 'PARENT')] })
+    expect(guides[0].alsoFor).toEqual(['PLAYER'])
+    expect(guides[1].alsoFor).toBeUndefined()
+    expect(guides[2].alsoFor).toBeUndefined()
+  })
+
+  it('guidesFor includes guides that list the audience in alsoFor, while groupGuides uses the primary audience only', () => {
+    const guides = parseGuides({
+      guides: [entry('shared', 'PARENT', { order: 2, alsoFor: ['PLAYER'] }), entry('player', 'PLAYER', { order: 1 }), entry('later', 'PLAYER'), entry('parent', 'PARENT', { order: 1 })],
+    })
+    expect(guidesFor(guides, 'PARENT').map((guide) => guide.id)).toEqual(['parent', 'shared'])
+    expect(guidesFor(guides, 'PLAYER').map((guide) => guide.id)).toEqual(['player', 'shared', 'later'])
+    const groups = groupGuides(guides)
+    expect(groups.map((group) => group.label)).toEqual(['Parent', 'Player'])
+    expect(groups.flatMap((group) => group.guides).filter((guide) => guide.id === 'shared')).toHaveLength(1)
   })
 
   it('builds file urls and formats lengths as m:ss', () => {

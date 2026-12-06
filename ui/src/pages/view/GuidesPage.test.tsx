@@ -32,7 +32,8 @@ describe('GuidesPage', () => {
     const scorer = screen.getByRole('button', { name: 'Scorer, Coming soon' })
     expect(scorer).toBeDisabled()
     expect(scorer).toHaveTextContent('Coming soon')
-    expect(screen.getByRole('button', { name: 'Parent Or Player, Coming soon' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Parent, Coming soon' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Player, Coming soon' })).toBeDisabled()
     expect(screen.queryByText('Start here')).not.toBeInTheDocument()
   })
 

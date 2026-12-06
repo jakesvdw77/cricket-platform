@@ -2,7 +2,7 @@ import { Box, CircularProgress, Typography } from '@mui/material'
 import { EmptyState } from '../../components/EmptyState'
 import { GuideCard } from '../../components/GuideCard'
 import { ManageScreenHeader } from '../../components/ManageScreenHeader'
-import { compareGuides, groupGuides, guidesFor, useGuides } from '../../api/tutorialsApi'
+import { compareGuides, groupGuides, guidesByPrimary, useGuides } from '../../api/tutorialsApi'
 import type { Guide } from '../../api/tutorialsApi'
 
 // docs/specs/167-tutorial-guides.md rule 5: the club manager's Tutorials page (Help menu). "For You" is what a club manager needs first:
@@ -20,7 +20,7 @@ export interface GuideSection {
 }
 
 export function forYouGuides(guides: Guide[]): Guide[] {
-  return [...guidesFor(guides, 'CLUB_MANAGER'), ...guidesFor(guides, 'TEAM_MANAGER'), ...guidesFor(guides, 'SCORER')]
+  return [...guidesByPrimary(guides, 'CLUB_MANAGER'), ...guidesByPrimary(guides, 'TEAM_MANAGER'), ...guidesByPrimary(guides, 'SCORER')]
 }
 
 export function allGuideSections(guides: Guide[]): GuideSection[] {
