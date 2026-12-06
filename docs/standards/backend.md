@@ -243,3 +243,9 @@ A platform admin's own actions (`/api/v1/platform/**`, gated by URL in `Security
 - **Shared rules live once:** `HttpsLink.validateForWrite` (blank clears, https only) for both roles' link writes, `PlayingConditionsReader` for the playing conditions mapping, `InvitationLimiter` for the one daily invitation count across grants, team managers and scorers.
 - **Strips are batched.** `MatchDto.scorers` and `TeamSelectionSideDto.scorers` come from one `ScorerStrips.load` per page (a fixed number of statements), ended assignments included.
 - Every scorer response is `Cache-Control: private, no-store`; assign, remove, a match read and a link save each write one INFO line with ids and counts only (never a name, number or email).
+
+## Consent (spec 168)
+
+- **`consent_acceptance` (migration `078`) is append-only.** Its repository is a bare `Repository` exposing reads and an insert only; no update or delete code exists anywhere, and a new version of the wording adds a new row (unique `(person_id, document_key, document_version)`). The caller is resolved from the token in `ConsentServiceImpl` (suspended is 403), never from the request.
+- **The text is a versioned resource** (`consent/platform-terms-v1.md` and `.json`, read by `ConsentDocuments`); `ConsentDocuments.CURRENT_VERSION` is the single place the current version is named. `GET`/`POST /api/v1/me/consent` (`MeConsentController`, hand-built DTOs, `Cache-Control: private, no-store`) log ids and booleans only, never the text.
+- **`app.consent.enabled`** (env `CONSENT_ENABLED`, default false): when false, `GET` returns `required=false, document=null`; `required` is also false for a caller with no person yet. Phase 1 only records and shows; backend refusal (`CONSENT_REQUIRED`) is phase 2.

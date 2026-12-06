@@ -12,6 +12,11 @@ vi.mock('../../api/myPlayersApi', () => ({
   useMyPlayers: (enabled: boolean) => useMyPlayers(enabled),
 }))
 
+vi.mock('../../api/consentApi', () => ({
+  useConsent: () => ({ isPending: false, isError: false, data: { required: false, document: null } }),
+  isConsentRequired: () => false,
+}))
+
 vi.mock('../../api/meApi', () => ({
   activateSession: () => activateSession(),
 }))

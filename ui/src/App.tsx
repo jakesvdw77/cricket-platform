@@ -8,11 +8,13 @@ import { FullPageLoader } from './components/CricketBallLoader'
 import { StatusScreen } from './components/StatusScreen'
 import { ConnectionGuard } from './components/ConnectionGuard'
 import { AppErrorBoundary } from './components/AppErrorBoundary'
+import { ConsentGate } from './components/ConsentGate'
 import { useSigningOut } from './auth/signOut'
 import Login from './pages/view/Login'
 import Register from './pages/view/Register'
 import PostLoginRedirect from './pages/view/PostLoginRedirect'
 import FindYourPlayersPage from './pages/view/FindYourPlayersPage'
+import ConsentPage from './pages/view/ConsentPage'
 import ProfileChooserPage from './pages/view/ProfileChooserPage'
 import MyInvitationsPage from './pages/view/MyInvitationsPage'
 import MyPlayersPage from './pages/view/MyPlayersPage'
@@ -147,6 +149,21 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/post-login" element={<PostLoginRedirect />} />
+            {/* docs/specs/168: the consent screen sits outside the gate; every signed-in route group below it is inside. */}
+            <Route path="/consent" element={<ConsentPage />} />
+            {/* docs/specs/032-match-availability-polls.md: the poll's own public, no-login
+                response page — top-level and unguarded, outside both the /manage and /player
+                route trees, since it must render with zero shell for a visitor with no session
+                at all. */}
+            <Route path="/poll/:pollId" element={<PublicAvailabilityPoll />} />
+
+            {/* docs/specs/063-section-availability-and-flexible-squads.md Part A: the same
+                no-shell, unguarded, pre-login posture as the poll route above, scoped to a
+                SectionAvailabilityRound (one shared link per section per day, covering both
+                Morning/Afternoon brackets) instead of a MatchAvailabilityPoll. */}
+            <Route path="/section-availability/:roundId" element={<PublicSectionAvailabilityRound />} />
+
+            <Route element={<ConsentGate />}>
             <Route path="/welcome" element={<FindYourPlayersPage />} />
             <Route path="/choose-profile" element={<ProfileChooserPage />} />
             <Route path="/account" element={<MyPlayersPage />} />
@@ -164,17 +181,6 @@ function App() {
             <Route path="/account/players/:key/:section/:sub/:leaf" element={<MyPlayerPage />} />
             <Route path="/account/players/:key/:section/:sub/:leaf/:extra" element={<MyPlayerPage />} />
 
-            {/* docs/specs/032-match-availability-polls.md: the poll's own public, no-login
-                response page — top-level and unguarded, outside both the /manage and /player
-                route trees, since it must render with zero shell for a visitor with no session
-                at all. */}
-            <Route path="/poll/:pollId" element={<PublicAvailabilityPoll />} />
-
-            {/* docs/specs/063-section-availability-and-flexible-squads.md Part A: the same
-                no-shell, unguarded, pre-login posture as the poll route above, scoped to a
-                SectionAvailabilityRound (one shared link per section per day, covering both
-                Morning/Afternoon brackets) instead of a MatchAvailabilityPoll. */}
-            <Route path="/section-availability/:roundId" element={<PublicSectionAvailabilityRound />} />
 
             {/* System Admin shell — docs/specs/006-post-login-home-shells.md. Dashboard is
                 real (005's platform_admin identity check); every other section is a
@@ -386,6 +392,7 @@ function App() {
               <Route path="results" element={<EmptyState title="Results" description="Coming soon." />} />
               <Route path="availability" element={<EmptyState title="Availability" description="Coming soon." />} />
               <Route path="profile" element={<PlayerProfile />} />
+            </Route>
             </Route>
             <Route path="*" element={<StatusScreen kind="not-found" />} />
           </Routes>

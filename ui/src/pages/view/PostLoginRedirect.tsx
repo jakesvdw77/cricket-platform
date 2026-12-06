@@ -6,6 +6,7 @@ import { StatusScreen } from '../../components/StatusScreen'
 import { FullPageLoader } from '../../components/CricketBallLoader'
 import { activateSession } from '../../api/meApi'
 import { useMyPlayers } from '../../api/myPlayersApi'
+import { isConsentRequired, useConsent } from '../../api/consentApi'
 import { getRememberedProfileKey, openProfile, profileKey } from '../../utils/activeProfile'
 
 export default function PostLoginRedirect() {
@@ -17,6 +18,9 @@ export default function PostLoginRedirect() {
   const profiles = data?.profiles && data.profiles.length > 0 ? data.profiles : undefined
   const noManagerAccess = Boolean(data) && !profiles && !data?.platformAdmin && data?.clubAdminClubIds.length === 0 && data?.personId !== null
   const players = useMyPlayers(noManagerAccess)
+  // docs/specs/168: once signed in, the consent screen comes before any routing. A failed read counts as not required.
+  const consent = useConsent(Boolean(data))
+  const consentPending = Boolean(data) && consent.isPending && !consent.isError
 
   useEffect(() => {
     if (isError) {
@@ -25,6 +29,11 @@ export default function PostLoginRedirect() {
       return
     }
     if (!data) return
+    if (consentPending) return
+    if (isConsentRequired(consent.data)) {
+      navigate('/consent?returnTo=%2Fpost-login', { replace: true })
+      return
+    }
     // docs/specs/119 slice 4: one profile card goes straight to its home; several go to the chooser unless a remembered
     // choice (a device tick, off by default) still names one of them. Older responses without profiles use the routing below.
     if (profiles) {
@@ -57,7 +66,7 @@ export default function PostLoginRedirect() {
       // existing getAdminIdentity behaviour) rather than this page inventing a second one.
       navigate('/admin', { replace: true })
     }
-  }, [data, profiles, isError, error, navigate, players.isLoading, players.data])
+  }, [data, profiles, isError, error, navigate, players.isLoading, players.data, consentPending, consent.data])
 
   if (isError && isAxiosError(error) && error.response?.status === 403) {
     return <StatusScreen kind="suspended" />
