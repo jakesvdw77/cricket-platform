@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/base-layout :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+    <p style="margin:0 0 16px;">Hi <span th:text="${firstName}">Sam</span>,</p>
+    <p style="margin:0 0 20px;">
+        Welcome to Cricket Legend, a place where a club runs its fixtures, results, team selection and availability, and
+        where players and parents follow their matches.
+    </p>
+    <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr>
+            <td style="border-radius:8px; background-color:#2f6e4f;">
+                <a th:href="${siteUrl}" href="#"
+                   style="display:inline-block; padding:12px 24px; color:#ffffff; font-size:15px;
+                          font-weight:600; text-decoration:none;">
+                    Open Cricket Legend
+                </a>
+            </td>
+        </tr>
+    </table>
+    <p style="margin:20px 0 12px;">Not sure where to start? The guides show you, step by step.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr>
+            <td style="border-radius:8px; background-color:#2f6e4f;">
+                <a th:href="${guidesUrl}" href="#"
+                   style="display:inline-block; padding:12px 24px; color:#ffffff; font-size:15px;
+                          font-weight:600; text-decoration:none;">
+                    Watch The Guides
+                </a>
+            </td>
+        </tr>
+    </table>
+    <p style="margin:16px 0 0; color:#14231c; font-size:14px;">
+        All our how-to videos are at
+        <a th:href="${allGuidesUrl}" th:text="${allGuidesUrl}" href="#"
+           style="color:#2f6e4f; font-weight:600;">https://cricketlegend.co.za/guides</a>.
+    </p>
+    <p style="margin:8px 0 0; color:#52655c; font-size:13px;">
+        The guides are short videos and you do not need to sign in to watch them.
+    </p>
+    <p style="margin:16px 0 0; color:#52655c; font-size:13px;">
+        Your club approves every link between a parent or player and a player, so a link can take a little while to appear.
+    </p>
+    <p style="margin:16px 0 0; color:#52655c; font-size:13px;">
+        Questions? Write to
+        <a th:href="'mailto:' + ${supportAddress}" th:text="${supportAddress}"
+           style="color:#2f6e4f;">support@cricketlegend.co.za</a>.
+    </p>
+</div>
+</body>
+</html>

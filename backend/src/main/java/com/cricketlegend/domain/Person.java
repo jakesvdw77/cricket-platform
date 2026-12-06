@@ -83,6 +83,10 @@ public class Person {
     @Column(nullable = false)
     private PersonOrigin origin;
 
+    // docs/specs/170: when the welcome email was attempted; null until the person's first sign-in after the feature shipped.
+    @Column(name = "welcome_sent_at")
+    private Instant welcomeSentAt;
+
     @PrePersist
     void prePersist() {
         if (status == null) {
