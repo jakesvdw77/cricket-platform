@@ -39,7 +39,7 @@ None in the database. The list file `index.json`:
 
 ## API Contract
 
-No backend endpoint. Static files, same origin: `GET /tutorials/index.json`, `GET /tutorials/<file>` (MP4 with range requests, JPEG poster, WebVTT captions). Caddy serves `/srv/cricketlegend/app/tutorials` for `/tutorials/*` (a directory mount into the caddy container, the Caddyfile handles the path before the app), with `Cache-Control: public, max-age=300` on `index.json` and a day on media. In local development the files are copied to `ui/public/tutorials/` (git-ignored; `index.json` too).
+No backend endpoint. Static files, same origin: `GET /tutorials/index.json`, `GET /tutorials/<file>` (MP4 with range requests, JPEG poster, WebVTT captions). Caddy serves `/srv/cricketlegend/app/tutorials` for `/tutorials/*` (a directory mount into the caddy container, the Caddyfile handles the path before the app), with `Cache-Control: no-cache` on `index.json` (always rechecked) and a day on the media files. In local development the files are copied to `ui/public/tutorials/` (git-ignored; `index.json` too).
 
 ## Rules
 
