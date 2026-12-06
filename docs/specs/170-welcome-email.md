@@ -1,7 +1,7 @@
 # 170: Welcome email after a person's first sign-in
 
 **Depends on:** `119-login-account-journey.md` (registration and first sign-in), `167-tutorial-guides.md` (the guides pages), the shared email layout (`backend/src/main/resources/templates/email/base-layout.html`).
-**Status:** draft, owner brief 2026-12-06 (noticed while walking the registration journey: nothing is sent once a person has registered). Scheduled after the next deploy and before the tutorial videos.
+**Status:** decided 2026-12-06 (owner: everyone at first sign-in; the parent guides are the default link); wording and the consent ordering still on their defaults. Original brief 2026-12-06 (noticed while walking the registration journey: nothing is sent once a person has registered). Scheduled after the next deploy and before the tutorial videos.
 
 ## Problem & Goals
 
@@ -61,9 +61,13 @@ The welcome email is a scene in P01a and P01b (rendered from the template, like 
 
 Backend deploy with the migration; no UI change. The guide pages it links to must already be live (they are).
 
-## Open questions (defaults used)
+## Decisions (owner, 2026-12-06)
 
-1. **Who gets it?** Everyone at first sign-in (default), or only self-registered people (parents and players)? Club managers and team managers have their own onboarding emails.
-2. **Wording:** the draft above; the owner edits before building. Should it mention the privacy and consent screen once that is live?
-3. **Order with the consent screen:** the email goes at first sign-in, before consent is accepted (default), or after the person has accepted?
-4. **Sender and reply-to:** the platform's normal sender with the support address as reply-to (default).
+1. **Who gets it:** everyone, at their first sign-in (parents, players, managers, team managers, scorers).
+2. **Which guides:** the parent guides by default (`/guides?for=parent`), with a plain "all guides" link beside it; a person known to be a club manager, team manager or scorer at that moment gets their role's guides instead.
+
+## Still open (defaults used)
+
+3. **Order with the consent screen:** sent at first sign-in, before the person has accepted the terms.
+4. **Wording:** the draft in Rule 3, for the owner to edit before it is built.
+5. **Sender and reply-to:** the platform's normal sender with the support address as reply-to.
