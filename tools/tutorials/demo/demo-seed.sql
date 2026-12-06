@@ -1,10 +1,14 @@
--- Demo club for the tutorial videos (made-up adults only). Idempotent: rerun it before recording so the matches are 4 and 6 days ahead.
+-- Demo club for the tutorial videos (made-up people only; Riley Hollis is a made-up junior with no email and no account). Idempotent: rerun it before recording so the matches are 4 and 6 days ahead.
 -- Run:  psql ... -v ON_ERROR_STOP=1 -v demo_email='you+demo@example.com' -v demo_keycloak_id='' \
 --            -v demo_club_manager_email='you+democlub@example.com' -v demo_club_manager_keycloak_id='' -f demo-seed.sql
 -- (demo_club_manager_email / demo_club_manager_keycloak_id: the same for the demo club manager, Casey Fielding, who has the Manager
 -- access role in the demo club; used by the tutorial where a club manager assigns a team manager and a scorer.)
 -- (demo_email: an address you control, delivered to your own inbox; demo_keycloak_id: the Keycloak user id of that account once it has
--- signed up, else empty.) Never put a real person's email or id in this file.
+-- signed up, else empty.)
+-- demo_parent_email (documented only, NOT stored): jakesvdw77+demoparent@gmail.com. The parent has no person row; the club manager (Casey)
+-- invites that address as MAIN agent of Riley Hollis through the real UI (tools/tutorials/demo/invite-parent.mjs), so the real email is sent.
+-- demo player: Jamie Cole (player 4, born 1992-05-23, no email) signs up at demo.localhost:5173 with jakesvdw77+demoplayer@gmail.com and types that date of birth.
+-- (pass -v demo_parent_email=... harmlessly if you like; the script does not use it.) Never put a real person's email or id in this file.
 -- Demo club seed (made-up data only). Re-runnable: removes the demo club by deterministic ids first.
 BEGIN;
 CREATE TEMP TABLE ids AS SELECT
@@ -24,6 +28,7 @@ DELETE FROM match_side WHERE match_id=(SELECT match FROM ids);
 DELETE FROM match WHERE club_id=(SELECT club FROM ids);
 DELETE FROM team_squad_member WHERE team_id=(SELECT team FROM ids);
 DELETE FROM player_section WHERE section_id=(SELECT section FROM ids);
+DELETE FROM person_link WHERE club_id=(SELECT club FROM ids);
 DELETE FROM player_profile WHERE club_id=(SELECT club FROM ids);
 DELETE FROM league_playing_conditions WHERE league_id=(SELECT league FROM ids);
 DELETE FROM league_team WHERE league_id=(SELECT league FROM ids);
@@ -37,7 +42,7 @@ DELETE FROM playing_area WHERE created_by_club_id=(SELECT club FROM ids);
 DELETE FROM club_profile WHERE club_id=(SELECT club FROM ids);
 DELETE FROM subscription WHERE owner_id=(SELECT club FROM ids);
 DELETE FROM club WHERE id=(SELECT club FROM ids);
-DELETE FROM person WHERE id IN (SELECT manager FROM ids UNION SELECT clubmanager FROM ids UNION SELECT jordan FROM ids) OR id IN (SELECT md5('demo-player-'||n)::uuid FROM generate_series(1,14) n);
+DELETE FROM person WHERE id IN (SELECT manager FROM ids UNION SELECT clubmanager FROM ids UNION SELECT jordan FROM ids) OR id IN (SELECT md5('demo-player-'||n)::uuid FROM generate_series(1,15) n);
 
 -- keycloak_user_id: the verified demo login, passed in so a re-run keeps the sign-in linked (empty before the first sign-up)
 INSERT INTO person(id,first_name,last_name,email,status,origin,keycloak_user_id) SELECT manager,'Demo','Manager',:'demo_email','ACTIVE','CLUB_CREATED',nullif(:'demo_keycloak_id','') FROM ids;
@@ -72,14 +77,17 @@ WITH names(n,fn,ln,ph,bowl,wk) AS (VALUES
  (7,'Lee','Fox',NULL,'LEG_BREAK',false),(8,'Max','Reed',NULL,'FAST',false),
  (9,'Kit','Marsh',NULL,'MEDIUM',false),(10,'Ray','Stone',NULL,NULL,false),
  (11,'Nic','Webb',NULL,'MEDIUM',false),(12,'Tom','Ash',NULL,NULL,false),
- (13,'Ben','Shaw',NULL,'OFF_BREAK',false),(14,'Joe','Lane',NULL,NULL,false))
+ (13,'Ben','Shaw',NULL,'OFF_BREAK',false),(14,'Joe','Lane',NULL,NULL,false),
+ (15,'Riley','Hollis',NULL,NULL,false))
 , p AS (INSERT INTO person(id,first_name,last_name,phone,date_of_birth,gender,status,origin)
-  SELECT md5('demo-player-'||n)::uuid,fn,ln,ph,date '1990-03-15'+ (n*200),'MALE','ACTIVE','CLUB_CREATED' FROM names RETURNING id)
+  SELECT md5('demo-player-'||n)::uuid,fn,ln,ph,
+    CASE WHEN n=15 THEN date '2015-06-12' ELSE date '1990-03-15'+ (n*200) END,  -- n=15 Riley Hollis is a junior (no email, no account); n=4 Jamie Cole is born 1992-05-23, no email
+    CASE WHEN n=15 THEN 'FEMALE' ELSE 'MALE' END,'ACTIVE','CLUB_CREATED' FROM names RETURNING id)
 INSERT INTO player_profile(id,person_id,club_id,phone,jersey_number,is_wicket_keeper,batting_stance,bowling_type,club_membership_number)
   SELECT md5('demo-profile-'||n)::uuid, md5('demo-player-'||n)::uuid,(SELECT club FROM ids),ph,n+6,wk,'RIGHT_HANDED',bowl,'DCC-'||lpad(n::text,3,'0') FROM names;
-INSERT INTO player_section(player_profile_id,section_id) SELECT md5('demo-profile-'||n)::uuid,(SELECT section FROM ids) FROM generate_series(1,14) n;
+INSERT INTO player_section(player_profile_id,section_id) SELECT md5('demo-profile-'||n)::uuid,(SELECT section FROM ids) FROM generate_series(1,15) n;
 INSERT INTO team_squad_member(team_id,season_id,player_profile_id,jersey_number)
-  SELECT (SELECT team FROM ids),(SELECT season FROM ids),md5('demo-profile-'||n)::uuid,n+6 FROM generate_series(1,14) n;
+  SELECT (SELECT team FROM ids),(SELECT season FROM ids),md5('demo-profile-'||n)::uuid,n+6 FROM generate_series(1,15) n;
 
 -- the upcoming match (09:00 South Africa time, 4 days ahead)
 INSERT INTO match(id,club_id,home_team_id,home_team_name,away_team_name,away_league_team_id,league_id,season_id,match_date,venue,playing_area_id,stage)
