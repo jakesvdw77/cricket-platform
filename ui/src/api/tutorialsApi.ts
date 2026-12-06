@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 // file (index.json) so a guide is added by copying files, not by a release. The files are public, so this read sends no
 // credentials and does not go through the shared axios client (which adds the sign-in token).
 
-export type GuideAudience = 'TEAM_MANAGER' | 'SCORER' | 'PARENT' | 'CLUB_MANAGER' | 'GENERAL'
+export type GuideAudience = 'TEAM_MANAGER' | 'SCORER' | 'PARENT' | 'PLAYER' | 'CLUB_MANAGER' | 'GENERAL'
 
 export interface Guide {
   id: string
@@ -22,6 +22,8 @@ export interface Guide {
   order: number | null
   // A second-level group (used on the club manager page); null when the guide has none.
   topic: string | null
+  // Other audiences the guide is also listed under (its primary audience is `audience`); empty when it is for one audience only.
+  alsoFor?: GuideAudience[]
 }
 
 export interface GuideGroup {
@@ -37,7 +39,8 @@ export const GUIDES_INDEX_URL = `${TUTORIALS_BASE}/index.json`
 export const GUIDE_AUDIENCES: { audience: GuideAudience; label: string }[] = [
   { audience: 'TEAM_MANAGER', label: 'Team Manager' },
   { audience: 'SCORER', label: 'Scorer' },
-  { audience: 'PARENT', label: 'Parent Or Player' },
+  { audience: 'PARENT', label: 'Parent' },
+  { audience: 'PLAYER', label: 'Player' },
   { audience: 'CLUB_MANAGER', label: 'Club Manager' },
   { audience: 'GENERAL', label: 'General' },
 ]
@@ -57,11 +60,19 @@ function parseGuide(raw: unknown): Guide | null {
   if (!id || !title || !video) return null
   const known = GUIDE_AUDIENCES.some((item) => item.audience === entry.audience)
   const seconds = typeof entry.durationSeconds === 'number' && Number.isFinite(entry.durationSeconds) && entry.durationSeconds > 0 ? Math.round(entry.durationSeconds) : 0
+  const audience = known ? (entry.audience as GuideAudience) : 'GENERAL'
+  const alsoFor: GuideAudience[] = []
+  if (Array.isArray(entry.alsoFor)) {
+    for (const value of entry.alsoFor) {
+      const match = GUIDE_AUDIENCES.find((item) => item.audience === value)
+      if (match && match.audience !== audience && !alsoFor.includes(match.audience)) alsoFor.push(match.audience)
+    }
+  }
   return {
     id,
     title,
     summary: text(entry.summary) ?? '',
-    audience: known ? (entry.audience as GuideAudience) : 'GENERAL',
+    audience,
     durationSeconds: seconds,
     video,
     poster: text(entry.poster),
@@ -69,6 +80,7 @@ function parseGuide(raw: unknown): Guide | null {
     lastChecked: text(entry.lastChecked),
     order: typeof entry.order === 'number' && Number.isFinite(entry.order) ? entry.order : null,
     topic: text(entry.topic),
+    ...(alsoFor.length > 0 ? { alsoFor } : {}),
   }
 }
 
@@ -107,13 +119,19 @@ export function compareGuides(a: Guide, b: Guide): number {
   return a.title.localeCompare(b.title)
 }
 
-// The guides of one audience, in order.
+// The guides shown for one role, in order: those whose primary audience it is, plus those that list it in alsoFor.
 export function guidesFor(guides: Guide[], audience: GuideAudience): Guide[] {
+  return guides.filter((guide) => guide.audience === audience || guide.alsoFor?.includes(audience)).sort(compareGuides)
+}
+
+// The guides whose primary audience is this one, in order (a shared guide is not repeated under its other audiences).
+export function guidesByPrimary(guides: Guide[], audience: GuideAudience): Guide[] {
   return guides.filter((guide) => guide.audience === audience).sort(compareGuides)
 }
 
+// Grouped by primary audience only, so a guide never appears twice.
 export function groupGuides(guides: Guide[]): GuideGroup[] {
-  return GUIDE_AUDIENCES.map(({ audience, label }) => ({ audience, label, guides: guidesFor(guides, audience) })).filter((group) => group.guides.length > 0)
+  return GUIDE_AUDIENCES.map(({ audience, label }) => ({ audience, label, guides: guidesByPrimary(guides, audience) })).filter((group) => group.guides.length > 0)
 }
 
 // The role choices above the cards (spec 167 "Role choices"): the URL value for each audience that has a choice (General has none).
@@ -121,6 +139,7 @@ export const GUIDE_ROLE_PARAMS: { audience: GuideAudience; param: string }[] = [
   { audience: 'TEAM_MANAGER', param: 'team-manager' },
   { audience: 'SCORER', param: 'scorer' },
   { audience: 'PARENT', param: 'parent' },
+  { audience: 'PLAYER', param: 'player' },
   { audience: 'CLUB_MANAGER', param: 'club-manager' },
 ]
 
