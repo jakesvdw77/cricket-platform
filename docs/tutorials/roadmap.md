@@ -85,6 +85,8 @@ The story follows one family (a parent with a junior player) and one adult playe
 | P01b | Joining as a player: your account | 90 s | **Player track.** Signing up from the club or landing page, verifying the email, the account chooser | Signed in, nothing linked yet |
 | P02a | Link your child | 120 s | **Parent track.** Accepting the invitation, "Find your players" for a child, the "contact the main agent" case, link requests, what the club sees, more than one child | Child linked |
 | P02b | Find yourself | 120 s | **Player track.** "Find your players", "Is this you?", the link request and waiting for the club's approval, what happens when approved | Own record linked (or waiting) |
+| P01c | New family: joining the club | 120 s | **Parent track, journey J3** (and J4 for a new adult player). Create an account, nothing found, send the club a request with the child's details, the waiting state | Request sent, waiting for the club |
+| P02c | The club approves, your child appears | 90 s | **Parent track, J3.** The club's reply, the child on the Hub, what the club saw | Child linked |
 | P03 | Your home (shared) | 90 s | The Hub home: next match, what needs you (open polls, invitations, messages), the menu and menu pills, the phone layout | Knows the Hub |
 
 ### Chapter 2: Week to week (about 7 minutes)
@@ -111,9 +113,27 @@ The story follows one family (a parent with a junior player) and one adult playe
 | P11 | The club | 90 s | Club info, gallery, social media, Field Directory, contacts the club shows | Knows the club |
 | P12 | Your profile | 90 s | Contact, Cricket (batting and bowling details), and for a parent how a child's profile differs (agents are covered in P14) | Profile complete |
 | P13 | Your account | 90 s | Invitations, link requests, link more players, switch profile, back to club, sign out | Knows the account tools |
-| P14 | More than one child, helpers and privacy (parent track) | 120 s | Switching between children, who else can help (agents: inviting and removing), what is shown about children and what is never shared (junior names in shares and exports) | Parent in full control |
+| P14 | Adding a second child, another guardian or helper, and privacy (parent track, journeys J7 and J8) | 150 s | Switching between children, who else can help (agents: inviting and removing), what is shown about children and what is never shared (junior names in shares and exports) | Parent in full control |
 
-**Parent and player total: 15 videos in 4 chapters.** A parent watches P01a, P02a, P03 and then the shared videos, about 23 minutes with P14; a player watches P01b, P02b, P03 and the shared videos, about 21 minutes. P01 to P04 are enough to take part this week.
+**Parent and player total: about 19 videos in 4 chapters (the journeys above add P01c, P02c, P02d and P02e).** A parent watches P01a, P02a, P03 and then the shared videos, about 23 minutes with P14; a player watches P01b, P02b, P03 and the shared videos, about 21 minutes. P01 to P04 are enough to take part this week.
+
+### The journeys a parent or player can take (owner, 2026-12-06)
+
+The parent and player series is organised by **journey**, not only by screen. A journey is a starting situation for a person and the steps to the end state. Each one is walked fresh (new accounts) as its tutorial's test before the video is recorded, and each is covered as its own video or as clearly marked chapters of one. The one at go-live is **J1**: the club already has the player on its books and invites the parent.
+
+| Journey | Who and starting situation | What happens | Covered by |
+|---|---|---|---|
+| **J1 Existing player, no agent linked (the go-live case)** | A parent. The club has the child on its books (from an import) with no agent, and invites the parent by email. | Invitation email, create an account, verify, the invitation card on the Hub, Accept (and the make-main choice), the child appears | **P01a** (flagship), P02a |
+| **J2 Existing adult player, no account** | An adult player the club already has, no email on file, told to sign up. | Create an account, verify, "I Am A Player", name and date of birth, "Is this you?", the club approves | **P01b**, P02b |
+| **J3 New family, child not on the club's books** | A parent and child new to the club. | Create an account, find nothing, send the club a request with the child's details (club, section, contact), wait, the club checks it and adds or links the child, the child appears | **P01c** (new), P02c (new) |
+| **J4 New adult player joining the club** | An adult who is not on the books. | Create an account, "I Am A Player", no match, send the request, the club adds and links them | **P01d** (new; may share a video with P01c) |
+| **J5 Email already on a player record** | A parent or player whose address the club has on file. | Sign in, "Is this you?" or "Are these your players?", confirm, linked at once or after approval | Chapter of P02a and P02b |
+| **J6 The child already has a main agent** | A second parent tries to link a child someone else already looks after. | "Contact the main agent", what to do, the main agent's masked details | Chapter of P02a (short FAQ video P02d) |
+| **J7 A second child** | A parent who already has one player linked. | Link More Players, find or invite, a second invitation or request, the Hub with two children and the picker | **P02e** (new) |
+| **J8 Another guardian or helper** | A parent (main agent) who wants a second parent, grandparent or other manager to help. | Profile, Agents, invite by email, the invited person's email, their sign-up and acceptance, what they can and cannot do, removing a helper | **P14** (expanded) |
+| **J9 The club's side of J1 to J4** | A club manager. | Inviting a parent from a player's Agents, resending, approving or declining a link request, correcting an email | Chapter 6 of the club series (C24) |
+
+Packaging: a journey that a viewer takes alone and that has different screens (J1, J2, J3, J7, J8) is its own video; journeys that share screens and differ in one step (J4, J5, J6) are chapters of the video they extend, with a clear title, so a person can jump to theirs.
 
 ## 4. Role guides (series T and S, phone)
 
@@ -163,6 +183,8 @@ At about 25 minutes per finished video (script, audio, recording, review, publis
 2. **Build the parent and player series first**, starting with P01.
 3. **A short intro for each video**, the same style as the team manager guide's title card; a chapter's first video opens with the chapter card too.
 4. **The review gate** (`docs/standards/tutorials.md` rule 1a): before each video, a plan, an owner review of the real screens with changes made through the normal flow, then a freeze, then narration, recording and publishing. The roadmap is therefore also the owner's tour of the whole application, one area at a time.
+
+5. **Journeys** (decided 2026-12-06): the series covers every journey in the table in section 3 (J1 to J9); **each journey is walked fresh, with new accounts, as its tutorial's test before the video is recorded**; J1 (an existing player with no agent linked, the go-live case) is the flagship and is built first.
 
 Still open: where the tests run (on demand, nightly or before a release), the voice for the whole series (George now), and chapter cover cards beyond the short intro.
 

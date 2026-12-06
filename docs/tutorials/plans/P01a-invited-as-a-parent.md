@@ -51,7 +51,13 @@ Walk the journey as the demo parent (below) and check each screen. Anything you 
 
 ## Review log (changes made, with PR numbers)
 
-(none yet)
+Reviewed by the owner on 2026-12-06 (the demo club, the real sign-up). This is **journey J1** in the roadmap: an existing player with no agent linked, the parent invited by the club (the go-live case).
+
+- Finding: a new parent landed on an empty Hub ("No players yet") with the invitation hidden under Account, Invitations. Change: spec 169, first screens (nothing linked goes to Find your players, two choices, an invitation card on the Hub). Built on `feat/169-first-screens`.
+- Finding: a **brand-new** parent (no person record yet) was sent to Find your players, which looks for player records by email and so said "No player found", with the invitation never shown. Change: after the person is created, pending invitations are checked first and the person goes to the Hub card. The owner confirmed it works.
+- Still open from the checklist: the "main agent" wording in the invitation email, the email not being prefilled on the registration form, a privacy line on registration, the guide link in the invitation email, Google on the registration page.
+- The demo journey names: the parent **Jordan Hollis** and the junior **Riley Hollis** (decided 2026-12-06).
+- Before recording: walk the journey fresh once more with new accounts (the check mode does this with throwaway addresses).
 
 ## Freeze
 
