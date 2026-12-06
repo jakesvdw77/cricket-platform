@@ -7,7 +7,7 @@ import { useInvitationAction, useMyInvitations } from '../../api/meApi'
 import type { MyInvitation } from '../../api/meApi'
 import { formatDateTime } from '../../utils/publicAvailabilityFormat'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
-import { HUB, hubGoldButton, hubOutlineButton } from './myPlayers/hubStyle'
+import { HUB, hubGoldButton, hubOutlineButton, hubTouchMinHeight } from './myPlayers/hubStyle'
 import { creamAlpha, blackAlpha } from '../../brandTokens'
 
 // docs/specs/119 slice 4: invitations to manage a player, in the dark console. Accepting an invitation that makes you the
@@ -19,7 +19,7 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
   const busy = accept.isPending || decline.isPending
   const failed = accept.isError || decline.isError
   // docs/specs/169: on the Hub's first screen the card is a sentence with 44 px buttons on a phone.
-  const buttonSx = prominent ? { minHeight: { xs: 44, sm: 32 }, flex: { xs: 1, sm: 'none' } } : {}
+  const buttonSx = prominent ? { ...hubTouchMinHeight(32), flex: { xs: 1, sm: 'none' } } : {}
 
   return (
     <Box data-testid="invitation-tile" sx={{ border: 1, borderColor: prominent ? HUB.gold : HUB.line, bgcolor: prominent ? alpha(HUB.gold, 0.12) : HUB.panelDark, borderRadius: '4px', p: 2, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.25 }}>
@@ -29,14 +29,14 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
             {invitation.invitedByName} invited you to manage {invitation.playerName} at {invitation.clubName}
           </Typography>
         ) : (
-        <Typography sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 26, letterSpacing: '.02em', textTransform: 'uppercase', lineHeight: 1.1, overflowWrap: 'anywhere' }}>
-          {invitation.playerName}
-        </Typography>
-        )}
-        {!prominent && (
-          <Typography fontSize={14} sx={{ color: HUB.muted }}>
-            {invitation.clubName} · Invited by {invitation.invitedByName}
-          </Typography>
+          <>
+            <Typography sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 26, letterSpacing: '.02em', textTransform: 'uppercase', lineHeight: 1.1, overflowWrap: 'anywhere' }}>
+              {invitation.playerName}
+            </Typography>
+            <Typography fontSize={14} sx={{ color: HUB.muted }}>
+              {invitation.clubName} · Invited by {invitation.invitedByName}
+            </Typography>
+          </>
         )}
         <Typography fontSize={13} sx={{ color: HUB.muted }}>
           Expires {formatDateTime(invitation.expiresAt)}

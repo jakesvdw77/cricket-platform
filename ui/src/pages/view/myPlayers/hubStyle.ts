@@ -125,3 +125,9 @@ export const ANSWER_TONES = {
   UNAVAILABLE: { label: 'Unavailable', colour: STATS_COLOUR.bad },
   UNSURE: { label: 'Not Sure', colour: STATS_COLOUR.amber },
 } as const
+
+// docs/specs/169: the 44 px touch target on a phone; `sm` is the height from a tablet up (compact 32, form buttons 40).
+export const hubTouchMinHeight = (sm: number) => ({ minHeight: { xs: 44, sm } })
+
+// The reassurance shown wherever someone asks to be linked.
+export const CLUB_APPROVES_COPY = 'The club approves every link, and it can take a little while.'

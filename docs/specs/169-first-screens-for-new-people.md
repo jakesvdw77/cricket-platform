@@ -1,7 +1,7 @@
 # 169: First screens for a new parent or player
 
 **Depends on:** `119-login-account-journey.md` (Find your players, `/post-login`), `121-player-hub.md` (the Hub), `docs/tutorials/plans/P01a-invited-as-a-parent.md` and `P01b-joining-as-a-player.md` (the review that found these gaps).
-**Status:** decided 2026-12-06 (owner: "make those three changes"). Found while the owner walked the parent and player journeys on the demo club.
+**Status:** implemented 2026-12-06 (owner: "make those three changes"); standards review fixes applied (no choices next to a waiting invitation, no bounce on an explicit choice, team managers and scorers keep /account, errors never trap). Found while the owner walked the parent and player journeys on the demo club.
 
 ## Problem & Goals
 

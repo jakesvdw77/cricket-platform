@@ -8,7 +8,7 @@ import { InvitationTile } from './MyInvitationsPage'
 import { MyLinkRequests } from './MyLinkRequests'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
 import { Button } from '../../components/Button'
-import { HUB, hubGoldButton, hubHeading } from './myPlayers/hubStyle'
+import { CLUB_APPROVES_COPY, HUB, hubGoldButton, hubHeading, hubTouchMinHeight } from './myPlayers/hubStyle'
 import { useProfileSwitch } from '../../hooks/useProfileSwitch'
 import { creamAlpha, blackAlpha, GOLD_DISC_GRADIENT } from '../../brandTokens'
 
@@ -79,6 +79,9 @@ export default function MyPlayersPage() {
     )
   } else if (players.isError) {
     body = <Alert severity="error">Something went wrong loading your players. Please try again later.</Alert>
+  } else if (list.length === 0 && (invitations.isLoading || invitationCount > 0)) {
+    // A waiting invitation is the next step: only its card is shown. Accepting or declining refreshes this, and the choices return if nothing is linked.
+    body = null
   } else if (list.length === 0) {
     body = (
       <Box sx={{ border: 1, borderStyle: 'dashed', borderColor: HUB.line, borderRadius: '4px', p: 2.75, bgcolor: blackAlpha(.22), color: HUB.muted }}>
@@ -87,15 +90,15 @@ export default function MyPlayersPage() {
         </Box>
         Once a club links you to a player, they appear here.
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>
-          <Button size="compact" sx={{ ...hubGoldButton, minHeight: { xs: 44, sm: 32 } }} onClick={() => navigate('/welcome?as=player')}>
+          <Button size="compact" sx={{ ...hubGoldButton, ...hubTouchMinHeight(32) }} onClick={() => navigate('/welcome?as=player')}>
             I Am A Player
           </Button>
-          <Button size="compact" sx={{ ...hubGoldButton, minHeight: { xs: 44, sm: 32 } }} onClick={() => navigate('/welcome?as=parent')}>
+          <Button size="compact" sx={{ ...hubGoldButton, ...hubTouchMinHeight(32) }} onClick={() => navigate('/welcome?as=parent')}>
             I Am A Parent Or Guardian
           </Button>
         </Box>
         <Typography fontSize={13} sx={{ mt: 1.25, color: HUB.muted }}>
-          The club approves every link, and it can take a little while.
+          {CLUB_APPROVES_COPY}
         </Typography>
       </Box>
     )

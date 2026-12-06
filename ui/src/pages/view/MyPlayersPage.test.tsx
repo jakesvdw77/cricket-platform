@@ -139,14 +139,6 @@ describe('MyPlayersPage', () => {
     expect(await screen.findByRole('button', { name: 'Aman Naidoo' })).toBeInTheDocument()
   })
 
-  it('shows the invitation card above the empty state, which still offers the two choices', async () => {
-    setup([], { 'GET /me/invitations': [invitation()] })
-
-    expect(await screen.findByTestId('invitation-tile')).toBeInTheDocument()
-    expect(await screen.findByText('No players yet')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'I Am A Player' })).toBeInTheDocument()
-  })
-
   it('sends "I Am A Player" to /welcome?as=player', async () => {
     setup([])
 
@@ -162,6 +154,14 @@ describe('MyPlayersPage', () => {
 
     expect(await screen.findByTestId('location')).toHaveTextContent('/welcome')
     expect(screen.queryByRole('button', { name: 'I Am A Player' })).not.toBeInTheDocument()
+  })
+
+  it('shows only the invitation card, no choices, for an empty Hub with an invitation waiting', async () => {
+    setup([], { 'GET /me/invitations': [invitation()] })
+
+    expect(await screen.findByRole('heading', { name: 'Sam Smith invited you to manage Zane Botha at Riverside CC' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'I Am A Player' })).not.toBeInTheDocument()
+    expect(screen.queryByText('No players yet')).not.toBeInTheDocument()
   })
 
   it('has no invitation card without invitations', async () => {

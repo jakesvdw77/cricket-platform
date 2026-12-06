@@ -123,6 +123,28 @@ describe('FindYourPlayersPage', () => {
       expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
     })
 
+    const inv = { 'GET /me/invitations': [{ linkId: 'l1', playerName: 'Zane Botha', clubName: 'Riverside CC', invitedByName: 'Sam Smith', makeMain: false, expiresAt: '2026-12-31T10:00:00Z' }] }
+
+    it('stays on the form for an explicit choice (?as=player) even with an invitation', async () => {
+      routeApi(http, { 'POST /me/register': {}, 'GET /me/player-matches': { withoutMainAgent: [], withMainAgent: [] }, 'GET /me/players': [], 'GET /me/clubs': [{ id: 'c1', name: 'Riverside CC' }], 'GET /me/link-requests': [], ...inv })
+      renderRoutes('/welcome?as=player', <Route path="/welcome" element={<FindYourPlayersPage />} />)
+
+      expect(await screen.findByTestId('link-request-form')).toBeInTheDocument()
+    })
+
+    it('stays on the requests view (?view=requests) even with an invitation', async () => {
+      routeApi(http, { 'POST /me/register': {}, 'GET /me/player-matches': { withoutMainAgent: [], withMainAgent: [] }, 'GET /me/players': [], 'GET /me/clubs': [{ id: 'c1', name: 'Riverside CC' }], 'GET /me/link-requests': [], ...inv })
+      renderRoutes('/welcome?view=requests', <Route path="/welcome" element={<FindYourPlayersPage />} />)
+
+      expect(await screen.findByRole('heading', { name: 'My requests' })).toBeInTheDocument()
+    })
+
+    it('does not claim nothing is waiting when the invitations check fails', async () => {
+      setup({ withoutMainAgent: [], withMainAgent: [] }, { 'GET /me/invitations': httpError(500) })
+
+      expect(await screen.findByText('We could not check for waiting invitations. Please try again later.')).toBeInTheDocument()
+    })
+
     it('shows the two choices when there is no invitation', async () => {
       setup({ withoutMainAgent: [], withMainAgent: [] })
 

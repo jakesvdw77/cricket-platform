@@ -15,10 +15,12 @@ export default function PostLoginRedirect() {
   // docs/specs/119 3C: a person with no manager or admin access but with players (their own record or linked ones)
   // goes to Player Hub. Only asked for exactly that caller, so everyone else keeps today's routing untouched.
   const profiles = data?.profiles && data.profiles.length > 0 ? data.profiles : undefined
-  const noManagerAccess = Boolean(data) && !profiles && !data?.platformAdmin && data?.clubAdminClubIds.length === 0 && data?.personId !== null && !data?.teamManager?.active && !data?.scorer?.active
+  const noManagerAccess = Boolean(data) && !profiles && !data?.platformAdmin && data?.clubAdminClubIds.length === 0 && data?.personId !== null
   const players = useMyPlayers(noManagerAccess)
   // docs/specs/169: only a person with nothing at all (no player, no pending request, no invitation) is sent to Find your players.
-  const playersEmpty = noManagerAccess && !players.isLoading && (players.data?.length ?? 0) === 0
+  // A team manager or scorer without a profile list keeps the old rule: players go to the Hub, otherwise /admin.
+  const staffOnly = Boolean(data?.teamManager?.active || data?.scorer?.active)
+  const playersEmpty = noManagerAccess && !staffOnly && !players.isLoading && !players.isError && (players.data?.length ?? 0) === 0
   const requests = useMyLinkRequests(playersEmpty)
   const invitations = useMyInvitations(playersEmpty)
   const checking = playersEmpty && (requests.isLoading || invitations.isLoading)
@@ -59,17 +61,20 @@ export default function PostLoginRedirect() {
       navigate('/admin', { replace: true })
     } else if (players.isLoading) {
       // Waiting for the players check; this effect runs again when it settles.
-    } else if ((players.data?.length ?? 0) > 0) {
+    } else if (players.isError || (players.data?.length ?? 0) > 0) {
+      // A failed check is never read as "nothing linked": the Hub shows its own error state.
       navigate('/account', { replace: true })
+    } else if (staffOnly) {
+      navigate('/admin', { replace: true })
     } else if (checking) {
       // Waiting for the requests and invitations check; this effect runs again when it settles.
-    } else if (hasPendingRequest || hasInvitation) {
+    } else if (requests.isError || invitations.isError || hasPendingRequest || hasInvitation) {
       navigate('/account', { replace: true })
     } else {
       // docs/specs/169: nothing linked, requested or invited, and no manager access: Find your players first.
       navigate('/welcome', { replace: true })
     }
-  }, [data, profiles, noManagerAccess, isError, error, navigate, players.isLoading, players.data, checking, hasPendingRequest, hasInvitation])
+  }, [data, profiles, noManagerAccess, staffOnly, players.isError, requests.isError, invitations.isError, isError, error, navigate, players.isLoading, players.data, checking, hasPendingRequest, hasInvitation])
 
   if (isError && isAxiosError(error) && error.response?.status === 403) {
     return <StatusScreen kind="suspended" />

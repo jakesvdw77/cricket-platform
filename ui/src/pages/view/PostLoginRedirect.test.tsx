@@ -164,13 +164,37 @@ describe('PostLoginRedirect', () => {
   it.each([
     ['a team manager', { teamManager: { active: true } }],
     ['a scorer', { scorer: { active: true } }],
-  ])('leaves %s on the old /admin fallback, never /welcome', async (_label, flags) => {
+  ])('leaves %s on the old /admin fallback when they have no players, never /welcome', async (_label, flags) => {
     activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE', ...flags } as Partial<MeAccess>))
 
     renderPage()
 
     expect(await screen.findByText('Admin Home Page')).toBeInTheDocument()
-    expect(useMyPlayers).not.toHaveBeenCalledWith(true)
+  })
+
+  it.each([
+    ['a team manager', { teamManager: { active: true } }],
+    ['a scorer', { scorer: { active: true } }],
+  ])('sends %s who also has players to /account', async (_label, flags) => {
+    useMyPlayers.mockReturnValue({ isLoading: false, data: [{ key: 'k' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE', ...flags } as Partial<MeAccess>))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['players', () => useMyPlayers.mockReturnValue({ isLoading: false, isError: true, data: undefined })],
+    ['link requests', () => useMyLinkRequests.mockReturnValue({ isLoading: false, isError: true, data: undefined })],
+    ['invitations', () => useMyInvitations.mockReturnValue({ isLoading: false, isError: true, data: undefined })],
+  ])('goes to /account, not /welcome, when the %s check fails', async (_label, fail) => {
+    fail()
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
   })
 
   it('navigates to /admin when activateSession() rejects', async () => {

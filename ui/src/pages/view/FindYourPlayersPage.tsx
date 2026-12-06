@@ -15,7 +15,7 @@ import { LinkRequestForm } from './LinkRequestForm'
 import type { LinkRequestPrefill } from './LinkRequestForm'
 import { MyLinkRequests } from './MyLinkRequests'
 import { HubBackButton, HubFooterButton, HubFrame } from './myPlayers/HubFrame'
-import { HUB, hubGoldButton, hubHeading, hubOutlineButton } from './myPlayers/hubStyle'
+import { CLUB_APPROVES_COPY, HUB, hubGoldButton, hubHeading, hubOutlineButton, hubTouchMinHeight } from './myPlayers/hubStyle'
 import { useClubHome } from './myPlayers/useClubHome'
 import { creamAlpha, GOLD_DISC_GRADIENT } from '../../brandTokens'
 
@@ -54,11 +54,12 @@ function Lead({ children }: { children: ReactNode }) {
   )
 }
 
-const bigButton = { minHeight: { xs: 44, sm: 40 }, width: { xs: '100%', sm: 'auto' } }
+const bigButton = { ...hubTouchMinHeight(40), width: { xs: '100%', sm: 'auto' } }
 const darkBox = { border: 1, borderColor: HUB.line, bgcolor: HUB.panelDark, borderRadius: '4px' }
 
 export default function FindYourPlayersPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const register = useRegisterAccount()
   const { mutate: registerMutate } = register
   const registered = register.isSuccess
@@ -70,7 +71,9 @@ export default function FindYourPlayersPage() {
   // person has one before they have any player) goes to the Hub to see it, never to the choices first. Only asked once
   // registration is done; a person who already has players got here on purpose (Link more) and is left alone.
   const invitations = useMyInvitations(registered)
-  const waitingInvitation = registered && !hasPlayers && !players.isLoading && (invitations.data?.length ?? 0) > 0
+  // Only a bare visit is bounced: an explicit choice (?as=) or the requests view (?view=) is never sent away.
+  const bare = !searchParams.has('as') && !searchParams.has('view')
+  const waitingInvitation = bare && registered && !hasPlayers && !players.isLoading && (invitations.data?.length ?? 0) > 0
   const invitationsPending = registered && (invitations.isLoading || players.isLoading)
   const clubHome = useClubHome()
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
@@ -78,7 +81,6 @@ export default function FindYourPlayersPage() {
   // docs/specs/119 Part 3 (3B): 'form' is "Ask the club to help" for one matched player, 'sent' the one confirmation shown
   // after every request, 'mine' the requester's own status list.
   // /welcome?view=requests opens straight on the requester's own list (the Account page's Link Requests card).
-  const [searchParams] = useSearchParams()
   const [view, setView] = useState<'main' | 'form' | 'sent' | 'mine'>(searchParams.get('view') === 'requests' ? 'mine' : 'main')
   // docs/specs/169: who is being found. Chosen on the first step (or by /welcome?as=player|parent from the empty Hub).
   const asParam = searchParams.get('as')
@@ -183,7 +185,7 @@ export default function FindYourPlayersPage() {
       body = (
         <>
           <Heading>Find Yourself Or Your Child</Heading>
-          <Lead>Choose the one that fits you. The club approves every link, and it can take a little while.</Lead>
+          <Lead>Choose the one that fits you. {CLUB_APPROVES_COPY}</Lead>
           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
             <Button sx={{ ...bigButton, ...hubGoldButton }} onClick={() => setWho('player')}>
               I Am A Player
@@ -194,140 +196,141 @@ export default function FindYourPlayersPage() {
           </Box>
         </>
       )
-    } else
-    body = (
-      <>
-        {all.length === 0 ? (
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <SearchOffOutlinedIcon sx={{ fontSize: 36, color: HUB.gold }} />
-              <Heading>{title}</Heading>
+    } else {
+      body = (
+        <>
+          {all.length === 0 ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <SearchOffOutlinedIcon sx={{ fontSize: 36, color: HUB.gold }} />
+                <Heading>{title}</Heading>
+              </Box>
+              <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => setView('mine')}>
+                My requests
+              </Button>
             </Box>
-            <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => setView('mine')}>
-              My requests
-            </Button>
-          </Box>
-        ) : (
-          <Heading>{title}</Heading>
-        )}
-        {all.length === 0 ? (
-          <>
-            <Lead>
-              We could not find a player with <Box component="b" sx={{ color: HUB.gold, fontWeight: 600, overflowWrap: 'anywhere' }}>{email ?? 'your email address'}</Box> at any club.{' '}
-              {who === 'player'
-                ? 'Enter your own details below, as the club has them. A club manager will check it before you are linked.'
-                : 'Enter your child\'s details below, as the club has them. A club manager will check it before anyone is linked.'}{' '}
-              The club approves every link, and it can take a little while.
-            </Lead>
-            <LinkRequestForm dark onSent={() => setView('sent')} />
-          </>
-        ) : (
-          free.length > 0 && <Lead>We found these on record for {email ?? 'your email address'}. Untick any that are not yours.</Lead>
-        )}
-        {free.length > 0 && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }} role="group" aria-label="Players to link">
-            {free.map((p) => {
-              const on = !unticked.has(p.ref)
-              return (
-                <Box
-                  key={p.ref}
-                  component="label"
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.5,
-                    minHeight: 64,
-                    px: 1.5,
-                    py: 1,
-                    cursor: 'pointer',
-                    border: 1,
-                    borderColor: on ? HUB.gold : HUB.line,
-                    boxShadow: on ? `inset 0 0 0 1px ${HUB.gold}` : 'none',
-                    borderRadius: '4px',
-                    bgcolor: on ? alpha(HUB.gold, 0.1) : HUB.panelDark,
-                    '&:focus-within': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 },
-                  }}
+          ) : (
+            <Heading>{title}</Heading>
+          )}
+          {all.length === 0 ? (
+            <>
+              <Lead>
+                We could not find a player with <Box component="b" sx={{ color: HUB.gold, fontWeight: 600, overflowWrap: 'anywhere' }}>{email ?? 'your email address'}</Box> at any club.{' '}
+                {who === 'player'
+                  ? 'Enter your own details below, as the club has them. A club manager will check it before you are linked.'
+                  : 'Enter your child\'s details below, as the club has them. A club manager will check it before anyone is linked.'}{' '}
+                {CLUB_APPROVES_COPY}
+              </Lead>
+              <LinkRequestForm dark onSent={() => setView('sent')} />
+            </>
+          ) : (
+            free.length > 0 && <Lead>We found these on record for {email ?? 'your email address'}. Untick any that are not yours.</Lead>
+          )}
+          {free.length > 0 && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }} role="group" aria-label="Players to link">
+              {free.map((p) => {
+                const on = !unticked.has(p.ref)
+                return (
+                  <Box
+                    key={p.ref}
+                    component="label"
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.5,
+                      minHeight: 64,
+                      px: 1.5,
+                      py: 1,
+                      cursor: 'pointer',
+                      border: 1,
+                      borderColor: on ? HUB.gold : HUB.line,
+                      boxShadow: on ? `inset 0 0 0 1px ${HUB.gold}` : 'none',
+                      borderRadius: '4px',
+                      bgcolor: on ? alpha(HUB.gold, 0.1) : HUB.panelDark,
+                      '&:focus-within': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 },
+                    }}
+                  >
+                    <PlayerAvatar p={p} />
+                    <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                      <Typography variant="body2" fontWeight={700} fontSize={15}>
+                        {describe(p)}
+                      </Typography>
+                      <Typography variant="caption" display="block" sx={{ color: HUB.muted }}>
+                        {detail(p)}
+                      </Typography>
+                    </Box>
+                    <Checkbox
+                      checked={on}
+                      inputProps={{ 'aria-label': describe(p) }}
+                      sx={{ color: HUB.muted, '&.Mui-checked': { color: HUB.gold } }}
+                      onChange={(_, v) =>
+                        setUnticked((prev) => {
+                          const next = new Set(prev)
+                          if (v) next.delete(p.ref)
+                          else next.add(p.ref)
+                          return next
+                        })
+                      }
+                    />
+                  </Box>
+                )
+              })}
+              {confirm.isError && <Alert severity="error">We could not link those players. Please try again.</Alert>}
+              <Box sx={{ display: 'flex', justifyContent: { xs: 'stretch', sm: 'flex-end' }, mt: 1 }}>
+                <Button
+                  sx={{ ...bigButton, ...hubGoldButton }}
+                  disabled={selected.length === 0 || confirm.isPending}
+                  onClick={() =>
+                    confirm.mutate(
+                      selected.map((p) => p.ref),
+                      { onSuccess: () => setLinkedNames(selected.map(describe)) },
+                    )
+                  }
                 >
+                  Confirm
+                </Button>
+              </Box>
+            </Box>
+          )}
+          {taken.length > 0 && (
+            <Box data-testid="main-agent-block" sx={{ ...darkBox, p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {free.length > 0 && (
+                <Typography component="h2" sx={{ ...hubHeading, fontSize: 18 }}>
+                  Contact the main agent
+                </Typography>
+              )}
+              <Lead>These players already have a main agent. Ask them to add you from their Player Hub screen. We never show the full address.</Lead>
+              {taken.map((p) => (
+                <Box key={p.ref} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <PlayerAvatar p={p} />
-                  <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                     <Typography variant="body2" fontWeight={700} fontSize={15}>
                       {describe(p)}
                     </Typography>
                     <Typography variant="caption" display="block" sx={{ color: HUB.muted }}>
                       {detail(p)}
                     </Typography>
+                    <Typography variant="caption" display="block" sx={{ color: HUB.muted }}>
+                      Main agent: {p.maskedMainAgentEmail}
+                    </Typography>
                   </Box>
-                  <Checkbox
-                    checked={on}
-                    inputProps={{ 'aria-label': describe(p) }}
-                    sx={{ color: HUB.muted, '&.Mui-checked': { color: HUB.gold } }}
-                    onChange={(_, v) =>
-                      setUnticked((prev) => {
-                        const next = new Set(prev)
-                        if (v) next.delete(p.ref)
-                        else next.add(p.ref)
-                        return next
-                      })
-                    }
-                  />
                 </Box>
-              )
-            })}
-            {confirm.isError && <Alert severity="error">We could not link those players. Please try again.</Alert>}
-            <Box sx={{ display: 'flex', justifyContent: { xs: 'stretch', sm: 'flex-end' }, mt: 1 }}>
-              <Button
-                sx={{ ...bigButton, ...hubGoldButton }}
-                disabled={selected.length === 0 || confirm.isPending}
-                onClick={() =>
-                  confirm.mutate(
-                    selected.map((p) => p.ref),
-                    { onSuccess: () => setLinkedNames(selected.map(describe)) },
-                  )
-                }
-              >
-                Confirm
-              </Button>
-            </Box>
-          </Box>
-        )}
-        {taken.length > 0 && (
-          <Box data-testid="main-agent-block" sx={{ ...darkBox, p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            {free.length > 0 && (
-              <Typography component="h2" sx={{ ...hubHeading, fontSize: 18 }}>
-                Contact the main agent
-              </Typography>
-            )}
-            <Lead>These players already have a main agent. Ask them to add you from their Player Hub screen. We never show the full address.</Lead>
-            {taken.map((p) => (
-              <Box key={p.ref} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <PlayerAvatar p={p} />
-                <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                  <Typography variant="body2" fontWeight={700} fontSize={15}>
-                    {describe(p)}
-                  </Typography>
-                  <Typography variant="caption" display="block" sx={{ color: HUB.muted }}>
-                    {detail(p)}
-                  </Typography>
-                  <Typography variant="caption" display="block" sx={{ color: HUB.muted }}>
-                    Main agent: {p.maskedMainAgentEmail}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {taken.map((p) => (
-                <Button key={p.ref} variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => askClub(p)}>
-                  {taken.length > 1 ? `Ask the club to help with ${describe(p)}` : 'Ask the club to help'}
-                </Button>
               ))}
-              <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => setView('mine')}>
-                My requests
-              </Button>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                {taken.map((p) => (
+                  <Button key={p.ref} variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => askClub(p)}>
+                    {taken.length > 1 ? `Ask the club to help with ${describe(p)}` : 'Ask the club to help'}
+                  </Button>
+                ))}
+                <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => setView('mine')}>
+                  My requests
+                </Button>
+              </Box>
             </Box>
-          </Box>
-        )}
-      </>
-    )
+          )}
+        </>
+      )
+    }
   }
 
   const footer = hasPlayers ? (
@@ -338,6 +341,9 @@ export default function FindYourPlayersPage() {
 
   return (
     <HubFrame title="Find Players" maxWidth={960} testId="welcome-page" footer={footer}>
+      {invitations.isError && !linkedNames && (
+        <Alert severity="warning">We could not check for waiting invitations. Please try again later.</Alert>
+      )}
       {body}
     </HubFrame>
   )
