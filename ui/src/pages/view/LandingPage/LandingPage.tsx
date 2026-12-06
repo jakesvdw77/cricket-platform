@@ -10,7 +10,7 @@ import LeadCaptureForm from './LeadCaptureForm'
 import FindYourClubLogin from './FindYourClubLogin'
 import { GuideBrowser } from '../../../components/GuideBrowser'
 import { useGuides } from '../../../api/tutorialsApi'
-import { BAND, DOCUMENT_TITLE, GUIDES, HERO, META_DESCRIPTION, OFFER, SOON, START } from './landingContent'
+import { BAND, DOCUMENT_TITLE, GUIDES, HERO, META_DESCRIPTION, OFFER, START } from './landingContent'
 
 // docs/specs/004-landing-page.md: the public landing page in the manager look (dark green header and hero with a cricket
 // scene, then the cream ground with white cards, display-face headings and a gold primary button).
@@ -133,7 +133,6 @@ export default function LandingPage() {
   const navLinks = [
     { label: 'What you get', href: '#offer' },
     ...(guides.length > 0 ? [{ label: 'Guides', href: '#guides' }] : []),
-    { label: 'On the way', href: '#soon' },
   ]
 
   return (
@@ -320,23 +319,6 @@ export default function LandingPage() {
                 </Box>
               ))}
             </Box>
-          </Box>
-        </Section>
-
-        <Section id="soon">
-          <Typography component="h2" sx={sectionTitleSx}>
-            {SOON.title}
-          </Typography>
-          <Typography sx={leadSx}>{SOON.lead}</Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
-            {SOON.items.map((item) => (
-              <Box key={item.title} sx={{ minWidth: 0, border: `1px dashed ${alpha(BRAND.ink900, 0.3)}`, borderRadius: '6px', px: 2.25, py: 2, bgcolor: (theme) => alpha(theme.palette.background.paper, 0.55) }}>
-                <Typography component="h3" sx={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 21, letterSpacing: '0.04em', textTransform: 'uppercase', color: BRAND.green900 }}>
-                  {item.title}
-                </Typography>
-                <Typography sx={{ color: BRAND.inkMuted, fontSize: 15 }}>{item.body}</Typography>
-              </Box>
-            ))}
           </Box>
         </Section>
 
