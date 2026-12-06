@@ -22,7 +22,7 @@ export function GuideVideo({ guide, autoPlay = false }: GuideVideoProps) {
       data-testid="guide-video"
       sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', bgcolor: 'common.black', borderRadius: '6px' }}
     >
-      {guide.captions && <track kind="captions" srcLang="en" label="English" src={guideUrl(guide.captions)} default />}
+      {guide.captions && <track kind="captions" srcLang="en" label="English" src={guideUrl(guide.captions)} />}
     </Box>
   )
 }
