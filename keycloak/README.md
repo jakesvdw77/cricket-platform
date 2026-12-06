@@ -154,3 +154,7 @@ beyond what `/public/branding` exposes.
 - No request to any host but the auth host: no CDN fonts, no analytics, no remote images.
 - Fonts are SIL OFL; the licence texts sit next to the files. Add a font only from its official
   source and treat the download as untrusted.
+
+## Never a dead end (owner, 2026-12-06)
+
+Keycloak's message pages ("You are already signed in", "Your email address has been verified", errors) need a way back. The login theme gives one, in this order: the page's own redirect, the pending action, the client's **Home URL** (Keycloak admin, Clients, the app client, Settings, Home URL: set it to the app's `/post-login`), and under every card the **Back To Cricket Legend** link from the theme property `homeUrl` (`login/theme.properties`; set it per environment, for example `https://cricketlegend.co.za/` on the server and `http://localhost:5173/` locally). Set at least one of the two on every environment, or the page has no exit.
