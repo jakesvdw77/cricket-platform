@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PostLoginRedirect from './PostLoginRedirect'
@@ -7,6 +7,8 @@ import type { MeAccess, Profile } from '../../api/meApi'
 
 const activateSession = vi.fn()
 const useMyPlayers = vi.fn()
+const useMyLinkRequests = vi.fn()
+const useMyInvitations = vi.fn()
 
 vi.mock('../../api/myPlayersApi', () => ({
   useMyPlayers: (enabled: boolean) => useMyPlayers(enabled),
@@ -14,6 +16,8 @@ vi.mock('../../api/myPlayersApi', () => ({
 
 vi.mock('../../api/meApi', () => ({
   activateSession: () => activateSession(),
+  useMyLinkRequests: (enabled: boolean) => useMyLinkRequests(enabled),
+  useMyInvitations: (enabled: boolean) => useMyInvitations(enabled),
 }))
 
 const profile = (overrides: Partial<Profile>): Profile => ({
@@ -57,6 +61,10 @@ describe('PostLoginRedirect', () => {
     activateSession.mockReset()
     useMyPlayers.mockReset()
     useMyPlayers.mockReturnValue({ isLoading: false, data: [] })
+    useMyLinkRequests.mockReset()
+    useMyInvitations.mockReset()
+    useMyLinkRequests.mockReturnValue({ isLoading: false, data: [] })
+    useMyInvitations.mockReturnValue({ isLoading: false, data: [] })
     window.localStorage.clear()
   })
 
@@ -94,12 +102,99 @@ describe('PostLoginRedirect', () => {
     expect(await screen.findByText('Welcome Page')).toBeInTheDocument()
   })
 
-  it('navigates to /admin when a Person exists but has no platform admin or CLUB_ADMIN grant', async () => {
+  it('sends a person with nothing linked, requested or invited to /welcome', async () => {
     activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
 
     renderPage()
 
+    expect(await screen.findByText('Welcome Page')).toBeInTheDocument()
+  })
+
+  it('sends a person with a pending link request to the Hub', async () => {
+    useMyLinkRequests.mockReturnValue({ isLoading: false, data: [{ status: 'PENDING' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+  })
+
+  it('sends a person with only a pending invitation to the Hub', async () => {
+    useMyInvitations.mockReturnValue({ isLoading: false, data: [{ linkId: 'l-1' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+  })
+
+  it('does not count a declined or approved link request as waiting', async () => {
+    useMyLinkRequests.mockReturnValue({ isLoading: false, data: [{ status: 'DECLINED' }, { status: 'APPROVED' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Welcome Page')).toBeInTheDocument()
+  })
+
+  it('waits for the requests and invitations check before choosing, and asks for it only when there are no players', async () => {
+    useMyLinkRequests.mockReturnValue({ isLoading: true, data: undefined })
+    useMyInvitations.mockReturnValue({ isLoading: true, data: undefined })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    await waitFor(() => expect(useMyInvitations).toHaveBeenCalledWith(true))
+    expect(screen.queryByText('Welcome Page')).not.toBeInTheDocument()
+    expect(screen.queryByText('Account Page')).not.toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Signing you in' })).toBeInTheDocument()
+  })
+
+  it('does not ask about requests or invitations for a person who already has a player', async () => {
+    useMyPlayers.mockReturnValue({ isLoading: false, data: [{ key: 'k' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+    expect(useMyInvitations).not.toHaveBeenCalledWith(true)
+    expect(useMyLinkRequests).not.toHaveBeenCalledWith(true)
+  })
+
+  it.each([
+    ['a team manager', { teamManager: { active: true } }],
+    ['a scorer', { scorer: { active: true } }],
+  ])('leaves %s on the old /admin fallback when they have no players, never /welcome', async (_label, flags) => {
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE', ...flags } as Partial<MeAccess>))
+
+    renderPage()
+
     expect(await screen.findByText('Admin Home Page')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['a team manager', { teamManager: { active: true } }],
+    ['a scorer', { scorer: { active: true } }],
+  ])('sends %s who also has players to /account', async (_label, flags) => {
+    useMyPlayers.mockReturnValue({ isLoading: false, data: [{ key: 'k' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE', ...flags } as Partial<MeAccess>))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['players', () => useMyPlayers.mockReturnValue({ isLoading: false, isError: true, data: undefined })],
+    ['link requests', () => useMyLinkRequests.mockReturnValue({ isLoading: false, isError: true, data: undefined })],
+    ['invitations', () => useMyInvitations.mockReturnValue({ isLoading: false, isError: true, data: undefined })],
+  ])('goes to /account, not /welcome, when the %s check fails', async (_label, fail) => {
+    fail()
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
   })
 
   it('navigates to /admin when activateSession() rejects', async () => {
