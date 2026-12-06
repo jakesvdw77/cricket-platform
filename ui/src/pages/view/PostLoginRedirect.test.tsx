@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PostLoginRedirect from './PostLoginRedirect'
+import { LocationProbe } from '../../test/LocationProbe'
 import type { MeAccess, Profile } from '../../api/meApi'
 
 const activateSession = vi.fn()
@@ -12,9 +13,10 @@ vi.mock('../../api/myPlayersApi', () => ({
   useMyPlayers: (enabled: boolean) => useMyPlayers(enabled),
 }))
 
+const consentState = vi.hoisted(() => ({ value: { isPending: false, isError: false, data: { required: false, document: null } } as { isPending: boolean; isError: boolean; data: unknown } }))
 vi.mock('../../api/consentApi', () => ({
-  useConsent: () => ({ isPending: false, isError: false, data: { required: false, document: null } }),
-  isConsentRequired: () => false,
+  useConsent: () => consentState.value,
+  isConsentRequired: (data: { required?: boolean; document?: unknown } | undefined) => Boolean(data?.required && data.document),
 }))
 
 vi.mock('../../api/meApi', () => ({
@@ -51,6 +53,7 @@ function renderPage() {
           <Route path="/welcome" element={<div>Welcome Page</div>} />
           <Route path="/account" element={<div>Account Page</div>} />
           <Route path="/choose-profile" element={<div>Chooser Page</div>} />
+          <Route path="/consent" element={<LocationProbe />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -63,6 +66,7 @@ describe('PostLoginRedirect', () => {
     useMyPlayers.mockReset()
     useMyPlayers.mockReturnValue({ isLoading: false, data: [] })
     window.localStorage.clear()
+    consentState.value = { isPending: false, isError: false, data: { required: false, document: null } }
   })
 
   it('renders the "Signing you in" loader while activation is pending', () => {
@@ -191,6 +195,40 @@ describe('PostLoginRedirect', () => {
       renderPage()
 
       expect(await screen.findByText('Welcome Page')).toBeInTheDocument()
+    })
+  })
+
+  describe('consent gate (docs/specs/168)', () => {
+    const doc = { key: 'terms', version: '1', title: 'T', bodyMarkdown: 'x', checkboxes: [] }
+
+    it('goes to /consent with returnTo=/post-login when consent is required', async () => {
+      consentState.value = { isPending: false, isError: false, data: { required: true, document: doc } }
+      activateSession.mockResolvedValueOnce(meAccess({ platformAdmin: true }))
+      renderPage()
+      expect(await screen.findByTestId('location')).toHaveTextContent('/consent?returnTo=%2Fpost-login')
+      expect(screen.queryByText('Admin Home Page')).not.toBeInTheDocument()
+    })
+
+    it('waits while the consent read is pending, without routing', async () => {
+      consentState.value = { isPending: true, isError: false, data: undefined }
+      activateSession.mockResolvedValueOnce(meAccess({ platformAdmin: true }))
+      renderPage()
+      await new Promise((r) => setTimeout(r, 50))
+      expect(screen.getByRole('status', { name: 'Signing you in' })).toBeInTheDocument()
+      expect(screen.queryByText('Admin Home Page')).not.toBeInTheDocument()
+    })
+
+    it('routes as before when consent is not required', async () => {
+      activateSession.mockResolvedValueOnce(meAccess({ platformAdmin: true }))
+      renderPage()
+      expect(await screen.findByText('Admin Home Page')).toBeInTheDocument()
+    })
+
+    it('routes as before when the consent read failed', async () => {
+      consentState.value = { isPending: false, isError: true, data: undefined }
+      activateSession.mockResolvedValueOnce(meAccess({ platformAdmin: true }))
+      renderPage()
+      expect(await screen.findByText('Admin Home Page')).toBeInTheDocument()
     })
   })
 })
