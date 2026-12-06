@@ -100,14 +100,13 @@ describe('LandingPage content', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Run your cricket club from one place' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'What your club gets' })).toBeInTheDocument()
-    for (const title of ['Run the season', 'Pick the team', 'Know your people']) {
+    for (const title of ['Run the season', 'Results, stats and leaderboards', 'Pick the team', 'Match day', 'Players and parents', 'Know your people']) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
     }
     expect(screen.getByRole('heading', { name: 'Made with Irene Villagers Cricket Club' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'On the way' })).toBeInTheDocument()
-    for (const title of ['Messages to your club', 'A home page for each club', 'Player schedule and stats', 'Photo gallery']) {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
-    }
+    // Everything on the page is built: no "On the way" section, and scoring applications are never named (owner, 2026-12-06).
+    expect(screen.queryByRole('heading', { name: 'On the way' })).not.toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/cricclubs|stumps/i)
     expect(screen.getByText('© Cricket Legend')).toBeInTheDocument()
     expect(screen.getByText('Set up by hand for each club')).toBeInTheDocument()
   })
@@ -121,12 +120,12 @@ describe('LandingPage content', () => {
     expect(screen.queryByRole('link', { name: /facebook|instagram|linkedin/i })).not.toBeInTheDocument()
   })
 
-  it('offers the three in-page anchors and sets the document title', () => {
+  it('offers the in-page anchors and sets the document title', () => {
     renderLandingPage()
 
     expect(screen.getAllByRole('link', { name: 'Get started' })[0]).toHaveAttribute('href', '#lead-capture')
     expect(screen.getByRole('link', { name: 'What you get' })).toHaveAttribute('href', '#offer')
-    expect(screen.getByRole('link', { name: 'On the way' })).toHaveAttribute('href', '#soon')
+    expect(screen.queryByRole('link', { name: 'On the way' })).not.toBeInTheDocument()
     expect(document.title).toBe('Cricket Legend | Run your cricket club from one place')
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', expect.stringContaining('team selection'))
   })
@@ -171,7 +170,8 @@ describe('LandingPage Guides section', () => {
     expect(screen.getByRole('button', { name: 'Team Manager, 2' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Club Manager, 1' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Scorer, Coming soon' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Parent Or Player, Coming soon' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Parent, Coming soon' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Player, Coming soon' })).toBeDisabled()
     expect(screen.queryByText('Start here')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Club Manager, 1' }))
     expect(screen.queryByTestId('guide-card-team-manager')).not.toBeInTheDocument()

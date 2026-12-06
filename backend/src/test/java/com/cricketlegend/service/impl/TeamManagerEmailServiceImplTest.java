@@ -108,6 +108,16 @@ class TeamManagerEmailServiceImplTest {
         return body.getValue();
     }
 
+    /** The shared layout must put the message inside its card cell (th:insert); with th:replace the message ended up loose in a table row. */
+    @Test
+    void theMessageSitsInsideTheCardUnderTheHeader() {
+        service(BASE).sendAfterCommit(assignmentId);
+
+        String html = sentHtml();
+        assertThat(html.indexOf("Cricket Legend")).isGreaterThanOrEqualTo(0).isLessThan(html.indexOf("Hi,"));
+        assertThat(html).containsPattern("(?s)<td[^>]*padding:24px[^>]*>\\s*<div[^>]*>\\s*<p[^>]*>Hi,");
+    }
+
     @Test
     void linksToTheGuideOnTheRootDomain() {
         service(BASE).sendAfterCommit(assignmentId);

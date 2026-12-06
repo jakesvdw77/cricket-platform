@@ -38,6 +38,14 @@ describe('TutorialsPage', () => {
     expect(screen.queryByTestId('tutorials-for-you')).toBeInTheDocument()
   })
 
+  it('shows a shared guide once on the page', async () => {
+    renderPage({ guides: [g('x', 'Shared', 'CLUB_MANAGER', { alsoFor: ['TEAM_MANAGER', 'PLAYER'] }), g('t', 'Team One', 'TEAM_MANAGER')] })
+    const forYou = await screen.findByTestId('tutorials-for-you')
+    expect(titles(forYou)).toEqual(['Shared', 'Team One'])
+    const all = await screen.findByTestId('tutorials-all')
+    expect(titles(all)).toEqual(['Team One', 'Shared'])
+  })
+
   it('groups All Guides by topic when topics exist, ordered, with untopiced guides under Other', async () => {
     renderPage({
       guides: [g('a', 'Add Players', 'CLUB_MANAGER', { topic: 'People', order: 2 }), g('b', 'Set Up', 'CLUB_MANAGER', { topic: 'People', order: 1 }), g('c', 'Loose', 'PARENT')],

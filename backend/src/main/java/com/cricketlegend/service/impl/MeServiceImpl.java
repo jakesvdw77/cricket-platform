@@ -6,6 +6,7 @@ import com.cricketlegend.exception.ConflictException;
 import com.cricketlegend.domain.PersonOrigin;
 import com.cricketlegend.domain.PersonStatus;
 import com.cricketlegend.service.support.ProfileResolver;
+import com.cricketlegend.service.support.SignInLock;
 import com.cricketlegend.service.support.VerifiedEmail;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,13 +46,16 @@ public class MeServiceImpl implements MeService {
     private final RoleAssignmentRepository roleAssignmentRepository;
     private final AccessService accessService;
     private final ProfileResolver profileResolver;
+    private final SignInLock signInLock;
 
     public MeServiceImpl(
             PersonRepository personRepository,
             RoleAssignmentRepository roleAssignmentRepository,
             AccessService accessService,
-            ProfileResolver profileResolver) {
+            ProfileResolver profileResolver,
+            SignInLock signInLock) {
         this.profileResolver = profileResolver;
+        this.signInLock = signInLock;
         this.personRepository = personRepository;
         this.roleAssignmentRepository = roleAssignmentRepository;
         this.accessService = accessService;
@@ -62,6 +66,7 @@ public class MeServiceImpl implements MeService {
     public MeAccessDto activateAndResolveAccess(Authentication authentication, Jwt jwt) {
         boolean platformAdmin = accessService.isPlatformAdmin(authentication);
         String keycloakUserId = authentication.getName(); // JWT sub — see 013's same precedent
+        signInLock.acquire(keycloakUserId); // a first page load sends several sign-in requests at once; one at a time per login
 
         Person person = personRepository.findByKeycloakUserId(keycloakUserId).orElse(null);
         if (person == null) {
@@ -79,6 +84,7 @@ public class MeServiceImpl implements MeService {
         String email = VerifiedEmail.require(jwt);
         boolean platformAdmin = accessService.isPlatformAdmin(authentication);
         String keycloakUserId = authentication.getName();
+        signInLock.acquire(keycloakUserId); // see activateAndResolveAccess: the first load fires register several times at once
 
         Person person = personRepository.findByKeycloakUserId(keycloakUserId).orElse(null);
         if (person == null) {
