@@ -27,7 +27,7 @@ for s in scenes:
     start = json.load(open(os.path.join(dr, "clips", f"scene{i}.json")))["start"]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-i", os.path.join(dr, "clips", f"scene{i}.webm"),
         "-i", os.path.join(dr, "audio", f"scene{i}.wav"), "-t", f"{dur[str(i)] + PAD:.2f}",
-        "-vf", "fps=30,scale=780:1688:flags=lanczos,format=yuv420p", "-af", "adelay=300|300,apad,aresample=44100",
+        "-vf", f"fps=30,scale={os.environ.get('VIDEO_SIZE', '780:1688')}:flags=lanczos,format=yuv420p", "-af", "adelay=300|300,apad,aresample=44100",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
         os.path.join(out, f"scene{i}.mp4")], check=True)
 open(os.path.join(out, "list.txt"), "w").write("".join(f"file 'scene{s['id']}.mp4'\n" for s in scenes))
