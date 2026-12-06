@@ -1,0 +1,46 @@
+[
+ {
+  "id": 1,
+  "text": "Welcome. This guide shows how to give a match a team manager and a scorer, in about three minutes."
+ },
+ {
+  "id": 2,
+  "text": "A team manager looks after one team on match day, and sees the line-up, the playing conditions and the phone numbers. A scorer sets the match up in your scoring app, and sees the teams but never any contact details. You can assign both from the Matches page."
+ },
+ {
+  "id": 3,
+  "text": "Each match card shows its team manager and its scorer, or a dash if there is none. Choose Assign beside the Team Manager line, or open the match menu. You can also assign from Team Selection, from the match page, and from the team page."
+ },
+ {
+  "id": 4,
+  "text": "First choose how long the team manager is needed. This Match Only is for a parent helping on the day. Whole Season, or a league, is for someone who looks after the team all year."
+ },
+ {
+  "id": 5,
+  "text": "Now choose the person. Type a name to search. Club managers come first, then people you have assigned before. For someone new, type their email and name. They will receive an invitation by email."
+ },
+ {
+  "id": 6,
+  "text": "You can leave notes for them, such as when to arrive or what to bring. Add a bullet, or pick one you have used before. The team manager reads these on their phone."
+ },
+ {
+  "id": 7,
+  "text": "For a single match, access ends by itself a set number of hours after it. Choose Assign. The card now shows the team manager, and the invitation has gone out."
+ },
+ {
+  "id": 8,
+  "text": "To assign a scorer, choose Assign Scorer. It works the same way, with no scope and no notes. A scorer sees both teams, the shirt numbers and the conditions, and never any contact details. You can assign more than one scorer."
+ },
+ {
+  "id": 9,
+  "text": "Below, you can see who is already assigned. Open the menu beside a name to remove them. Access then ends at once. You can also remove yourself, if you were holding the role until someone volunteers."
+ },
+ {
+  "id": 10,
+  "text": "How long access lasts is a club setting. It is 24 hours by default. You can change it in the Club Profile."
+ },
+ {
+  "id": 11,
+  "text": "That is how to assign a team manager and a scorer. Send them the Team Manager guide, and they will know what to do. If you need help, write to support at cricketlegend dot co dot za."
+ }
+]

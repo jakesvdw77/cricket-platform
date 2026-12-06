@@ -18,6 +18,9 @@
             <p><a href="${pageRedirectUri}">${kcSanitize(msg("backToApplication"))?no_esc}</a></p>
         <#elseif !skipLink?? && actionUri?has_content>
             <p><a href="${actionUri}">${kcSanitize(msg("proceedWithAction"))?no_esc}</a></p>
+        <#elseif !skipLink?? && (client.baseUrl)?has_content>
+            <#-- the stock fallback (owner, 2026-12-06: "You are already signed in" was a dead end): the client's Home URL -->
+            <p><a href="${client.baseUrl}">${kcSanitize(msg("backToApplication"))?no_esc}</a></p>
         </#if>
     </div>
     </#if>

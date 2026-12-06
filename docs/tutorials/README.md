@@ -1,5 +1,7 @@
 # Tutorials
 
+**The plan for every tutorial, in order, and how each doubles as a test: `roadmap.md`.**
+
 How-to videos and guides, one script per file here (`NN-name.md`). Rules: `docs/standards/tutorials.md`.
 
 ## Pipeline (built 2026-12-05 for tutorial 01)
@@ -10,4 +12,4 @@ How-to videos and guides, one script per file here (`NN-name.md`). Rules: `docs/
 4. **Assembly:** `ffmpeg` trims each clip to its audio plus a short pause, scales to 780 x 1688, encodes H.264 + AAC and joins the scenes.
 5. **Demo data:** `demo-seed.sql` (idempotent; the match date is 4 days ahead of the run date) in the scratch database; the demo manager's `keycloak_user_id` is kept in the seed so a re-run keeps the login linked.
 
-The working files currently live in the session scratchpad (`voice/`, `video1/`, `demo-seed.sql`); copy them into the repository (or a permanent folder) before the scratchpad is cleared.
+The scripts live in `tools/tutorials/` (see its README for setup and every command); the large and secret files (voice model, audio, clips, videos, saved login) live outside git in `~/Development/cricketlegend-tutorials/`.

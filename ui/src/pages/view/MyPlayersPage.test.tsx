@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,7 +6,7 @@ import api from '../../api/axiosConfig'
 import type { MyInvitation, MyLinkRequest } from '../../api/meApi'
 import type { MyPlayerSummary } from '../../api/myPlayersApi'
 import MyPlayersPage from './MyPlayersPage'
-import { httpError, renderRoutes, routeApi } from '../../test/accountTestUtils'
+import { calls, httpError, renderRoutes, routeApi } from '../../test/accountTestUtils'
 import type { ApiMock } from '../../test/accountTestUtils'
 
 vi.mock('../../auth/keycloak', () => ({ keycloak: { tokenParsed: { name: 'Priya Naidoo' }, logout: vi.fn() } }))
@@ -78,28 +78,97 @@ describe('MyPlayersPage', () => {
     expect(screen.queryByRole('list', { name: 'Player Hub' })).not.toBeInTheDocument()
   })
 
-  it('keeps the picker for a single player when an invitation is waiting, with the banner', async () => {
+  it('keeps the picker for a single player when an invitation is waiting, with the invitation card', async () => {
     setup([AMAN], { 'GET /me/invitations': [invitation()] })
 
-    expect(await screen.findByTestId('invitations-banner')).toHaveTextContent('1 invitation waiting for you')
+    expect(await screen.findByRole('heading', { name: 'Sam Smith invited you to manage Zane Botha at Riverside CC' })).toBeInTheDocument()
     expect(screen.queryByText('Hub of player')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Aman Naidoo' })).toBeInTheDocument()
   })
 
-  it('counts several invitations and the banner opens the invitations page', async () => {
-    setup([player(), AMAN], { 'GET /me/invitations': [invitation(), invitation({ linkId: 'l2' })] })
+  it('shows a card for each invitation and accepting one refreshes the list', async () => {
+    setup([player(), AMAN], { 'GET /me/invitations': [invitation(), invitation({ linkId: 'l2' })], 'POST /me/links/l1/accept': {} })
 
-    const banner = await screen.findByTestId('invitations-banner')
-    expect(banner).toHaveTextContent('2 invitations waiting for you')
-    await userEvent.click(banner)
-    expect(await screen.findByTestId('location')).toHaveTextContent('/account/invitations')
+    expect(await screen.findAllByTestId('invitation-tile')).toHaveLength(2)
+    await userEvent.click(screen.getAllByRole('button', { name: 'Accept' })[0])
+    await waitFor(() => expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(1))
   })
 
-  it('has no banner without invitations', async () => {
+  it('shows the sentence and the expiry in the invitation card', async () => {
+    setup([player(), AMAN], { 'GET /me/invitations': [invitation()] })
+    const tile = await screen.findByTestId('invitation-tile')
+    expect(within(tile).getByRole('heading', { name: 'Sam Smith invited you to manage Zane Botha at Riverside CC' })).toBeInTheDocument()
+    expect(within(tile).getByText(/Expires/)).toBeInTheDocument()
+    expect(within(tile).getByRole('button', { name: 'Accept' })).toBeInTheDocument()
+    expect(within(tile).getByRole('button', { name: 'Decline' })).toBeInTheDocument()
+  })
+
+  it('declines an invitation from the card', async () => {
+    setup([player(), AMAN], { 'GET /me/invitations': [invitation()], 'POST /me/links/l1/decline': {} })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Decline' }))
+
+    await waitFor(() => expect(calls(http.post, '/me/links/l1/decline')).toHaveLength(1))
+    expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(0)
+  })
+
+  it('asks to confirm first when accepting would make the person the main agent', async () => {
+    setup([player(), AMAN], { 'GET /me/invitations': [invitation({ makeMain: true })], 'POST /me/links/l1/accept': {} })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))
+    expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(0)
+    await userEvent.click(await screen.findByRole('button', { name: 'Yes, accept' }))
+
+    await waitFor(() => expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(1))
+  })
+
+  it('refetches the invitations and players after accepting, so the card goes and the new player appears', async () => {
+    let accepted = false
+    setup([], {
+      'GET /me/players': () => (accepted ? [player(), AMAN] : []),
+      'GET /me/invitations': () => (accepted ? [] : [invitation()]),
+      'POST /me/links/l1/accept': () => {
+        accepted = true
+        return {}
+      },
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))
+
+    await waitFor(() => expect(screen.queryByTestId('invitation-tile')).not.toBeInTheDocument())
+    expect(await screen.findByRole('button', { name: 'Aman Naidoo' })).toBeInTheDocument()
+  })
+
+  it('sends "I Am A Player" to /welcome?as=player', async () => {
+    setup([])
+
+    await userEvent.click(await screen.findByRole('button', { name: 'I Am A Player' }))
+
+    expect(await screen.findByTestId('location')).toHaveTextContent('/welcome?as=player')
+  })
+
+  it('keeps the Link more players tile once there are players, and it goes to /welcome', async () => {
+    setup([player(), AMAN])
+
+    await userEvent.click(await screen.findByRole('button', { name: /Link more players/ }))
+
+    expect(await screen.findByTestId('location')).toHaveTextContent('/welcome')
+    expect(screen.queryByRole('button', { name: 'I Am A Player' })).not.toBeInTheDocument()
+  })
+
+  it('shows only the invitation card, no choices, for an empty Hub with an invitation waiting', async () => {
+    setup([], { 'GET /me/invitations': [invitation()] })
+
+    expect(await screen.findByRole('heading', { name: 'Sam Smith invited you to manage Zane Botha at Riverside CC' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'I Am A Player' })).not.toBeInTheDocument()
+    expect(screen.queryByText('No players yet')).not.toBeInTheDocument()
+  })
+
+  it('has no invitation card without invitations', async () => {
     setup([player(), AMAN])
 
     await screen.findByRole('list', { name: 'Player Hub' })
-    expect(screen.queryByTestId('invitations-banner')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('invitation-tile')).not.toBeInTheDocument()
   })
 
   it('goes straight to a hub from the older ?player= link when that player is the person\'s', async () => {
@@ -134,12 +203,13 @@ describe('MyPlayersPage', () => {
     expect(screen.queryByTestId('my-requests')).not.toBeInTheDocument()
   })
 
-  it('shows the empty state and the Link more players tile, which goes to /welcome', async () => {
+  it('shows the empty state with the two choices, which go to /welcome', async () => {
     setup([])
 
     expect(await screen.findByText('No players yet')).toBeInTheDocument()
-    await userEvent.click(screen.getByTestId('link-more-players'))
-    expect(await screen.findByTestId('location')).toHaveTextContent('/welcome')
+    expect(screen.getByText('The club approves every link, and it can take a little while.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'I Am A Parent Or Guardian' }))
+    expect(await screen.findByTestId('location')).toHaveTextContent('/welcome?as=parent')
   })
 
   it('shows an error when the players cannot be loaded', async () => {

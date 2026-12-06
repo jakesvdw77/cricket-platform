@@ -1,0 +1,9 @@
+{
+  "title": "Before You Start",
+  "key": "PLATFORM_TERMS",
+  "version": "1",
+  "checkboxes": [
+    { "id": "terms", "label": "I have read and accept the terms of use, the waiver and the privacy notice." },
+    { "id": "nameVisibility", "label": "I understand and agree that player first names and surnames (including my child's, if I am registering for a child) are visible to other signed-in users of Cricket Legend." }
+  ]
+}
