@@ -1,0 +1,38 @@
+# 169: First screens for a new parent or player
+
+**Depends on:** `119-login-account-journey.md` (Find your players, `/post-login`), `121-player-hub.md` (the Hub), `docs/tutorials/plans/P01a-invited-as-a-parent.md` and `P01b-joining-as-a-player.md` (the review that found these gaps).
+**Status:** decided 2026-12-06 (owner: "make those three changes"). Found while the owner walked the parent and player journeys on the demo club.
+
+## Problem & Goals
+
+A brand-new person who signs in lands on a Hub that says "No players yet. Once a club links you to a player, they appear here." with a tile "Link More Players: Find players you manage". It sends them nowhere, the wording is for parents ("manage", "more"), says nothing about the club approving every link, and a **pending invitation** from the club is not on the first screen at all (it hides under Account, Invitations). The first minute decides whether a parent or player carries on.
+
+**Goals:** a new person is taken to the next obvious step; the two kinds of person (a player, a parent or guardian) each get clear words; a waiting invitation is the first thing a parent sees.
+
+## Rules
+
+1. **Nothing linked yet goes to "Find your players" first** (decided). After sign-in, a person who has no linked players, no pending link requests and **no pending invitations** (and no manager, admin or team manager access) is taken to the Find your players screen (`/welcome`) instead of the empty Hub. The heading reads **Find Yourself Or Your Child**. A person who has anything (a player, a request, an invitation) goes to the Hub as today.
+2. **Two clear choices** (decided). The first step of Find your players, and the empty state of the Hub (if a person ends up there), offer two options: **I am a player** (an adult playing for a club: find your own record by name and date of birth, "Is this you?") and **I am a parent or guardian** (find your child by their name and date of birth, or accept an invitation). Each choice opens the existing find flow with wording to match (your own details, or your child's); the matching and link-request behaviour is unchanged. A line under the choices says **the club approves every link**, and that it can take a little while.
+3. **A pending invitation is the first thing on the Hub** (decided). The Hub's first screen shows each pending invitation as a card at the top: "**{Club manager} invited you to manage {Player} at {Club}**" (as the email says), with **Accept** and **Decline** (the existing invitation endpoints and the existing Invitations page logic, reused), the expiry date, and after accepting the player appears. Declining asks nothing further. The Account, Invitations page stays.
+4. **Routing:** a person with a pending invitation and nothing else goes to the Hub (to see the card), never to Find your players first.
+5. **Wording** is for people who are not necessarily the player (the Hub copy rule), but this onboarding speaks to the signed-in person directly; UK spelling, no em dashes; Title Case on buttons and headings.
+6. **No new backend**: everything uses the existing endpoints (`GET /me/players`, `/me/link-requests`, `/me/invitations`, accept and decline). If an endpoint needed here is missing, say so before building it.
+
+## UI Requirements
+
+Phone first, the Hub look (dark console frame), shared compact `Button`, no raw MUI Button. The invitation card is a prominent, full-width card at the top of the Hub's first screen; on a phone Accept and Decline are at least 44 px high.
+
+## Test Plan
+
+Unit and component tests: the routing rule (nothing linked goes to `/welcome`; a player, a request or an invitation each go to the Hub; managers and admins are unaffected), the two choices and their wording, the invitation card (shows, accepts, declines, hides when none, shows the expiry). Tutorial P01a and P01b run through these screens (their check mode asserts them).
+
+## Tutorials
+
+P01a (parent, invited) and P01b (player) show these screens; both plans are updated.
+
+## Acceptance Criteria
+
+1. A new person with nothing linked is shown Find Yourself Or Your Child after sign-in, with the two choices and the line about the club approving.
+2. A person with a pending invitation sees it as a card at the top of the Hub, and can accept or decline it there.
+3. A person with a player, a request or an invitation is not sent to Find your players.
+4. Managers, admins and team managers see no change.
