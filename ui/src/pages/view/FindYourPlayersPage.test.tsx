@@ -34,6 +34,7 @@ function setup(matches: PlayerMatches, extra: Record<string, unknown> = {}) {
     'GET /me/players': [],
     'GET /me/clubs': [{ id: 'c1', name: 'Riverside CC' }],
     'GET /me/link-requests': [],
+    'GET /me/invitations': [],
     'POST /me/link-requests': { message: 'ok' },
     'POST /me/activate': { personId: 'p1', personStatus: 'ACTIVE', platformAdmin: false, clubAdminClubIds: [] },
     'GET /me/profiles': [],
@@ -106,6 +107,26 @@ describe('FindYourPlayersPage', () => {
 
       expect(await screen.findByText('We could not link those players. Please try again.')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled()
+    })
+  })
+
+  describe('waiting invitation', () => {
+    it('goes to the Hub, with no choices or form, when a pending invitation exists', async () => {
+      setup(
+        { withoutMainAgent: [], withMainAgent: [] },
+        { 'GET /me/invitations': [{ linkId: 'l1', playerName: 'Zane Botha', clubName: 'Riverside CC', invitedByName: 'Sam Smith', makeMain: false, expiresAt: '2026-12-31T10:00:00Z' }] },
+      )
+
+      await waitFor(() => expect(calls(http.get, '/me/invitations')).toHaveLength(1))
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/account'))
+      expect(screen.queryByTestId('link-request-form')).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
+    })
+
+    it('shows the two choices when there is no invitation', async () => {
+      setup({ withoutMainAgent: [], withMainAgent: [] })
+
+      expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
     })
   })
 

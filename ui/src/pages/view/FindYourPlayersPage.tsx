@@ -9,7 +9,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import SearchOffOutlinedIcon from '@mui/icons-material/SearchOffOutlined'
 import { keycloak } from '../../auth/keycloak'
 import { useMyPlayers } from '../../api/myPlayersApi'
-import { useConfirmLinks, usePlayerMatches, useRegisterAccount } from '../../api/meApi'
+import { useConfirmLinks, useMyInvitations, usePlayerMatches, useRegisterAccount } from '../../api/meApi'
 import type { MainAgentMatch, PlayerMatch } from '../../api/meApi'
 import { LinkRequestForm } from './LinkRequestForm'
 import type { LinkRequestPrefill } from './LinkRequestForm'
@@ -64,7 +64,14 @@ export default function FindYourPlayersPage() {
   const registered = register.isSuccess
   const matches = usePlayerMatches(registered)
   const confirm = useConfirmLinks()
-  const hasPlayers = (useMyPlayers().data?.length ?? 0) > 0
+  const players = useMyPlayers()
+  const hasPlayers = (players.data?.length ?? 0) > 0
+  // docs/specs/169 rule 4: a person with a waiting invitation (it is matched on their verified email, so a brand-new
+  // person has one before they have any player) goes to the Hub to see it, never to the choices first. Only asked once
+  // registration is done; a person who already has players got here on purpose (Link more) and is left alone.
+  const invitations = useMyInvitations(registered)
+  const waitingInvitation = registered && !hasPlayers && !players.isLoading && (invitations.data?.length ?? 0) > 0
+  const invitationsPending = registered && (invitations.isLoading || players.isLoading)
   const clubHome = useClubHome()
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
   const [linkedNames, setLinkedNames] = useState<string[] | null>(null)
@@ -86,6 +93,10 @@ export default function FindYourPlayersPage() {
   useEffect(() => {
     registerMutate()
   }, [registerMutate])
+
+  useEffect(() => {
+    if (waitingInvitation) navigate('/account', { replace: true })
+  }, [waitingInvitation, navigate])
 
   const failure = register.error ?? matches.error
   const notVerified = failure && (errorCode(failure) === 'EMAIL_NOT_VERIFIED' || (isAxiosError(failure) && failure.response?.status === 403))
@@ -120,7 +131,7 @@ export default function FindYourPlayersPage() {
         </Alert>
       </>
     )
-  } else if (!matches.data) {
+  } else if (!matches.data || invitationsPending || waitingInvitation) {
     body = (
       <Box aria-busy="true" aria-label="Looking for your players" sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Skeleton variant="text" width="60%" height={32} sx={{ bgcolor: creamAlpha(.12) }} />
