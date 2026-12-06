@@ -73,15 +73,19 @@ Chapters follow the order a club works through a season. Each video lists what i
 
 ## 3. Parent and player journey (series P, phone)
 
-These follow one family (a parent with a junior player and an adult player) through the same season, from the first email to the end of the season.
+**One series with a fork (owner, 2026-12-06).** The people differ at the start (a parent is invited as a junior's main agent; an adult player signs up and links themselves) and at the end (a parent has several children, helpers and the privacy of children's names), but the Hub screens in the middle are the same for everyone, so those videos are shared and narrated neutrally with the player's first name. Chapter 1 has two tracks, **a** for parents and **b** for players, and both tracks then join the shared videos. On the site there are two tabs, **Parent** and **Player**: a shared video appears under both, each track's own videos under its tab, and each tab's "Start here" is its own first video (P01a, P01b).
+
+The story follows one family (a parent with a junior player) and one adult player through the same season.
 
 ### Chapter 1: Getting in (about 5 minutes)
 
 | ID | Title | Length | Covers | End state |
 |---|---|---|---|---|
-| P01 | The invitation and your account | 90 s | The email, creating an account or signing in, verifying the email, the account chooser | Signed in |
-| P02 | Link your players | 120 s | "Find your players", asking the club to link, link requests and invitations, adult and junior, what the club sees | Linked, awaiting or approved |
-| P03 | Your home | 90 s | The Hub home: next match, what needs you (open polls, invitations, messages), the menu and menu pills, the phone layout | Knows the Hub |
+| P01a | Invited as a parent: your invitation and your account | 90 s | **Parent track.** The invitation email, creating an account or signing in, verifying the email, where the invitation waits | Signed in, invitation waiting |
+| P01b | Joining as a player: your account | 90 s | **Player track.** Signing up from the club or landing page, verifying the email, the account chooser | Signed in, nothing linked yet |
+| P02a | Link your child | 120 s | **Parent track.** Accepting the invitation, "Find your players" for a child, the "contact the main agent" case, link requests, what the club sees, more than one child | Child linked |
+| P02b | Find yourself | 120 s | **Player track.** "Find your players", "Is this you?", the link request and waiting for the club's approval, what happens when approved | Own record linked (or waiting) |
+| P03 | Your home (shared) | 90 s | The Hub home: next match, what needs you (open polls, invitations, messages), the menu and menu pills, the phone layout | Knows the Hub |
 
 ### Chapter 2: Week to week (about 7 minutes)
 
@@ -105,10 +109,11 @@ These follow one family (a parent with a junior player and an adult player) thro
 | ID | Title | Length | Covers | End state |
 |---|---|---|---|---|
 | P11 | The club | 90 s | Club info, gallery, social media, Field Directory, contacts the club shows | Knows the club |
-| P12 | Your profile and agents | 120 s | Contact, Cricket (batting and bowling details), Agents (who can see your child), privacy of junior names | Profile complete |
+| P12 | Your profile | 90 s | Contact, Cricket (batting and bowling details), and for a parent how a child's profile differs (agents are covered in P14) | Profile complete |
 | P13 | Your account | 90 s | Invitations, link requests, link more players, switch profile, back to club, sign out | Knows the account tools |
+| P14 | More than one child, helpers and privacy (parent track) | 120 s | Switching between children, who else can help (agents: inviting and removing), what is shown about children and what is never shared (junior names in shares and exports) | Parent in full control |
 
-**Parent and player total: 13 videos, about 21 minutes in 4 chapters.** P01 to P04 are enough for a new parent to take part this week.
+**Parent and player total: 15 videos in 4 chapters.** A parent watches P01a, P02a, P03 and then the shared videos, about 23 minutes with P14; a player watches P01b, P02b, P03 and the shared videos, about 21 minutes. P01 to P04 are enough to take part this week.
 
 ## 4. Role guides (series T and S, phone)
 
@@ -148,13 +153,13 @@ At about 25 minutes per finished video (script, audio, recording, review, publis
 ## 7. How it shows in the product
 
 - Each video's `topic` is its **chapter** and `order` its place in it, so the Guides page and the club manager Tutorials page show the series as playlists in the right sequence (spec 167).
-- The role choices on the landing page map to the series: Club Manager (C), Parent Or Player (P), Team Manager (T), Scorer (S).
+- The role choices on the landing page and the Tutorials page map to the series: **Club Manager** (C), **Parent** and **Player** (P, two tabs), Team Manager (T), Scorer (S). A guide has a main audience and can also be listed for others (a shared P video lists under both Parent and Player; the club manager's "For You" also shows team manager and scorer guides).
 - Each video ends by naming the next, and the guide page's "More guides" shows the rest of the chapter.
-- The landing page's "Start here" badge is the first video of the role: P01 for Parent Or Player, C01 for Club Manager.
+- The landing page's "Start here" badge is the first video of the role's tab: P01a for Parent, P01b for Player, C01 for Club Manager.
 
 ## 8. Decisions (owner, 2026-12-06)
 
-1. **One series for parents and players** (differences are called out inside P02, P06, P09 and P12).
+1. **One series for parents and players, with a fork** (chapter 1 has a parent track and a player track; later differences are called out inside P06, P09 and P12; parent-only extras in P14), and **two tabs on the site, Parent and Player** (decided 2026-12-06 after the discussion).
 2. **Build the parent and player series first**, starting with P01.
 3. **A short intro for each video**, the same style as the team manager guide's title card; a chapter's first video opens with the chapter card too.
 4. **The review gate** (`docs/standards/tutorials.md` rule 1a): before each video, a plan, an owner review of the real screens with changes made through the normal flow, then a freeze, then narration, recording and publishing. The roadmap is therefore also the owner's tour of the whole application, one area at a time.
@@ -167,5 +172,6 @@ Still open: where the tests run (on demand, nightly or before a release), the vo
 |---|---|
 | T01 Team manager guide | Published (v1; v2 to close gaps) |
 | C15 Assign a team manager and a scorer | Published |
-| P01 Your invitation and your account | **Planned**: `plans/P01-invitation-and-account.md`, waiting for the owner's review |
+| P01a Invited as a parent | **Planned**: `plans/P01a-invited-as-a-parent.md`, waiting for the owner's review |
+| P01b Joining as a player | **Planned**: `plans/P01b-joining-as-a-player.md`, waiting for the owner's review |
 | everything else | Not started |

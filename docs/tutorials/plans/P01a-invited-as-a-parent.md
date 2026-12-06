@@ -1,15 +1,15 @@
-# Plan: P01 Your invitation and your account
+# Plan: P01a Invited as a parent (your invitation and your account)
 
 **State:** Planned (waiting for the owner's review of the screens; see `docs/standards/tutorials.md` rule 1a)
-**Series and chapter:** Parent and player, chapter 1 "Getting in" (video 1 of 13) **Length target:** about 90 seconds **Viewport:** phone 390 x 844
-**Audience and starting point:** a parent (or an adult player) whose club has just invited them to manage a player in the Player Hub. They have an email, no account, and have never seen the product.
+**Series and chapter:** Parent and player, chapter 1 "Getting in", **parent track** (the player track is P01b) **Length target:** about 90 seconds **Viewport:** phone 390 x 844
+**Audience and starting point:** a parent or guardian whose club has just invited them to manage a player in the Player Hub. They have an email, no account, and have never seen the product.
 **End state:** signed in, email verified, looking at the Player Hub with the invitation waiting to be accepted (accepting it and finding other players is P02).
 
 ## Storyboard
 
 | # | Screen or step | What the viewer sees | Function shown |
 |---|---|---|---|
-| 1 | Intro card | "Parent And Player Guide, 1 of 13: Getting in", about 4 seconds, same style as the team manager card | Series intro |
+| 1 | Intro card | "Parent Guide, 1 of 15: Getting in", about 4 seconds, same style as the team manager card | Series intro |
 | 2 | The invitation email | Subject "{Club manager} invited you to manage {Player} at {Club}"; the line that accepting makes you the main agent; "Log in or register with this email address"; the Open Player Hub button; the expiry date | The invitation (email `agent-invitation.html`) |
 | 3 | The button opens the app | The browser lands on the sign-in page; "New here? Create an account" is circled | Entry for someone with no account |
 | 4 | Create your account | The registration form: email (the same address the invitation was sent to), password, confirm, first and last name, Create an account | Registration (Keycloak, themed) |
