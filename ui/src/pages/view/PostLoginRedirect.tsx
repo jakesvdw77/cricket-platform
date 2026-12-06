@@ -1,22 +1,36 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { StatusScreen } from '../../components/StatusScreen'
 import { FullPageLoader } from '../../components/CricketBallLoader'
 import { activateSession, useMyInvitations, useMyLinkRequests } from '../../api/meApi'
 import { useMyPlayers } from '../../api/myPlayersApi'
+import { consentKeys, isConsentRequired, useConsent } from '../../api/consentApi'
 import { getRememberedProfileKey, openProfile, profileKey } from '../../utils/activeProfile'
 
 export default function PostLoginRedirect() {
   const navigate = useNavigate()
-  const { data, isError, error } = useQuery({ queryKey: ['me', 'activate'], queryFn: activateSession })
+  const queryClient = useQueryClient()
+  // docs/specs/168: activation creates the Person on a first sign-in, so any consent answer read before it ("no person yet")
+  // is dropped and read again.
+  const { data, isError, error } = useQuery({
+    queryKey: ['me', 'activate'],
+    queryFn: async () => {
+      const access = await activateSession()
+      await queryClient.invalidateQueries({ queryKey: consentKeys.all })
+      return access
+    },
+  })
 
   // docs/specs/119 3C: a person with no manager or admin access but with players (their own record or linked ones)
   // goes to Player Hub. Only asked for exactly that caller, so everyone else keeps today's routing untouched.
   const profiles = data?.profiles && data.profiles.length > 0 ? data.profiles : undefined
   const noManagerAccess = Boolean(data) && !profiles && !data?.platformAdmin && data?.clubAdminClubIds.length === 0 && data?.personId !== null
   const players = useMyPlayers(noManagerAccess)
+  // docs/specs/168: once signed in, the consent screen comes before any routing. A failed read counts as not required.
+  const consent = useConsent(Boolean(data))
+  const consentPending = Boolean(data) && consent.isPending && !consent.isError
   // docs/specs/169: only a person with nothing at all (no player, no pending request, no invitation) is sent to Find your players.
   // A team manager or scorer without a profile list keeps the old rule: players go to the Hub, otherwise /admin.
   const staffOnly = Boolean(data?.teamManager?.active || data?.scorer?.active)
@@ -34,6 +48,11 @@ export default function PostLoginRedirect() {
       return
     }
     if (!data) return
+    if (consentPending) return
+    if (isConsentRequired(consent.data)) {
+      navigate('/consent?returnTo=%2Fpost-login', { replace: true })
+      return
+    }
     // docs/specs/119 slice 4: one profile card goes straight to its home; several go to the chooser unless a remembered
     // choice (a device tick, off by default) still names one of them. Older responses without profiles use the routing below.
     if (profiles) {
@@ -74,7 +93,7 @@ export default function PostLoginRedirect() {
       // docs/specs/169: nothing linked, requested or invited, and no manager access: Find your players first.
       navigate('/welcome', { replace: true })
     }
-  }, [data, profiles, noManagerAccess, staffOnly, players.isError, requests.isError, invitations.isError, isError, error, navigate, players.isLoading, players.data, checking, hasPendingRequest, hasInvitation])
+  }, [data, profiles, noManagerAccess, staffOnly, players.isError, requests.isError, invitations.isError, isError, error, navigate, players.isLoading, players.data, checking, hasPendingRequest, hasInvitation, consentPending, consent.data])
 
   if (isError && isAxiosError(error) && error.response?.status === 403) {
     return <StatusScreen kind="suspended" />
