@@ -42,6 +42,8 @@ describe('GuideCard', () => {
     expect(track).toHaveAttribute('kind', 'captions')
     expect(track).toHaveAttribute('srclang', 'en')
     expect(track).toHaveAttribute('src', '/tutorials/team-manager-guide.vtt')
+    // Captions start off; the viewer turns them on from the player's Captions menu (owner, 2026-12-06).
+    expect(track).not.toHaveAttribute('default')
     expect(screen.queryByRole('button', { name: 'Play Team Manager Guide' })).not.toBeInTheDocument()
   })
 
