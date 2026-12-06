@@ -79,3 +79,20 @@ New observations for the owner:
 ## Freeze
 
 Not frozen. When you are happy with the screens, say "P01 frozen"; I will record the commit here, write the narration from the frozen screens for your approval, add the check-mode assertions, then record.
+
+## Narration (draft for approval, 2026-12-06; P01 frozen)
+
+Pace about 2.5 words a second, about 90 seconds in all. The consent screen is left out while consent ships off (it is added, blurred, when it goes live). The welcome email is shown after the invitation card, as a "keep this for later" moment. Recorded on a phone (390 x 844), demo club, made-up Hollis family.
+
+| # | Scene (what is on screen) | Narration | Status |
+|---|---|---|---|
+| 1 | Intro card: "Parent Guide, 1 of 15: Getting in". | Welcome. This short guide shows a parent how to get into Cricket Legend, in about a minute and a half. | draft |
+| 2 | The invitation email; the Open Player Hub button pulses. | First, look for an email from your club. Its subject says who invited you, and which player it is about. If you accept, you become the main contact for that player, as parent, guardian or cricket agent. The email also says when the invitation ends. Choose Open Player Hub. | draft |
+| 3 | The sign-in page; Create an account is circled. | If this is your first time, choose Create an account. | draft |
+| 4 | The registration form, filled in. | Use the same email address the invitation was sent to, or the invitation will not show. Then add your name and a password, and choose Create an account. | draft |
+| 5 | Check your email page, then the verification email and its button. | Next, we ask you to check your email, to make sure the address is yours. Open the message, and choose the button. | draft |
+| 6 | Signed in: the Player Hub with the invitation card. | You are now signed in. Your invitation is waiting on the home page. It names the player, and says you would be the main contact. Accepting it is the next guide. | draft |
+| 7 | The welcome email, the guides button pulsing. | You will also receive a welcome email. Keep it. It links to all the guides, so you can find them again. | draft |
+| 8 | Closing card with the support address. | That is all it takes to get in. If you need help, write to support at cricketlegend dot co dot za. | draft |
+
+Coverage: invitation email (who, which player, main contact, expiry, button) scene 2; Create an account scene 3; same-address rule and registration scene 4; verification scenes 5; invitation card scene 6; welcome email and guides link scene 7. Not shown, with reason: consent screen (ships off, wording with the lawyer), Google sign-in (covered by the sign-in guide, P01b player track), accepting the invitation (P02).
