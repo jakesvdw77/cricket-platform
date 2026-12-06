@@ -61,6 +61,10 @@ The welcome email is a scene in P01a and P01b (rendered from the template, like 
 
 Backend deploy with the migration; no UI change. The guide pages it links to must already be live (they are).
 
+## Guides link (owner, 2026-12-06)
+
+The email must make the tutorials easy to find: **Watch The Guides** is a prominent button (to `/guides?for=<role>`) directly under the opening sentence, and under it the guides address is **written out as visible text and as a link** (for example `https://cricketlegend.co.za/guides`), with a line that the guides are short videos and need no sign-in. The rendered HTML must contain the written-out address (asserted in the tests).
+
 ## Decisions (owner, 2026-12-06)
 
 1. **Who gets it:** everyone, at their first sign-in (parents, players, managers, team managers, scorers).
