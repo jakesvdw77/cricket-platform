@@ -38,7 +38,7 @@ class ConsentServiceImplTest {
 
     private final PersonRepository personRepository = mock(PersonRepository.class);
     private final ConsentAcceptanceRepository acceptances = mock(ConsentAcceptanceRepository.class);
-    private final ConsentDocuments documents = new ConsentDocuments(new ObjectMapper());
+    private final ConsentDocuments documents = new ConsentDocuments(new ObjectMapper(), false);
     private final TestingAuthenticationToken caller = new TestingAuthenticationToken("kc-caller", null);
     private final Person person = Person.builder().id(UUID.randomUUID()).firstName("Pat").lastName("One").status(PersonStatus.ACTIVE).build();
 
@@ -61,6 +61,7 @@ class ConsentServiceImplTest {
         ConsentStatusDto status = service(true).status(caller);
 
         assertThat(status.required()).isTrue();
+        assertThat(status.personKnown()).isTrue();
         assertThat(status.document()).isSameAs(documents.current());
     }
 
@@ -80,6 +81,7 @@ class ConsentServiceImplTest {
         ConsentStatusDto status = new ConsentServiceImpl(personRepository, acceptances, documents, true).status(caller);
 
         assertThat(status.required()).isFalse();
+        assertThat(status.personKnown()).isFalse();
         assertThat(status.document()).isNull();
     }
 
@@ -167,7 +169,6 @@ class ConsentServiceImplTest {
 
         assertThatThrownBy(() -> service.accept(caller, new AcceptConsentRequest("0", true, true))).isInstanceOf(ValidationException.class);
         assertThatThrownBy(() -> service.accept(caller, new AcceptConsentRequest(null, true, true))).isInstanceOf(ValidationException.class);
-        assertThatThrownBy(() -> service.accept(caller, null)).isInstanceOf(ValidationException.class);
         verify(acceptances, never()).saveAndFlush(any());
     }
 

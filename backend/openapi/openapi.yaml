@@ -3130,6 +3130,11 @@ paths:
           description: Forbidden (a suspended person)
         "200":
           description: OK
+          headers:
+            Cache-Control:
+              description: private, no-store
+              schema:
+                type: string
           content:
             '*/*':
               schema:
@@ -3152,8 +3157,15 @@ paths:
           description: Unauthorized
         "403":
           description: Forbidden (a suspended person)
+        "404":
+          description: Not Found (the caller has no person yet)
         "200":
           description: OK
+          headers:
+            Cache-Control:
+              description: private, no-store
+              schema:
+                type: string
           content:
             '*/*':
               schema:
@@ -15142,6 +15154,9 @@ components:
       properties:
         required:
           type: boolean
+        personKnown:
+          type: boolean
+          description: "false when the caller has no person yet (required is then false); a client must not cache that answer."
         document:
           $ref: "#/components/schemas/ConsentDocumentDto"
     ScorerMatchSummaryDto:

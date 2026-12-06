@@ -341,3 +341,8 @@ backups; to roll back stop Caddy, start `edge-proxy` again, and restore the old 
 
 The full list, with where each comes from, is `deploy/.env.example`; it is copied to
 `deploy/.env` on the server only and never committed.
+
+`CONSENT_ENABLED` (default `false`, spec 168) switches on the first-sign-in consent screen. Leave it
+`false` until the lawyer-approved text has replaced every placeholder in
+`backend/src/main/resources/consent/platform-terms-v1.md` (the backend logs a WARN at startup if it
+is enabled while placeholders remain). When switched on, existing users see the screen at their next sign-in.

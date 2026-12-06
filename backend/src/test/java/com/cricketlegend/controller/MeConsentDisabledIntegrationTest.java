@@ -30,7 +30,7 @@ class MeConsentDisabledIntegrationTest extends AbstractLinkIntegrationTest {
         Person pat = account("Pat", "One");
 
         mockMvc.perform(get("/api/v1/me/consent").with(as(pat))).andExpect(status().isOk())
-                .andExpect(jsonPath("$.required").value(false)).andExpect(jsonPath("$.document").doesNotExist());
+                .andExpect(jsonPath("$.required").value(false)).andExpect(jsonPath("$.personKnown").value(true)).andExpect(jsonPath("$.document").doesNotExist());
         assertThat(pat.getId()).isNotNull();
     }
 }

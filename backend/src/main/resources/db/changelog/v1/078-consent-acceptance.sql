@@ -9,7 +9,7 @@ CREATE TABLE consent_acceptance (
     terms_accepted            BOOLEAN     NOT NULL,
     name_visibility_accepted  BOOLEAN     NOT NULL,
     accepted_at               TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT ux_consent_person_document_version UNIQUE (person_id, document_key, document_version)
+    CONSTRAINT ux_consent_person_document_version UNIQUE (person_id, document_key, document_version),
+    -- legal-record insurance: a row exists only for a full acceptance (the unique index already leads with person_id)
+    CONSTRAINT ck_consent_both_ticks CHECK (terms_accepted AND name_visibility_accepted)
 );
-
-CREATE INDEX ix_consent_person ON consent_acceptance (person_id);

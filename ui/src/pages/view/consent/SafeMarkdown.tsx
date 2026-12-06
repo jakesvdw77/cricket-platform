@@ -4,7 +4,7 @@ import { Box, Link } from '@mui/material'
 // docs/specs/168: a deliberately tiny, safe renderer for the consent text: paragraphs (one per line), bold (**text**),
 // bulleted and numbered lists and [text](link). Everything is rendered as React text nodes, never as HTML, so nothing in
 // the text can run or inject markup. Links are limited to https, http, mailto and same-site paths.
-const SAFE_HREF = /^(https?:\/\/|mailto:|\/(?!\/))/i
+const SAFE_HREF = /^(https?:\/\/|mailto:|\/(?![\/\\]))/i
 
 function inline(text: string, keyPrefix: string): ReactNode[] {
   const out: ReactNode[] = []

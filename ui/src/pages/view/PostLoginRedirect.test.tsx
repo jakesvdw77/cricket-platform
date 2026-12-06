@@ -13,9 +13,10 @@ vi.mock('../../api/myPlayersApi', () => ({
   useMyPlayers: (enabled: boolean) => useMyPlayers(enabled),
 }))
 
-const consentState = vi.hoisted(() => ({ value: { isPending: false, isError: false, data: { required: false, document: null } } as { isPending: boolean; isError: boolean; data: unknown } }))
+const consentState = vi.hoisted(() => ({ value: { isPending: false, isError: false, data: { personKnown: true, required: false, document: null } } as { isPending: boolean; isError: boolean; data: unknown } }))
 vi.mock('../../api/consentApi', () => ({
   useConsent: () => consentState.value,
+  consentKeys: { all: ['me', 'consent'] },
   isConsentRequired: (data: { required?: boolean; document?: unknown } | undefined) => Boolean(data?.required && data.document),
 }))
 
@@ -66,7 +67,7 @@ describe('PostLoginRedirect', () => {
     useMyPlayers.mockReset()
     useMyPlayers.mockReturnValue({ isLoading: false, data: [] })
     window.localStorage.clear()
-    consentState.value = { isPending: false, isError: false, data: { required: false, document: null } }
+    consentState.value = { isPending: false, isError: false, data: { personKnown: true, required: false, document: null } }
   })
 
   it('renders the "Signing you in" loader while activation is pending', () => {
@@ -202,7 +203,7 @@ describe('PostLoginRedirect', () => {
     const doc = { key: 'terms', version: '1', title: 'T', bodyMarkdown: 'x', checkboxes: [] }
 
     it('goes to /consent with returnTo=/post-login when consent is required', async () => {
-      consentState.value = { isPending: false, isError: false, data: { required: true, document: doc } }
+      consentState.value = { isPending: false, isError: false, data: { personKnown: true, required: true, document: doc } }
       activateSession.mockResolvedValueOnce(meAccess({ platformAdmin: true }))
       renderPage()
       expect(await screen.findByTestId('location')).toHaveTextContent('/consent?returnTo=%2Fpost-login')

@@ -73,7 +73,8 @@ class MeConsentIntegrationTest extends AbstractLinkIntegrationTest {
         JsonNode node = read(pat);
 
         assertThat(node.get("required").asBoolean()).isTrue();
-        assertThat(keys(node)).containsExactly("document", "required");
+        assertThat(node.get("personKnown").asBoolean()).isTrue();
+        assertThat(keys(node)).containsExactly("document", "personKnown", "required");
         JsonNode doc = node.get("document");
         assertThat(keys(doc)).containsExactly("bodyMarkdown", "checkboxes", "key", "title", "version");
         assertThat(doc.get("key").asText()).isEqualTo("PLATFORM_TERMS");
@@ -177,6 +178,7 @@ class MeConsentIntegrationTest extends AbstractLinkIntegrationTest {
 
         JsonNode node = read(ghost);
         assertThat(node.get("required").asBoolean()).isFalse();
+        assertThat(node.get("personKnown").asBoolean()).isFalse();
         assertThat(node.get("document").isNull()).isTrue();
         mockMvc.perform(post(URL).with(as(ghost)).contentType(MediaType.APPLICATION_JSON).content(GOOD))
                 .andExpect(status().isNotFound());

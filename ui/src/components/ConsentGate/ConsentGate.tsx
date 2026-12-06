@@ -22,7 +22,7 @@ export function ConsentGate({ children }: ConsentGateProps) {
   const content = children ?? <Outlet />
   if (!settled) return <>{content}</>
   if (!signedIn) return <>{content}</>
-  if (consent.isPending && !consent.isError) return <FullPageLoader variant="backdrop" message="One moment" />
+  if (consent.isPending) return <FullPageLoader variant="backdrop" message="One moment" />
   if (isConsentRequired(consent.data)) {
     const returnTo = `${location.pathname}${location.search}${location.hash}`
     return <Navigate to={`/consent?returnTo=${encodeURIComponent(returnTo)}`} replace />

@@ -53,13 +53,16 @@ class ConsentServiceImpl implements ConsentService {
     @Transactional(readOnly = true)
     public ConsentStatusDto status(Authentication authentication) {
         Person person = caller(authentication);
-        if (!enabled || person == null) {
-            return new ConsentStatusDto(false, null);
+        if (person == null) {
+            return new ConsentStatusDto(false, false, null);
+        }
+        if (!enabled) {
+            return new ConsentStatusDto(false, true, null);
         }
         ConsentDocumentDto current = documents.current();
         boolean accepted = acceptanceRepository.existsByPersonIdAndDocumentKeyAndDocumentVersion(
                 person.getId(), current.key(), current.version());
-        return accepted ? new ConsentStatusDto(false, null) : new ConsentStatusDto(true, current);
+        return accepted ? new ConsentStatusDto(false, true, null) : new ConsentStatusDto(true, true, current);
     }
 
     /** Not transactional as a whole: a lost race on the unique key is read back after the failed insert's own transaction ends. */
@@ -70,7 +73,7 @@ class ConsentServiceImpl implements ConsentService {
             throw new NotFoundException("Person not found");
         }
         ConsentDocumentDto current = documents.current();
-        if (request == null || !current.version().equals(request.version())) {
+        if (!current.version().equals(request.version())) {
             throw new ValidationException("This is not the current version of the terms.");
         }
         if (!request.termsAccepted() || !request.nameVisibilityAccepted()) {

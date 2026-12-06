@@ -100,6 +100,17 @@ class ConsentMigrationTest {
     }
 
     @Test
+    void aRowWithAFalseTickIsRefusedByTheCheck() throws Exception {
+        UUID p = person();
+
+        assertThatThrownBy(() -> exec("insert into consent_acceptance (person_id, document_key, document_version, terms_accepted, name_visibility_accepted) "
+                + "values ('" + p + "', 'PLATFORM_TERMS', '1', true, false)")).isInstanceOf(SQLException.class);
+        assertThatThrownBy(() -> exec("insert into consent_acceptance (person_id, document_key, document_version, terms_accepted, name_visibility_accepted) "
+                + "values ('" + p + "', 'PLATFORM_TERMS', '1', false, true)")).isInstanceOf(SQLException.class);
+        assertThat(count("select count(*) from consent_acceptance where person_id = '" + p + "'")).isZero();
+    }
+
+    @Test
     void theRepositoryIsAppendOnlyWithNoUpdateOrDeleteMethod() {
         assertThat(Repository.class).isAssignableFrom(ConsentAcceptanceRepository.class);
         assertThat(org.springframework.data.jpa.repository.JpaRepository.class.isAssignableFrom(ConsentAcceptanceRepository.class)).isFalse();

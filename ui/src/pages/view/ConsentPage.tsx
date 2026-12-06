@@ -17,7 +17,8 @@ export function safeReturnTo(value: string | null): string {
   return value
 }
 
-const bigButton = { minHeight: { xs: 44, sm: 40 }, width: { xs: '100%', sm: 'auto' } }
+// Full width on a phone only; the compact Button supplies its own 44 px touch area below md.
+const bigButton = { width: { xs: '100%', sm: 'auto' } }
 
 export default function ConsentPage() {
   const navigate = useNavigate()
@@ -47,7 +48,7 @@ export default function ConsentPage() {
   }
 
   return (
-    <HubFrame title="Before You Continue" maxWidth={760} testId="consent-page">
+    <HubFrame title="Before You Start" maxWidth={760} testId="consent-page">
       {!doc ? (
         <Box aria-busy="true" aria-label="Loading the terms" sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
           <Skeleton variant="text" width="60%" height={32} sx={{ bgcolor: creamAlpha(0.12) }} />

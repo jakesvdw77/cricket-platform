@@ -1,7 +1,7 @@
 # 168: Consent and waiver on first sign-in
 
 **Depends on:** `119-login-account-journey.md` (sign-in and registration, `/post-login`), `121-player-hub.md`, `docs/legal/consent-wording-draft.md` (the wording, owned by the owner's lawyer).
-**Status:** decided 2026-12-06 (owner): the screen applies to **everyone with a sign-in**; **phase 1 records and shows** (this spec's build), **enforcement in the backend is phase 2**, later; our own screen and table, not Keycloak's terms step. The wording is a draft for legal review and may not go live unreviewed: the screen ships **off** (`app.consent.enabled=false`).
+**Status:** phase 1 built, ships OFF (2026-12-06; standards review fixes applied). Decided 2026-12-06 (owner): the screen applies to **everyone with a sign-in**; **phase 1 records and shows** (this spec's build), **enforcement in the backend is phase 2**, later; our own screen and table, not Keycloak's terms step. The wording is a draft for legal review and may not go live unreviewed: the screen ships **off** (`app.consent.enabled=false`).
 
 ## Problem & Goals
 
@@ -84,3 +84,9 @@ Build behind a setting (`app.consent.enabled`, off until the lawyer has approved
 4. **Per child or per person?** Default: per person, per version.
 5. **Keep the connection address and browser string?** Default: no.
 6. **Language and the text store:** English only; text in the repository (changing it is a release).
+7. **Erasure (POPIA):** there is **no person delete or anonymise path** in the application today (only direct database access removes a person), and `consent_acceptance.person_id` has an FK to `person(id)` with no ON DELETE clause; nine migrations reference `person(id)`. A future erasure feature must decide, with the lawyer, whether the append-only consent record is kept (legal proof) against an anonymised person or removed with the person.
+8. **A change of version during a long session** is not noticed until the page is reloaded (the read is cached for the session once a person is known); acceptable for phase 1.
+
+## API note: the responses (as built)
+
+`GET /api/v1/me/consent` returns `{ required, personKnown, document }` (`personKnown` is false when the caller has no person yet; the screen does not cache that answer, so a first-time visitor is asked as soon as their person exists). `POST` returns `{ documentKey, version, termsAccepted, nameVisibilityAccepted, acceptedAt }` (200), 400 on a wrong version or an untrue tick, 404 when the caller has no person. The table also refuses a row with a false tick (`ck_consent_both_ticks`).

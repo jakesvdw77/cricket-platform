@@ -1,17 +1,27 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { StatusScreen } from '../../components/StatusScreen'
 import { FullPageLoader } from '../../components/CricketBallLoader'
 import { activateSession } from '../../api/meApi'
 import { useMyPlayers } from '../../api/myPlayersApi'
-import { isConsentRequired, useConsent } from '../../api/consentApi'
+import { consentKeys, isConsentRequired, useConsent } from '../../api/consentApi'
 import { getRememberedProfileKey, openProfile, profileKey } from '../../utils/activeProfile'
 
 export default function PostLoginRedirect() {
   const navigate = useNavigate()
-  const { data, isError, error } = useQuery({ queryKey: ['me', 'activate'], queryFn: activateSession })
+  const queryClient = useQueryClient()
+  // docs/specs/168: activation creates the Person on a first sign-in, so any consent answer read before it ("no person yet")
+  // is dropped and read again.
+  const { data, isError, error } = useQuery({
+    queryKey: ['me', 'activate'],
+    queryFn: async () => {
+      const access = await activateSession()
+      await queryClient.invalidateQueries({ queryKey: consentKeys.all })
+      return access
+    },
+  })
 
   // docs/specs/119 3C: a person with no manager or admin access but with players (their own record or linked ones)
   // goes to Player Hub. Only asked for exactly that caller, so everyone else keeps today's routing untouched.

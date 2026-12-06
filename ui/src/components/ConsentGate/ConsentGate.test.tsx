@@ -1,10 +1,11 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../api/axiosConfig'
 import { ConsentGate } from './ConsentGate'
 import { keycloak } from '../../auth/keycloak'
-import { httpError, renderRoutes, routeApi } from '../../test/accountTestUtils'
+import { consentKeys } from '../../api/consentApi'
+import { httpError, newQueryClient, renderRoutes, routeApi } from '../../test/accountTestUtils'
 import type { ApiMock } from '../../test/accountTestUtils'
 
 const settled = vi.hoisted(() => ({ value: true }))
@@ -14,7 +15,7 @@ vi.mock('../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn()
 
 // docs/specs/168: the gate around the signed-in route groups. Public routes simply sit outside it in App.tsx.
 const http = api as unknown as ApiMock
-const required = { required: true, document: { key: 'terms', version: '1', title: 'T', bodyMarkdown: 'x', checkboxes: [{ id: 'a', label: 'a' }] } }
+const required = { personKnown: true, required: true, document: { key: 'terms', version: '1', title: 'T', bodyMarkdown: 'x', checkboxes: [{ id: 'a', label: 'a' }] } }
 const routes = (
   <>
     <Route element={<ConsentGate />}>
@@ -63,7 +64,7 @@ describe('ConsentGate', () => {
   })
 
   it('renders the children when consent is not required', async () => {
-    routeApi(http, { 'GET /me/consent': { required: false, document: null } })
+    routeApi(http, { 'GET /me/consent': { personKnown: true, required: false, document: null } })
     renderRoutes('/account', routes)
     expect(await screen.findByText('Account Page')).toBeInTheDocument()
   })
@@ -73,6 +74,20 @@ describe('ConsentGate', () => {
     routeApi(http, { 'GET /me/consent': httpError(404) })
     renderRoutes('/account', routes)
     expect(await screen.findByText('Account Page')).toBeInTheDocument()
+  })
+
+  it('no person at first read, person exists on the next read -> redirects to /consent', async () => {
+    let reads = 0
+    routeApi(http, { 'GET /me/consent': () => (reads++ === 0 ? { personKnown: false, required: false, document: null } : required) })
+    const client = newQueryClient()
+    renderRoutes('/account', routes, client)
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+    // PostLoginRedirect invalidates the key once activation has created the person.
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: consentKeys.all })
+    })
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/consent?returnTo=%2Faccount'))
+    expect(reads).toBe(2)
   })
 
   it('does not touch a public route outside the gate', async () => {

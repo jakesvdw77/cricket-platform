@@ -15,6 +15,7 @@ vi.mock('../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn()
 // docs/specs/168: both ticks before Accept, post then carry on, decline signs out and records nothing, never a trap.
 const http = api as unknown as ApiMock
 const required = {
+  personKnown: true,
   required: true,
   document: {
     key: 'terms',
@@ -115,7 +116,7 @@ describe('ConsentPage', () => {
   })
 
   it('redirects to returnTo when consent is not required', async () => {
-    setup({ required: false, document: null })
+    setup({ personKnown: true, required: false, document: null })
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/account/players/abc'))
   })
 

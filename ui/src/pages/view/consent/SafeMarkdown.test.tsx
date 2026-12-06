@@ -32,10 +32,15 @@ describe('SafeMarkdown', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it.each(['javascript:void0', 'data:text/html,hi', '//evil.example.com', 'ftp://x.example.com'])('shows %s as plain text, not a link', (href) => {
+  it.each(['javascript:void0', 'data:text/html,hi', '//evil.example.com', '/\\evil.example.com', 'ftp://x.example.com'])('shows %s as plain text, not a link', (href) => {
     render(<SafeMarkdown source={`See [the link](${href}) now`} />)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     expect(screen.getByText(/See the link/)).toBeInTheDocument()
+  })
+
+  it.each([['a tab', '/a\tb'], ['a newline', '/a\nb']])('does not make a link when the href contains %s', (_name, href) => {
+    render(<SafeMarkdown source={`See [the link](${href}) now`} />)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('never renders raw HTML: tags appear as literal text', () => {
