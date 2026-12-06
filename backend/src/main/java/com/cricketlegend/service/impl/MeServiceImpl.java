@@ -21,6 +21,9 @@ import com.cricketlegend.dto.ProfileDto;
 import com.cricketlegend.repository.PersonRepository;
 import com.cricketlegend.repository.RoleAssignmentRepository;
 import com.cricketlegend.service.MeService;
+import com.cricketlegend.service.WelcomeEmailService;
+import java.time.Instant;
+import org.springframework.beans.factory.annotation.Value;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.security.access.AccessDeniedException;
@@ -47,13 +50,19 @@ public class MeServiceImpl implements MeService {
     private final AccessService accessService;
     private final ProfileResolver profileResolver;
     private final SignInLock signInLock;
+    private final WelcomeEmailService welcomeEmailService;
+    private final boolean welcomeEnabled;
 
     public MeServiceImpl(
             PersonRepository personRepository,
             RoleAssignmentRepository roleAssignmentRepository,
             AccessService accessService,
             ProfileResolver profileResolver,
-            SignInLock signInLock) {
+            SignInLock signInLock,
+            WelcomeEmailService welcomeEmailService,
+            @Value("${app.welcome.enabled:true}") boolean welcomeEnabled) {
+        this.welcomeEmailService = welcomeEmailService;
+        this.welcomeEnabled = welcomeEnabled;
         this.profileResolver = profileResolver;
         this.signInLock = signInLock;
         this.personRepository = personRepository;
@@ -117,6 +126,7 @@ public class MeServiceImpl implements MeService {
                     .origin(PersonOrigin.SELF_REGISTERED)
                     .build());
             log.info("Self-registered person created: personId={}", person.getId());
+            welcomeOnFirstAttach(person);
         }
         refuseSuspended(person);
         return toAccessDto(authentication, jwt, person, platformAdmin);
@@ -192,6 +202,21 @@ public class MeServiceImpl implements MeService {
         if (person.getStatus() == PersonStatus.PENDING) {
             person.setStatus(PersonStatus.ACTIVE);
         }
-        return personRepository.save(person);
+        person = personRepository.save(person);
+        welcomeOnFirstAttach(person);
+        return person;
+    }
+
+    /**
+     * docs/specs/170: a person attached to a login for the first time is welcomed once. welcome_sent_at is set in this
+     * transaction (the sign-in lock makes it once per login); the email goes out after commit and never throws. Disabled
+     * means nothing is set and nothing is sent.
+     */
+    private void welcomeOnFirstAttach(Person person) {
+        if (!welcomeEnabled || person.getWelcomeSentAt() != null) {
+            return;
+        }
+        person.setWelcomeSentAt(Instant.now()); // a managed entity: flushed with the surrounding transaction
+        welcomeEmailService.sendAfterCommit(person.getId());
     }
 }

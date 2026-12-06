@@ -50,11 +50,15 @@ class MeServiceImplTest {
     @Mock
     private com.cricketlegend.service.support.SignInLock signInLock;
 
+    @Mock
+    private com.cricketlegend.service.WelcomeEmailService welcomeEmailService;
+
     private MeServiceImpl meService;
 
     @BeforeEach
     void setUp() {
-        meService = new MeServiceImpl(personRepository, roleAssignmentRepository, accessService, profileResolver, signInLock);
+        meService = new MeServiceImpl(personRepository, roleAssignmentRepository, accessService, profileResolver, signInLock,
+                welcomeEmailService, true);
     }
 
     // Defaults email_verified to true — every existing test here exercises the legitimate,

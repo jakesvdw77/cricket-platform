@@ -83,5 +83,6 @@
     <include file="db/changelog/v1/076-match-side-bowling-plan.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/077-scorer-assignment.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/078-consent-acceptance.sql" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/079-person-welcome-sent-at.sql" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
