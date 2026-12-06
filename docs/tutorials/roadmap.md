@@ -1,0 +1,161 @@
+# Tutorial roadmap
+
+The plan for every tutorial, in the order a person meets the product. Written 2026-12-06 from the owner's brief: chronological, one nice flow each for a **club manager** and a **parent or player**, comprehensive but short enough that nobody loses interest, and every tutorial doubles as a **test** of that part of the application. Rules for making a tutorial: `docs/standards/tutorials.md`; the pipeline: `tools/tutorials/README.md`; where they are shown: `docs/specs/167-tutorial-guides.md`.
+
+## 1. Principles
+
+1. **One task per video, 60 to 150 seconds.** A viewer should finish one in a single sitting and know exactly what they can now do. Anything longer is split. A **chapter** (4 to 6 videos, about 10 minutes) is a playlist with a clear goal ("Your club is ready for its first match"). People can stop at a chapter end and feel finished.
+2. **One story, told in the order it happens.** All club videos follow a single demo club through one season (Demo Cricket Club, First XI): set up, schedule, pick, play, record, share. Parent and player videos follow one family through the same season. The next video begins where the last one ended, so the watcher sees the same names and the same match.
+3. **Show, then name it.** Each video opens with the result ("by the end, your match has a team manager"), shows it once at a natural pace, and ends with the next video named. No theory, no feature lists.
+4. **Cover everything, but not everything in one video.** The coverage rule (`docs/standards/tutorials.md` rule 1) still applies: every function of every screen appears in exactly one tutorial's coverage table. The roadmap below assigns each area to a video so nothing is dropped and nothing is repeated.
+5. **Phone for parents and volunteers, desktop for managers.** Hub videos are portrait phone recordings (390 x 844); `/manage` videos are 1280 x 720.
+6. **Every tutorial is a test** (section 4).
+
+## 2. Club manager journey (series C, desktop)
+
+Chapters follow the order a club works through a season. Each video lists what it leaves behind for the next (its **end state**), so the demo club grows as the series goes on.
+
+### Chapter 1: Set up your club (before the season) (about 9 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| C01 | Find your way around | 90 s | Sign in, the Overview ("what needs you today"), the side menu groups (Schedule, People, Club, Help), the header bell, switching club or profile, Tutorials | Signed in, knows where things are |
+| C02 | Your club profile | 120 s | Club details, logo and colours, contacts, sponsors, social links, the Player Hub settings (what players and parents see), team manager and scorer access hours | Club looks like the club |
+| C03 | Teams and sections | 120 s | Club structure (sections), creating a team, abbreviation and home ground, linking a field from the Fields directory | First XI exists |
+| C04 | Add your players | 150 s | Adding a player, profile fields, junior details and parent contacts, shirt numbers, putting a player in a section and a squad, importing a list | 14 players in the First XI squad |
+| C05 | Fields | 90 s | The Fields directory, adding or linking a field, directions point, access notes, verified fields | Oakfield Park linked |
+
+### Chapter 2: Plan the season (about 8 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| C06 | Seasons | 90 s | Creating a season, dates, the season picker used across the app | 2026/27 |
+| C07 | Leagues and playing conditions | 150 s | Creating a league, teams in a league, affiliation and host, the league's playing conditions (overs, powerplay, bowler limits, points), play-offs and stages | Demo League with conditions |
+| C08 | Fixtures: creating matches | 150 s | Create New Match, opposition (a league team or another club), date, time, field, the Matches list (List and Cards), filters and the counters | Three upcoming matches |
+| C09 | Opening a match | 90 s | The match page: facts, forecast, directions, the Manage Match menu, editing and cancelling | One match opened and understood |
+
+### Chapter 3: Pick the team (about 10 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| C10 | Ask who is available | 150 s | Creating an availability poll (squad and group polls), sending the link (no login for players), reminders, the Responses page, answering on someone's behalf | Poll open, answers in |
+| C11 | Who is in, out or unsure | 120 s | Availability coverage by team, player availability, the counters, match-day cover | Coverage understood |
+| C12 | Choose the XI | 150 s | Team Selection list, Select Team page, Select Players (squad, previous match, whole section), the batting order (drag, type a position, the 12th man, captain, wicketkeeper), roles | XI chosen |
+| C13 | Announce the team | 90 s | Announce and un-announce, the batting order shown to players or not (Hub line-up), what players then see | Team announced |
+| C14 | Team sheets and the bowling plan | 150 s | Print Team Sheet (poster and plain, Selected Side, Whole Squad, Blank, Fill Batting Order, the options), the optional bowling plan | Sheet printed, plan saved |
+
+### Chapter 4: Match day (about 6 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| C15 | Assign a team manager and a scorer | 144 s | **Done** (tutorial 02). Assign dialogs, picker, notes, access, remove, hours setting | Both assigned |
+| C16 | Match day from the club's side | 120 s | Overview "needs you today", the match page on the day, links for scoring and streaming, Show Team for the scorer | Match ready to play |
+| C17 | Who can do what | 120 s | Access: roles, grants, sections, inviting a manager, hold-what-you-give, the permission matrix in plain words | A coordinator with one section |
+
+### Chapter 5: After the match (about 9 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| C18 | Capture a result | 150 s | The capture page: toss, scores, batting and bowling cards, extras, dismissals, standout, save as draft, publish | Result published |
+| C19 | Import a result | 120 s | Importing a scorecard from a file of a popular scoring application, the matching of teams and players, the review step, nothing saved until confirmed | Imported result |
+| C20 | Share the result | 90 s | Share formats (PDF, image, TV screen, WhatsApp), share settings, junior names in shares | Result shared |
+| C21 | Stats and leaderboards | 120 s | Player and team statistics, form, the leaderboards and awards, the Overview dashboard | Season figures visible |
+
+### Chapter 6: Keep your club talking (about 5 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| C22 | Messages and notifications | 120 s | Communication: send a message to a team or the club, history, the bell | Message sent |
+| C23 | Photo gallery | 90 s | Uploading and organising photos, visibility in the Hub | Gallery populated |
+| C24 | Invite parents and link players | 120 s | Parents and agents signing up, link requests, approving a link, the invitation and its guide link | Parent linked (feeds series P) |
+
+**Club manager total: 24 videos, about 47 minutes in 6 chapters.** Nobody has to watch it all: chapter 4 is enough to run a match day, chapters 1 to 3 to be ready for one.
+
+## 3. Parent and player journey (series P, phone)
+
+These follow one family (a parent with a junior player and an adult player) through the same season, from the first email to the end of the season.
+
+### Chapter 1: Getting in (about 5 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| P01 | The invitation and your account | 90 s | The email, creating an account or signing in, verifying the email, the account chooser | Signed in |
+| P02 | Link your players | 120 s | "Find your players", asking the club to link, link requests and invitations, adult and junior, what the club sees | Linked, awaiting or approved |
+| P03 | Your home | 90 s | The Hub home: next match, what needs you (open polls, invitations, messages), the menu and menu pills, the phone layout | Knows the Hub |
+
+### Chapter 2: Week to week (about 7 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| P04 | Say if you can play | 90 s | An availability poll from a link or from the Hub, answering for each child, changing an answer, My Responses | Answered |
+| P05 | Matches and the calendar | 120 s | Schedule: Matches (Live, Upcoming, Recent), Leagues, Calendar, a match's details, weather and directions | Knows when and where |
+| P06 | Was I picked? | 90 s | The announced team and batting order, shirt numbers, your child's place | Sees the line-up |
+| P07 | Notifications | 60 s | Recent and History, unread pills, opening a message | Reads club messages |
+
+### Chapter 3: After the game (about 7 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| P08 | Results and scorecards | 120 s | Results list, a full scorecard, man of the match, the league table | Reads a result |
+| P09 | My stats | 120 s | Player Stats (batting, bowling, fielding, filters), form, match list | Sees own figures |
+| P10 | Team stats and leaderboards | 90 s | Team Stats, Leaderboards, awards | Compares with others |
+
+### Chapter 4: Your club and your profile (about 6 minutes)
+
+| ID | Title | Length | Covers | End state |
+|---|---|---|---|---|
+| P11 | The club | 90 s | Club info, gallery, social media, Field Directory, contacts the club shows | Knows the club |
+| P12 | Your profile and agents | 120 s | Contact, Cricket (batting and bowling details), Agents (who can see your child), privacy of junior names | Profile complete |
+| P13 | Your account | 90 s | Invitations, link requests, link more players, switch profile, back to club, sign out | Knows the account tools |
+
+**Parent and player total: 13 videos, about 21 minutes in 4 chapters.** P01 to P04 are enough for a new parent to take part this week.
+
+## 4. Role guides (series T and S, phone)
+
+Short, stand-alone, linked from the invitation emails.
+
+| ID | Title | Length | Status |
+|---|---|---|---|
+| T01 | Team manager guide (on-the-day) | 138 s | **Done** (tutorial 01); version 2 closes its coverage gaps |
+| T02 | Standing team manager: Squad, whole squad and blank sheets | 120 s | Planned |
+| S01 | Scorer guide: from the invitation to Show Team | 120 s | Planned (the guide tab says "Coming soon") |
+| S02 | Setting the match up in a popular scoring application | 90 s | Planned: what to copy from Show Team |
+
+## 5. Every tutorial is also a test
+
+A tutorial is a scripted run through real screens; that is exactly what an end-to-end test is. So each one is written once and used twice.
+
+- **The recording script asserts as it goes.** At each key moment it checks the outcome the narration promises (after Assign, the card shows the team manager's name; after Announce, the line-up chip reads "Announced"; the phone dialog shows the number). A failed assertion fails the run with the video's ID and the scene.
+- **A tutorial run is a regression run.** Run the whole set (or one chapter) against a freshly seeded demo club before a release; a pass means every flow still works the way the narration says. A fail means either a bug or a screen that changed, and the tutorial needs updating: that is how videos stay current without anyone remembering to check.
+- **State is staged.** The demo seed gains stages that match the end states above (`stage C04`, `stage C12`, ...), so any tutorial can start from its own prerequisite without replaying the chapters before it; a full run replays them in order as a longer test.
+- **Two modes of the same script:** `check` (headless, no video, fast, asserts, runs in CI or nightly) and `record` (video and audio, on demand). Videos are only rebuilt when a screen or the narration changed.
+- **Parents' series needs a family:** a demo parent and junior, and a second demo account for the link flow (the same plus-address pattern as the team manager and club manager demos).
+- **Limits:** emails are asserted from the rendered template (not a real inbox); the scoring-application import uses a fixture file; anything that needs a real third party (Google sign-in, SMS) is shown but not asserted.
+
+## 6. Build order
+
+Value first, so something useful exists early; dependencies respected.
+
+1. **Done:** T01 team manager guide, C15 assigning a team manager and a scorer.
+2. **Next, the biggest audience:** P01 to P04 (a parent can take part), then S01.
+3. **Club manager core, in story order:** C01 to C04 (set up), C08 and C12 (matches and picking), C13 and C14 (announce and sheets).
+4. **The rest of the club series chapter by chapter** (C06, C07, C09 to C11, C16 to C24), then the rest of the parent series (P05 to P13).
+5. **Test harness in parallel:** introduce `check` mode and the staged seed with the first club videos, so every later video is born as a test.
+6. **Versions:** T01 v2 and C15 v2 close their coverage gaps once the harness exists.
+
+At about 25 minutes per finished video (script, audio, recording, review, publish) the whole roadmap is a few weeks of steady work; the first two chapters of each series are the milestone worth announcing.
+
+## 7. How it shows in the product
+
+- Each video's `topic` is its **chapter** and `order` its place in it, so the Guides page and the club manager Tutorials page show the series as playlists in the right sequence (spec 167).
+- The role choices on the landing page map to the series: Club Manager (C), Parent Or Player (P), Team Manager (T), Scorer (S).
+- Each video ends by naming the next, and the guide page's "More guides" shows the rest of the chapter.
+- The landing page's "Start here" badge is the first video of the role: P01 for Parent Or Player, C01 for Club Manager.
+
+## 8. Open decisions
+
+1. **Chapter names** and whether chapters should have their own cover card (a 5-second intro).
+2. **Parent and player in one series or two?** Adults who play and parents of juniors share most screens; the roadmap keeps one series and calls out the differences inside P02, P06, P09 and P12.
+3. **Where the tests run:** on demand only, nightly, or before each release (cost: a full run is about 50 minutes of recorded time, far less in `check` mode).
+4. **The voice** for the whole series (George now; an Azure voice would be re-generated in one pass).
+5. **A platform admin series** (onboarding a new club, products, subscriptions) is out of this roadmap; it serves the owner, not clubs.

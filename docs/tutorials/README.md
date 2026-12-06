@@ -1,5 +1,7 @@
 # Tutorials
 
+**The plan for every tutorial, in order, and how each doubles as a test: `roadmap.md`.**
+
 How-to videos and guides, one script per file here (`NN-name.md`). Rules: `docs/standards/tutorials.md`.
 
 ## Pipeline (built 2026-12-05 for tutorial 01)
