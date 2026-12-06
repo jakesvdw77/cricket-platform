@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PostLoginRedirect from './PostLoginRedirect'
@@ -126,6 +126,51 @@ describe('PostLoginRedirect', () => {
     renderPage()
 
     expect(await screen.findByText('Account Page')).toBeInTheDocument()
+  })
+
+  it('does not count a declined or approved link request as waiting', async () => {
+    useMyLinkRequests.mockReturnValue({ isLoading: false, data: [{ status: 'DECLINED' }, { status: 'APPROVED' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Welcome Page')).toBeInTheDocument()
+  })
+
+  it('waits for the requests and invitations check before choosing, and asks for it only when there are no players', async () => {
+    useMyLinkRequests.mockReturnValue({ isLoading: true, data: undefined })
+    useMyInvitations.mockReturnValue({ isLoading: true, data: undefined })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    await waitFor(() => expect(useMyInvitations).toHaveBeenCalledWith(true))
+    expect(screen.queryByText('Welcome Page')).not.toBeInTheDocument()
+    expect(screen.queryByText('Account Page')).not.toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Signing you in' })).toBeInTheDocument()
+  })
+
+  it('does not ask about requests or invitations for a person who already has a player', async () => {
+    useMyPlayers.mockReturnValue({ isLoading: false, data: [{ key: 'k' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+    expect(useMyInvitations).not.toHaveBeenCalledWith(true)
+    expect(useMyLinkRequests).not.toHaveBeenCalledWith(true)
+  })
+
+  it.each([
+    ['a team manager', { teamManager: { active: true } }],
+    ['a scorer', { scorer: { active: true } }],
+  ])('leaves %s on the old /admin fallback, never /welcome', async (_label, flags) => {
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE', ...flags } as Partial<MeAccess>))
+
+    renderPage()
+
+    expect(await screen.findByText('Admin Home Page')).toBeInTheDocument()
+    expect(useMyPlayers).not.toHaveBeenCalledWith(true)
   })
 
   it('navigates to /admin when activateSession() rejects', async () => {

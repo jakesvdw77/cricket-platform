@@ -94,6 +94,76 @@ describe('MyPlayersPage', () => {
     await waitFor(() => expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(1))
   })
 
+  it('shows the sentence and the expiry in the invitation card', async () => {
+    setup([player(), AMAN], { 'GET /me/invitations': [invitation()] })
+    const tile = await screen.findByTestId('invitation-tile')
+    expect(within(tile).getByRole('heading', { name: 'Sam Smith invited you to manage Zane Botha at Riverside CC' })).toBeInTheDocument()
+    expect(within(tile).getByText(/Expires/)).toBeInTheDocument()
+    expect(within(tile).getByRole('button', { name: 'Accept' })).toBeInTheDocument()
+    expect(within(tile).getByRole('button', { name: 'Decline' })).toBeInTheDocument()
+  })
+
+  it('declines an invitation from the card', async () => {
+    setup([player(), AMAN], { 'GET /me/invitations': [invitation()], 'POST /me/links/l1/decline': {} })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Decline' }))
+
+    await waitFor(() => expect(calls(http.post, '/me/links/l1/decline')).toHaveLength(1))
+    expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(0)
+  })
+
+  it('asks to confirm first when accepting would make the person the main agent', async () => {
+    setup([player(), AMAN], { 'GET /me/invitations': [invitation({ makeMain: true })], 'POST /me/links/l1/accept': {} })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))
+    expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(0)
+    await userEvent.click(await screen.findByRole('button', { name: 'Yes, accept' }))
+
+    await waitFor(() => expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(1))
+  })
+
+  it('refetches the invitations and players after accepting, so the card goes and the new player appears', async () => {
+    let accepted = false
+    setup([], {
+      'GET /me/players': () => (accepted ? [player(), AMAN] : []),
+      'GET /me/invitations': () => (accepted ? [] : [invitation()]),
+      'POST /me/links/l1/accept': () => {
+        accepted = true
+        return {}
+      },
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))
+
+    await waitFor(() => expect(screen.queryByTestId('invitation-tile')).not.toBeInTheDocument())
+    expect(await screen.findByRole('button', { name: 'Aman Naidoo' })).toBeInTheDocument()
+  })
+
+  it('shows the invitation card above the empty state, which still offers the two choices', async () => {
+    setup([], { 'GET /me/invitations': [invitation()] })
+
+    expect(await screen.findByTestId('invitation-tile')).toBeInTheDocument()
+    expect(await screen.findByText('No players yet')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'I Am A Player' })).toBeInTheDocument()
+  })
+
+  it('sends "I Am A Player" to /welcome?as=player', async () => {
+    setup([])
+
+    await userEvent.click(await screen.findByRole('button', { name: 'I Am A Player' }))
+
+    expect(await screen.findByTestId('location')).toHaveTextContent('/welcome?as=player')
+  })
+
+  it('keeps the Link more players tile once there are players, and it goes to /welcome', async () => {
+    setup([player(), AMAN])
+
+    await userEvent.click(await screen.findByRole('button', { name: /Link more players/ }))
+
+    expect(await screen.findByTestId('location')).toHaveTextContent('/welcome')
+    expect(screen.queryByRole('button', { name: 'I Am A Player' })).not.toBeInTheDocument()
+  })
+
   it('has no invitation card without invitations', async () => {
     setup([player(), AMAN])
 

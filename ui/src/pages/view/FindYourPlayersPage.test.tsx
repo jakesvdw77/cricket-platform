@@ -26,7 +26,7 @@ const free = (overrides: Partial<PlayerMatch> = {}): PlayerMatch => ({
 })
 const taken = (overrides: Partial<MainAgentMatch> = {}): MainAgentMatch => ({ ...free({ ref: 'ref-t1', firstName: 'Zane', surnameInitial: 'B', birthYear: 2010 }), maskedMainAgentEmail: 's***@example.com', ...overrides })
 
-function setup(matches: PlayerMatches, extra: Record<string, unknown> = {}) {
+function setup(matches: PlayerMatches, extra: Record<string, unknown> = {}, entry = '/welcome') {
   routeApi(http, {
     'POST /me/register': {},
     'GET /me/player-matches': matches,
@@ -40,7 +40,7 @@ function setup(matches: PlayerMatches, extra: Record<string, unknown> = {}) {
     'GET /me/profiles': [],
     ...extra,
   })
-  return renderRoutes('/welcome', <Route path="/welcome" element={<FindYourPlayersPage />} />)
+  return renderRoutes(entry, <Route path="/welcome" element={<FindYourPlayersPage />} />)
 }
 
 const fill = async (user: ReturnType<typeof userEvent.setup>, form: HTMLElement, values: { first?: string; last: string; dob: string; phone: string }) => {
@@ -127,6 +127,94 @@ describe('FindYourPlayersPage', () => {
       setup({ withoutMainAgent: [], withMainAgent: [] })
 
       expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
+    })
+  })
+
+  describe('the two choices (spec 169)', () => {
+    const none = { withoutMainAgent: [], withMainAgent: [] }
+    const aPlayer = { key: 'k', firstName: 'A', lastName: 'B', photoUrl: null, clubId: 'c1', clubName: 'X', groupLabel: null, self: false, main: true }
+    const anInvitation = { linkId: 'l1', playerName: 'Zane Botha', clubName: 'Riverside CC', invitedByName: 'Sam Smith', makeMain: false, expiresAt: '2026-12-31T10:00:00Z' }
+
+    it('shows nothing of the choices while registration has not finished', async () => {
+      routeApi(http, { 'GET /me/invitations': [], 'GET /me/players': [], 'GET /me/clubs': [], 'GET /me/profiles': [] })
+      http.post.mockImplementation((url: string) => (url === '/me/register' ? new Promise(() => {}) : Promise.resolve({ data: { personId: 'p1', personStatus: 'ACTIVE', platformAdmin: false, clubAdminClubIds: [] } })))
+      renderRoutes('/welcome', <Route path="/welcome" element={<FindYourPlayersPage />} />)
+
+      await waitFor(() => expect(calls(http.post, '/me/register')).toHaveLength(1))
+      expect(screen.getByLabelText('Looking for your players')).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
+    })
+
+    it('shows the two choices with the approval line and no form until a choice is made', async () => {
+      setup(none)
+
+      expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
+      expect(screen.getByText(/The club approves every link/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'I Am A Player' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'I Am A Parent Or Guardian' })).toBeInTheDocument()
+      expect(screen.queryByTestId('link-request-form')).not.toBeInTheDocument()
+      expect(calls(http.get, '/me/invitations').length).toBeGreaterThan(0)
+    })
+
+    it('"I Am A Player" opens the form worded for your own details', async () => {
+      setup(none)
+
+      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Player' }))
+
+      expect(await screen.findByTestId('link-request-form')).toBeInTheDocument()
+      expect(screen.getByText(/Enter your own details below/)).toBeInTheDocument()
+      expect(screen.queryByText(/your child's details/)).not.toBeInTheDocument()
+      expect(screen.getByText(/The club approves every link/)).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
+    })
+
+    it('"I Am A Parent Or Guardian" opens the form worded for your child\'s details', async () => {
+      setup(none)
+
+      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Parent Or Guardian' }))
+
+      expect(await screen.findByTestId('link-request-form')).toBeInTheDocument()
+      expect(screen.getByText(/Enter your child's details below/)).toBeInTheDocument()
+      expect(screen.queryByText(/your own details/)).not.toBeInTheDocument()
+      expect(screen.getByText(/The club approves every link/)).toBeInTheDocument()
+    })
+
+    it.each([
+      ['player', /Enter your own details below/],
+      ['parent', /Enter your child's details below/],
+    ])('/welcome?as=%s skips the choice', async (as, wording) => {
+      setup(none, {}, `/welcome?as=${as}`)
+
+      expect(await screen.findByTestId('link-request-form')).toBeInTheDocument()
+      expect(screen.getByText(wording)).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
+    })
+
+    it('ignores an unknown ?as= value and shows the choices', async () => {
+      setup(none, {}, '/welcome?as=other')
+
+      expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
+    })
+
+    it('does not redirect a person who already has players, even with an invitation waiting (Link More Players)', async () => {
+      setup(none, { 'GET /me/players': [aPlayer], 'GET /me/invitations': [anInvitation] })
+
+      expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
+      expect(screen.queryByTestId('location')).not.toBeInTheDocument()
+    })
+
+    it('does not send a person with no invitation anywhere', async () => {
+      setup(none)
+
+      await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })
+      expect(screen.queryByTestId('location')).not.toBeInTheDocument()
+    })
+
+    it('/welcome?view=requests opens the My requests view with no choices', async () => {
+      setup(none, {}, '/welcome?view=requests')
+
+      expect(await screen.findByRole('heading', { name: 'My requests' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
     })
   })
 
