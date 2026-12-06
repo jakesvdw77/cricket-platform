@@ -135,6 +135,7 @@ server. That is a testing setup, not a production one.**
    | `SMTP_STARTTLS` | `false` | `true` |
    | `MAIL_FROM_ADDRESS` | `no-reply@cricketlegend.co.za` | the account's own address (Google rewrites any other From to it) |
    | `MAIL_FROM_NAME` | `Cricket Legend` | unchanged |
+   | `WELCOME_ENABLED` | `true` | optional (spec 170): `false` stops the welcome email at a first sign-in and marks nobody as welcomed, so switching it on later welcomes only people who first sign in after that |
 
    In the Keycloak realm Email tab use the same host, port 587, Enable StartTLS, Enable
    Authentication, the same username and app password, and From = the account address.

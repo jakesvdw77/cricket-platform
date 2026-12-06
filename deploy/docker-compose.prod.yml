@@ -53,6 +53,7 @@ services:
       SMTP_AUTH: "true"
       SMTP_STARTTLS: "true"
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+      WELCOME_ENABLED: ${WELCOME_ENABLED:-true}
       TZ: Africa/Johannesburg   # club time zone (docs/specs/151 slice H); the code reads the server zone
       JAVA_TOOL_OPTIONS: -Xmx512m -Duser.timezone=Africa/Johannesburg
     volumes:
