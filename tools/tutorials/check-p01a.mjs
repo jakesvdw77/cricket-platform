@@ -23,11 +23,11 @@ const mail = async (subject) => {
   }
   return null
 }
-// 1. Casey (club manager) invites the parent as main agent of Riley Hollis, through the real manager screens.
+// 1. Casey (club manager) invites the parent as main contact of Riley Hollis, through the real manager screens.
 execFileSync('node', [path.join(path.dirname(new URL(import.meta.url).pathname), 'demo', 'invite-parent.mjs')], { env: { ...process.env, DEMO_PARENT_EMAIL: EMAIL }, stdio: 'inherit' })
 const invite = await mail('invited you to manage Riley Hollis')
 check(Boolean(invite), 'the invitation email arrives')
-check(/If you accept, you become the main agent/.test(invite?.HTML ?? ''), 'the invitation says what accepting means')
+check(/parent, guardian or cricket agent/.test(invite?.HTML ?? '') && /you become the main contact/.test(invite?.HTML ?? ''), 'the invitation says who it is for and what accepting means')
 check(/This invitation expires on/.test(invite?.HTML ?? ''), 'the invitation shows its expiry')
 const browser = await chromium.launch()
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
@@ -59,16 +59,18 @@ if (/\/consent/.test(p.url())) {
 await p.waitForURL(/\/account(\/|$)/, { timeout: 20000 })
 check(await p.getByText(/invited you to manage Riley Hollis/).isVisible(), 'the Hub shows the invitation card')
 check(await p.getByRole('button', { name: 'Accept' }).isVisible(), 'the card has Accept')
+check(await p.getByText(/main contact for Riley \(parent, guardian or cricket agent\)/).isVisible(), 'the card says who the person would be')
 await shot('5-hub-invitation')
 // 6. The welcome email, sent once at the first sign-in.
 const welcome = await mail('Welcome to Cricket Legend')
 check(Boolean(welcome), 'the welcome email arrives')
 const welcomeText = (welcome?.HTML ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 check(/Hi Jordan ?,/.test(welcomeText) && /\/guides\?for=parent/.test(welcome?.HTML ?? ''), 'the welcome greets by first name and links the parent guides')
+check(/\?login=1/.test(welcome?.HTML ?? ''), 'the welcome button opens the front page Log in dialog')
 check(/\/guides(?!\?)/.test((welcome?.HTML ?? '').replace(/\?for=parent/g, '')) && !/\bRiley\b|Demo Cricket Club/.test(welcomeText), 'the welcome shows the written-out guides address and no child or club names')
 // 7. Accept (two-step) and land on the player's Home.
 await p.getByRole('button', { name: 'Accept' }).click()
-check(await p.getByText(/Accept and become the main agent for Riley Hollis/).isVisible(), 'accepting asks for confirmation')
+check(await p.getByText(/Accept and become the main contact for Riley Hollis/).isVisible(), 'accepting asks for confirmation')
 await shot('6-confirm'); await p.getByRole('button', { name: 'Yes, accept' }).click()
 await p.waitForURL(/\/account\/players\//, { timeout: 20000 })
 await p.getByText('Riley Hollis').first().waitFor({ timeout: 20000 }).catch(() => {})
