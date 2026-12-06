@@ -8,6 +8,17 @@ A tutorial for a feature must cover **every function a person in that role can u
 
 What counts as a function: every button, switch and link on the screens (including printing and downloading and what each switch does), every section a person can see or may see (a section that shows only sometimes, such as a bowling plan or club notes, is still covered and says when it appears), what the person is told when something is missing, empty or ended (no team selected yet, access ended, no number on file), and the sign-in journey that gets them there (the email, creating an account or signing in, the account chooser).
 
+## 1a. The review gate (owner rule, 2026-12-06)
+
+A video is never recorded against a moving target. Before each video, the screens it shows are reviewed and, where the owner wants, changed. Each video moves through these states, in order, and the roadmap shows where each one is:
+
+1. **Planned**: a plan file in `docs/tutorials/plans/` (from `TEMPLATE.md`): the storyboard, every screen and function the video will show, what the owner should check on each screen, the demo data it needs and the open questions.
+2. **In review**: the owner walks the real screens on the demo club with the plan in hand and makes changes through the normal flow (spec, build, PR, merge, deploy). Changes are noted in the plan. This is also a review of the application as a whole.
+3. **Frozen**: the owner says the screens are agreed. The plan records the commit or release; the screens in the plan do not change until the video is published (a later change means the video is re-planned).
+4. **Narration approved**: written from the frozen screens (rule 2).
+5. **Recorded**: the tutorial's check mode passes, then the video is recorded; the owner reviews the draft.
+6. **Published**: files copied to the server, the guide list updated, the roadmap row marked done.
+
 ## 2. Script first, narration approved
 
 The script file is the single source (scenes, narration, on-screen steps, coverage table, checklist). No audio is generated until the owner approves the narration. The video, captions and any written steps are all built from it, so changing a screen means editing the script and rerunning, not re-editing a video.

@@ -1,0 +1,56 @@
+# Plan: P01 Your invitation and your account
+
+**State:** Planned (waiting for the owner's review of the screens; see `docs/standards/tutorials.md` rule 1a)
+**Series and chapter:** Parent and player, chapter 1 "Getting in" (video 1 of 13) **Length target:** about 90 seconds **Viewport:** phone 390 x 844
+**Audience and starting point:** a parent (or an adult player) whose club has just invited them to manage a player in the Player Hub. They have an email, no account, and have never seen the product.
+**End state:** signed in, email verified, looking at the Player Hub with the invitation waiting to be accepted (accepting it and finding other players is P02).
+
+## Storyboard
+
+| # | Screen or step | What the viewer sees | Function shown |
+|---|---|---|---|
+| 1 | Intro card | "Parent And Player Guide, 1 of 13: Getting in", about 4 seconds, same style as the team manager card | Series intro |
+| 2 | The invitation email | Subject "{Club manager} invited you to manage {Player} at {Club}"; the line that accepting makes you the main agent; "Log in or register with this email address"; the Open Player Hub button; the expiry date | The invitation (email `agent-invitation.html`) |
+| 3 | The button opens the app | The browser lands on the sign-in page; "New here? Create an account" is circled | Entry for someone with no account |
+| 4 | Create your account | The registration form: email (the same address the invitation was sent to), password, confirm, first and last name, Create an account | Registration (Keycloak, themed) |
+| 5 | Verify your email | "Check your email" page; the branded verification email with its button | Email verification |
+| 6 | Verified, signed in | The confirmation, then the app opens | Post-login routing |
+| 7 | The Player Hub, invitation waiting | The Hub home with the invitations pill/badge showing the invitation for {Player} | Where the invitation is accepted (P02) |
+| 8 | Close | "Next: link your players" card | Hand-over to P02 |
+
+## Review checklist for the owner (the real screens, on the demo club)
+
+Walk the journey as the demo parent (below) and check each screen. Anything you change goes through the normal flow and is noted in the log.
+
+| Screen | Where | Check |
+|---|---|---|
+| Invitation email | Gmail, from the invitation the club manager sends (Players, the player, Agents, Invite) | Wording: "main agent" is jargon for a parent; is "parent or guardian" better? Is the expiry clear? Does the button's address work for someone who is not signed in? Is there a "New here? Watch the guide" line like the team manager email? |
+| Landing on sign-in | the Open Player Hub button | Does it take a new person to a sign-in page that makes "Create an account" easy to find? Should it open straight on registration? |
+| Registration form | `/register` on the club address | Is the email prefilled from the invitation (today it is not)? Required fields; password rules shown? Terms or privacy line (parents are registering about a junior)? Is there a Google option here (there is one on the sign-in page, not on this form)? |
+| Verify your email page | after submitting | Wording and the Resend button; what if the email is slow? |
+| The verification email | Gmail | Branded (spec 166); is "Verify My Email Address" clear? |
+| After verifying | the link in the email | Where does the person land: a Keycloak "verified" page with "Back to application", or straight into the app? |
+| First screen in the app | after sign-in | Which page does a new parent with a pending invitation land on (the Hub home, "Find your players" or the chooser)? Is the invitation obvious without hunting? |
+| Menu pills | the Hub | Does the invitations pill show a count and lead to the invitation? |
+
+## Demo data and accounts needed
+
+- A **demo parent** account on a plus-address you control (suggested `jakesvdw77+demoparent@gmail.com`), not yet signed up, so you can walk the real journey.
+- A **made-up junior player** in the demo club (for example "Riley Morgan", with a made-up birth year) with a pending **main agent invitation** to that address, created by the demo club manager (Casey) from the Players page, so the invitation email genuinely exists. The seed will create the player; the invitation is sent by the real flow.
+- The **review itself is the sign-up**: once the demo data exists, you do the journey once as the parent, which is also what the video records.
+
+## Open questions and observations (from the planner)
+
+1. "Main agent" and "manage" in the invitation: these are the product's terms (spec 150 and the Hub's Agents area) but a parent will not recognise them. Suggest "parent or guardian" in the email and Hub, keeping "agent" as the internal word.
+2. The registration form does not mention which email to use and does not prefill it from the invitation. If a parent registers with another email, the invitation will not appear. Suggest the button passes the address along so the field is prefilled, and a line "Use the email address the invitation was sent to".
+3. No privacy or consent text on registration although a parent is about to see a child's name in the Hub. Suggest a one-line privacy note with a link (a decision for the owner and probably a legal check).
+4. The team manager invitation email now links to its guide; the agent invitation email does not. Suggest the same "New to this? Watch the short guide" line pointing at P01 once it is published.
+5. Google sign-in is offered on the sign-in page but not on the registration page; a parent who prefers Google has to go back to sign in. Confirm that is intended.
+
+## Review log (changes made, with PR numbers)
+
+(none yet)
+
+## Freeze
+
+Not frozen. When you are happy with the screens, say "P01 frozen"; I will record the commit here, write the narration from the frozen screens for your approval, add the check-mode assertions, then record.

@@ -137,7 +137,7 @@ A tutorial is a scripted run through real screens; that is exactly what an end-t
 Value first, so something useful exists early; dependencies respected.
 
 1. **Done:** T01 team manager guide, C15 assigning a team manager and a scorer.
-2. **Next, the biggest audience:** P01 to P04 (a parent can take part), then S01.
+2. **Next, the biggest audience (decided):** P01 to P04 (a parent can take part), then S01. Each video goes through the review gate first.
 3. **Club manager core, in story order:** C01 to C04 (set up), C08 and C12 (matches and picking), C13 and C14 (announce and sheets).
 4. **The rest of the club series chapter by chapter** (C06, C07, C09 to C11, C16 to C24), then the rest of the parent series (P05 to P13).
 5. **Test harness in parallel:** introduce `check` mode and the staged seed with the first club videos, so every later video is born as a test.
@@ -152,10 +152,20 @@ At about 25 minutes per finished video (script, audio, recording, review, publis
 - Each video ends by naming the next, and the guide page's "More guides" shows the rest of the chapter.
 - The landing page's "Start here" badge is the first video of the role: P01 for Parent Or Player, C01 for Club Manager.
 
-## 8. Open decisions
+## 8. Decisions (owner, 2026-12-06)
 
-1. **Chapter names** and whether chapters should have their own cover card (a 5-second intro).
-2. **Parent and player in one series or two?** Adults who play and parents of juniors share most screens; the roadmap keeps one series and calls out the differences inside P02, P06, P09 and P12.
-3. **Where the tests run:** on demand only, nightly, or before each release (cost: a full run is about 50 minutes of recorded time, far less in `check` mode).
-4. **The voice** for the whole series (George now; an Azure voice would be re-generated in one pass).
-5. **A platform admin series** (onboarding a new club, products, subscriptions) is out of this roadmap; it serves the owner, not clubs.
+1. **One series for parents and players** (differences are called out inside P02, P06, P09 and P12).
+2. **Build the parent and player series first**, starting with P01.
+3. **A short intro for each video**, the same style as the team manager guide's title card; a chapter's first video opens with the chapter card too.
+4. **The review gate** (`docs/standards/tutorials.md` rule 1a): before each video, a plan, an owner review of the real screens with changes made through the normal flow, then a freeze, then narration, recording and publishing. The roadmap is therefore also the owner's tour of the whole application, one area at a time.
+
+Still open: where the tests run (on demand, nightly or before a release), the voice for the whole series (George now), and chapter cover cards beyond the short intro.
+
+## 9. Status
+
+| Video | State |
+|---|---|
+| T01 Team manager guide | Published (v1; v2 to close gaps) |
+| C15 Assign a team manager and a scorer | Published |
+| P01 Your invitation and your account | **Planned**: `plans/P01-invitation-and-account.md`, waiting for the owner's review |
+| everything else | Not started |
