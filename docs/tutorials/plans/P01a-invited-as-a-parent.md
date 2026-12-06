@@ -49,6 +49,11 @@ Walk the journey as the demo parent (below) and check each screen. Anything you 
 4. The team manager invitation email now links to its guide; the agent invitation email does not. Suggest the same "New to this? Watch the short guide" line pointing at P01 once it is published.
 5. Google sign-in is offered on the sign-in page but not on the registration page; a parent who prefers Google has to go back to sign in. Confirm that is intended.
 
+## Obscured screens (docs/standards/tutorials.md rule 3a)
+
+- **Consent screen (spec 168):** in the video its body (`consent-body`) is blurred, the heading, the two ticks and the buttons stay sharp; the narration says it is a one-time agreement to the terms and to names being visible to other signed-in users, and that it will not be shown again, without quoting it. In check mode the real wording is read and asserted, both ticks are required, Accept continues, and a second sign-in does not show it again.
+- **Password fields:** typed as dots, never shown.
+
 ## Review log (changes made, with PR numbers)
 
 Reviewed by the owner on 2026-12-06 (the demo club, the real sign-up). This is **journey J1** in the roadmap: an existing player with no agent linked, the parent invited by the club (the go-live case).
