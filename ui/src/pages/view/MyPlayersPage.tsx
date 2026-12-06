@@ -4,9 +4,11 @@ import PersonAddAlt1OutlinedIcon from '@mui/icons-material/PersonAddAlt1Outlined
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMyPlayers } from '../../api/myPlayersApi'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
+import { InvitationTile } from './MyInvitationsPage'
 import { MyLinkRequests } from './MyLinkRequests'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
-import { HUB, hubHeading } from './myPlayers/hubStyle'
+import { Button } from '../../components/Button'
+import { HUB, hubGoldButton, hubHeading } from './myPlayers/hubStyle'
 import { useProfileSwitch } from '../../hooks/useProfileSwitch'
 import { creamAlpha, blackAlpha, GOLD_DISC_GRADIENT } from '../../brandTokens'
 
@@ -84,6 +86,17 @@ export default function MyPlayersPage() {
           No players yet
         </Box>
         Once a club links you to a player, they appear here.
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>
+          <Button size="compact" sx={{ ...hubGoldButton, minHeight: { xs: 44, sm: 32 } }} onClick={() => navigate('/welcome?as=player')}>
+            I Am A Player
+          </Button>
+          <Button size="compact" sx={{ ...hubGoldButton, minHeight: { xs: 44, sm: 32 } }} onClick={() => navigate('/welcome?as=parent')}>
+            I Am A Parent Or Guardian
+          </Button>
+        </Box>
+        <Typography fontSize={13} sx={{ mt: 1.25, color: HUB.muted }}>
+          The club approves every link, and it can take a little while.
+        </Typography>
       </Box>
     )
   } else {
@@ -146,22 +159,10 @@ export default function MyPlayersPage() {
       testId="my-players-page"
       footer={canSwitchProfile ? <HubFooterButton onClick={() => navigate('/choose-profile')}>Switch profile</HubFooterButton> : undefined}
     >
-      {invitationCount > 0 && (
-        <ButtonBase
-          onClick={() => navigate('/account/invitations')}
-          data-testid="invitations-banner"
-          sx={{ width: '100%', minHeight: 56, px: 2, border: 1, borderColor: HUB.gold, borderRadius: '4px', bgcolor: alpha(HUB.gold, 0.12), color: HUB.cream, justifyContent: 'space-between', gap: 1, '&.Mui-focusVisible': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 } }}
-        >
-          <Typography fontWeight={600}>{invitationCount === 1 ? '1 invitation waiting for you' : `${invitationCount} invitations waiting for you`}</Typography>
-          <Typography sx={{ fontFamily: HUB.display, fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase', color: HUB.gold }}>View</Typography>
-        </ButtonBase>
-      )}
+      {(invitations.data ?? []).map((invitation) => (
+        <InvitationTile key={invitation.linkId} invitation={invitation} prominent />
+      ))}
       {body}
-      {!players.isLoading && !players.isError && list.length === 0 && (
-        <Box sx={grid}>
-          <LinkMoreTile onClick={() => navigate('/welcome')} />
-        </Box>
-      )}
       {open && (
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }} data-testid="my-requests">
           <Typography component="h2" sx={hubHeading}>

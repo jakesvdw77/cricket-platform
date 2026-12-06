@@ -114,6 +114,9 @@ describe('FindYourPlayersPage', () => {
       const user = userEvent.setup()
       setup({ withoutMainAgent: [], withMainAgent: [] })
 
+      expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
+      expect(screen.getByText(/The club approves every link/)).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'I Am A Parent Or Guardian' }))
       expect(await screen.findByRole('heading', { name: 'No player found' })).toBeInTheDocument()
       expect(screen.getByText((_, node) => node?.tagName === 'P' && /We could not find a player with priya@example.com at any club/.test(node.textContent ?? ''))).toBeInTheDocument()
       const form = await screen.findByTestId('link-request-form')
@@ -141,6 +144,7 @@ describe('FindYourPlayersPage', () => {
       const user = userEvent.setup()
       setup({ withoutMainAgent: [], withMainAgent: [] })
 
+      await user.click(await screen.findByRole('button', { name: 'I Am A Player' }))
       const form = await screen.findByTestId('link-request-form')
       await fill(user, form, { first: 'Aman', last: 'Naidoo', dob: '2012-03-04', phone: '0825550100' })
       await user.click(within(form).getByRole('button', { name: 'Send request' }))
@@ -156,6 +160,7 @@ describe('FindYourPlayersPage', () => {
       const user = userEvent.setup()
       setup({ withoutMainAgent: [], withMainAgent: [] })
 
+      await user.click(await screen.findByRole('button', { name: 'I Am A Player' }))
       const form = await screen.findByTestId('link-request-form')
       await fill(user, form, { first: 'Aman', last: 'Naidoo', dob: '2012-03-04', phone: '0825550100' })
       await user.click(within(form).getByRole('button', { name: 'Send request' }))

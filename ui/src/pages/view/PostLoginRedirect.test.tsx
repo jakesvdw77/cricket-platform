@@ -7,6 +7,8 @@ import type { MeAccess, Profile } from '../../api/meApi'
 
 const activateSession = vi.fn()
 const useMyPlayers = vi.fn()
+const useMyLinkRequests = vi.fn()
+const useMyInvitations = vi.fn()
 
 vi.mock('../../api/myPlayersApi', () => ({
   useMyPlayers: (enabled: boolean) => useMyPlayers(enabled),
@@ -14,6 +16,8 @@ vi.mock('../../api/myPlayersApi', () => ({
 
 vi.mock('../../api/meApi', () => ({
   activateSession: () => activateSession(),
+  useMyLinkRequests: (enabled: boolean) => useMyLinkRequests(enabled),
+  useMyInvitations: (enabled: boolean) => useMyInvitations(enabled),
 }))
 
 const profile = (overrides: Partial<Profile>): Profile => ({
@@ -57,6 +61,10 @@ describe('PostLoginRedirect', () => {
     activateSession.mockReset()
     useMyPlayers.mockReset()
     useMyPlayers.mockReturnValue({ isLoading: false, data: [] })
+    useMyLinkRequests.mockReset()
+    useMyInvitations.mockReset()
+    useMyLinkRequests.mockReturnValue({ isLoading: false, data: [] })
+    useMyInvitations.mockReturnValue({ isLoading: false, data: [] })
     window.localStorage.clear()
   })
 
@@ -94,12 +102,30 @@ describe('PostLoginRedirect', () => {
     expect(await screen.findByText('Welcome Page')).toBeInTheDocument()
   })
 
-  it('navigates to /admin when a Person exists but has no platform admin or CLUB_ADMIN grant', async () => {
+  it('sends a person with nothing linked, requested or invited to /welcome', async () => {
     activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
 
     renderPage()
 
-    expect(await screen.findByText('Admin Home Page')).toBeInTheDocument()
+    expect(await screen.findByText('Welcome Page')).toBeInTheDocument()
+  })
+
+  it('sends a person with a pending link request to the Hub', async () => {
+    useMyLinkRequests.mockReturnValue({ isLoading: false, data: [{ status: 'PENDING' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+  })
+
+  it('sends a person with only a pending invitation to the Hub', async () => {
+    useMyInvitations.mockReturnValue({ isLoading: false, data: [{ linkId: 'l-1' }] })
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
   })
 
   it('navigates to /admin when activateSession() rejects', async () => {

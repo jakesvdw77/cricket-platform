@@ -73,6 +73,9 @@ export default function FindYourPlayersPage() {
   // /welcome?view=requests opens straight on the requester's own list (the Account page's Link Requests card).
   const [searchParams] = useSearchParams()
   const [view, setView] = useState<'main' | 'form' | 'sent' | 'mine'>(searchParams.get('view') === 'requests' ? 'mine' : 'main')
+  // docs/specs/169: who is being found. Chosen on the first step (or by /welcome?as=player|parent from the empty Hub).
+  const asParam = searchParams.get('as')
+  const [who, setWho] = useState<'player' | 'parent' | null>(asParam === 'player' || asParam === 'parent' ? asParam : null)
   const [prefill, setPrefill] = useState<LinkRequestPrefill | undefined>(undefined)
   const askClub = (p: MainAgentMatch) => {
     setPrefill({ firstName: p.firstName, surnameInitial: p.surnameInitial, clubId: p.clubId, clubName: p.clubName, targetPlayerRef: p.ref })
@@ -165,6 +168,22 @@ export default function FindYourPlayersPage() {
     const single = all.length === 1 ? all[0] : null
     const title = all.length === 0 ? 'No player found' : free.length === 0 ? 'Contact the main agent' : single?.adult ? 'Is this you?' : 'Are these your players?'
     const selected = free.filter((p) => !unticked.has(p.ref))
+    if (all.length === 0 && !who) {
+      body = (
+        <>
+          <Heading>Find Yourself Or Your Child</Heading>
+          <Lead>Choose the one that fits you. The club approves every link, and it can take a little while.</Lead>
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
+            <Button sx={{ ...bigButton, ...hubGoldButton }} onClick={() => setWho('player')}>
+              I Am A Player
+            </Button>
+            <Button sx={{ ...bigButton, ...hubGoldButton }} onClick={() => setWho('parent')}>
+              I Am A Parent Or Guardian
+            </Button>
+          </Box>
+        </>
+      )
+    } else
     body = (
       <>
         {all.length === 0 ? (
@@ -183,8 +202,11 @@ export default function FindYourPlayersPage() {
         {all.length === 0 ? (
           <>
             <Lead>
-              We could not find a player with <Box component="b" sx={{ color: HUB.gold, fontWeight: 600, overflowWrap: 'anywhere' }}>{email ?? 'your email address'}</Box> at any club. Tell the club who you are and which player you manage. A club
-              manager will check it before anyone is linked.
+              We could not find a player with <Box component="b" sx={{ color: HUB.gold, fontWeight: 600, overflowWrap: 'anywhere' }}>{email ?? 'your email address'}</Box> at any club.{' '}
+              {who === 'player'
+                ? 'Enter your own details below, as the club has them. A club manager will check it before you are linked.'
+                : 'Enter your child\'s details below, as the club has them. A club manager will check it before anyone is linked.'}{' '}
+              The club approves every link, and it can take a little while.
             </Lead>
             <LinkRequestForm dark onSent={() => setView('sent')} />
           </>

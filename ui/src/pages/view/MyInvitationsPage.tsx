@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Alert, Box, Skeleton, Typography } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Button'
 import { useInvitationAction, useMyInvitations } from '../../api/meApi'
@@ -11,22 +12,32 @@ import { creamAlpha, blackAlpha } from '../../brandTokens'
 
 // docs/specs/119 slice 4: invitations to manage a player, in the dark console. Accepting an invitation that makes you the
 // main agent asks for a confirm first, inside the tile (nothing opens over the console).
-function InvitationTile({ invitation }: { invitation: MyInvitation }) {
+export function InvitationTile({ invitation, prominent = false }: { invitation: MyInvitation; prominent?: boolean }) {
   const accept = useInvitationAction('accept')
   const decline = useInvitationAction('decline')
   const [confirming, setConfirming] = useState(false)
   const busy = accept.isPending || decline.isPending
   const failed = accept.isError || decline.isError
+  // docs/specs/169: on the Hub's first screen the card is a sentence with 44 px buttons on a phone.
+  const buttonSx = prominent ? { minHeight: { xs: 44, sm: 32 }, flex: { xs: 1, sm: 'none' } } : {}
 
   return (
-    <Box data-testid="invitation-tile" sx={{ border: 1, borderColor: HUB.line, bgcolor: HUB.panelDark, borderRadius: '4px', p: 2, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.25 }}>
+    <Box data-testid="invitation-tile" sx={{ border: 1, borderColor: prominent ? HUB.gold : HUB.line, bgcolor: prominent ? alpha(HUB.gold, 0.12) : HUB.panelDark, borderRadius: '4px', p: 2, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.25 }}>
       <Box>
+        {prominent ? (
+          <Typography component="h2" sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 24, letterSpacing: '.02em', lineHeight: 1.15, overflowWrap: 'anywhere' }}>
+            {invitation.invitedByName} invited you to manage {invitation.playerName} at {invitation.clubName}
+          </Typography>
+        ) : (
         <Typography sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 26, letterSpacing: '.02em', textTransform: 'uppercase', lineHeight: 1.1, overflowWrap: 'anywhere' }}>
           {invitation.playerName}
         </Typography>
-        <Typography fontSize={14} sx={{ color: HUB.muted }}>
-          {invitation.clubName} · Invited by {invitation.invitedByName}
-        </Typography>
+        )}
+        {!prominent && (
+          <Typography fontSize={14} sx={{ color: HUB.muted }}>
+            {invitation.clubName} · Invited by {invitation.invitedByName}
+          </Typography>
+        )}
         <Typography fontSize={13} sx={{ color: HUB.muted }}>
           Expires {formatDateTime(invitation.expiresAt)}
         </Typography>
@@ -42,20 +53,20 @@ function InvitationTile({ invitation }: { invitation: MyInvitation }) {
             Accept and become the main agent for {invitation.playerName}? The current main agent stays an agent but can no longer add or remove agents.
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            <Button size="compact" sx={hubGoldButton} disabled={busy} onClick={() => accept.mutate(invitation.linkId)}>
+            <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={() => accept.mutate(invitation.linkId)}>
               {accept.isPending ? 'Accepting…' : 'Yes, accept'}
             </Button>
-            <Button variant="secondary" size="compact" sx={hubOutlineButton} disabled={busy} onClick={() => setConfirming(false)}>
+            <Button variant="secondary" size="compact" sx={{ ...hubOutlineButton, ...buttonSx }} disabled={busy} onClick={() => setConfirming(false)}>
               Not now
             </Button>
           </Box>
         </Box>
       ) : (
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button size="compact" sx={hubGoldButton} disabled={busy} onClick={() => (invitation.makeMain ? setConfirming(true) : accept.mutate(invitation.linkId))}>
+          <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={() => (invitation.makeMain ? setConfirming(true) : accept.mutate(invitation.linkId))}>
             Accept
           </Button>
-          <Button variant="secondary" size="compact" sx={hubOutlineButton} disabled={busy} onClick={() => decline.mutate(invitation.linkId)}>
+          <Button variant="secondary" size="compact" sx={{ ...hubOutlineButton, ...buttonSx }} disabled={busy} onClick={() => decline.mutate(invitation.linkId)}>
             Decline
           </Button>
         </Box>
