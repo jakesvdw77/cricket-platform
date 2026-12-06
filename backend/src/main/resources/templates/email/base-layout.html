@@ -19,8 +19,9 @@
                 </tr>
                 <!-- Per-email content, passed in as a fragment argument - see subscription-welcome.html -->
                 <tr>
+                    <!-- th:insert keeps this cell and puts the message inside it; th:replace would drop the cell and leave a loose block in the row, which mail programs move out of the table (header after the text) -->
                     <td style="padding:24px; color:#14231c; font-size:15px; line-height:1.5;"
-                        th:replace="${content}">
+                        th:insert="${content}">
                         Content goes here.
                     </td>
                 </tr>
