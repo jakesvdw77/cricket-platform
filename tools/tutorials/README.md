@@ -27,7 +27,7 @@ The scripts that make a tutorial video from its script file (`docs/tutorials/NN-
 
 1. **Script and narration:** write `docs/tutorials/NN-name.md` (with its coverage table) and the scene texts in `scenes/NN-name.json`. The owner approves the narration before any audio.
 2. **Demo data:** the scratch backend (port 9082) and Vite (5173) running; the demo club seeded and a verified demo login:
-   `psql ... -v ON_ERROR_STOP=1 -v demo_email='you+demo@example.com' -v demo_keycloak_id='<keycloak id once signed up>' -f tools/tutorials/demo/demo-seed.sql`.
+   `psql ... -v ON_ERROR_STOP=1 -v demo_email='you+demo@example.com' -v demo_keycloak_id='<keycloak id once signed up>' -v demo_club_manager_email='you+democlub@example.com' -v demo_club_manager_keycloak_id='<id, or empty>' -f tools/tutorials/demo/demo-seed.sql`. The two `demo_club_manager_*` variables are for Casey Fielding, the demo club manager (Manager access role); each demo login needs its own sign-up and email verification.
    Add `demo.localhost:5173/*` (and the origin) to the local Keycloak client's redirect URIs and web origins. Sign up at `demo.localhost:5173/register` with that address and verify the email.
 3. **Audio:** `python tools/tutorials/make_audio.py tools/tutorials/scenes/NN-name.json <tutorial folder>`.
 4. **Log in once per session:** `cd tools/tutorials && node login-capture.mjs` opens a phone-sized window; you sign in yourself (the script never sees the password) and it saves `state.json`. **The session expires after about 30 minutes idle, so rerun this before recording.**

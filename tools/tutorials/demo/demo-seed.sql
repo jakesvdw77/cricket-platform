@@ -1,5 +1,8 @@
--- Demo club for the tutorial videos (made-up adults only). Idempotent: rerun it before recording so the match is 4 days ahead.
--- Run:  psql ... -v ON_ERROR_STOP=1 -v demo_email='you+demo@example.com' -v demo_keycloak_id='' -f demo-seed.sql
+-- Demo club for the tutorial videos (made-up adults only). Idempotent: rerun it before recording so the matches are 4 and 6 days ahead.
+-- Run:  psql ... -v ON_ERROR_STOP=1 -v demo_email='you+demo@example.com' -v demo_keycloak_id='' \
+--            -v demo_club_manager_email='you+democlub@example.com' -v demo_club_manager_keycloak_id='' -f demo-seed.sql
+-- (demo_club_manager_email / demo_club_manager_keycloak_id: the same for the demo club manager, Casey Fielding, who has the Manager
+-- access role in the demo club; used by the tutorial where a club manager assigns a team manager and a scorer.)
 -- (demo_email: an address you control, delivered to your own inbox; demo_keycloak_id: the Keycloak user id of that account once it has
 -- signed up, else empty.) Never put a real person's email or id in this file.
 -- Demo club seed (made-up data only). Re-runnable: removes the demo club by deterministic ids first.
@@ -8,9 +11,13 @@ CREATE TEMP TABLE ids AS SELECT
   md5('demo-club')::uuid club, md5('demo-section')::uuid section, md5('demo-season')::uuid season,
   md5('demo-team')::uuid team, md5('demo-league')::uuid league, md5('demo-leagueseason')::uuid lseason,
   md5('demo-oppo')::uuid oppo, md5('demo-area')::uuid area, md5('demo-match')::uuid match,
-  md5('demo-side')::uuid side, md5('demo-manager')::uuid manager, md5('demo-sub')::uuid sub;
+  md5('demo-side')::uuid side, md5('demo-manager')::uuid manager, md5('demo-sub')::uuid sub,
+  md5('demo-clubmanager')::uuid clubmanager, md5('demo-jordan')::uuid jordan, md5('demo-oppo2')::uuid oppo2,
+  md5('demo-match2')::uuid match2, md5('demo-matchpast')::uuid matchpast;
 
 -- cleanup (children first)
+DELETE FROM scorer_assignment WHERE club_id=(SELECT club FROM ids);
+DELETE FROM role_assignment WHERE scope_id=(SELECT club FROM ids) OR person_id IN (SELECT clubmanager FROM ids UNION SELECT jordan FROM ids);
 DELETE FROM team_manager_assignment WHERE club_id=(SELECT club FROM ids);
 DELETE FROM match_side_player WHERE match_side_id=(SELECT side FROM ids);
 DELETE FROM match_side WHERE match_id=(SELECT match FROM ids);
@@ -30,10 +37,13 @@ DELETE FROM playing_area WHERE created_by_club_id=(SELECT club FROM ids);
 DELETE FROM club_profile WHERE club_id=(SELECT club FROM ids);
 DELETE FROM subscription WHERE owner_id=(SELECT club FROM ids);
 DELETE FROM club WHERE id=(SELECT club FROM ids);
-DELETE FROM person WHERE id=(SELECT manager FROM ids) OR id IN (SELECT md5('demo-player-'||n)::uuid FROM generate_series(1,14) n);
+DELETE FROM person WHERE id IN (SELECT manager FROM ids UNION SELECT clubmanager FROM ids UNION SELECT jordan FROM ids) OR id IN (SELECT md5('demo-player-'||n)::uuid FROM generate_series(1,14) n);
 
 -- keycloak_user_id: the verified demo login, passed in so a re-run keeps the sign-in linked (empty before the first sign-up)
 INSERT INTO person(id,first_name,last_name,email,status,origin,keycloak_user_id) SELECT manager,'Demo','Manager',:'demo_email','ACTIVE','CLUB_CREATED',nullif(:'demo_keycloak_id','') FROM ids;
+-- the demo club manager (Casey) and a made-up person who was assigned before (Jordan, no login)
+INSERT INTO person(id,first_name,last_name,email,status,origin,keycloak_user_id) SELECT clubmanager,'Casey','Fielding',:'demo_club_manager_email','ACTIVE','CLUB_CREATED',nullif(:'demo_club_manager_keycloak_id','') FROM ids;
+INSERT INTO person(id,first_name,last_name,email,status,origin) SELECT jordan,'Jordan','Reeves','jordan.reeves@example.invalid','ACTIVE','CLUB_CREATED' FROM ids;
 INSERT INTO club(id,name,slug,status) SELECT club,'Demo Cricket Club','demo','ACTIVE' FROM ids;
 INSERT INTO club_profile(club_id,type,team_manager_access_hours) SELECT club,'CLUB',24 FROM ids;
 INSERT INTO subscription(id,owner_type,owner_id,product_id,status,start_date,responsible_person_id)
@@ -44,6 +54,10 @@ INSERT INTO team(id,club_id,section_id,name,abbreviation,ground_name) SELECT tea
 INSERT INTO league(id,club_id,name,source,max_playing_xi_size) SELECT league,club,'Demo League','INTERNAL',11 FROM ids;
 INSERT INTO league_season(id,league_id,season_id,start_date,end_date) SELECT lseason,league,season,'2026-09-01','2027-04-30' FROM ids;
 INSERT INTO league_team(id,league_id,season_id,name,abbreviation) SELECT oppo,league,season,'Riverside CC','RCC' FROM ids;
+INSERT INTO league_team(id,league_id,season_id,name,abbreviation) SELECT oppo2,league,season,'Northside CC','NCC' FROM ids;
+-- Casey runs the club: club-level Manager access role (the built-in role, same shape as any club manager)
+INSERT INTO role_assignment(person_id,role,scope_type,scope_id,access_role_id)
+  SELECT clubmanager,'CLUB_ADMIN','CLUB',club,'00000000-0000-4000-a000-000000000001' FROM ids;
 INSERT INTO league_playing_conditions(league_id,season_id,max_overs_per_innings,powerplay_overs,max_overs_per_bowler,fielding_restrictions_notes,points_for_win,points_for_loss,points_for_draw,points_for_no_result,additional_notes,allow_substitutions,free_hit_on_no_ball)
   SELECT league,season,40,6,8,'Maximum two fielders outside the circle in the first six overs.',4,0,2,2,'Matches start at 09:00. Teams must be at the ground by 08:15.',false,true FROM ids;
 INSERT INTO playing_area(id,name,category,owner_type,owner_name,address_street,address_city,address_province_state,address_country,verification_status,created_by_club_id,location_notes)
@@ -84,4 +98,13 @@ INSERT INTO match_side_bowling_plan(match_side_id,position,player_id,planned_ove
 
 INSERT INTO team_manager_assignment(club_id,person_id,team_id,kind,match_id,notes)
   SELECT club,manager,team,'MATCH',match,E'Bring the match balls and the scorebook.\nToss at 08:45, so please be at the ground by 08:15.\nRiverside have asked for a 09:00 start.' FROM ids;
+-- a second upcoming match, 6 days ahead, with no side, team manager or scorer yet (Assign is shown live on this one)
+INSERT INTO match(id,club_id,home_team_id,home_team_name,away_team_name,away_league_team_id,league_id,season_id,match_date,venue,playing_area_id,stage)
+  SELECT match2,club,team,NULL,'Northside CC',oppo2,league,season,((current_date+6)::timestamp + time '09:00') AT TIME ZONE 'Africa/Johannesburg','Oakfield Park',area,NULL FROM ids;
+
+-- a past match with an on-the-day team manager, so the picker has an Assigned Before entry and Notes Used Before has a suggestion
+INSERT INTO match(id,club_id,home_team_id,home_team_name,away_team_name,league_id,season_id,match_date,venue,playing_area_id,stage)
+  SELECT matchpast,club,team,NULL,'Southside CC',league,season,((current_date-14)::timestamp + time '09:00') AT TIME ZONE 'Africa/Johannesburg','Oakfield Park',area,NULL FROM ids;
+INSERT INTO team_manager_assignment(club_id,person_id,team_id,kind,match_id,notes,granted_by_person_id,created_at)
+  SELECT club,jordan,team,'MATCH',matchpast,'Please be at the ground by 08:15.',clubmanager,now()-interval '1 day' FROM ids;
 COMMIT;
