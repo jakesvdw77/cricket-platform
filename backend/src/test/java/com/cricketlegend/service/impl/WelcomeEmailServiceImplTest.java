@@ -123,10 +123,10 @@ class WelcomeEmailServiceImplTest {
     }
 
     @Test
-    void theOpenButtonGoesToTheSiteRoot() {
+    void theLogInButtonOpensTheFrontPageLoginDialog() {
         String html = sentHtml();
 
-        assertThat(html).containsPattern("(?s)<a[^>]*href=\"https://cricketlegend.co.za/\"[^>]*>\\s*Open Cricket Legend");
+        assertThat(html).containsPattern("(?s)<a[^>]*href=\"https://cricketlegend.co.za/\\?login=1\"[^>]*>\\s*Log In To Cricket Legend");
     }
 
     @Test

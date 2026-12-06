@@ -123,7 +123,8 @@ function useSmoothAnchorScroll() {
 }
 
 export default function LandingPage() {
-  const [loginDialogOpen, setLoginDialogOpen] = useState(false)
+  // A link such as the welcome email's button (`/?login=1`) opens the Log in dialog straight away: a person with no club address in hand finds their club by name.
+  const [loginDialogOpen, setLoginDialogOpen] = useState(() => new URLSearchParams(window.location.search).get('login') === '1')
   const phone = useMediaQuery('(max-width:599.95px)')
   useDocumentTitle(DOCUMENT_TITLE)
   useMetaDescription(META_DESCRIPTION)

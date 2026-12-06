@@ -70,7 +70,7 @@ public class WelcomeEmailServiceImpl implements WelcomeEmailService {
             Context context = new Context();
             context.setVariable("subject", SUBJECT);
             context.setVariable("firstName", person.getFirstName());
-            context.setVariable("siteUrl", base + "/");
+            context.setVariable("siteUrl", base + "/?login=1"); // opens the front page Log in dialog: a new person has no club address to hand
             context.setVariable("guidesUrl", base + "/guides?for=" + guideRole(personId));
             context.setVariable("allGuidesUrl", base + "/guides");
             context.setVariable("supportAddress", supportAddress);
