@@ -31,8 +31,12 @@ www.{$ROOT_DOMAIN} {
 	handle /tutorials/* {
 		uri strip_prefix /tutorials
 		root * /srv/tutorials
-		header Cache-Control "public, max-age=86400"
-		header /index.json Cache-Control "public, max-age=300"
+		# The list is always rechecked (a new guide shows at once; an unchanged list is a tiny reply). The big files are cached for a day.
+		# (header rules run before the prefix is stripped, so the matcher uses the full path)
+		@list path /tutorials/index.json
+		header @list Cache-Control "no-cache"
+		@media path *.mp4 *.jpg *.vtt
+		header @media Cache-Control "public, max-age=86400"
 		file_server
 	}
 	handle {
