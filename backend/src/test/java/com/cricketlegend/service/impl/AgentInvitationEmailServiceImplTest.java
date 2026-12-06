@@ -71,6 +71,17 @@ class AgentInvitationEmailServiceImplTest {
     }
 
     @Test
+    void theEmailNamesTheAddressToRegisterWithAndLinksTheParentGuide() {
+        service.sendAfterCommit(invitation.getId());
+
+        org.mockito.ArgumentCaptor<IContext> context = org.mockito.ArgumentCaptor.forClass(IContext.class);
+        verify(templateEngine).process(eq("email/agent-invitation"), context.capture());
+        org.assertj.core.api.Assertions.assertThat(context.getValue().getVariable("invitedEmail")).isEqualTo("guest@example.net");
+        org.assertj.core.api.Assertions.assertThat(context.getValue().getVariable("guideUrl"))
+                .isEqualTo("http://localhost:5173/guides?for=parent");
+    }
+
+    @Test
     void aThrownSendFailureIsSwallowedAndTheInvitationStandsOpen() {
         doThrow(new IllegalStateException("smtp down")).when(emailService).send(any(), any(), any(), any());
 
