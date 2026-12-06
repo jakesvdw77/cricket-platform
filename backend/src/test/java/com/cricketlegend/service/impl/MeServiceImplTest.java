@@ -47,12 +47,14 @@ class MeServiceImplTest {
 
     @Mock
     private com.cricketlegend.service.support.ProfileResolver profileResolver;
+    @Mock
+    private com.cricketlegend.service.support.SignInLock signInLock;
 
     private MeServiceImpl meService;
 
     @BeforeEach
     void setUp() {
-        meService = new MeServiceImpl(personRepository, roleAssignmentRepository, accessService, profileResolver);
+        meService = new MeServiceImpl(personRepository, roleAssignmentRepository, accessService, profileResolver, signInLock);
     }
 
     // Defaults email_verified to true — every existing test here exercises the legitimate,
@@ -468,5 +470,24 @@ class MeServiceImplTest {
     void theScorerBlockCarriesNoIdsAtAll() {
         assertThat(com.cricketlegend.dto.MeScorerDto.class.getRecordComponents()).extracting(c -> c.getName())
                 .containsExactly("active");
+    }
+
+    @Test
+    void registerAndActivateBothTakeTheSignInLockForTheLoginIdBeforeLookingForThePerson() {
+        String subject = "aaaaaaaa-0000-0000-0000-000000000099";
+        Person existing = person(UUID.randomUUID(), PersonStatus.ACTIVE);
+        var authentication = new TestingAuthenticationToken(subject, null, List.of());
+        when(accessService.isPlatformAdmin(authentication)).thenReturn(false);
+        when(personRepository.findByKeycloakUserId(subject)).thenReturn(Optional.of(existing));
+        when(roleAssignmentRepository.findByPersonId(existing.getId())).thenReturn(List.of());
+
+        meService.register(authentication, jwtWithName(subject, "jane.doe@example.com", true, "J", "D"));
+        meService.activateAndResolveAccess(authentication, jwtWithEmail(subject, "jane.doe@example.com"));
+
+        var order = org.mockito.Mockito.inOrder(signInLock, personRepository);
+        order.verify(signInLock).acquire(subject);
+        order.verify(personRepository).findByKeycloakUserId(subject);
+        order.verify(signInLock).acquire(subject);
+        order.verify(personRepository).findByKeycloakUserId(subject);
     }
 }
