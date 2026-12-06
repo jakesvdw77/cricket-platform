@@ -8,7 +8,8 @@ import { chromium } from '../../../ui/node_modules/playwright/index.mjs'
 import os from 'node:os'
 import path from 'node:path'
 const SITE = 'http://demo.localhost:5173'
-const PARENT = process.env.DEMO_PARENT_EMAIL ?? 'jakesvdw77+demoparent@gmail.com'
+const PARENT = process.env.DEMO_PARENT_EMAIL
+if (!PARENT) throw new Error('Set DEMO_PARENT_EMAIL to the demo parent address (an address you control, or any address when mail goes to a local catcher).')
 const here = process.env.TUTORIAL_DIR ?? path.join(os.homedir(), 'Development', 'cricketlegend-tutorials', '02-club-manager')
 const shot = (n) => path.join(process.env.SHOT_DIR ?? os.tmpdir(), `invite-parent-${n}.png`)
 

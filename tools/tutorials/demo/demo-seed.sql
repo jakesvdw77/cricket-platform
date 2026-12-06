@@ -5,9 +5,9 @@
 -- access role in the demo club; used by the tutorial where a club manager assigns a team manager and a scorer.)
 -- (demo_email: an address you control, delivered to your own inbox; demo_keycloak_id: the Keycloak user id of that account once it has
 -- signed up, else empty.)
--- demo_parent_email (documented only, NOT stored): jakesvdw77+demoparent@gmail.com. The parent has no person row; the club manager (Casey)
+-- demo_parent_email (documented only, NOT stored): you+demoparent@example.com. The parent has no person row; the club manager (Casey)
 -- invites that address as MAIN agent of Riley Hollis through the real UI (tools/tutorials/demo/invite-parent.mjs), so the real email is sent.
--- demo player: Jamie Cole (player 4, born 1992-05-23, no email) signs up at demo.localhost:5173 with jakesvdw77+demoplayer@gmail.com and types that date of birth.
+-- demo player: Jamie Cole (player 4, born 1992-05-23, no email) signs up at demo.localhost:5173 with you+demoplayer@example.com and types that date of birth.
 -- (pass -v demo_parent_email=... harmlessly if you like; the script does not use it.) Never put a real person's email or id in this file.
 -- Demo club seed (made-up data only). Re-runnable: removes the demo club by deterministic ids first.
 BEGIN;
