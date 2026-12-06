@@ -33,7 +33,7 @@
 
 ## Demo data and accounts needed
 
-- A **demo player** account on a plus-address you control (suggested `jakesvdw77+demoplayer@gmail.com`), not yet signed up.
+- A **demo player** account on a plus-address you control (suggested `you+demoplayer@example.com`), not yet signed up.
 - An adult **made-up player record** in the demo club whose name and date of birth match what the demo player will type (the seed will create "Jamie Cole" with a made-up birth date; the demo account signs up as Jamie Cole).
 - No invitation: this track is self sign-up.
 

@@ -37,7 +37,7 @@ Walk the journey as the demo parent (below) and check each screen. Anything you 
 
 ## Demo data and accounts needed
 
-- A **demo parent** account on a plus-address you control (suggested `jakesvdw77+demoparent@gmail.com`), not yet signed up, so you can walk the real journey.
+- A **demo parent** account on a plus-address you control (suggested `you+demoparent@example.com`), not yet signed up, so you can walk the real journey.
 - A **made-up junior player** in the demo club (for example "Riley Morgan", with a made-up birth year) with a pending **main agent invitation** to that address, created by the demo club manager (Casey) from the Players page, so the invitation email genuinely exists. The seed will create the player; the invitation is sent by the real flow.
 - The **review itself is the sign-up**: once the demo data exists, you do the journey once as the parent, which is also what the video records.
 
