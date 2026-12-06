@@ -64,6 +64,18 @@ Reviewed by the owner on 2026-12-06 (the demo club, the real sign-up). This is *
 - The demo journey names: the parent **Jordan Hollis** and the junior **Riley Hollis** (decided 2026-12-06).
 - Before recording: walk the journey fresh once more with new accounts (the check mode does this with throwaway addresses).
 
+### Fresh walk 2026-12-06 (after specs 166, 168, 169, 170 are live), check mode
+
+`tools/tutorials/check-p01a.mjs` walks the real journey on the demo club with a throwaway parent address and asserts every step: **13 checks pass**. Casey invites Riley Hollis's parent from the manager screens; the invitation email (who, what accepting means, expiry); the button reaches sign-in with Create an account; registration; Verify your email page and the verification email; **the first screen is the Hub with the invitation card, no extra clicks**; the **welcome email arrives once** (Hi Jordan, Watch The Guides for parents, the guides address written out, no child or club names); accepting asks for a confirmation (Yes, accept / Not now) and then opens Riley's Home. The consent step is asserted only when the platform has consent switched on (it is off), and its screen is blurred in the video.
+
+New observations for the owner:
+
+1. **The welcome email's Open Cricket Legend button goes to the platform front page**, not into the app; a parent has no club address to hand. Suggest the button goes to the sign-in (`/login` on the platform) or the front page offers a clear Sign in; decide before the video shows the email.
+2. **The invitation email and the Hub still say "main agent"** (open question 1). The Hub card now reads "This will make you the main agent" and the confirmation "The current main agent stays an agent but can no longer add or remove agents", which is shown even when there is no current main agent.
+3. The registration email field is still not prefilled from the invitation (open question 2).
+4. After the verification link the parent goes **straight into the Hub** (no Keycloak "verified" page), which is good.
+5. The welcome email arrives about the same moment as the Hub card; in the video it is shown after the Hub scene as "you will also get a welcome email".
+
 ## Freeze
 
 Not frozen. When you are happy with the screens, say "P01 frozen"; I will record the commit here, write the narration from the frozen screens for your approval, add the check-mode assertions, then record.
