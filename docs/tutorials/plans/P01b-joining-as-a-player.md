@@ -14,6 +14,7 @@
 | 3 | Create your account | The registration form: email, password, confirm, first and last name, Create an account; the point that the email should be the one the club has for them | Registration (Keycloak, themed) |
 | 4 | Verify your email | "Check your email" page; the branded verification email and its button | Email verification |
 | 5 | Verified, signed in | The confirmation, then the app opens | Post-login routing |
+| + | **Before you start** (the consent screen, spec 168) | The consent screen appears, with its wording **faded or blurred** so the real text is not on video; the two tick boxes and the Accept And Continue button are visible. The narration says only what it is for (agreeing to the terms and to names being visible to other signed-in users) and that it appears once | Consent (waiver and name visibility), shown once |
 | 6 | Find your players | The first screen: the form to find yourself (name, date of birth), nothing linked yet | Where P02b continues |
 | 7 | Close | "Next: find yourself" card | Hand-over to P02b |
 
@@ -26,6 +27,7 @@
 | Registration form | `/register` | The same checks as P01a (prefill, which email, privacy line, wording). For a player: does it say why the email matters? |
 | Verify your email | after submitting | Wording, Resend, slow email |
 | After verifying | the link in the email | Where the person lands |
+| Before you start (consent) | after the first sign-in, before any other screen | **New (spec 168, not built yet).** The wording is with the lawyer (`docs/legal/consent-wording-draft.md`). Check the screen once built: two ticks, scrolls on a phone, Decline signs out, never shown again after accepting, shown again after a version change. The video is recorded only after the wording is final and the screen is built. |
 | Find your players (first screen) | after sign-in | Is it clear this is "find yourself" for an adult? Wording for someone who is not a parent. Which fields are asked? |
 | Landing page route | `cricketlegend.co.za` "Log in" | A player who starts at the main site must find their club first (the club finder). Is that clear? Should P01b start there instead? |
 

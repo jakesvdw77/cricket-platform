@@ -15,6 +15,7 @@
 | 4 | Create your account | The registration form: email (the same address the invitation was sent to), password, confirm, first and last name, Create an account | Registration (Keycloak, themed) |
 | 5 | Verify your email | "Check your email" page; the branded verification email with its button | Email verification |
 | 6 | Verified, signed in | The confirmation, then the app opens | Post-login routing |
+| + | **Before you start** (the consent screen, spec 168) | The consent screen appears, with its wording **faded or blurred** so the real text is not on video; the two tick boxes and the Accept And Continue button are visible. The narration says only what it is for (agreeing to the terms and to names being visible to other signed-in users) and that it appears once | Consent (waiver and name visibility), shown once |
 | 7 | The Player Hub, invitation waiting | The Hub home with the invitations pill/badge showing the invitation for {Player} | Where the invitation is accepted (P02) |
 | 8 | Close | "Next: link your players" card | Hand-over to P02 |
 
@@ -30,6 +31,7 @@ Walk the journey as the demo parent (below) and check each screen. Anything you 
 | Verify your email page | after submitting | Wording and the Resend button; what if the email is slow? |
 | The verification email | Gmail | Branded (spec 166); is "Verify My Email Address" clear? |
 | After verifying | the link in the email | Where does the person land: a Keycloak "verified" page with "Back to application", or straight into the app? |
+| Before you start (consent) | after the first sign-in, before any other screen | **New (spec 168, not built yet).** The wording is with the lawyer (`docs/legal/consent-wording-draft.md`). Check the screen once built: two ticks, scrolls on a phone, Decline signs out, never shown again after accepting, shown again after a version change. The video is recorded only after the wording is final and the screen is built. |
 | First screen in the app | after sign-in | Which page does a new parent with a pending invitation land on (the Hub home, "Find your players" or the chooser)? Is the invitation obvious without hunting? |
 | Menu pills | the Hub | Does the invitations pill show a count and lead to the invitation? |
 

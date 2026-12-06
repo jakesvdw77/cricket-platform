@@ -172,6 +172,6 @@ Still open: where the tests run (on demand, nightly or before a release), the vo
 |---|---|
 | T01 Team manager guide | Published (v1; v2 to close gaps) |
 | C15 Assign a team manager and a scorer | Published |
-| P01a Invited as a parent | **Planned**: `plans/P01a-invited-as-a-parent.md`, waiting for the owner's review |
-| P01b Joining as a player | **Planned**: `plans/P01b-joining-as-a-player.md`, waiting for the owner's review |
+| P01a Invited as a parent | **Planned**: `plans/P01a-invited-as-a-parent.md`, waiting for the owner's review and for the consent screen (spec 168) |
+| P01b Joining as a player | **Planned**: `plans/P01b-joining-as-a-player.md`, waiting for the owner's review and for the consent screen (spec 168) |
 | everything else | Not started |
