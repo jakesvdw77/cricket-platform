@@ -494,4 +494,121 @@ class MeServiceImplTest {
         order.verify(signInLock).acquire(subject);
         order.verify(personRepository).findByKeycloakUserId(subject);
     }
+
+    // docs/specs/170: the one-off welcome email at first attach.
+
+    private com.cricketlegend.domain.Person welcomeBridgeCandidate(String subject, String email) {
+        Person existing = person(UUID.randomUUID(), PersonStatus.PENDING);
+        existing.setEmail(email);
+        when(accessService.isPlatformAdmin(any())).thenReturn(false);
+        when(personRepository.findByKeycloakUserId(subject)).thenReturn(Optional.empty());
+        when(personRepository.findByEmailIgnoreCase(email)).thenReturn(Optional.of(existing));
+        when(personRepository.save(existing)).thenReturn(existing);
+        return existing;
+    }
+
+    private MeServiceImpl disabledWelcomeService() {
+        return new MeServiceImpl(personRepository, roleAssignmentRepository, accessService, profileResolver, signInLock,
+                welcomeEmailService, false);
+    }
+
+    private void stubRegisterSave() {
+        when(personRepository.save(any(Person.class))).thenAnswer(i -> {
+            Person p = i.getArgument(0);
+            p.setId(UUID.randomUUID());
+            return p;
+        });
+    }
+
+    @Test
+    void aFirstRegisterOfANewPersonSetsWelcomeSentAtAndSendsOnce() {
+        String subject = "bbbbbbbb-0000-0000-0000-000000000001";
+        var authentication = new TestingAuthenticationToken(subject, null, List.of());
+        when(accessService.isPlatformAdmin(authentication)).thenReturn(false);
+        when(personRepository.findByKeycloakUserId(subject)).thenReturn(Optional.empty());
+        when(personRepository.findByEmailIgnoreCase("w@example.com")).thenReturn(Optional.empty());
+        stubRegisterSave();
+
+        meService.register(authentication, jwtWithName(subject, "w@example.com", true, "Wen", "Welcome"));
+
+        org.mockito.ArgumentCaptor<Person> saved = org.mockito.ArgumentCaptor.forClass(Person.class);
+        verify(personRepository).save(saved.capture());
+        assertThat(saved.getValue().getWelcomeSentAt()).isNotNull();
+        verify(welcomeEmailService, org.mockito.Mockito.times(1)).sendAfterCommit(saved.getValue().getId());
+    }
+
+    @Test
+    void bridgingAnExistingPersonByEmailSetsWelcomeSentAtAndSendsOnce() {
+        String subject = "bbbbbbbb-0000-0000-0000-000000000002";
+        Person existing = welcomeBridgeCandidate(subject, "bridge@example.com");
+        when(roleAssignmentRepository.findByPersonId(existing.getId())).thenReturn(List.of());
+
+        meService.activateAndResolveAccess(new TestingAuthenticationToken(subject, null, List.of()),
+                jwtWithEmail(subject, "bridge@example.com"));
+
+        assertThat(existing.getWelcomeSentAt()).isNotNull();
+        verify(welcomeEmailService, org.mockito.Mockito.times(1)).sendAfterCommit(existing.getId());
+    }
+
+    @Test
+    void aPersonWhoseWelcomeSentAtIsAlreadySetIsSentNothing() {
+        String subject = "bbbbbbbb-0000-0000-0000-000000000003";
+        Person existing = welcomeBridgeCandidate(subject, "again@example.com");
+        Instant before = Instant.parse("2026-01-01T00:00:00Z");
+        existing.setWelcomeSentAt(before);
+        when(roleAssignmentRepository.findByPersonId(existing.getId())).thenReturn(List.of());
+
+        meService.activateAndResolveAccess(new TestingAuthenticationToken(subject, null, List.of()),
+                jwtWithEmail(subject, "again@example.com"));
+
+        assertThat(existing.getWelcomeSentAt()).isEqualTo(before);
+        verify(welcomeEmailService, never()).sendAfterCommit(any());
+    }
+
+    @Test
+    void whenTheWelcomeIsDisabledNothingIsSetAndNothingIsSent() {
+        String subject = "bbbbbbbb-0000-0000-0000-000000000004";
+        Person existing = welcomeBridgeCandidate(subject, "off@example.com");
+        when(roleAssignmentRepository.findByPersonId(existing.getId())).thenReturn(List.of());
+        var authentication = new TestingAuthenticationToken(subject, null, List.of());
+
+        disabledWelcomeService().activateAndResolveAccess(authentication, jwtWithEmail(subject, "off@example.com"));
+
+        assertThat(existing.getWelcomeSentAt()).isNull();
+        verify(welcomeEmailService, never()).sendAfterCommit(any());
+    }
+
+    @Test
+    void whenTheWelcomeIsDisabledARegisterSetsNothingAndSendsNothing() {
+        String subject = "bbbbbbbb-0000-0000-0000-000000000005";
+        var authentication = new TestingAuthenticationToken(subject, null, List.of());
+        when(accessService.isPlatformAdmin(authentication)).thenReturn(false);
+        when(personRepository.findByKeycloakUserId(subject)).thenReturn(Optional.empty());
+        when(personRepository.findByEmailIgnoreCase("off2@example.com")).thenReturn(Optional.empty());
+        stubRegisterSave();
+
+        disabledWelcomeService().register(authentication, jwtWithName(subject, "off2@example.com", true, "Off", "Two"));
+
+        org.mockito.ArgumentCaptor<Person> saved = org.mockito.ArgumentCaptor.forClass(Person.class);
+        verify(personRepository).save(saved.capture());
+        assertThat(saved.getValue().getWelcomeSentAt()).isNull();
+        verify(welcomeEmailService, never()).sendAfterCommit(any());
+    }
+
+    @Test
+    void theUnderEighteenSkipSendsNoWelcome() {
+        String subject = "bbbbbbbb-0000-0000-0000-000000000006";
+        Person child = person(UUID.randomUUID(), PersonStatus.PENDING);
+        child.setEmail("kid@example.com");
+        child.setDateOfBirth(java.time.LocalDate.now().minusYears(12));
+        when(accessService.isPlatformAdmin(any())).thenReturn(false);
+        when(personRepository.findByKeycloakUserId(subject)).thenReturn(Optional.empty());
+        when(personRepository.findByEmailIgnoreCase("kid@example.com")).thenReturn(Optional.of(child));
+
+        meService.activateAndResolveAccess(new TestingAuthenticationToken(subject, null, List.of()),
+                jwtWithEmail(subject, "kid@example.com"));
+
+        assertThat(child.getWelcomeSentAt()).isNull();
+        verify(welcomeEmailService, never()).sendAfterCommit(any());
+    }
 }
