@@ -5,7 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -15,7 +15,6 @@ import com.cricketlegend.domain.Person;
 import com.cricketlegend.repository.PersonRepository;
 import com.cricketlegend.service.EmailService;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -116,7 +115,7 @@ class WelcomeEmailIntegrationTest {
     void aMailFailureDoesNotFailTheSignInAndNothingRetries() throws Exception {
         String sub = "sub-" + UUID.randomUUID();
         String email = "nia-" + UUID.randomUUID() + "@example.com";
-        org.mockito.Mockito.doThrow(new IllegalStateException("smtp down")).when(emailService).send(any(), any(), any(), any());
+        doThrow(new IllegalStateException("smtp down")).when(emailService).send(any(), any(), any(), any());
 
         assertThat(register(sub, email)).isEqualTo(200);
         assertThat(register(sub, email)).isEqualTo(200);
@@ -153,6 +152,6 @@ class WelcomeEmailIntegrationTest {
         }
 
         assertThat(welcomesTo(email)).isEqualTo(1);
-        assertThat(Collections.singletonList(personFor(sub).getWelcomeSentAt())).doesNotContainNull();
+        assertThat(personFor(sub).getWelcomeSentAt()).isNotNull();
     }
 }

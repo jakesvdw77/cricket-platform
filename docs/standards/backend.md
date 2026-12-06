@@ -253,5 +253,7 @@ A platform admin's own actions (`/api/v1/platform/**`, gated by URL in `Security
 
 ## Welcome email (spec 170)
 
+The send is synchronous, after commit, on the request thread (like the other app emails); the SMTP timeouts above bound the wait. A SUSPENDED person's rollback cancels the send and the `welcome_sent_at` write.
+
 - **`person.welcome_sent_at` (migration `079`)** is set in the same transaction that decides to send, when a person is attached to a login for the first time (`MeServiceImpl.register` creating a self-registered person, or `bridgeByEmail`). The migration marks everyone who already has a login as welcomed. `WelcomeEmailService.sendAfterCommit(personId)` follows the other app emails: after commit, never throws, logs ids and the exception class only; the sign-in lock serialises the first requests so it sends once.
 - **`app.welcome.enabled`** (env `WELCOME_ENABLED`, default true): when false nothing is sent and `welcome_sent_at` stays null. The guides link is chosen at send time (club-level role assignment: `club-manager`; team manager assignment: `team-manager`; scorer assignment: `scorer`; otherwise `parent`).
