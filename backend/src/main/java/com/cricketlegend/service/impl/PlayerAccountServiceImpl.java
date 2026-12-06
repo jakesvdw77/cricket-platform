@@ -192,7 +192,7 @@ public class PlayerAccountServiceImpl implements PlayerAccountService {
             throw new NotFoundException("Link not found: " + linkId);
         }
         if (link.isMain()) {
-            throw new ConflictException("This agent is already the main agent.");
+            throw new ConflictException("This contact is already the main contact.");
         }
         try {
             // the old main steps down first so the one-main partial unique index is never violated
@@ -205,7 +205,7 @@ public class PlayerAccountServiceImpl implements PlayerAccountService {
             link.setMain(true);
             personLinkRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
-            throw new ConflictException("The main agent changed meanwhile. Reload and try again.");
+            throw new ConflictException("The main contact changed meanwhile. Reload and try again.");
         }
         UUID actorId = accessService.resolveCurrentPersonId(authentication);
         log.info("Main agent changed by club: actor={} link={} subject={} club={}",

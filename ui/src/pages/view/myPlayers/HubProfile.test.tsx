@@ -103,7 +103,7 @@ describe('HubProfile', () => {
       const agents = within(screen.getByTestId('my-player-agents'))
       expect(agents.getByText('Priya Naidoo')).toBeInTheDocument()
       expect(agents.getByText('p***@example.com')).toBeInTheDocument()
-      expect(agents.getByText('Primary agent')).toBeInTheDocument()
+      expect(agents.getByText('Main contact')).toBeInTheDocument()
       expect(agents.getByText('Pending invitation')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Hand over' })).not.toBeInTheDocument()
 
@@ -114,7 +114,7 @@ describe('HubProfile', () => {
     it('another agent sees only a count and can Leave, with no Edit', async () => {
       agentsPage(makeMyPlayer({ main: false, canManageAgents: false, agentCount: 2, agents: [] }))
 
-      expect(within(screen.getByTestId('my-player-agents')).getByText('2 agents manage this player.')).toBeInTheDocument()
+      expect(within(screen.getByTestId('my-player-agents')).getByText('2 contacts manage this player.')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
       await userEvent.click(screen.getByRole('button', { name: 'Leave' }))
       expect(await screen.findByTestId('location')).toHaveTextContent('/account/players/k1/profile/agents/leave')
@@ -135,7 +135,7 @@ describe('HubProfile', () => {
     it('uses the singular for one agent', () => {
       agentsPage(makeMyPlayer({ main: false, canManageAgents: false, agentCount: 1, agents: [] }))
 
-      expect(screen.getByText('1 agent manages this player.')).toBeInTheDocument()
+      expect(screen.getByText('1 contact manages this player.')).toBeInTheDocument()
     })
   })
 })

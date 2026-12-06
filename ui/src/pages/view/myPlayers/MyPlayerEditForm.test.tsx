@@ -67,7 +67,7 @@ describe('MyPlayerEditForm date of birth', () => {
 
     expect(dob()).toBeDisabled()
     expect(dob()).toHaveValue('2012-03-04')
-    expect(screen.getByText('Only the main agent or the adult player can change this')).toBeInTheDocument()
+    expect(screen.getByText('Only the main contact or the adult player can change this')).toBeInTheDocument()
 
     await user.click(save())
 
@@ -95,10 +95,10 @@ describe('MyPlayerEditForm for an agent who is not the main agent (Decision 20)'
     renderForm(other())
 
     expect(screen.getByLabelText('Email')).toBeDisabled()
-    expect(screen.getByText('Only the main agent can change this')).toBeInTheDocument()
+    expect(screen.getByText('Only the main contact can change this')).toBeInTheDocument()
     expect(screen.getByLabelText('Medical aid provider')).toBeDisabled()
     expect(screen.getByLabelText('Medical aid member number')).toBeDisabled()
-    expect(screen.getByText('Only the main agent or the player can change medical aid details.')).toBeInTheDocument()
+    expect(screen.getByText('Only the main contact or the player can change medical aid details.')).toBeInTheDocument()
   })
 
   it('sends the stored email and medical aid back unchanged while a contact change goes through', async () => {

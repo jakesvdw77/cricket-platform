@@ -38,19 +38,19 @@ function renderActions(links: PlayerLink[], extra: Record<string, unknown> = {})
 describe('PlayerAgentActions', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('lists the agents with Main agent and Pending markers, offering Make main only for an active non-main agent', async () => {
+  it('lists the agents with Main agent and Pending markers, offering Make main only for an active non-main contact', async () => {
     renderActions([link({}), OTHER, link({ linkId: 'l3', agentName: 'Pending Pat', main: false, status: 'INVITED' })])
 
     expect(await screen.findByText('Priya Naidoo')).toBeInTheDocument()
-    expect(screen.getByText('Main agent')).toBeInTheDocument()
+    expect(screen.getByText('Main contact')).toBeInTheDocument()
     expect(screen.getByText('Pending')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Make main agent' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Make main contact' })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: 'Remove link' })).toHaveLength(3)
   })
 
   it('shows the empty line when no agents are linked', async () => {
     renderActions([])
-    expect(await screen.findByText('No agents are linked to Aman Naidoo.')).toBeInTheDocument()
+    expect(await screen.findByText('No contacts are linked to Aman Naidoo.')).toBeInTheDocument()
   })
 
   it('renders nothing when the links cannot be read', async () => {
@@ -60,22 +60,22 @@ describe('PlayerAgentActions', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  describe('invite as main agent', () => {
+  describe('invite as main contact', () => {
     it('validates the email, asks for a confirm and then sends the invite with confirm: true', async () => {
       const user = userEvent.setup()
       renderActions([link({})])
-      const field = await screen.findByLabelText('Invite an email as main agent')
+      const field = await screen.findByLabelText('Invite an email as main contact')
 
       await user.type(field, 'not-an-email')
-      await user.click(screen.getByRole('button', { name: 'Invite as main agent' }))
+      await user.click(screen.getByRole('button', { name: 'Invite as main contact' }))
       expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
       await user.clear(field)
       await user.type(field, 'New.Agent@Example.com')
-      await user.click(screen.getByRole('button', { name: 'Invite as main agent' }))
-      const dialog = await screen.findByRole('dialog', { name: 'Invite as main agent?' })
-      expect(dialog).toHaveTextContent('new.agent@example.com will be invited to manage Aman Naidoo as main agent')
+      await user.click(screen.getByRole('button', { name: 'Invite as main contact' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Invite as main contact?' })
+      expect(dialog).toHaveTextContent('new.agent@example.com will be invited to manage Aman Naidoo as main contact')
       expect(calls(http.post, LINKS)).toHaveLength(0)
 
       await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
@@ -90,8 +90,8 @@ describe('PlayerAgentActions', () => {
       const user = userEvent.setup()
       renderActions([link({})])
 
-      await user.type(await screen.findByLabelText('Invite an email as main agent'), 'a@b.co')
-      await user.click(screen.getByRole('button', { name: 'Invite as main agent' }))
+      await user.type(await screen.findByLabelText('Invite an email as main contact'), 'a@b.co')
+      await user.click(screen.getByRole('button', { name: 'Invite as main contact' }))
       await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }))
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -102,8 +102,8 @@ describe('PlayerAgentActions', () => {
       const user = userEvent.setup()
       renderActions([link({})], { [`POST ${LINKS}`]: httpError(409) })
 
-      await user.type(await screen.findByLabelText('Invite an email as main agent'), 'a@b.co')
-      await user.click(screen.getByRole('button', { name: 'Invite as main agent' }))
+      await user.type(await screen.findByLabelText('Invite an email as main contact'), 'a@b.co')
+      await user.click(screen.getByRole('button', { name: 'Invite as main contact' }))
       await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Send invitation' }))
 
       expect(await screen.findByText('We could not make that change. Please try again.')).toBeInTheDocument()
@@ -115,11 +115,11 @@ describe('PlayerAgentActions', () => {
     const user = userEvent.setup()
     renderActions([link({}), OTHER])
 
-    await user.click(await screen.findByRole('button', { name: 'Make main agent' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Make main agent?' })
-    expect(dialog).toHaveTextContent('Sam Second becomes the main agent for Aman Naidoo.')
+    await user.click(await screen.findByRole('button', { name: 'Make main contact' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Make main contact?' })
+    expect(dialog).toHaveTextContent('Sam Second becomes the main contact for Aman Naidoo.')
     expect(calls(http.post, `${LINKS}/l2/make-main`)).toHaveLength(0)
-    await user.click(within(dialog).getByRole('button', { name: 'Make main agent' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Make main contact' }))
 
     await waitFor(() => expect(calls(http.post, `${LINKS}/l2/make-main`)).toHaveLength(1))
     expect(calls(http.post, `${LINKS}/l2/make-main`)[0][1]).toEqual({ confirm: true })

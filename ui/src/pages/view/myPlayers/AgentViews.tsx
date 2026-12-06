@@ -114,17 +114,17 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }} data-testid="agent-change-view">
       <HubLeaveConfirm />
-      <HubPageHeader title="Edit agents" />
+      <HubPageHeader title="Edit contacts" />
       <ToggleButtonGroup exclusive size="small" aria-label="What to do" value={mode} onChange={(_event, value: AgentMode | null) => value && changeMode(value)} sx={toggleSx}>
-        <ToggleButton value="ADD">Add another agent</ToggleButton>
-        <ToggleButton value="HANDOVER">Hand over (change primary agent)</ToggleButton>
+        <ToggleButton value="ADD">Add another contact</ToggleButton>
+        <ToggleButton value="HANDOVER">Hand over (change main contact)</ToggleButton>
       </ToggleButtonGroup>
       {step === 'email' && (
         <Box component="form" noValidate onSubmit={next} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, ...darkFieldSx }}>
           <Typography fontSize={14} sx={{ color: HUB.muted }}>
             {handover
-              ? `Enter the email address of the person who will become the primary agent for ${player.firstName}. They accept by signing in with that address.`
-              : `Enter the email address of another agent for ${player.firstName}. They can see and update ${player.firstName} and answer availability, but cannot add or remove agents.`}
+              ? `Enter the email address of the person who will become the main contact for ${player.firstName}. They accept by signing in with that address.`
+              : `Enter the email address of another contact for ${player.firstName}. They can see and update ${player.firstName} and answer availability, but cannot add or remove contacts.`}
           </Typography>
           <Input label="Email address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={Boolean(error)} helperText={error} autoComplete="off" />
           <Box>
@@ -138,8 +138,8 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
         <>
           <Confirm>
             {handover
-              ? `Hand over ${player.firstName} to ${address}? You stay an agent until they accept.`
-              : `Add ${address} as an agent for ${player.firstName}? They will be able to see and update the player and answer availability.`}
+              ? `Hand over ${player.firstName} to ${address}? You stay a contact until they accept.`
+              : `Add ${address} as a contact for ${player.firstName}? They will be able to see and update the player and answer availability.`}
           </Confirm>
           {invite.isError && <Alert severity="error">We could not send the invitation. Please try again.</Alert>}
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -190,7 +190,7 @@ export function RemoveLinkView({ player, linkId, kind, onDone }: { player: MyPla
           ? `Stop managing ${player.firstName}? You will no longer see or answer for them, and cannot undo this yourself.`
           : 'Cancel this invitation? The invited person will no longer be able to accept it.'}
       </Confirm>
-      {handOverFirst && <Alert severity="warning">Hand over to another agent first, then you can leave.</Alert>}
+      {handOverFirst && <Alert severity="warning">Hand over to another contact first, then you can leave.</Alert>}
       {remove.isError && !handOverFirst && <Alert severity="error">We could not do that. Please try again.</Alert>}
       <Box>
         <Button size="compact" sx={hubGoldButton} disabled={!linkId || remove.isPending} onClick={() => linkId && remove.mutate(linkId, { onSuccess: onDone })}>

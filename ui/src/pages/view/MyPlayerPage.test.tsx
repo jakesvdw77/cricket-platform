@@ -97,7 +97,7 @@ describe('MyPlayerPage on a desktop', () => {
 
     expect(await screen.findByTestId('hub-profile')).toBeInTheDocument()
     expect(screen.getByTestId('profile-card')).toBeInTheDocument()
-    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Contact', 'Cricket', 'Agents'])
+    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Contact', 'Cricket', 'Contacts'])
     expect(within(menu()).getByRole('button', { name: 'Contact' })).toHaveAttribute('aria-current', 'page')
 
     await user.click(within(menu()).getByRole('button', { name: 'Cricket' }))
@@ -278,9 +278,9 @@ describe('MyPlayerPage on a desktop', () => {
 
       await user.click(await screen.findByRole('button', { name: 'Edit' }))
       expect(await screen.findByTestId('agent-change-view')).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Edit agents' })).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Hand over (change primary agent)' }))
-      expect(screen.getByRole('button', { name: 'Hand over (change primary agent)' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('heading', { name: 'Edit contacts' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Hand over (change main contact)' }))
+      expect(screen.getByRole('button', { name: 'Hand over (change main contact)' })).toHaveAttribute('aria-pressed', 'true')
 
       await user.click(screen.getByRole('button', { name: 'Back to Profile' }))
       expect(await screen.findByTestId('hub-profile')).toBeInTheDocument()

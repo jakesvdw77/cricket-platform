@@ -24,8 +24,8 @@ describe('AgentChangeView', () => {
     const user = userEvent.setup()
     renderWithProviders(<AgentChangeView player={player} mode="HANDOVER" />)
 
-    expect(screen.getByRole('heading', { name: 'Edit agents' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Hand over (change primary agent)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { name: 'Edit contacts' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hand over (change main contact)' })).toHaveAttribute('aria-pressed', 'true')
     await user.type(screen.getByLabelText('Email address'), 'nope')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
@@ -33,7 +33,7 @@ describe('AgentChangeView', () => {
     await user.clear(screen.getByLabelText('Email address'))
     await user.type(screen.getByLabelText('Email address'), 'New.Parent@Example.com')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Hand over Aman to new.parent@example.com? You stay an agent until they accept.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Hand over Aman to new.parent@example.com? You stay a contact until they accept.')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(calls(http.post, AGENTS)).toHaveLength(0)
 
@@ -48,10 +48,10 @@ describe('AgentChangeView', () => {
     const user = userEvent.setup()
     renderWithProviders(<AgentChangeView player={player} mode="ADD" />)
 
-    expect(screen.getByRole('button', { name: 'Add another agent' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Add another contact' })).toHaveAttribute('aria-pressed', 'true')
     await user.type(screen.getByLabelText('Email address'), 'second@example.com')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Add second@example.com as an agent for Aman? They will be able to see and update the player and answer availability.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Add second@example.com as a contact for Aman? They will be able to see and update the player and answer availability.')
     await user.click(screen.getByRole('button', { name: 'Send invitation' }))
 
     await waitFor(() => expect(calls(http.post, AGENTS)).toHaveLength(1))
@@ -69,7 +69,7 @@ describe('AgentChangeView', () => {
     expect(screen.getByLabelText('Email address')).toBeInTheDocument()
     expect(calls(http.post, AGENTS)).toHaveLength(0)
 
-    await user.click(screen.getByRole('button', { name: 'Add another agent' }))
+    await user.click(screen.getByRole('button', { name: 'Add another contact' }))
     expect(onModeChange).toHaveBeenCalledWith('ADD')
   })
 
@@ -123,7 +123,7 @@ describe('RemoveLinkView', () => {
 
     await user.click(screen.getByRole('button', { name: 'Yes, leave' }))
 
-    expect(await screen.findByText('Hand over to another agent first, then you can leave.')).toBeInTheDocument()
+    expect(await screen.findByText('Hand over to another contact first, then you can leave.')).toBeInTheDocument()
     expect(onDone).not.toHaveBeenCalled()
   })
 

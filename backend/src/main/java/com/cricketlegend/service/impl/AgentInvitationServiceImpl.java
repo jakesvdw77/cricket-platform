@@ -77,7 +77,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         // a second agent (or a minor's own record) cannot add agents or hand over
         if (!(held.main() || (held.self() && held.canEditMedical()))) {
             log.warn("Agent invitation refused: account={} club={} reason=not-main", held.caller().getId(), held.profile().getClubId());
-            throw new AccessDeniedException("Only the main agent can invite another agent.");
+            throw new AccessDeniedException("Only the main contact can invite another contact.");
         }
         limiter.countInvite(held.caller().getId());
         PersonLink link = linkInvitations.create(
@@ -133,14 +133,14 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         Person caller = caller(authentication);
         PersonLink link = openInvitation(jwt, linkId);
         if (link.getSubjectPersonId().equals(caller.getId())) {
-            throw new ValidationException("A player cannot be their own agent.");
+            throw new ValidationException("A player cannot be their own contact.");
         }
         boolean alreadyLinked = personLinkRepository
                 .findFirstByAccountPersonIdAndSubjectPersonIdAndClubIdAndStatusIn(
                         caller.getId(), link.getSubjectPersonId(), link.getClubId(), List.of(PersonLinkStatus.ACTIVE))
                 .isPresent();
         if (alreadyLinked) {
-            throw new ConflictException("You are already an agent for this player.");
+            throw new ConflictException("You are already a contact for this player.");
         }
         Instant now = Instant.now();
         List<PersonLink> active = personLinkRepository.findActiveBySubjectAndClub(link.getSubjectPersonId(), link.getClubId());
@@ -159,7 +159,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
             link.setDecidedAt(now);
             personLinkRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
-            throw new ConflictException("The main agent changed while you were accepting. Reload and try again.");
+            throw new ConflictException("The main contact changed while you were accepting. Reload and try again.");
         }
         log.info("Invitation accepted: actor={} link={} subject={} club={} main={} steppedDown={}",
                 caller.getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), becomesMain,
@@ -200,7 +200,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                         .filter(l -> !l.getId().equals(link.getId()))
                         .count();
                 if (others > 0) {
-                    throw new ConflictException("You are the main agent. Hand over to another agent first.");
+                    throw new ConflictException("You are the main contact. Hand over to another contact first.");
                 }
             }
             link.setStatus(PersonLinkStatus.REVOKED);

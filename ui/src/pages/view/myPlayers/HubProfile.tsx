@@ -30,7 +30,7 @@ function dobText(iso: string | null): string | null {
 }
 
 export type ProfilePage = 'contact' | 'cricket' | 'agents'
-const TITLE: Record<ProfilePage, string> = { contact: 'Contact', cricket: 'Cricket', agents: 'Agents' }
+const TITLE: Record<ProfilePage, string> = { contact: 'Contact', cricket: 'Cricket', agents: 'Contacts' }
 
 function Facts({ fields }: { fields: Array<[string, FieldValue]> }) {
   const shown = fields.filter(([, value]) => has(value))
@@ -89,7 +89,7 @@ function AgentRow({ agent }: { agent: MyPlayerAgent }) {
         </Typography>
       )}
       {agent.you && <Chip size="small" variant="outlined" label="You" sx={{ color: HUB.cream, borderColor: HUB.cream, height: 22 }} />}
-      {agent.main && <Chip size="small" label="Primary agent" sx={{ bgcolor: HUB.gold, color: HUB.ink, fontWeight: 700, height: 22 }} />}
+      {agent.main && <Chip size="small" label="Main contact" sx={{ bgcolor: HUB.gold, color: HUB.ink, fontWeight: 700, height: 22 }} />}
       {agent.status === 'INVITED' && <Chip size="small" variant="outlined" label="Pending invitation" sx={{ color: HUB.sand, borderColor: HUB.sand, borderStyle: 'dashed', height: 22 }} />}
     </Box>
   )
@@ -173,7 +173,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
     // Primary first, then the other active agents, invitations last (the server sends this order; this keeps it for any list).
     const rank = (agent: MyPlayerAgent) => (agent.main ? 0 : agent.status === 'INVITED' ? 2 : 1)
     const agents = [...player.agents].sort((a, b) => rank(a) - rank(b))
-    const agentLine = player.agentCount === 1 ? '1 agent manages this player.' : `${player.agentCount} agents manage this player.`
+    const agentLine = player.agentCount === 1 ? '1 contact manages this player.' : `${player.agentCount} contacts manage this player.`
     body = (
       <>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.5 }} data-testid="my-player-agents">
@@ -183,7 +183,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
             ))
           ) : (
             <Typography fontSize={15} sx={{ color: HUB.muted }}>
-              {player.agentCount > 0 ? agentLine : 'No agents manage this player.'}
+              {player.agentCount > 0 ? agentLine : 'No contacts manage this player.'}
             </Typography>
           )}
         </Box>

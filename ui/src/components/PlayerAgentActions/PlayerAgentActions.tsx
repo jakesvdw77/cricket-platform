@@ -65,12 +65,12 @@ export function PlayerAgentActions({ clubId, playerId, playerName }: PlayerAgent
   }
 
   const title =
-    pending?.kind === 'invite' ? 'Invite as main agent?' : pending?.kind === 'make-main' ? 'Make main agent?' : pending?.kind === 'remove' ? 'Remove this link?' : ''
+    pending?.kind === 'invite' ? 'Invite as main contact?' : pending?.kind === 'make-main' ? 'Make main contact?' : pending?.kind === 'remove' ? 'Remove this link?' : ''
   const body =
     pending?.kind === 'invite'
-      ? `${pending.email} will be invited to manage ${playerName} as main agent. The current main agent loses main status when it is accepted.`
+      ? `${pending.email} will be invited to manage ${playerName} as main contact. The current main contact loses main status when it is accepted.`
       : pending?.kind === 'make-main'
-        ? `${pending.link.agentName} becomes the main agent for ${playerName}. The current main agent stays an ordinary agent.`
+        ? `${pending.link.agentName} becomes the main contact for ${playerName}. The current main contact stays an ordinary contact.`
         : pending?.kind === 'remove'
           ? `${pending.link.agentName} will no longer see or manage ${playerName}. Their access ends at once.`
           : ''
@@ -79,7 +79,7 @@ export function PlayerAgentActions({ clubId, playerId, playerName }: PlayerAgent
     <Box data-testid="player-agent-actions" sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       {(links.data ?? []).length === 0 ? (
         <Typography variant="body2" color="text.secondary">
-          No agents are linked to {playerName}.
+          No contacts are linked to {playerName}.
         </Typography>
       ) : (
         (links.data ?? []).map((link) => (
@@ -92,11 +92,11 @@ export function PlayerAgentActions({ clubId, playerId, playerName }: PlayerAgent
                 {link.maskedEmail}
               </Typography>
             </Box>
-            {link.main && <Chip size="small" label="Main agent" color="primary" />}
+            {link.main && <Chip size="small" label="Main contact" color="primary" />}
             {link.status === 'INVITED' && <Chip size="small" label="Pending" variant="outlined" />}
             {!link.main && link.status !== 'INVITED' && (
               <Button variant="secondary" size="compact" onClick={() => setPending({ kind: 'make-main', link })}>
-                Make main agent
+                Make main contact
               </Button>
             )}
             <Button variant="secondary" size="compact" onClick={() => setPending({ kind: 'remove', link })}>
@@ -108,10 +108,10 @@ export function PlayerAgentActions({ clubId, playerId, playerName }: PlayerAgent
 
       <Box component="form" noValidate onSubmit={ask} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <Box sx={{ flex: '1 1 220px' }}>
-          <Input label="Invite an email as main agent" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={Boolean(emailError)} helperText={emailError} autoComplete="off" />
+          <Input label="Invite an email as main contact" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={Boolean(emailError)} helperText={emailError} autoComplete="off" />
         </Box>
         <Button type="submit" variant="secondary" size="compact" sx={{ mt: 0.5 }}>
-          Invite as main agent
+          Invite as main contact
         </Button>
       </Box>
 
@@ -126,7 +126,7 @@ export function PlayerAgentActions({ clubId, playerId, playerName }: PlayerAgent
             Cancel
           </Button>
           <Button size="compact" variant={pending?.kind === 'remove' ? 'danger' : 'primary'} onClick={confirm} disabled={busy}>
-            {busy ? 'Saving…' : pending?.kind === 'remove' ? 'Remove link' : pending?.kind === 'make-main' ? 'Make main agent' : 'Send invitation'}
+            {busy ? 'Saving…' : pending?.kind === 'remove' ? 'Remove link' : pending?.kind === 'make-main' ? 'Make main contact' : 'Send invitation'}
           </Button>
         </DialogActions>
       </Dialog>

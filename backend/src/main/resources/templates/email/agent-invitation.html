@@ -10,7 +10,10 @@
         <strong th:text="${clubName}">Riverside CC</strong>.
     </p>
     <p th:if="${makeMain}" style="margin:0 0 20px; color:#52655c;">
-        If you accept, you become the main agent for this player.
+        You are invited as the parent, guardian or cricket agent for this player. If you accept, you become the main contact for this player.
+    </p>
+    <p th:unless="${makeMain}" style="margin:0 0 20px; color:#52655c;">
+        You are invited as the parent, guardian or cricket agent for this player. If you accept, you are added as another contact for this player.
     </p>
     <p style="margin:0 0 20px;">
         Log in or register with this email address, then open the Player Hub to accept.

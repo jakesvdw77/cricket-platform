@@ -109,7 +109,7 @@ describe('PlayerAccountsTab', () => {
       const suggestion = within(screen.getByTestId('link-request-suggestion'))
       expect(suggestion.getByText('Suggested match')).toBeInTheDocument()
       expect(suggestion.getByText('Aman Naidoo, Under 14')).toBeInTheDocument()
-      expect(suggestion.getByText('No main agent yet')).toBeInTheDocument()
+      expect(suggestion.getByText('No main contact yet')).toBeInTheDocument()
       expect(suggestion.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.getByText('He plays for the Under 14s')).toBeInTheDocument()
     })
@@ -125,7 +125,7 @@ describe('PlayerAccountsTab', () => {
       const suggestion = within(await screen.findByTestId('link-request-suggestion'))
       expect(suggestion.getByText(/Possible match: Aman Naidoo, Under 14, born/)).toBeInTheDocument()
       expect(suggestion.getByRole('alert')).toHaveTextContent('Date of birth differs from the request')
-      expect(suggestion.getByText('Already has a main agent (Someone Else)')).toBeInTheDocument()
+      expect(suggestion.getByText('Already has a main contact (Someone Else)')).toBeInTheDocument()
     })
 
     it('says so when there is no suggested player', async () => {
@@ -157,7 +157,7 @@ describe('PlayerAccountsTab', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Next' }))
       const confirm = within(dialog).getByRole('group', { name: 'Confirm approval' })
       expect(confirm).toHaveTextContent('Link Priya Naidoo (priya@example.com) to Aman Naidoo.')
-      expect(confirm).toHaveTextContent('They become the main agent.')
+      expect(confirm).toHaveTextContent('They become the main contact.')
       expect(calls(http.post, `${BASE}/link-requests/r1/approve`)).toHaveLength(0)
 
       await user.click(within(dialog).getByRole('button', { name: 'Confirm and approve' }))
@@ -178,12 +178,12 @@ describe('PlayerAccountsTab', () => {
 
       await user.click(await screen.findByRole('button', { name: 'Approve' }))
       const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
-      expect(await within(dialog).findByText('Sam Old is already the main agent. What should happen?')).toBeInTheDocument()
+      expect(await within(dialog).findByText('Sam Old is already the main contact. What should happen?')).toBeInTheDocument()
       expect(within(dialog).getByRole('button', { name: 'Next' })).toBeDisabled()
 
-      await user.click(within(dialog).getByRole('radio', { name: 'Add as another agent' }))
+      await user.click(within(dialog).getByRole('radio', { name: 'Add as another contact' }))
       await user.click(within(dialog).getByRole('button', { name: 'Next' }))
-      expect(within(dialog).getByRole('group', { name: 'Confirm approval' })).toHaveTextContent('They are added as another agent. The current main agent stays.')
+      expect(within(dialog).getByRole('group', { name: 'Confirm approval' })).toHaveTextContent('They are added as another contact. The current main contact stays.')
       await user.click(within(dialog).getByRole('button', { name: 'Confirm and approve' }))
 
       await waitFor(() => expect(calls(http.post, `${BASE}/link-requests/r1/approve`)).toHaveLength(1))
@@ -218,7 +218,7 @@ describe('PlayerAccountsTab', () => {
       expect(calls(http.post, `${BASE}/link-requests/r1/approve`)).toHaveLength(0)
     })
 
-    it('New player and approve sends the typed details as a new player and makes the requester main agent', async () => {
+    it('New player and approve sends the typed details as a new player and makes the requester main contact', async () => {
       const user = userEvent.setup()
       routes([request({ suggestedPlayer: null })])
       renderTab()
@@ -311,15 +311,15 @@ describe('PlayerAccountsTab', () => {
     })
   })
 
-  describe('Players and their main agent', () => {
-    it('lists each player with the masked main agent email, and flags No main agent', async () => {
+  describe('Players and their main contact', () => {
+    it('lists each player with the masked main agent email, and flags No main contact', async () => {
       routes([], {}, [account(), account({ playerId: 'p2', firstName: 'Zane', lastName: 'Botha', mainAgentName: null, mainAgentMaskedEmail: null, otherAgentCount: 0 })])
       renderTab()
 
       expect(await screen.findByText('Showing 2 players')).toBeInTheDocument()
       expect(screen.getByText('Priya Naidoo (p***@example.com)')).toBeInTheDocument()
-      expect(screen.getAllByText('No main agent').length).toBeGreaterThan(0)
-      expect(screen.getAllByRole('button', { name: 'Manage agents' })).toHaveLength(2)
+      expect(screen.getAllByText('No main contact').length).toBeGreaterThan(0)
+      expect(screen.getAllByRole('button', { name: 'Manage contacts' })).toHaveLength(2)
     })
 
     it('asks the backend for only players without a main agent when the filter is on, and saves it per club', async () => {
@@ -328,10 +328,10 @@ describe('PlayerAccountsTab', () => {
       renderTab()
       await screen.findByText('Showing 1 player')
 
-      await user.click(screen.getAllByRole('checkbox', { name: 'No main agent' })[0])
+      await user.click(screen.getAllByRole('checkbox', { name: 'No main contact' })[0])
 
       await waitFor(() => expect(http.get).toHaveBeenCalledWith(`${BASE}/player-accounts`, { params: { page: 0, noMainAgent: true } }))
-      await waitFor(() => expect(screen.getAllByRole('checkbox', { name: 'No main agent' })[0]).toBeChecked())
+      await waitFor(() => expect(screen.getAllByRole('checkbox', { name: 'No main contact' })[0]).toBeChecked())
       expect(localStorage.getItem('playerAccounts:filters:c1')).toContain('"noMainAgent":true')
     })
 
@@ -351,10 +351,10 @@ describe('PlayerAccountsTab', () => {
       routes([], { [`GET ${BASE}/players/p1/links`]: [] }, [account()])
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'Manage agents' }))
+      await user.click(await screen.findByRole('button', { name: 'Manage contacts' }))
 
-      const dialog = await screen.findByRole('dialog', { name: 'Agents for Aman Naidoo' })
-      expect(await within(dialog).findByText('No agents are linked to Aman Naidoo.')).toBeInTheDocument()
+      const dialog = await screen.findByRole('dialog', { name: 'Contacts for Aman Naidoo' })
+      expect(await within(dialog).findByText('No contacts are linked to Aman Naidoo.')).toBeInTheDocument()
     })
   })
 })

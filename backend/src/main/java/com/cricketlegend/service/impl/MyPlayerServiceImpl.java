@@ -109,7 +109,7 @@ public class MyPlayerServiceImpl implements MyPlayerService {
                 && (differs(profile.getMedicalAidProvider(), request.medicalAidProvider())
                         || differs(profile.getMedicalAidMemberNumber(), request.medicalAidMemberNumber()))) {
             log.warn("My player medical edit refused: account={} club={}", held.caller().getId(), profile.getClubId());
-            throw new AccessDeniedException("Only the main agent or the adult player can change medical aid details.");
+            throw new AccessDeniedException("Only the main contact or the adult player can change medical aid details.");
         }
 
         applyDateOfBirth(held, request.dateOfBirth(), changed);
@@ -121,7 +121,7 @@ public class MyPlayerServiceImpl implements MyPlayerService {
             set(changed, "email", profile.getEmail(), blankToNull(request.email()), profile::setEmail);
         } else if (differs(profile.getEmail(), request.email())) {
             log.warn("My player email edit refused: account={} club={}", held.caller().getId(), profile.getClubId());
-            throw new AccessDeniedException("Only the main agent or the player can change the contact email.");
+            throw new AccessDeniedException("Only the main contact or the player can change the contact email.");
         }
         set(changed, "altContactName", profile.getAltContactName(), blankToNull(request.altContactName()),
                 profile::setAltContactName);
@@ -151,7 +151,7 @@ public class MyPlayerServiceImpl implements MyPlayerService {
         }
         if (!held.canEditDateOfBirth()) {
             log.warn("My player date of birth edit refused: account={} club={}", held.caller().getId(), held.profile().getClubId());
-            throw new AccessDeniedException("Only the main agent or the adult player can change the date of birth.");
+            throw new AccessDeniedException("Only the main contact or the adult player can change the date of birth.");
         }
         LocalDate today = LocalDate.now();
         if (sent.isAfter(today) || sent.isBefore(EARLIEST_DATE_OF_BIRTH) || sent.isBefore(today.minusYears(MAX_AGE_YEARS))) {

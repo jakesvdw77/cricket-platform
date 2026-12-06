@@ -255,7 +255,7 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
                         requesterId, subjectPersonId, clubId, List.of(PersonLinkStatus.ACTIVE, PersonLinkStatus.INVITED))
                 .orElse(null);
         if (own != null && own.getStatus() == PersonLinkStatus.ACTIVE && (own.isMain() || !becomesMain)) {
-            throw new ConflictException("This account is already an agent for this player.");
+            throw new ConflictException("This account is already a contact for this player.");
         }
         try {
             if (currentMain != null && becomesMain) {
@@ -280,7 +280,7 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
             link.setMakeMain(false);
             personLinkRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
-            throw new ConflictException("The main agent changed while you were deciding. Reload and try again.");
+            throw new ConflictException("The main contact changed while you were deciding. Reload and try again.");
         }
         return becomesMain;
     }

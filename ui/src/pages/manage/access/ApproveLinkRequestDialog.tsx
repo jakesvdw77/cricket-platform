@@ -115,13 +115,13 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
         `Link ${request?.requesterName} (${request?.requesterEmail}) to ${picked?.label}.`,
         effectiveMode === 'MAKE_MAIN'
           ? hasMainAgent
-            ? `They become the main agent and replace ${mainAgentName ?? 'the current main agent'}.`
-            : 'They become the main agent.'
-          : 'They are added as another agent. The current main agent stays.',
+            ? `They become the main contact and replace ${mainAgentName ?? 'the current main contact'}.`
+            : 'They become the main contact.'
+          : 'They are added as another contact. The current main contact stays.',
       ]
     : [
         `Create the player ${firstName.trim()} ${lastName.trim()}, born ${formatDateOfBirth(dateOfBirth)}, as a verified player.`,
-        `Link ${request?.requesterName} (${request?.requesterEmail}) as their main agent.`,
+        `Link ${request?.requesterName} (${request?.requesterEmail}) as their main contact.`,
       ]
 
   return (
@@ -155,10 +155,10 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
             )}
             {picked && hasMainAgent && (
               <FormControl>
-                <FormLabel id="main-agent-mode-label">{mainAgentName ?? 'This player'} is already the main agent. What should happen?</FormLabel>
+                <FormLabel id="main-agent-mode-label">{mainAgentName ?? 'This player'} is already the main contact. What should happen?</FormLabel>
                 <RadioGroup aria-labelledby="main-agent-mode-label" value={agentMode ?? ''} onChange={(event) => setAgentMode(event.target.value as MainAgentMode)}>
-                  <FormControlLabel value="MAKE_MAIN" control={<Radio />} label="Make main agent (replaces)" />
-                  <FormControlLabel value="ADD" control={<Radio />} label="Add as another agent" />
+                  <FormControlLabel value="MAKE_MAIN" control={<Radio />} label="Make main contact (replaces)" />
+                  <FormControlLabel value="ADD" control={<Radio />} label="Add as another contact" />
                 </RadioGroup>
               </FormControl>
             )}
