@@ -1,6 +1,7 @@
 package com.cricketlegend.repository;
 
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import java.util.Collection;
 import java.util.List;
@@ -102,4 +103,23 @@ public interface PersonLinkRepository extends JpaRepository<PersonLink, UUID> {
               and (l.expiresAt is null or l.expiresAt > :now)
             """)
     long countOpenInvitationsForEmail(@Param("email") String email, @Param("now") java.time.Instant now);
+
+    // ---- docs/specs/171: followers (level FOLLOWER, no club) ----
+
+    /** The follower link a share-link token opens (by the SHA-256 hex of the token), whatever its status. */
+    Optional<PersonLink> findByInviteTokenHash(String inviteTokenHash);
+
+    /** The account's FOLLOWER links in one status (the Following list). */
+    List<PersonLink> findByAccountPersonIdAndLevelAndStatus(
+            UUID accountPersonId, PersonLinkLevel level, PersonLinkStatus status);
+
+    long countByAccountPersonIdAndLevelAndStatus(UUID accountPersonId, PersonLinkLevel level, PersonLinkStatus status);
+
+    /** Every link of one account to one player, any club and level, in the given statuses. */
+    List<PersonLink> findByAccountPersonIdAndSubjectPersonIdAndStatusIn(
+            UUID accountPersonId, UUID subjectPersonId, Collection<PersonLinkStatus> statuses);
+
+    /** A player's FOLLOWER links in the given statuses (active followers and unused invitations). */
+    List<PersonLink> findBySubjectPersonIdAndLevelAndStatusInOrderByCreatedAt(
+            UUID subjectPersonId, PersonLinkLevel level, Collection<PersonLinkStatus> statuses);
 }

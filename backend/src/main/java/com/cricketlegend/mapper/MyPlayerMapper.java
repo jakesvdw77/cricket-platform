@@ -89,7 +89,8 @@ public class MyPlayerMapper {
                 PersonLinkStatus.ACTIVE,
                 you,
                 reveal ? link.getLevel() : null,
-                reveal && !link.isMain() ? switches(link) : null);
+                reveal && !link.isMain() ? switches(link) : null,
+                null);
     }
 
     public static LinkSwitchesDto switches(PersonLink link) {
@@ -112,6 +113,30 @@ public class MyPlayerMapper {
         String masked = MaskedEmail.mask(invitation.getInvitedEmail());
         return new MyPlayerAgentDto(
                 invitation.getId(), masked, masked, false, PersonLinkStatus.INVITED, false, invitation.getLevel(),
-                switches(invitation));
+                switches(invitation), invitation.getExpiresAt());
     }
+
+    /**
+     * docs/specs/171, for a viewer who manages the contacts only: a follower or an unused follower invitation. No switches (a
+     * follower holds stats and results only). An ACTIVE follower shows by name; an email invitation by masked address; a share-link
+     * invitation as "Link invite" with no address.
+     */
+    public MyPlayerAgentDto toFollower(PersonLink link, Person follower) {
+        boolean active = link.getStatus() == PersonLinkStatus.ACTIVE;
+        String name = active && follower != null
+                ? name(follower)
+                : link.getInvitedEmail() != null ? MaskedEmail.mask(link.getInvitedEmail()) : LINK_INVITE;
+        return new MyPlayerAgentDto(
+                link.getId(),
+                name,
+                link.getInvitedEmail() != null ? MaskedEmail.mask(link.getInvitedEmail()) : null,
+                false,
+                link.getStatus(),
+                false,
+                link.getLevel(),
+                null,
+                active ? null : link.getExpiresAt());
+    }
+
+    private static final String LINK_INVITE = "Link invite";
 }

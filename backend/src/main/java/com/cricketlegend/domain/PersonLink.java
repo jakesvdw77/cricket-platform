@@ -106,6 +106,10 @@ public class PersonLink {
     @Column(name = "revoked_by_person_id")
     private UUID revokedByPersonId;
 
+    /** SHA-256 hex of a follower's share-link token (docs/specs/171); the token itself is never stored. Cleared once used. */
+    @Column(name = "invite_token_hash")
+    private String inviteTokenHash;
+
     @PrePersist
     void prePersist() {
         if (createdAt == null) {

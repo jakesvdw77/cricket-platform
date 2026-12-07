@@ -8,6 +8,7 @@ import com.cricketlegend.domain.PersonLink;
 import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PersonStatus;
+import com.cricketlegend.domain.PlayerProfile;
 import com.cricketlegend.dto.InvitationDto;
 import com.cricketlegend.dto.InviteAgentRequest;
 import com.cricketlegend.exception.ConflictException;
@@ -17,6 +18,7 @@ import com.cricketlegend.mapper.LinkRequestMapper;
 import com.cricketlegend.repository.ClubRepository;
 import com.cricketlegend.repository.PersonLinkRepository;
 import com.cricketlegend.repository.PersonRepository;
+import com.cricketlegend.repository.PlayerProfileRepository;
 import com.cricketlegend.service.AgentInvitationEmailService;
 import com.cricketlegend.service.AgentInvitationService;
 import com.cricketlegend.service.support.HeldPlayer;
@@ -52,6 +54,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
     private final LinkInvitations linkInvitations;
     private final LinkAttemptLimiter limiter;
     private final AgentInvitationEmailService emailService;
+    private final PlayerProfileRepository playerProfileRepository;
 
     public AgentInvitationServiceImpl(
             MyPlayerAccess myPlayerAccess,
@@ -60,7 +63,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
             ClubRepository clubRepository,
             LinkInvitations linkInvitations,
             LinkAttemptLimiter limiter,
-            AgentInvitationEmailService emailService) {
+            AgentInvitationEmailService emailService,
+            PlayerProfileRepository playerProfileRepository) {
         this.myPlayerAccess = myPlayerAccess;
         this.personRepository = personRepository;
         this.personLinkRepository = personLinkRepository;
@@ -68,6 +72,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         this.linkInvitations = linkInvitations;
         this.limiter = limiter;
         this.emailService = emailService;
+        this.playerProfileRepository = playerProfileRepository;
     }
 
     @Override
@@ -113,13 +118,20 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                 .stream()
                 .collect(Collectors.toMap(Person::getId, p -> p));
         Map<UUID, String> clubNames = clubRepository
-                .findAllById(open.stream().map(PersonLink::getClubId).collect(Collectors.toSet()))
+                .findAllById(open.stream().map(PersonLink::getClubId).filter(Objects::nonNull).collect(Collectors.toSet()))
                 .stream()
                 .collect(Collectors.toMap(Club::getId, Club::getName));
+        // docs/specs/171: a follower invitation has no club of its own, so it shows the player's own club(s)
+        Map<UUID, String> followedClubs = followedClubNames(open.stream()
+                .filter(l -> l.getLevel() == PersonLinkLevel.FOLLOWER)
+                .map(PersonLink::getSubjectPersonId)
+                .collect(Collectors.toSet()));
         return open.stream()
                 .map(l -> {
                     Person sender = l.getGrantedByPersonId() == null ? null : people.get(l.getGrantedByPersonId());
-                    String clubName = clubNames.get(l.getClubId());
+                    String clubName = l.getLevel() == PersonLinkLevel.FOLLOWER
+                            ? followedClubs.get(l.getSubjectPersonId())
+                            : clubNames.get(l.getClubId());
                     return new InvitationDto(
                             l.getId(),
                             LinkRequestMapper.fullName(people.get(l.getSubjectPersonId())),
@@ -137,6 +149,12 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
     public void accept(Authentication authentication, Jwt jwt, UUID linkId) {
         Person caller = caller(authentication);
         PersonLink link = openInvitation(jwt, linkId);
+        if (link.getLevel() == PersonLinkLevel.FOLLOWER) {
+            // docs/specs/171: a follower is never main, has no club and holds stats and results only
+            linkInvitations.activateFollower(link, caller);
+            log.info("Invitation accepted: actor={} link={} subject={} level=FOLLOWER", caller.getId(), link.getId(), link.getSubjectPersonId());
+            return;
+        }
         if (link.getSubjectPersonId().equals(caller.getId())) {
             throw new ValidationException("A player cannot be their own contact.");
         }
@@ -190,6 +208,10 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         Person caller = caller(authentication);
         PersonLink link = personLinkRepository.findById(linkId).orElseThrow(AgentInvitationServiceImpl::notFound);
         Instant now = Instant.now();
+        if (link.getLevel() == PersonLinkLevel.FOLLOWER) {
+            removeFollower(authentication, caller, link, now);
+            return;
+        }
         if (link.getStatus() == PersonLinkStatus.INVITED && caller.getId().equals(link.getGrantedByPersonId())) {
             link.setStatus(PersonLinkStatus.REVOKED);
             link.setRevokedAt(now);
@@ -220,6 +242,52 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
             return;
         }
         throw notFound();
+    }
+
+    /**
+     * docs/specs/171: a main contact (or the adult player) cancels an unused follower invitation and removes an active follower;
+     * a follower may also remove their own follow. Anyone else gets the same 404 as for a link that does not exist. A cancelled
+     * share link keeps its hash (the row must name an account, an email or a token) but is no longer INVITED, so it opens nothing.
+     */
+    private void removeFollower(Authentication authentication, Person caller, PersonLink link, Instant now) {
+        boolean own = link.getStatus() == PersonLinkStatus.ACTIVE && caller.getId().equals(link.getAccountPersonId());
+        boolean open = link.getStatus() == PersonLinkStatus.INVITED || link.getStatus() == PersonLinkStatus.ACTIVE;
+        if (!open || !(own || managesPlayer(authentication, link.getSubjectPersonId()))) {
+            throw notFound();
+        }
+        link.setStatus(PersonLinkStatus.REVOKED);
+        link.setRevokedAt(now);
+        link.setRevokedByPersonId(caller.getId());
+        personLinkRepository.save(link);
+        log.info("Follow removed: actor={} link={} subject={} byFollower={}", caller.getId(), link.getId(), link.getSubjectPersonId(), own);
+    }
+
+    /** True when the caller holds this player as the main contact or the adult player (the one canManageAgents rule). */
+    private boolean managesPlayer(Authentication authentication, UUID subjectPersonId) {
+        return myPlayerAccess.list(authentication).stream()
+                .anyMatch(h -> h.subject().getId().equals(subjectPersonId) && h.canManageAgents());
+    }
+
+    /** The club name(s) of each player, joined for display ("Riverside CC" or "Riverside CC, Hillside CC"). */
+    private Map<UUID, String> followedClubNames(java.util.Set<UUID> subjectIds) {
+        if (subjectIds.isEmpty()) {
+            return Map.of();
+        }
+        List<PlayerProfile> profiles = playerProfileRepository.findByPersonIdIn(subjectIds).stream()
+                .filter(PlayerProfile::isActive)
+                .toList();
+        Map<UUID, String> names = clubRepository
+                .findAllById(profiles.stream().map(PlayerProfile::getClubId).collect(Collectors.toSet()))
+                .stream()
+                .collect(Collectors.toMap(Club::getId, Club::getName));
+        return profiles.stream().collect(Collectors.groupingBy(
+                PlayerProfile::getPersonId,
+                Collectors.collectingAndThen(Collectors.toList(), list -> list.stream()
+                        .map(p -> names.get(p.getClubId()))
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                        .collect(Collectors.joining(", ")))));
     }
 
     private Person caller(Authentication authentication) {

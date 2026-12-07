@@ -3,6 +3,8 @@ package com.cricketlegend.service.impl;
 import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
+import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PlayerProfile;
 import com.cricketlegend.dto.MyPlayerAgentDto;
 import com.cricketlegend.dto.MyPlayerDto;
@@ -200,7 +202,29 @@ public class MyPlayerServiceImpl implements MyPlayerService {
                     .findOpenInvitationsBySubjectAndClub(held.subject().getId(), profile.getClubId(), Instant.now())
                     .forEach(l -> agents.add(mapper.toInvited(l)));
         }
+        if (reveal) {
+            addFollowers(agents, held.subject().getId());
+        }
         return mapper.toDto(held, clubName, label, sections, teams, links.size(), agents);
+    }
+
+    /**
+     * docs/specs/171: the player's active followers and unused follower invitations (email or share link), after the contacts. Only
+     * for a viewer who manages the contacts; never counted in {@code agentCount}.
+     */
+    private void addFollowers(List<MyPlayerAgentDto> agents, UUID subjectPersonId) {
+        Instant now = Instant.now();
+        List<PersonLink> followers = personLinkRepository
+                .findBySubjectPersonIdAndLevelAndStatusInOrderByCreatedAt(
+                        subjectPersonId, PersonLinkLevel.FOLLOWER, List.of(PersonLinkStatus.ACTIVE, PersonLinkStatus.INVITED))
+                .stream()
+                .filter(l -> l.getStatus() == PersonLinkStatus.ACTIVE || l.getExpiresAt() == null || l.getExpiresAt().isAfter(now))
+                .toList();
+        Map<UUID, Person> people = personRepository
+                .findAllById(followers.stream().map(PersonLink::getAccountPersonId).filter(Objects::nonNull).collect(Collectors.toSet()))
+                .stream()
+                .collect(Collectors.toMap(Person::getId, p -> p));
+        followers.forEach(l -> agents.add(mapper.toFollower(l, l.getAccountPersonId() == null ? null : people.get(l.getAccountPersonId()))));
     }
 
     private Map<UUID, String> clubNames(List<HeldPlayer> held) {

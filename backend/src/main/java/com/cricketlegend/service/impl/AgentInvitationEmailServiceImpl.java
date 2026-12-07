@@ -66,30 +66,32 @@ public class AgentInvitationEmailServiceImpl implements AgentInvitationEmailServ
             if (link == null || link.getStatus() != PersonLinkStatus.INVITED || link.getInvitedEmail() == null) {
                 return;
             }
-            Club club = clubRepository.findById(link.getClubId()).orElse(null);
+            // docs/specs/171: a follower invitation has no club; its wording and link name only the player
+            boolean follower = link.getLevel() == PersonLinkLevel.FOLLOWER;
+            Club club = follower || link.getClubId() == null ? null : clubRepository.findById(link.getClubId()).orElse(null);
             Person subject = personRepository.findById(link.getSubjectPersonId()).orElse(null);
-            if (club == null || subject == null) {
+            if ((club == null && !follower) || subject == null) {
                 return;
             }
             Person sender = link.getGrantedByPersonId() == null
                     ? null
                     : personRepository.findById(link.getGrantedByPersonId()).orElse(null);
-            String senderName = sender == null ? club.getName() : LinkRequestMapper.fullName(sender);
+            String senderName = sender == null ? (club == null ? "Someone" : club.getName()) : LinkRequestMapper.fullName(sender);
             String playerName = LinkRequestMapper.fullName(subject);
             PersonLinkLevel level = link.getLevel() == null ? PersonLinkLevel.CONTACT : link.getLevel();
-            String mailSubject = subjectLine(level, senderName, playerName, club.getName());
+            String mailSubject = subjectLine(level, senderName, playerName, club == null ? null : club.getName());
 
             Context context = new Context();
             context.setVariable("subject", mailSubject);
             context.setVariable("senderName", senderName);
             context.setVariable("playerName", playerName);
-            context.setVariable("clubName", club.getName());
+            context.setVariable("clubName", club == null ? null : club.getName());
             context.setVariable("makeMain", link.isMakeMain());
             context.setVariable("level", level.name());
             context.setVariable("expiresOn", link.getExpiresAt() == null
                     ? null
                     : DATE.format(link.getExpiresAt().atZone(ZoneId.systemDefault())));
-            context.setVariable("accountUrl", accountUrl(club.getSlug()));
+            context.setVariable("accountUrl", club == null ? platformAccountUrl() : accountUrl(club.getSlug()));
             context.setVariable("invitedEmail", link.getInvitedEmail());
             context.setVariable("guideUrl", (frontendBaseUrl.endsWith("/")
                     ? frontendBaseUrl.substring(0, frontendBaseUrl.length() - 1)
@@ -98,7 +100,7 @@ public class AgentInvitationEmailServiceImpl implements AgentInvitationEmailServ
             String html = templateEngine.process("email/agent-invitation", context);
 
             emailService.send(link.getInvitedEmail(), link.getInvitedEmail(), mailSubject, html);
-            log.info("Agent invitation email sent: link={} club={}", linkId, link.getClubId());
+            log.info("Agent invitation email sent: link={} club={} level={}", linkId, link.getClubId(), level);
         } catch (Exception e) {
             // the invitation stands and the invitee also sees it in the app
             log.warn("Agent invitation email failed: link={} reason={}", linkId, e.toString());
@@ -112,6 +114,11 @@ public class AgentInvitationEmailServiceImpl implements AgentInvitationEmailServ
             case FOLLOWER -> senderName + " invited you to follow " + playerName;
             case CONTACT -> senderName + " invited you to manage " + playerName + " at " + clubName;
         };
+    }
+
+    /** A follower belongs to no club, so the email opens the platform's own Player Hub. */
+    private String platformAccountUrl() {
+        return (frontendBaseUrl.endsWith("/") ? frontendBaseUrl.substring(0, frontendBaseUrl.length() - 1) : frontendBaseUrl) + "/account";
     }
 
     private String accountUrl(String slug) {

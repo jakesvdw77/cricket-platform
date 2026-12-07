@@ -40,8 +40,18 @@ public final class LinkPresets {
                 }
                 yield requested != null ? requested : subjectAdult ? LinkPreset.PLAYER_ADULT : LinkPreset.PLAYER_JUNIOR;
             }
-            case FOLLOWER -> throw new ValidationException("Following is not available yet.");
+            // a follower has no preset and is never made here: only the follow invitation (applyFollower) creates one
+            case FOLLOWER -> throw new ValidationException("Invite a follower with a follow invitation instead.");
         };
+    }
+
+    /** A follower holds statistics and results only; the schema's ck_person_link_follower insists every other switch is off. */
+    public static void applyFollower(PersonLink link) {
+        link.setCanStatsResults(true);
+        link.setCanSchedule(false);
+        link.setCanUpdates(false);
+        link.setCanAvailability(false);
+        link.setCanEditProfile(false);
     }
 
     /** Writes the preset's five switches onto the link. */
