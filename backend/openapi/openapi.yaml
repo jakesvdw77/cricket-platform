@@ -3251,6 +3251,443 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ScorerMatchDto"
+  /api/v1/me/following:
+    get:
+      tags:
+      - following-controller
+      description: "docs/specs/171: the players the caller follows (their own ACTIVE follower links), by name. First name, last name and the club(s) only; no contact, medical, date of birth or note field. A suspended caller is 403. Cache-Control is private, no-store."
+      operationId: listFollowing
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowingPlayerDto"
+  /api/v1/me/following/{linkId}:
+    delete:
+      tags:
+      - following-controller
+      description: "docs/specs/171: the follower stops following. 404 for a follow that is not the caller own active follow."
+      operationId: stopFollowing
+      parameters:
+      - name: linkId
+        in: path
+        required: true
+        description: "The follow link id from GET /me/following. A follow that is not the caller own active follow is 404."
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/v1/me/following/{linkId}/stats:
+    get:
+      tags:
+      - following-controller
+      description: "docs/specs/171: the same MyStatsDto as the Player Hub stats page, for a followed player at one of the player clubs (statistics only). 404 for a follow that is not the caller own active follow or a club the player is not at."
+      operationId: getFollowingStats
+      parameters:
+      - name: linkId
+        in: path
+        required: true
+        description: "The follow link id from GET /me/following. A follow that is not the caller own active follow is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: clubId
+        in: query
+        required: false
+        description: "One of the clubs the followed player is registered at; absent is the first by club name. Any other club is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: seasonId
+        in: query
+        required: false
+        description: "Only this season."
+        schema:
+          type: string
+          format: uuid
+      - name: leagueId
+        in: query
+        required: false
+        description: "Only this league."
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: query
+        required: false
+        description: "Only this team."
+        schema:
+          type: string
+          format: uuid
+      - name: competition
+        in: query
+        required: false
+        description: "LEAGUE or FRIENDLY (else 400); absent is both."
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyStatsDto"
+  /api/v1/me/following/{linkId}/stats/innings:
+    get:
+      tags:
+      - following-controller
+      description: "docs/specs/171: the stats match drill of a followed player (same rules as the Player Hub drill)."
+      operationId: getFollowingStatsInnings
+      parameters:
+      - name: linkId
+        in: path
+        required: true
+        description: "The follow link id from GET /me/following. A follow that is not the caller own active follow is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: clubId
+        in: query
+        required: false
+        description: "One of the clubs the followed player is registered at; absent is the first by club name. Any other club is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        required: true
+        description: "BATTING, BOWLING, FIELDING or MATCHES."
+        schema:
+          type: string
+      - name: filter
+        in: query
+        required: false
+        description: "A token the stats payload advertises for the kind."
+        schema:
+          type: string
+      - name: seasonId
+        in: query
+        required: false
+        description: "Only this season."
+        schema:
+          type: string
+          format: uuid
+      - name: leagueId
+        in: query
+        required: false
+        description: "Only this league."
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: query
+        required: false
+        description: "Only this team."
+        schema:
+          type: string
+          format: uuid
+      - name: competition
+        in: query
+        required: false
+        description: "LEAGUE or FRIENDLY (else 400); absent is both."
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: "Zero based page."
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        description: "1 to 100, default 20."
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyStatsInningsPageDto"
+  /api/v1/me/following/{linkId}/results:
+    get:
+      tags:
+      - following-controller
+      description: "docs/specs/171: one page of a followed player counted, published results, newest first (same MyResultListDto as the Player Hub)."
+      operationId: getFollowingResults
+      parameters:
+      - name: linkId
+        in: path
+        required: true
+        description: "The follow link id from GET /me/following. A follow that is not the caller own active follow is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: clubId
+        in: query
+        required: false
+        description: "One of the clubs the followed player is registered at; absent is the first by club name. Any other club is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: seasonId
+        in: query
+        required: false
+        description: "Only this season."
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: query
+        required: false
+        description: "Only this team."
+        schema:
+          type: string
+          format: uuid
+      - name: leagueId
+        in: query
+        required: false
+        description: "Only this league."
+        schema:
+          type: string
+          format: uuid
+      - name: competition
+        in: query
+        required: false
+        description: "LEAGUE or FRIENDLY (else 400); absent is both."
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: "Zero based page, default 0."
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        description: "1 to 100, default 20."
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyResultListDto"
+  /api/v1/me/following/{linkId}/results/summary:
+    get:
+      tags:
+      - following-controller
+      description: "docs/specs/171: the results hero figures and newest five rows of a followed player."
+      operationId: getFollowingResultsSummary
+      parameters:
+      - name: linkId
+        in: path
+        required: true
+        description: "The follow link id from GET /me/following. A follow that is not the caller own active follow is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: clubId
+        in: query
+        required: false
+        description: "One of the clubs the followed player is registered at; absent is the first by club name. Any other club is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: seasonId
+        in: query
+        required: false
+        description: "Only this season."
+        schema:
+          type: string
+          format: uuid
+      - name: teamId
+        in: query
+        required: false
+        description: "Only this team."
+        schema:
+          type: string
+          format: uuid
+      - name: leagueId
+        in: query
+        required: false
+        description: "Only this league."
+        schema:
+          type: string
+          format: uuid
+      - name: competition
+        in: query
+        required: false
+        description: "LEAGUE or FRIENDLY (else 400); absent is both."
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyResultSummaryDto"
+  /api/v1/me/following/{linkId}/results/filters:
+    get:
+      tags:
+      - following-controller
+      description: "docs/specs/171: the seasons, teams and leagues a followed player has results for."
+      operationId: getFollowingResultsFilters
+      parameters:
+      - name: linkId
+        in: path
+        required: true
+        description: "The follow link id from GET /me/following. A follow that is not the caller own active follow is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: clubId
+        in: query
+        required: false
+        description: "One of the clubs the followed player is registered at; absent is the first by club name. Any other club is 404."
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyResultFiltersDto"
+  /api/v1/me/following/{linkId}/results/{matchId}:
+    get:
+      tags:
+      - following-controller
+      description: "docs/specs/171: one result with the full scorecard; 404 when it is not one of the followed player counted results."
+      operationId: getFollowingResult
+      parameters:
+      - name: linkId
+        in: path
+        required: true
+        description: "The follow link id from GET /me/following. A follow that is not the caller own active follow is 404."
+        schema:
+          type: string
+          format: uuid
+      - name: matchId
+        in: path
+        required: true
+        description: "The match id from the results list."
+        schema:
+          type: string
+          format: uuid
+      - name: clubId
+        in: query
+        required: false
+        description: "One of the clubs the followed player is registered at; absent is the first by club name. Any other club is 404."
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyResultDto"
+  /api/v1/me/players/{playerKey}/follow-invites:
+    post:
+      tags:
+      - me-follow-invites-controller
+      description: "docs/specs/171: the main contact (or the adult player on their own record) invites a follower for 14 days. With an email the invitation is sent to that address (accepted through GET /me/invitations and POST /me/links/{linkId}/accept). Without one a single-use share link is made: token and shareUrl are returned in this response only (the server keeps a hash). 403 for any other contact or a player own login, 400 for a malformed address, the caller own address or the player own account, 409 for an address already following, connected or invited, 429 after 5 invitations a day (shared with contact invitations). Cache-Control is private, no-store."
+      operationId: inviteFollower
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        description: "The person link id, or self:<profileId> for the caller own record."
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FollowInviteRequest"
+        required: false
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FollowInviteCreatedDto"
+  /api/v1/me/follow-invites/{token}:
+    get:
+      tags:
+      - me-follow-invites-controller
+      description: "docs/specs/171: what a share-link holder sees before accepting: the player first name and the club name(s), nothing else. An unknown, used, expired, cancelled or declined token is one identical 404."
+      operationId: previewFollowInvite
+      parameters:
+      - name: token
+        in: path
+        required: true
+        description: "The share-link token."
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FollowInvitePreviewDto"
+  /api/v1/me/follow-invites/{token}/accept:
+    post:
+      tags:
+      - me-follow-invites-controller
+      description: "docs/specs/171: any signed-in person with a verified email follows the player; the link is single use. Returns the new follow. 403 EMAIL_NOT_VERIFIED, 400 for the player own record, 409 when already connected to the player, and one identical 404 for an unknown, used, expired, cancelled or declined token."
+      operationId: acceptFollowInvite
+      parameters:
+      - name: token
+        in: path
+        required: true
+        description: "The share-link token."
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FollowingPlayerDto"
+  /api/v1/me/follow-invites/{token}/decline:
+    post:
+      tags:
+      - me-follow-invites-controller
+      description: "docs/specs/171: the invitee declines; the link can never be used again. One identical 404 for any token that is not open."
+      operationId: declineFollowInvite
+      parameters:
+      - name: token
+        in: path
+        required: true
+        description: "The share-link token."
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
   /api/v1/manage/clubs/{clubId}/matches/{matchId}/scorers:
     get:
       tags:
@@ -4171,7 +4608,7 @@ paths:
     delete:
       tags:
       - me-links-controller
-      description: "The sender cancels an INVITED link, or an agent removes their own ACTIVE link (leave). 409 if they are the main agent and others exist (hand over first); anything else 404."
+      description: "The sender cancels an INVITED link, or an agent removes their own ACTIVE link (leave). 409 if they are the main agent and others exist (hand over first); anything else 404. docs/specs/171: for a FOLLOWER link the main contact (or the adult player) cancels an unused follower invitation or removes an active follower, and a follower removes their own follow; anyone else 404."
       operationId: removeLink
       parameters:
       - name: linkId
@@ -4187,7 +4624,7 @@ paths:
     post:
       tags:
       - me-players-controller
-      description: "Main contact (or the adult player on their own record) invites an email for 14 days. level (default CONTACT) says what the invitee becomes: another contact or the player's own login (PLAYER); FOLLOWER is refused until following ships. preset optionally picks the starting switches (CONTACT: every switch on; PLAYER_JUNIOR: availability and edit profile off; PLAYER_ADULT: every switch on; default by the player's age for PLAYER). mode HANDOVER is only for CONTACT. 403 for another agent, 400 for the caller's own email or a level and preset that do not fit, 409 already an agent or invited, 429 after 5 invitations a day."
+      description: "Main contact (or the adult player on their own record) invites an email for 14 days. level (default CONTACT) says what the invitee becomes: another contact or the player's own login (PLAYER); FOLLOWER is refused with 400 (use POST /me/players/{playerKey}/follow-invites). preset optionally picks the starting switches (CONTACT: every switch on; PLAYER_JUNIOR: availability and edit profile off; PLAYER_ADULT: every switch on; default by the player's age for PLAYER). mode HANDOVER is only for CONTACT. 403 for another agent, 400 for the caller's own email or a level and preset that do not fit, 409 already an agent or invited, 429 after 5 invitations a day."
       operationId: inviteAgent
       parameters:
       - name: playerKey
@@ -15379,6 +15816,10 @@ components:
           $ref: "#/components/schemas/MeTeamManagerDto"
         scorer:
           $ref: "#/components/schemas/MeScorerDto"
+        follows:
+          type: integer
+          format: int32
+          description: "docs/specs/171: how many players the caller follows (active follower links). Above zero the Player Hub card is offered even with no held player."
     MeTeamManagerDto:
       type: object
       description: "docs/specs/164: whether the caller has at least one active team manager assignment."
@@ -15391,6 +15832,62 @@ components:
       properties:
         active:
           type: boolean
+    FollowInviteRequest:
+      type: object
+      description: "docs/specs/171: email is optional. With it the invitation is emailed; without it a single-use share link is made."
+      properties:
+        email:
+          type: string
+          maxLength: 255
+    FollowInviteCreatedDto:
+      type: object
+      description: "docs/specs/171: a follower invitation just made. token and shareUrl are present only for a share link and only in this response. maskedEmail is present only for an email invitation."
+      properties:
+        linkId:
+          type: string
+          format: uuid
+        maskedEmail:
+          type: [string, 'null']
+        expiresAt:
+          type: string
+          format: date-time
+        token:
+          type: [string, 'null']
+        shareUrl:
+          type: [string, 'null']
+    FollowInvitePreviewDto:
+      type: object
+      description: "docs/specs/171: the player first name and the club name(s), nothing else."
+      properties:
+        firstName:
+          type: string
+        clubNames:
+          type: array
+          items:
+            type: string
+    FollowingClubDto:
+      type: object
+      properties:
+        clubId:
+          type: string
+          format: uuid
+        name:
+          type: string
+    FollowingPlayerDto:
+      type: object
+      description: "docs/specs/171: a followed player. No contact, medical, date of birth or note field. linkId keys every /me/following/{linkId} route."
+      properties:
+        linkId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        clubs:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowingClubDto"
     MePermissionsDto:
       type: object
       properties:
@@ -24072,7 +24569,7 @@ components:
           type: boolean
     MyPlayerAgentDto:
       type: object
-      description: "Every linked agent sees all ACTIVE agents including themselves (you), the main agent first, then by name. name is given to every viewer; maskedEmail and linkId are null unless the viewer is the main agent (or the adult player). INVITED entries (open invitations, by masked invited email) are included only for the main agent, after the agents."
+      description: "Every linked agent sees all ACTIVE agents including themselves (you), the main agent first, then by name. name is given to every viewer; maskedEmail and linkId are null unless the viewer is the main agent (or the adult player). INVITED entries (open invitations, by masked invited email) are included only for the main agent, after the agents. docs/specs/171: for the same viewer the list also holds the player followers (level FOLLOWER, ACTIVE by name) and unused follower invitations (INVITED: an email invitation by masked address, a share link as the name Link invite with no maskedEmail); followers have no switches, are never counted in agentCount and are never shown to other viewers."
       properties:
         you:
           type: boolean
@@ -24103,6 +24600,10 @@ components:
           oneOf:
           - $ref: "#/components/schemas/LinkSwitchesDto"
           - type: 'null'
+        expiresAt:
+          description: "docs/specs/171: set only on an INVITED entry (when the invitation lapses), otherwise null."
+          type: [string, 'null']
+          format: date-time
     LinkSwitchesDto:
       type: object
       description: "The five switches a main contact sets for another contact or the player's own login (docs/specs/171)."

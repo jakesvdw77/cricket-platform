@@ -4,6 +4,7 @@ import com.cricketlegend.dto.MyResultDto;
 import com.cricketlegend.dto.MyResultFiltersDto;
 import com.cricketlegend.dto.MyResultListDto;
 import com.cricketlegend.dto.MyResultSummaryDto;
+import com.cricketlegend.service.support.HeldPlayer;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
 
@@ -39,4 +40,16 @@ public interface MyResultService {
 
     /** One result with the full scorecard; a 404 when it is not one of the held player's counted, shown results. */
     MyResultDto get(Authentication authentication, String playerKey, UUID matchId);
+
+    // docs/specs/171: the same four reads for a player already resolved by the caller's own authorisation, used by the follower
+    // tree. Each reads only the held player's profile and subject, never its link or switches.
+
+    MyResultListDto list(
+            HeldPlayer held, UUID seasonId, UUID teamId, UUID leagueId, String competition, Integer page, Integer size);
+
+    MyResultSummaryDto summary(HeldPlayer held, UUID seasonId, UUID teamId, UUID leagueId, String competition);
+
+    MyResultFiltersDto filters(HeldPlayer held);
+
+    MyResultDto get(HeldPlayer held, UUID matchId);
 }

@@ -2,6 +2,7 @@ package com.cricketlegend.service;
 
 import com.cricketlegend.dto.MyStatsDto;
 import com.cricketlegend.dto.MyStatsInningsPageDto;
+import com.cricketlegend.service.support.HeldPlayer;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
 
@@ -35,6 +36,25 @@ public interface MyStatsService {
     MyStatsInningsPageDto innings(
             Authentication authentication,
             String playerKey,
+            String kind,
+            String filter,
+            UUID seasonId,
+            UUID leagueId,
+            UUID teamId,
+            String competition,
+            Integer page,
+            Integer size);
+
+    /**
+     * The same payload for a player already resolved by the caller's own authorisation: used by the follower tree
+     * ({@code FollowerAccess}, docs/specs/171), which resolves a followed player's club record itself. Reads only the held
+     * player's profile and subject, never its link or switches.
+     */
+    MyStatsDto get(HeldPlayer held, UUID seasonId, UUID leagueId, UUID teamId, String competition);
+
+    /** The match drill for a player already resolved by the caller's own authorisation (see {@link #get(HeldPlayer, UUID, UUID, UUID, String)}). */
+    MyStatsInningsPageDto innings(
+            HeldPlayer held,
             String kind,
             String filter,
             UUID seasonId,
