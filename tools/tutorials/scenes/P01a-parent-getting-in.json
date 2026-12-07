@@ -9,7 +9,7 @@
  },
  {
   "id": 3,
-  "text": "If this is your first time, choose Create an account. If your invitation went to a Google address, you can choose Google instead. There is nothing to fill in, and no email to check, but it must be the same address."
+  "text": "If your invitation went to a Google address, choose Google. There is nothing to fill in, and no email to check, but it must be the same address. If it is not a Google address, choose Create an account."
  },
  {
   "id": 4,
