@@ -27,7 +27,7 @@ describe('HUB_NAV', () => {
     expect(childLabels('schedule')).toEqual(['Matches', 'Leagues', 'Calendar'])
     expect(childLabels('stats')).toEqual(['Player Stats', 'Team Stats', 'Leaderboards'])
     expect(childLabels('club')).toEqual(['Club info', 'Gallery', 'Social Media', 'Field Directory', 'Bookings', 'Other Services'])
-    expect(childLabels('profile')).toEqual(['Contact', 'Cricket', 'Contacts'])
+    expect(childLabels('profile')).toEqual(['Details', 'Cricket', 'Contacts'])
     expect(childLabels('account')).toEqual(['Invitations', 'Link requests', 'Link more players', 'Switch profile', 'Back to club', 'Sign out'])
   })
 
@@ -65,7 +65,7 @@ describe('defaultChild', () => {
   it('opens on the first child that is a page and not Soon, else the first child', () => {
     expect(defaultChild(byId('club'))?.label).toBe('Club info')
     expect(defaultChild(byId('account'))?.label).toBe('Invitations')
-    expect(defaultChild(byId('profile'))?.label).toBe('Contact')
+    expect(defaultChild(byId('profile'))?.label).toBe('Details')
     expect(defaultChild(byId('schedule'))?.label).toBe('Matches')
     expect(defaultChild(byId('stats'))?.label).toBe('Player Stats')
     expect(defaultChild(byId('polls'))?.label).toBe('Availability')

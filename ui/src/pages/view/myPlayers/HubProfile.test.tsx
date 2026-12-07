@@ -52,7 +52,7 @@ describe('HubProfile', () => {
     expect(screen.queryByText('Wicketkeeper', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Cricket' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Medical aid' })).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Contact' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument()
   })
 
   it('says Nothing added yet on a page with no details', () => {

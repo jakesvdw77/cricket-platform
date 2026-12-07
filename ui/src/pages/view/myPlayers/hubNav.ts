@@ -113,7 +113,7 @@ export const HUB_NAV: HubNavItem[] = [
     id: 'profile',
     label: 'Profile',
     children: [
-      { id: 'profile.contact', label: 'Contact' },
+      { id: 'profile.contact', label: 'Details' },
       { id: 'profile.cricket', label: 'Cricket' },
       { id: 'profile.agents', label: 'Contacts' },
     ],
