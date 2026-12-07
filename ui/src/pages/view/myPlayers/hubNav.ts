@@ -1,6 +1,6 @@
 // docs/specs/121-player-hub-menu-and-fields.md: the one source for the Player Hub's menu, in the shape of
 // components/ManagerShell/managerNav.ts. The menu, the routes, the footer Back and the Escape key all read it, so a Hub
-// item is added in this list and nowhere else. At most eight top-level items and two levels (a unit test pins both).
+// item is added in this list and nowhere else. At most eight top-level items (nine while the conditional Following item shows) and two levels (a unit test pins both).
 // Ids, labels and order are binding on routes, tests and copy. Owner, 2026-11-29 (docs/specs/161): the top level is Polls, Schedule,
 // Results, Stats, Notifications, Club, Profile; docs/specs/162 (owner, 2026-11-29) puts Home first (a leaf, no pill, the default page), eight items, and adds the route-only `menu` (the phone's full menu screen); Polls holds Availability (more poll types later), Media is gone and its Gallery and
 // Social Media sit in Club after Club info, and Notifications is a group, Recent (with the unread pill) and History.
@@ -27,6 +27,8 @@ export interface HubNavContext {
   // Account rows that only some people have: a manager's way back to the club, and a second profile to switch to.
   hasClubHome?: boolean
   hasProfileSwitch?: boolean
+  // docs/specs/171: how many players this person follows (0 or absent: the Following sub item is hidden).
+  follows?: number
 }
 
 export interface HubNavItem {
@@ -42,6 +44,8 @@ export interface HubNavItem {
   action?: 'signOut' | 'findPlayers' | 'switchProfile' | 'backToClub'
   // docs/specs/145: false keeps an item out of the menu while its pages still resolve (unused now: Account is back in the menu as the last row, owner 2026-11-06).
   inMenu?: false
+  // A page outside the Hub (the key-less /account/following area): the menu navigates there instead of showing an in-Hub panel.
+  href?: string
   // The only gate: no function means visible. Combines what linked accounts may see with a club switch.
   visibleWhen?: (ctx: HubNavContext) => boolean
 }
@@ -110,14 +114,23 @@ export const HUB_NAV: HubNavItem[] = [
     ],
   },
   {
+    id: 'following',
+    label: 'Following',
+    // docs/specs/171 (owner, 2026-12-07): Following is a main item with two sub items, each shown only when it applies; the parent hides when both are hidden.
+    children: [
+      // The players this person follows: the key-less /account/following area (FollowingListPage), reached from here by href.
+      { id: 'following.following', label: 'Following', href: '/account/following', visibleWhen: (ctx) => (ctx.follows ?? 0) > 0 },
+      // The people following THIS player, for the main contact and an adult player only (whoever may manage contacts).
+      { id: 'following.followers', label: 'Followers', visibleWhen: (ctx) => ctx.player?.canManageAgents === true },
+    ],
+  },
+  {
     id: 'profile',
     label: 'Profile',
     children: [
       { id: 'profile.contact', label: 'Details' },
       { id: 'profile.cricket', label: 'Cricket Skills' },
       { id: 'profile.agents', label: 'Contacts' },
-      // docs/specs/171 (owner, 2026-12-07): followers have their own page, for the main contact and an adult player only (whoever may manage contacts).
-      { id: 'profile.followers', label: 'Followers', visibleWhen: (ctx) => ctx.player?.canManageAgents === true },
     ],
   },
   // docs/specs/162: the phone's full menu screen, /account/players/:key/menu (the bare address is Home now). Route-only: never a row of itself.
@@ -146,13 +159,16 @@ export const PROFILE_SUBVIEWS: Record<string, string> = {
   leave: 'Leave',
 }
 export const PROFILE_EDIT_PAGES = ['contact', 'cricket']
-export const PROFILE_PAGES = [...PROFILE_EDIT_PAGES, 'agents', 'followers']
+export const PROFILE_PAGES = [...PROFILE_EDIT_PAGES, 'agents']
+
+// docs/specs/171: the Followers page's own edit view (the invite sheet) is following/followers/edit.
+export const isFollowersEdit = (section: string | undefined, item: string | undefined, view: string | undefined): boolean => section === 'following' && item === 'followers' && view === 'edit'
 
 // True when `view` is a real Profile sub view of the page `item`.
 export function isProfileSubView(item: string | undefined, view: string | undefined): boolean {
   if (!view || !(view in PROFILE_SUBVIEWS) || !item) return false
-  // The Agents page's own edit is profile/agents/edit (add or hand over, pending invitations); the Followers page's is profile/followers/edit (the invite sheet).
-  if (view === 'edit') return PROFILE_EDIT_PAGES.includes(item) || item === 'agents' || item === 'followers'
+  // The Agents page's own edit is profile/agents/edit (add or hand over, pending invitations).
+  if (view === 'edit') return PROFILE_EDIT_PAGES.includes(item) || item === 'agents'
   // The card's own edit (photo and date of birth) opens from any Profile page and returns to it.
   if (view === 'edit-card') return PROFILE_PAGES.includes(item)
   return item === 'agents'
@@ -222,7 +238,7 @@ export function visibleItems(ctx: HubNavContext, items: HubNavItem[] = HUB_NAV):
 // its first child (Decision 16). Club gives Field Directory, Account gives Invitations, Schedule gives Matches.
 export function defaultChild(item: HubNavItem): HubNavItem | undefined {
   const children = item.children ?? []
-  return children.find((child) => !child.soon && !child.action) ?? children[0]
+  return children.find((child) => !child.soon && !child.action && !child.href) ?? children[0]
 }
 
 export interface ResolvedRoute {
@@ -331,6 +347,8 @@ export function hubBack(state: HubBackState): HubBackAction | null {
   if (route.section.id === 'notifications' && (item === 'recent' || item === 'history') && view) {
     return { label: item === 'history' ? 'Back to History' : 'Back to Recent', target: listPath(playerKey, item, listPage, item === 'history' ? listQ : undefined) }
   }
+  // docs/specs/171: the invite sheet goes back to the Followers page.
+  if (isFollowersEdit(section, item, view)) return { label: 'Back to Followers', target: hubPath(playerKey, 'following', 'followers') }
   if (route.section.id === 'profile' && isProfileSubView(item, view)) {
     return { label: 'Back to Profile', target: hubPath(playerKey, 'profile', item) }
   }

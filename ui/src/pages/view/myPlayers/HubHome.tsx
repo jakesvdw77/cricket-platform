@@ -7,6 +7,7 @@ import { activateSession, useMyInvitations, useMyLinkRequests } from '../../../a
 import { useMyPlayerResults } from '../../../api/meResultsApi'
 import { useMyMessages, useMyMessagesSummary } from '../../../api/myMessageApi'
 import { useMyPlayer, useMyPlayerMatches, useMyPlayerPolls } from '../../../api/myPlayersApi'
+import { useMyFollowing } from '../../../api/followingApi'
 import { useScorerMatches } from '../../../api/scorerApi'
 import { useTeamManagerMatches } from '../../../api/teamManagerApi'
 import { HubPageHeader } from './HubPageHeader'
@@ -66,6 +67,8 @@ export function HubHome({ playerKey }: { playerKey: string }) {
   const recent = useMyMessages(canUpdates ? playerKey : undefined, { scope: 'recent', page: 0, size: 5 })
   const invitations = useMyInvitations()
   const requests = useMyLinkRequests()
+  // docs/specs/171: the Following card; a pending or failed read shows nothing.
+  const following = useMyFollowing()
 
   // docs/specs/164: read only for a person who holds a team manager assignment (the same cached access read the rest of the Hub uses).
   const access = useQuery({ queryKey: ['me', 'activate'], queryFn: activateSession, retry: false }).data
@@ -99,6 +102,7 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     // A failed or loading manager read never shows a card to everyone else: only a ready, non-empty read does.
     teamManager: managed.data !== undefined ? { state: 'ready', data: managed.data } : undefined,
     scorer: scored.data !== undefined ? { state: 'ready', data: scored.data } : undefined,
+    follows: following.data !== undefined ? { state: 'ready', data: following.data.length } : undefined,
   }
 
   const home = buildHomeCards(input)
@@ -118,6 +122,7 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     latestResult: () => void results.refetch(),
     teamManager: () => void managed.refetch(),
     scorer: () => void scored.refetch(),
+    following: () => void following.refetch(),
   }
 
   return (

@@ -9,11 +9,14 @@ const byId = (id: string) => HUB_NAV.find((item) => item.id === id) as HubNavIte
 const childLabels = (id: string) => byId(id).children?.map((child) => child.label)
 
 describe('HUB_NAV', () => {
-  it('has exactly the eight main items in order (Home first, docs/specs/162; Notifications, docs/specs/161), never more than eight (Account and Menu are route-only)', () => {
+  it('has the eight main items plus the conditional Following, in order (Home first, docs/specs/162; Following before Profile, docs/specs/171), never more than nine (Account and Menu are route-only)', () => {
     const menu = HUB_NAV.filter((item) => item.inMenu !== false)
-    expect(menu.map((item) => item.id)).toEqual(['home', 'polls', 'schedule', 'results', 'stats', 'notifications', 'club', 'profile'])
-    expect(menu.map((item) => item.label)).toEqual(['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Profile'])
-    expect(menu.length).toBeLessThanOrEqual(8)
+    expect(menu.map((item) => item.id)).toEqual(['home', 'polls', 'schedule', 'results', 'stats', 'notifications', 'club', 'following', 'profile'])
+    expect(menu.map((item) => item.label)).toEqual(['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Following', 'Profile'])
+    expect(menu.length).toBeLessThanOrEqual(9)
+    // Eight when Following is hidden (nobody followed, no contact rights), nine only when it shows.
+    expect(visibleItems(ctx)).toHaveLength(8)
+    expect(visibleItems({ ...ctx, follows: 2 })).toHaveLength(9)
   })
 
   it('has only two levels: no child has children', () => {
@@ -27,7 +30,8 @@ describe('HUB_NAV', () => {
     expect(childLabels('schedule')).toEqual(['Matches', 'Leagues', 'Calendar'])
     expect(childLabels('stats')).toEqual(['Player Stats', 'Team Stats', 'Leaderboards'])
     expect(childLabels('club')).toEqual(['Club info', 'Gallery', 'Social Media', 'Field Directory', 'Bookings', 'Other Services'])
-    expect(childLabels('profile')).toEqual(['Details', 'Cricket Skills', 'Contacts', 'Followers'])
+    expect(childLabels('following')).toEqual(['Following', 'Followers'])
+    expect(childLabels('profile')).toEqual(['Details', 'Cricket Skills', 'Contacts'])
     expect(childLabels('account')).toEqual(['Invitations', 'Link requests', 'Link more players', 'Switch profile', 'Back to club', 'Sign out'])
   })
 
@@ -125,14 +129,21 @@ describe('bubblePill', () => {
 })
 
 describe('visibleItems and resolveRoute', () => {
-  it('shows the Followers page only to someone who may manage contacts', () => {
-    const labels = (canManageAgents: boolean) => visibleItems({ ...ctx, player: { key: 'k1', canManageAgents } }).find((item) => item.id === 'profile')?.children?.map((child) => child.label)
-    expect(labels(true)).toEqual(['Details', 'Cricket Skills', 'Contacts', 'Followers'])
-    expect(labels(false)).toEqual(['Details', 'Cricket Skills', 'Contacts'])
+  it('shows the Followers page only to someone who may manage contacts, and the Following page only to someone who follows anyone', () => {
+    const labels = (canManageAgents: boolean, follows?: number) => visibleItems({ ...ctx, follows, player: { key: 'k1', canManageAgents } }).find((item) => item.id === 'following')?.children?.map((child) => child.label)
+    expect(labels(true, 2)).toEqual(['Following', 'Followers'])
+    expect(labels(true)).toEqual(['Followers'])
+    expect(labels(false, 1)).toEqual(['Following'])
+    expect(labels(false, 0)).toBeUndefined()
   })
 
-  it('shows everything when nothing has a gate', () => {
-    expect(visibleItems(ctx).map((item) => item.id)).toEqual(HUB_NAV.filter((item) => item.inMenu !== false).map((item) => item.id))
+  it('opens the Following parent on Followers (the Following sub item is a key-less page reached by href)', () => {
+    expect(byId('following').children?.[0].href).toBe('/account/following')
+    expect(defaultChild(byId('following'))?.id).toBe('following.followers')
+  })
+
+  it('shows everything when nothing has a gate (Following needs a follow or contact rights)', () => {
+    expect(visibleItems(ctx).map((item) => item.id)).toEqual(HUB_NAV.filter((item) => item.inMenu !== false && item.id !== 'following').map((item) => item.id))
   })
 
   it('drops a gated item, and a parent whose children are all dropped', () => {

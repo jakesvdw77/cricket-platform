@@ -152,6 +152,8 @@ function ProfileCard({ player, onEdit }: { player: MyPlayer; onEdit: (() => void
 export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePage }) {
   const navigate = useNavigate()
   const base = `/account/players/${player.key}/profile`
+  // docs/specs/171: the Followers page lives under the Following menu item (following/followers), not Profile.
+  const pageBase = page === 'followers' ? `/account/players/${player.key}/following` : base
   const bowlingType = BOWLING_TYPE_OPTIONS.find((option) => option.value === player.bowlingType)?.label ?? null
   const bowling = [player.bowlingArm ? ARM[player.bowlingArm] : null, bowlingType].filter(Boolean).join(', ')
   const batting = player.battingStance ? STANCE[player.battingStance] : null
@@ -169,7 +171,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
       title={TITLE[page]}
       actions={
         editable ? (
-          <Button size="compact" startIcon={page === 'agents' ? <GroupOutlinedIcon /> : page === 'followers' ? <PeopleOutlineIcon /> : <EditOutlinedIcon />} onClick={() => navigate(`${base}/${page}/edit`)} sx={hubGoldButton}>
+          <Button size="compact" startIcon={page === 'agents' ? <GroupOutlinedIcon /> : page === 'followers' ? <PeopleOutlineIcon /> : <EditOutlinedIcon />} onClick={() => navigate(`${pageBase}/${page}/edit`)} sx={hubGoldButton}>
             {/* The Contacts page does not edit fields: it adds, hands over and cancels, so its button says so (owner, 2026-12-07). */}
             {page === 'agents' ? 'Manage Contacts' : page === 'followers' ? 'Invite Followers' : 'Edit'}
           </Button>
@@ -237,8 +239,8 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
 
   return (
     <Box data-testid="hub-profile" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.75 }}>
-      <ProfileCard player={player} onEdit={player.canEditProfile ? () => navigate(`${base}/${page}/edit-card`) : null} />
-      {limitedLine && (
+      {page !== 'followers' && <ProfileCard player={player} onEdit={player.canEditProfile ? () => navigate(`${base}/${page}/edit-card`) : null} />}
+      {page !== 'followers' && limitedLine && (
         <Typography data-testid="limited-line" fontSize={14} sx={{ color: HUB.muted }}>
           {limitedLine}
         </Typography>

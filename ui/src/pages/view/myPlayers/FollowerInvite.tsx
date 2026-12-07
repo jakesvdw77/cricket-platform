@@ -193,7 +193,7 @@ export function FollowerInvite({ playerKey, playerFirstName, email, onEmailChang
   )
 }
 
-// docs/specs/171 (owner, 2026-12-07): the invite sheet is the Followers page's own edit view, profile/followers/edit. Back (the Hub footer) returns to the Followers page.
+// docs/specs/171 (owner, 2026-12-07): the invite sheet is the Followers page's own edit view, following/followers/edit. Back (the Hub footer) returns to the Followers page.
 export function EditFollowersView({ player }: { player: MyPlayer }) {
   // The email and "sent" live here so the leave guard sees unsent input.
   const [email, setEmail] = useState('')
