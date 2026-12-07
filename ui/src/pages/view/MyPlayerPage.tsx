@@ -331,7 +331,7 @@ export default function MyPlayerPage() {
       fill
       dense={section.id === 'stats'}
       title={title}
-      stickyTop={phone && parentOpen && !subView ? <HubPillStrip label={`${section.label} pages`} items={section.children ?? []} selectedId={pageItem?.id} onSelect={select} /> : undefined}
+      stickyTop={phone && parentOpen && !subView && (section.children?.length ?? 0) > 1 ? <HubPillStrip label={`${section.label} pages`} items={section.children ?? []} selectedId={pageItem?.id} onSelect={select} /> : undefined}
       menu={menu}
       hideContent={phoneMenuScreen}
       footer={footer}
