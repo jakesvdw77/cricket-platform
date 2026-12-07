@@ -34,7 +34,7 @@ function dobText(iso: string | null): string | null {
 }
 
 export type ProfilePage = 'contact' | 'cricket' | 'agents' | 'followers'
-const TITLE: Record<ProfilePage, string> = { contact: 'Details', cricket: 'Cricket Skills', agents: 'Contacts', followers: 'Followers' }
+const TITLE: Record<ProfilePage, string> = { contact: 'Details', cricket: 'Cricket Skills', agents: 'Access', followers: 'Followers' }
 
 function Facts({ fields }: { fields: Array<[string, FieldValue]> }) {
   const shown = fields.filter(([, value]) => has(value))
@@ -173,7 +173,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
         editable ? (
           <Button size="compact" startIcon={page === 'agents' ? <GroupOutlinedIcon /> : page === 'followers' ? <PeopleOutlineIcon /> : <EditOutlinedIcon />} onClick={() => navigate(`${pageBase}/${page}/edit`)} sx={hubGoldButton}>
             {/* The Contacts page does not edit fields: it adds, hands over and cancels, so its button says so (owner, 2026-12-07). */}
-            {page === 'agents' ? 'Manage Contacts' : page === 'followers' ? 'Invite Followers' : 'Edit'}
+            {page === 'agents' ? 'Manage Access' : page === 'followers' ? 'Invite Followers' : 'Edit'}
           </Button>
         ) : undefined
       }

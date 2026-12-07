@@ -130,7 +130,7 @@ export const HUB_NAV: HubNavItem[] = [
     children: [
       { id: 'profile.contact', label: 'Details' },
       { id: 'profile.cricket', label: 'Cricket Skills' },
-      { id: 'profile.agents', label: 'Contacts' },
+      { id: 'profile.agents', label: 'Access' },
     ],
   },
   // docs/specs/162: the phone's full menu screen, /account/players/:key/menu (the bare address is Home now). Route-only: never a row of itself.
