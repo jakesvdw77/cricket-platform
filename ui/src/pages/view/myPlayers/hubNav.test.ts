@@ -137,9 +137,8 @@ describe('visibleItems and resolveRoute', () => {
     expect(labels(false, 0)).toEqual(['Following'])
   })
 
-  it('opens the Following parent on Followers (the Following sub item is a key-less page reached by href)', () => {
-    expect(byId('following').children?.[0].href).toBe('/account/following')
-    expect(defaultChild(byId('following'))?.id).toBe('following.followers')
+  it('opens the Following parent on its first child, the in-Hub Following list', () => {
+    expect(defaultChild(byId('following'))?.id).toBe('following.following')
   })
 
   it('shows everything when nothing has a gate (Following always shows its Following page)', () => {

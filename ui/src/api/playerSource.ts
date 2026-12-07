@@ -31,7 +31,7 @@ export const PlayerSourceContext = createContext<PlayerSourceValue>(HELD_PLAYER_
 
 export const usePlayerSource = () => useContext(PlayerSourceContext)
 
-export function followingSource(firstName: string | undefined, clubId: string | undefined): PlayerSourceValue {
+export function followingSource(firstName: string | undefined, clubId: string | undefined, returnTo?: string): PlayerSourceValue {
   return {
     following: true,
     firstName,
@@ -39,6 +39,13 @@ export function followingSource(firstName: string | undefined, clubId: string | 
     base: (key) => `/me/following/${key}`,
     keyRoot: clubId ? ['me', 'following', 'club', clubId] : ['me', 'following'],
     params: clubId ? { clubId } : {},
-    path: (path) => path.replace(/^\/account\/players\//, '/account/following/').replace(/^(\/account\/following\/[^/?]+)\/stats\/mine/, '$1/stats'),
+    path: (path) => {
+      const rewritten = path.replace(/^\/account\/players\//, '/account/following/').replace(/^(\/account\/following\/[^/?]+)\/stats\/mine/, '$1/stats')
+      // The way back to the in-Hub Following list rides along on every link of the followed player's pages.
+      if (!returnTo || !rewritten.startsWith('/account/following/')) return rewritten
+      const hash = rewritten.indexOf('#')
+      const base = hash < 0 ? rewritten : rewritten.slice(0, hash)
+      return `${base}${base.includes('?') ? '&' : '?'}returnTo=${encodeURIComponent(returnTo)}${hash < 0 ? '' : rewritten.slice(hash)}`
+    },
   }
 }

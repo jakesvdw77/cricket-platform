@@ -10,7 +10,7 @@ import { HubResults } from '../myPlayers/HubResults'
 import { HubResult } from '../myPlayers/HubResult'
 import { HUB } from '../myPlayers/hubStyle'
 import { creamAlpha } from '../../../brandTokens'
-import { FOLLOWING_HOME } from './followingPaths'
+import { FOLLOWING_HOME, safeReturnTo } from './followingPaths'
 
 // docs/specs/171 (slice 2B), mockup 5: one followed player, two read only areas (Stats and Results). The Hub's own components are used as they
 // are: inside FollowingSourceProvider they read /me/following/{linkId}/... for the chosen club and link under /account/following. The key the
@@ -26,7 +26,9 @@ function ResultRoute({ linkId }: { linkId: string }) {
 export default function FollowingPlayerPage() {
   const { linkId = '' } = useParams()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const returnTo = safeReturnTo(new URLSearchParams(search).get('returnTo'))
+  const returnQuery = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''
   const following = useMyFollowing()
   const [chosenClub, setChosenClub] = useState<string | undefined>()
 
@@ -45,7 +47,7 @@ export default function FollowingPlayerPage() {
   const deep = pathname.startsWith(`${base}/results/`) || pathname.startsWith(`${base}/stats/`)
 
   return (
-    <FollowingSourceProvider firstName={player.firstName} clubId={clubId}>
+    <FollowingSourceProvider firstName={player.firstName} clubId={clubId} returnTo={returnTo}>
       <Box data-testid="following-player-page" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, minWidth: 0 }}>
         {!deep && (
           <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, minWidth: 0 }}>
@@ -54,7 +56,7 @@ export default function FollowingPlayerPage() {
               {clubs.length === 1 && <Typography component="span" sx={{ fontWeight: 400, fontSize: 15, color: HUB.muted }}>{` · ${clubs[0].name}`}</Typography>}
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
-              <CompactToggleGroup<Area> value={area} onChange={(next) => navigate(`${base}/${next}`)} ariaLabel="What to show" tone="dark">
+              <CompactToggleGroup<Area> value={area} onChange={(next) => navigate(`${base}/${next}${returnQuery}`)} ariaLabel="What to show" tone="dark">
                 <ToggleButton value="stats" aria-label="Stats">Stats</ToggleButton>
                 <ToggleButton value="results" aria-label="Results">Results</ToggleButton>
               </CompactToggleGroup>
@@ -69,12 +71,12 @@ export default function FollowingPlayerPage() {
           </Box>
         )}
         <Routes>
-          <Route index element={<Navigate to="stats" replace />} />
+          <Route index element={<Navigate to={`stats${returnQuery}`} replace />} />
           <Route path="stats" element={<HubMyStats key={clubId} playerKey={linkId} />} />
           <Route path="stats/innings" element={<HubStatsDrill key={clubId} playerKey={linkId} />} />
           <Route path="results" element={<HubResults key={clubId} playerKey={linkId} />} />
           <Route path="results/:matchId" element={<ResultRoute linkId={linkId} />} />
-          <Route path="*" element={<Navigate to={`${base}/stats`} replace />} />
+          <Route path="*" element={<Navigate to={`${base}/stats${returnQuery}`} replace />} />
         </Routes>
       </Box>
     </FollowingSourceProvider>

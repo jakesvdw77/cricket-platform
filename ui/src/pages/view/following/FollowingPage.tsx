@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { HubFooterButton, HubFrame } from '../myPlayers/HubFrame'
 import FollowingListPage from './FollowingListPage'
 import FollowingPlayerPage from './FollowingPlayerPage'
-import { FOLLOWING_HOME, scopeQueryOf } from './followingPaths'
+import { FOLLOWING_HOME, carriedQueryOf, safeReturnTo } from './followingPaths'
 
 // docs/specs/171 (slice 2B): /account/following[/:linkId/(stats|results)...]. A key-less Hub console like the Match Scorer's: the person follows
 // players, they do not hold one, so there is no player selector, no menu and no profile chooser card here. The pages draw their own header
@@ -16,7 +16,8 @@ export default function FollowingPage() {
   const linkId = match?.[1]
   const area = match?.[2]
   const leaf = match?.[3]
-  const scope = scopeQueryOf(search)
+  const scope = carriedQueryOf(search)
+  const returnTo = safeReturnTo(new URLSearchParams(search).get('returnTo'))
   const withScope = (path: string) => (scope ? `${path}?${scope}` : path)
 
   let footer
@@ -32,7 +33,7 @@ export default function FollowingPage() {
       <HubFooterButton onClick={() => navigate(withScope(`${FOLLOWING_HOME}/${linkId}/results`))}>Back to Results</HubFooterButton>
     )
   } else {
-    footer = <HubFooterButton onClick={() => navigate(FOLLOWING_HOME)}>Back to Following</HubFooterButton>
+    footer = <HubFooterButton onClick={() => navigate(returnTo ?? FOLLOWING_HOME)}>Back to Following</HubFooterButton>
   }
 
   return (

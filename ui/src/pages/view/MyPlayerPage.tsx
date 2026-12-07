@@ -6,6 +6,7 @@ import { InvitationsList } from './MyInvitationsPage'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
 import { useMyMessagesSummary } from '../../api/myMessageApi'
 import { useMyFollowing } from '../../api/followingApi'
+import { FollowingList } from './following/FollowingList'
 import { useMyPlayer, useMyPlayerMatch, useMyPlayerPolls, useMyPlayers } from '../../api/myPlayersApi'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
 import { EditAgentsView, RemoveLinkView } from './myPlayers/AgentViews'
@@ -191,9 +192,6 @@ export default function MyPlayerPage() {
     } else if (item.action === 'switchProfile') {
       // Switch profile is the profile chooser page (owner, 2026-11-06), not a pop-up.
       navigate('/choose-profile')
-    } else if (item.href) {
-      // A key-less page outside the Hub (Following, /account/following).
-      navigate(item.href)
     } else if (isParent(item)) {
       setFocusId(item.children?.[0]?.id)
       navigate(hubPath(key, segmentOf(item)))
@@ -238,9 +236,9 @@ export default function MyPlayerPage() {
   } else if (pageItem?.id === 'notifications.recent' || pageItem?.id === 'notifications.history') {
     // docs/specs/161: a leaf under Recent or History is one message (its id), opened from the list.
     panel = leaf ? <HubNotification playerKey={key} messageId={leaf} /> : <HubNotifications playerKey={key} scope={pageItem.id === 'notifications.history' ? 'history' : 'recent'} />
-  } else if (pageItem?.href) {
-    // Only the Following sub item is visible: its page is the key-less Following area.
-    panel = <Navigate to={pageItem.href} replace />
+  } else if (pageItem?.id === 'following.following') {
+    // The list of followed players inside the Hub; opening one goes to the key-less page and carries this address as its way back.
+    panel = <FollowingList returnTo={hubPath(key, 'following', 'following')} />
   } else if (pageItem?.id === 'following.followers') {
     panel = player && <HubProfile player={player} page="followers" />
   } else if (section.id === 'profile' && pageItem) {

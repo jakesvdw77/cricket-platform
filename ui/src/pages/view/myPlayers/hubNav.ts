@@ -44,8 +44,6 @@ export interface HubNavItem {
   action?: 'signOut' | 'findPlayers' | 'switchProfile' | 'backToClub'
   // docs/specs/145: false keeps an item out of the menu while its pages still resolve (unused now: Account is back in the menu as the last row, owner 2026-11-06).
   inMenu?: false
-  // A page outside the Hub (the key-less /account/following area): the menu navigates there instead of showing an in-Hub panel.
-  href?: string
   // The only gate: no function means visible. Combines what linked accounts may see with a club switch.
   visibleWhen?: (ctx: HubNavContext) => boolean
 }
@@ -118,8 +116,8 @@ export const HUB_NAV: HubNavItem[] = [
     label: 'Following',
     // docs/specs/171 (owner, 2026-12-07): Following is a main item with two sub items, each shown only when it applies; the parent hides when both are hidden.
     children: [
-      // The players this person follows: the key-less /account/following area (FollowingListPage), reached from here by href. Always shown (owner, 2026-12-07): with no follows it explains how to start.
-      { id: 'following.following', label: 'Following', href: '/account/following' },
+      // The players this person follows, as an in-Hub panel (FollowingList). Always shown (owner, 2026-12-07): with no follows it explains how to start.
+      { id: 'following.following', label: 'Following' },
       // The people following THIS player, for the main contact and an adult player only (whoever may manage contacts).
       { id: 'following.followers', label: 'Followers', visibleWhen: (ctx) => ctx.player?.canManageAgents === true },
     ],
@@ -238,7 +236,7 @@ export function visibleItems(ctx: HubNavContext, items: HubNavItem[] = HUB_NAV):
 // its first child (Decision 16). Club gives Field Directory, Account gives Invitations, Schedule gives Matches.
 export function defaultChild(item: HubNavItem): HubNavItem | undefined {
   const children = item.children ?? []
-  return children.find((child) => !child.soon && !child.action && !child.href) ?? children[0]
+  return children.find((child) => !child.soon && !child.action) ?? children[0]
 }
 
 export interface ResolvedRoute {
