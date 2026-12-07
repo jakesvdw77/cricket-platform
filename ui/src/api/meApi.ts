@@ -27,6 +27,8 @@ export interface MeAccess {
   teamManager?: { active: boolean }
   // docs/specs/165: present while the caller has at least one active Match Scorer assignment.
   scorer?: { active: boolean }
+  // docs/specs/171: how many players the caller follows; above zero the Player Hub card is offered with no held player.
+  follows?: number
   permissions?: { clubId: string; clubWide: boolean; items: { key: string; sectionIds: string[] | null }[] }[]
 }
 

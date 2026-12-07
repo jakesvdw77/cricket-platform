@@ -3,7 +3,9 @@ import { Alert, Box, Skeleton, Table, TableBody, TableCell, TableHead, TableRow,
 import { alpha } from '@mui/material/styles'
 import StarIcon from '@mui/icons-material/Star'
 import { Button } from '../../../components/Button'
-import { useMyPlayer, useMyPlayerMatch } from '../../../api/myPlayersApi'
+import { useMyPlayerMatch } from '../../../api/myPlayersApi'
+import { usePlayerSource } from '../../../api/playerSource'
+import { useSourcePlayer } from './useSourcePlayer'
 import { useMyPlayerResult } from '../../../api/meResultsApi'
 import { HubMatchLinks } from './HubMatchLinks'
 import type { MyResultDetail, MyResultInnings } from '../../../api/meResultsApi'
@@ -126,9 +128,10 @@ function Awards({ result }: { result: MyResultDetail }) {
 
 export function HubResult({ playerKey, matchId }: { playerKey: string; matchId: string }) {
   const query = useMyPlayerResult(playerKey, matchId)
-  const player = useMyPlayer(playerKey).data
+  const source = usePlayerSource()
+  const player = useSourcePlayer(playerKey)
   // The links come from the match read (the same cached one the match page uses); the result read carries none.
-  const match = useMyPlayerMatch(playerKey, matchId).data
+  const match = useMyPlayerMatch(source.following ? undefined : playerKey, matchId).data
   const result = query.data
 
   if (query.isError) {

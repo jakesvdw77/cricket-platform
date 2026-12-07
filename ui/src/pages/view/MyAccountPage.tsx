@@ -2,6 +2,7 @@ import { Box, ButtonBase, Chip, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useNavigate } from 'react-router-dom'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
+import { useMyFollowing } from '../../api/followingApi'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
 import { HUB } from './myPlayers/hubStyle'
 import { blackAlpha } from '../../brandTokens'
@@ -55,10 +56,13 @@ export default function MyAccountPage() {
   const navigate = useNavigate()
   const invitations = useMyInvitations().data?.length ?? 0
   const linkRequests = (useMyLinkRequests().data ?? []).filter((request) => request.status === 'PENDING').length
+  const follows = useMyFollowing().data?.length ?? 0
   const options: AccountOption[] = [
     { id: 'invitations', title: 'Invitations', help: 'A club has invited you to link a player. Accept or decline here.', to: '/account/invitations', count: invitations },
     { id: 'requests', title: 'Link Requests', help: 'The requests you sent to link a player, and where each one stands.', to: '/welcome?view=requests', count: linkRequests },
     { id: 'find', title: 'Link More Players', help: 'Find another player you manage, such as a child, and ask the club to link them.', to: '/welcome' },
+    // docs/specs/171: only for a person who follows someone.
+    ...(follows > 0 ? [{ id: 'following', title: 'Following', help: 'The players you follow. You see their stats and results only.', to: '/account/following' }] : []),
     { id: 'preferences', title: 'Preferences', help: 'Choose how Cricket Legend looks and behaves on this device, such as the scoreboard ticker.', to: '/account/preferences' },
   ]
   return (

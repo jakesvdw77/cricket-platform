@@ -8,6 +8,7 @@ import { Input } from '../../../components/Input'
 import { useInviteAgent } from '../../../api/myPlayersApi'
 import type { InviteLevel, MyPlayer, MyPlayerAgent } from '../../../api/myPlayersApi'
 import { useRemoveMyLink } from '../../../api/meApi'
+import { FollowerInvite } from './FollowerInvite'
 import { HubLeaveConfirm, useHubLeaveGuard } from './hubLeaveGuard'
 import { HubPageHeader } from './HubPageHeader'
 import { HUB, darkFieldSx, hubGoldButton, hubOutlineButton, hubPageHeading } from './hubStyle'
@@ -42,16 +43,20 @@ const toggleSx = {
   },
 } as const
 
-// docs/specs/171: what a person added in ADD mode becomes. There is no follower choice here: following is invite-only (slice 2).
-const ADD_CHOICES: Array<{ level: InviteLevel; title: string; text: (first: string) => string }> = [
+// docs/specs/171: what a person added in ADD mode becomes. A follower is never asked for: following is invite-only, so the third choice is an
+// invitation (a share link or an email), offered to whoever may manage contacts.
+type AddChoice = InviteLevel | 'FOLLOWER'
+const ADD_CHOICES: Array<{ level: AddChoice; title: string; text: (first: string) => string }> = [
   { level: 'CONTACT', title: 'Add A Contact', text: (first) => `A parent, guardian or agent who looks after ${first}` },
   { level: 'PLAYER', title: "Add The Player's Own Login", text: (first) => `${first} signs in with their own email` },
+  { level: 'FOLLOWER', title: 'Invite A Follower', text: () => 'Sees stats and results only' },
 ]
 
-function AddChoices({ first, value, onChange }: { first: string; value: InviteLevel; onChange: (level: InviteLevel) => void }) {
+function AddChoices({ first, value, onChange, followers }: { first: string; value: AddChoice; onChange: (level: AddChoice) => void; followers: boolean }) {
+  const choices = ADD_CHOICES.filter((choice) => choice.level !== 'FOLLOWER' || followers)
   return (
-    <Box role="radiogroup" aria-label="Who to add" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1 }}>
-      {ADD_CHOICES.map((choice) => {
+    <Box role="radiogroup" aria-label="Who to add" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: `repeat(${choices.length}, minmax(0, 1fr))` }, gap: 1 }}>
+      {choices.map((choice) => {
         const selected = choice.level === value
         return (
           <Box
@@ -137,12 +142,17 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
   const [step, setStep] = useState<'email' | 'confirm' | 'sent'>('email')
   const [error, setError] = useState<string | undefined>()
   // docs/specs/171: a hand over is always to a contact; adding offers a contact or the player's own login.
-  const [addLevel, setAddLevel] = useState<InviteLevel>('CONTACT')
+  const [addLevel, setAddLevel] = useState<AddChoice>('CONTACT')
+  // The follower sheet's own email and sent state, kept here so the leave guard sees unsent input.
+  const [followerEmail, setFollowerEmail] = useState('')
+  const [followerSent, setFollowerSent] = useState<string | null>(null)
   const handover = mode === 'HANDOVER'
   const ownLogin = !handover && addLevel === 'PLAYER'
+  const follower = !handover && addLevel === 'FOLLOWER' && player.canManageAgents
   const address = email.trim().toLowerCase()
-  const pending = player.agents.filter((agent) => agent.status === 'INVITED')
-  useHubLeaveGuard(email.trim() !== '' && step !== 'sent')
+  // Follower invitations are listed under Followers on the Contacts page, not here.
+  const pending = player.agents.filter((agent) => agent.status === 'INVITED' && agent.level !== 'FOLLOWER')
+  useHubLeaveGuard((email.trim() !== '' && step !== 'sent') || (followerEmail.trim() !== '' && !followerSent))
 
   const changeMode = (next: AgentMode) => {
     if (next === mode) return
@@ -170,8 +180,11 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
         <ToggleButton value="ADD">Add another contact</ToggleButton>
         <ToggleButton value="HANDOVER">Hand over (change main contact)</ToggleButton>
       </ToggleButtonGroup>
-      {!handover && step === 'email' && <AddChoices first={player.firstName} value={addLevel} onChange={setAddLevel} />}
-      {step === 'email' && (
+      {!handover && step === 'email' && <AddChoices first={player.firstName} value={addLevel} onChange={setAddLevel} followers={player.canManageAgents} />}
+      {follower && (
+        <FollowerInvite playerKey={player.key} playerFirstName={player.firstName} email={followerEmail} onEmailChange={setFollowerEmail} sent={followerSent} onSent={setFollowerSent} />
+      )}
+      {step === 'email' && !follower && (
         <Box component="form" noValidate onSubmit={next} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, ...darkFieldSx }}>
           <Typography fontSize={14} sx={{ color: HUB.muted }}>
             {handover

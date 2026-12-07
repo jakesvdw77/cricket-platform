@@ -5,11 +5,12 @@ import { Button } from '../../../../components/Button'
 import { BrandIcon } from '../../../../components/BrandIcon'
 import { StatsCardGrid } from '../../../../components/StatsCards'
 import type { CardCtx, DrillTarget, GroupPickerProps } from '../../../../components/StatsCards'
-import { useMyPlayer } from '../../../../api/myPlayersApi'
+import { usePlayerSource } from '../../../../api/playerSource'
 import { useMyPlayerResultsFilters } from '../../../../api/meResultsApi'
 import { useMyStats } from '../../../../api/meStatsApi'
 import { creamAlpha } from '../../../../brandTokens'
 import { HubPageHeader } from '../HubPageHeader'
+import { useSourcePlayer } from '../useSourcePlayer'
 import { HubPillStrip } from '../HubPillStrip'
 import { HubScopePanel, HubScopeSheet, useHubScope } from '../HubScopeControls'
 import { HUB } from '../hubStyle'
@@ -39,10 +40,11 @@ function Skeletons() {
 }
 
 export function HubMyStats({ playerKey }: { playerKey: string }) {
-  const player = useMyPlayer(playerKey).data
+  const source = usePlayerSource()
+  const player = useSourcePlayer(playerKey)
   const filtersQuery = useMyPlayerResultsFilters(playerKey)
   const filters = filtersQuery.data
-  const controls = useHubScope({ playerKey, storageKey: `hubStats:filters:${playerKey}`, filters, alwaysShowFilters: true, testIdPrefix: TEST_PREFIX })
+  const controls = useHubScope({ playerKey, storageKey: `hubStats:filters:${playerKey}${source.clubId ? `:${source.clubId}` : ''}`, filters, alwaysShowFilters: true, testIdPrefix: TEST_PREFIX })
   const { scope, narrowed, scopeText, clearFilters, leagueId, teamId, setLeague, setTeam } = controls
   const [, setSearch] = useSearchParams()
 
@@ -56,11 +58,11 @@ export function HubMyStats({ playerKey }: { playerKey: string }) {
     () => ({
       firstName,
       scopeLabel: scopeText,
-      resultHref: (matchId: string) => statsResultPath(playerKey, matchId, scopeQuery),
-      drillHref: (target: DrillTarget) => statsDrillPath(playerKey, target, scopeQuery),
+      resultHref: (matchId: string) => source.path(statsResultPath(playerKey, matchId, scopeQuery)),
+      drillHref: (target: DrillTarget) => source.path(statsDrillPath(playerKey, target, scopeQuery)),
       scope: { activeLeagueId: leagueId || null, activeTeamId: teamId || null, filterLeague: setLeague, filterTeam: setTeam },
     }),
-    [firstName, scopeText, playerKey, scopeQuery, leagueId, teamId, setLeague, setTeam],
+    [firstName, scopeText, source, playerKey, scopeQuery, leagueId, teamId, setLeague, setTeam],
   )
 
   const failed = filtersQuery.isError || statsQuery.isError
@@ -121,7 +123,7 @@ export function HubMyStats({ playerKey }: { playerKey: string }) {
         <Typography sx={{ fontSize: 18 }}>No stats yet</Typography>
         <Typography sx={{ fontSize: 15 }}>
           Stats are worked out from finished matches once the club shares them. See the{' '}
-          <Link component={RouterLink} to={`/account/players/${playerKey}/results`} underline="always" sx={{ color: HUB.gold }}>
+          <Link component={RouterLink} to={source.path(`/account/players/${playerKey}/results`)} underline="always" sx={{ color: HUB.gold }}>
             Results
           </Link>
           .

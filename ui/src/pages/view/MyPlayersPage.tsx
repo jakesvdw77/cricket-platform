@@ -3,6 +3,7 @@ import { alpha } from '@mui/material/styles'
 import PersonAddAlt1OutlinedIcon from '@mui/icons-material/PersonAddAlt1Outlined'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMyPlayers } from '../../api/myPlayersApi'
+import { useMyFollowing } from '../../api/followingApi'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
 import { InvitationTile } from './MyInvitationsPage'
 import { MyLinkRequests } from './MyLinkRequests'
@@ -58,11 +59,16 @@ export default function MyPlayersPage() {
   // The footer's way out is Switch profile (the chooser); Back to club is the link in the page corner (AccountShell). Owner, 2026-11-06.
   const canSwitchProfile = Boolean(useProfileSwitch())
   const invitations = useMyInvitations()
+  const following = useMyFollowing()
   const invitationCount = invitations.data?.length ?? 0
   const list = players.data ?? []
 
   const legacy = params.get('player')
   if (legacy && list.some((p) => p.key === legacy)) return <Navigate to={playerPath(legacy)} replace />
+  // docs/specs/171: a person who holds no player but follows some has the Following list as their Hub home (a waiting invitation still shows first).
+  if (!players.isLoading && !players.isError && list.length === 0 && !invitations.isLoading && invitationCount === 0 && (following.data?.length ?? 0) > 0) {
+    return <Navigate to="/account/following" replace />
+  }
   // A single player skips the picker, unless an invitation is waiting (it is only reachable from here and the hub menu).
   if (list.length === 1 && !invitations.isLoading && invitationCount === 0) return <Navigate to={playerPath(list[0].key)} replace />
 
@@ -79,7 +85,7 @@ export default function MyPlayersPage() {
     )
   } else if (players.isError) {
     body = <Alert severity="error">Something went wrong loading your players. Please try again later.</Alert>
-  } else if (list.length === 0 && (invitations.isLoading || invitationCount > 0)) {
+  } else if (list.length === 0 && (invitations.isLoading || invitationCount > 0 || following.isLoading)) {
     // A waiting invitation is the next step: only its card is shown. Accepting or declining refreshes this, and the choices return if nothing is linked.
     body = null
   } else if (list.length === 0) {

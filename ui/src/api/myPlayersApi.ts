@@ -34,9 +34,11 @@ export interface MyPlayerAgent {
   // docs/specs/171: only for whoever canManageAgents; switches is null for the main contact (never limited).
   level?: LinkLevel | null
   switches?: ContactSwitches | null
+  // docs/specs/171: when an INVITED row stops working (a contact, the player's own login or a follower invitation).
+  expiresAt?: string | null
 }
 
-// docs/specs/171: what a link is. FOLLOWER arrives in slice 2 and is never listed under /me/players.
+// docs/specs/171: what a link is. A FOLLOWER is never a held player; followers appear only as rows on the main contact's Contacts page.
 export type LinkLevel = 'CONTACT' | 'PLAYER' | 'FOLLOWER'
 export type InviteLevel = 'CONTACT' | 'PLAYER'
 export type InvitePreset = 'CONTACT' | 'PLAYER_JUNIOR' | 'PLAYER_ADULT'

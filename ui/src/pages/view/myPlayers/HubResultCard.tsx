@@ -2,6 +2,7 @@ import { Box, Typography } from '@mui/material'
 import StarIcon from '@mui/icons-material/Star'
 import { Link as RouterLink } from 'react-router-dom'
 import type { MyResultRow } from '../../../api/meResultsApi'
+import { usePlayerSource } from '../../../api/playerSource'
 import { HUB } from './hubStyle'
 import { cardSx, kickerSx } from './resultCardStyle'
 import { competitionText, ourTeamsText, playerStripText, resultBanner, resultDate, resultPath, resultTone, versusText } from './resultsFormat'
@@ -38,6 +39,7 @@ export interface HubResultCardProps {
 }
 
 export function HubResultCard({ playerKey, playerName, row, scopeQuery, latest }: HubResultCardProps) {
+  const source = usePlayerSource()
   const tone = resultTone(row.result)
   const versus = versusText(row)
   const date = resultDate(row.matchDate)
@@ -49,7 +51,7 @@ export function HubResultCard({ playerKey, playerName, row, scopeQuery, latest }
     <Box sx={{ minWidth: 0 }}>
       <Typography
         component={RouterLink}
-        to={resultPath(playerKey, row.matchId, scopeQuery)}
+        to={source.path(resultPath(playerKey, row.matchId, scopeQuery))}
         aria-label={`Open the result: ${versus}, ${date}`}
         sx={{
           ...stretchedLink,

@@ -3,6 +3,7 @@ import { Alert, Box, Skeleton, Typography } from '@mui/material'
 import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { Button } from '../../../../components/Button'
 import { BrandIcon } from '../../../../components/BrandIcon'
+import { usePlayerSource } from '../../../../api/playerSource'
 import { useMyStatsInnings } from '../../../../api/meStatsApi'
 import type { MyStatsDrillKind, MyStatsInningsRow } from '../../../../api/meStatsApi'
 import type { MyResultDismissal } from '../../../../api/meResultsApi'
@@ -46,6 +47,7 @@ function figuresOf(row: MyStatsInningsRow): string[] {
 }
 
 export function HubStatsDrill({ playerKey }: { playerKey: string }) {
+  const source = usePlayerSource()
   const [search] = useSearchParams()
   const kind = parseKind(search.get('kind'))
   const filter = search.get('filter')
@@ -93,7 +95,7 @@ export function HubStatsDrill({ playerKey }: { playerKey: string }) {
               <Typography component="h2" sx={{ fontSize: 16, fontWeight: 600, m: 0 }}>
                 <Box
                   component={RouterLink}
-                  to={statsResultPath(playerKey, row.matchId, scopeQuery)}
+                  to={source.path(statsResultPath(playerKey, row.matchId, scopeQuery))}
                   aria-label={`${resultDate(row.matchDate)}${row.opponentName ? ` against ${row.opponentName}` : ''}. Open the match.`}
                   sx={stretchedLink}
                 >

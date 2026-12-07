@@ -6,6 +6,7 @@ import { Button } from '../../../components/Button'
 import { BOWLING_TYPE_OPTIONS } from '../../../components/PlayerForm/PlayerForm'
 import type { MyPlayer } from '../../../api/myPlayersApi'
 import { ContactCard } from './ContactCard'
+import { FollowerRows } from './FollowerRows'
 import { HubPageHeader } from './HubPageHeader'
 import { HUB, hubGoldButton, hubOutlineButton, hubPageHeading } from './hubStyle'
 import type { MyPlayerAgent } from '../../../api/myPlayersApi'
@@ -180,7 +181,9 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
   if (page === 'agents') {
     // Primary first, then the other active agents, invitations last (the server sends this order; this keeps it for any list).
     const rank = (agent: MyPlayerAgent) => (agent.main ? 0 : agent.status === 'INVITED' ? 2 : 1)
-    const agents = [...player.agents].sort((a, b) => rank(a) - rank(b))
+    // docs/specs/171: followers are listed under their own Followers heading (main contact and adult player only), never among the contacts.
+    const agents = player.agents.filter((agent) => agent.level !== 'FOLLOWER').sort((a, b) => rank(a) - rank(b))
+    const followers = player.agents.filter((agent) => agent.level === 'FOLLOWER')
     const agentLine = player.agentCount === 1 ? '1 contact manages this player.' : `${player.agentCount} contacts manage this player.`
     body = (
       <>
@@ -199,6 +202,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
             </Typography>
           )}
         </Box>
+        {player.canManageAgents && <FollowerRows followers={followers} playerFirstName={player.firstName} />}
         {!player.canManageAgents && !player.self && player.myLinkId && (
           <Box>
             <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => navigate(`${base}/agents/leave`)}>
