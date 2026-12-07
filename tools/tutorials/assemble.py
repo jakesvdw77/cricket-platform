@@ -32,7 +32,9 @@ for s in scenes:
         os.path.join(out, f"scene{i}.mp4")], check=True)
 open(os.path.join(out, "list.txt"), "w").write("".join(f"file 'scene{s['id']}.mp4'\n" for s in scenes))
 draft = os.path.join(out, f"{slug}-draft.mp4")
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(out, "list.txt"), "-c", "copy", draft], check=True)
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(out, "list.txt"),
+    # Re-encode the join (not -c copy): copied scene joins left tiny audio/video length gaps that made QuickTime stop after the first scene.
+    "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-af", "aresample=async=1:first_pts=0", "-movflags", "+faststart", draft], check=True)
 
 # Light publish copy (about 4 MB for 2 minutes), poster, captions, list entry.
 final = os.path.join(pub, f"{slug}.mp4")

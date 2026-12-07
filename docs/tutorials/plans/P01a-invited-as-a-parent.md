@@ -86,13 +86,13 @@ Pace about 2.5 words a second, about 90 seconds in all. The consent screen is le
 
 | # | Scene (what is on screen) | Narration | Status |
 |---|---|---|---|
-| 1 | Intro card: "Parent Guide, 1 of 15: Getting in". | Welcome. This short guide shows a parent how to get into Cricket Legend, in about a minute and a half. | draft |
-| 2 | The invitation email; the Open Player Hub button pulses. | First, look for an email from your club. Its subject says who invited you, and which player it is about. If you accept, you become the main contact for that player, as parent, guardian or cricket agent. The email also says when the invitation ends. Choose Open Player Hub. | draft |
-| 3 | The sign-in page; Create an account is circled. | If this is your first time, choose Create an account. | draft |
-| 4 | The registration form, filled in. | Use the same email address the invitation was sent to, or the invitation will not show. Then add your name and a password, and choose Create an account. | draft |
-| 5 | Check your email page, then the verification email and its button. | Next, we ask you to check your email, to make sure the address is yours. Open the message, and choose the button. | draft |
-| 6 | Signed in: the Player Hub with the invitation card. | You are now signed in. Your invitation is waiting on the home page. It names the player, and says you would be the main contact. Accepting it is the next guide. | draft |
-| 7 | The welcome email, the guides button pulsing. | You will also receive a welcome email. Keep it. It links to all the guides, so you can find them again. | draft |
-| 8 | Closing card with the support address. | That is all it takes to get in. If you need help, write to support at cricketlegend dot co dot za. | draft |
+| 1 | Intro card: "Parent Guide, 1 of 15: Getting in". | Welcome. This short guide shows a parent how to get into Cricket Legend, in about a minute and a half. | approved 2026-12-06 |
+| 2 | The invitation email; the Open Player Hub button pulses. | First, look for an email from your club. Its subject says who invited you, and which player it is about. If you accept, you become the main contact for that player, as parent, guardian or cricket agent. The email also says when the invitation ends. Choose Open Player Hub. | approved 2026-12-06 |
+| 3 | The sign-in page; the Google button is highlighted, then Create an account. | If your invitation went to a Google address, choose Google. There is nothing to fill in, and no email to check, but it must be the same address. If it is not a Google address, choose Create an account. | approved 2026-12-07 |
+| 4 | The registration form, filled in. | Use the same email address the invitation was sent to, or the invitation will not show. Then add your name and a password, and choose Create an account. | approved 2026-12-06 |
+| 5 | Check your email page, then the verification email and its button. | Next, we ask you to check your email, to make sure the address is yours. Open the message, and choose the button. | approved 2026-12-06 |
+| 6 | Signed in: the Player Hub with the invitation card. | You are now signed in. Your invitation is waiting on the home page. It names the player, and says you would be the main contact. Accepting it is the next guide. | approved 2026-12-06 |
+| 7 | The welcome email, the guides button pulsing. | You will also receive a welcome email. Keep it. It links to all the guides, so you can find them again. | approved 2026-12-06 |
+| 8 | Closing card with the support address. | That is all it takes to get in. If you need help, write to support at cricketlegend dot co dot za. | approved 2026-12-06 |
 
-Coverage: invitation email (who, which player, main contact, expiry, button) scene 2; Create an account scene 3; same-address rule and registration scene 4; verification scenes 5; invitation card scene 6; welcome email and guides link scene 7. Not shown, with reason: consent screen (ships off, wording with the lawyer), Google sign-in (covered by the sign-in guide, P01b player track), accepting the invitation (P02).
+Coverage: invitation email (who, which player, main contact, expiry, button) scene 2; Create an account and Google (same address) scene 3; same-address rule and registration scene 4; verification scenes 5; invitation card scene 6; welcome email and guides link scene 7. Not shown, with reason: consent screen (ships off, wording with the lawyer), accepting the invitation (P02).
