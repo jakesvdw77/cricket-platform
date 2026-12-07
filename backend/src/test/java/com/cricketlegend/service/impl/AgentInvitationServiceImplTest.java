@@ -83,7 +83,7 @@ class AgentInvitationServiceImplTest {
                 .dateOfBirth(LocalDate.of(2012, 6, 15)).build();
         profile = PlayerProfile.builder().id(UUID.randomUUID()).personId(child.getId()).clubId(clubId).active(true).build();
         when(personRepository.findByKeycloakUserId(SUB)).thenReturn(Optional.of(me));
-        when(linkInvitations.create(any(), any(), any(), anyBool(), any(), any(), any())).thenAnswer(i ->
+        when(linkInvitations.create(any(), any(), any(), anyBool(), any(), any(), any(), any(), any())).thenAnswer(i ->
                 PersonLink.builder().id(UUID.randomUUID()).status(PersonLinkStatus.INVITED).build());
     }
 
@@ -128,7 +128,7 @@ class AgentInvitationServiceImplTest {
         verify(limiter).countInvite(me.getId());
         InOrder order = inOrder(linkInvitations, emailService);
         order.verify(linkInvitations).create(child.getId(), clubId, "new@example.com", true, LinkGrantedVia.AGENT_INVITE,
-                me.getId(), EMAIL);
+                me.getId(), EMAIL, null, null);
         order.verify(emailService).sendAfterCommit(any());
     }
 
@@ -139,7 +139,7 @@ class AgentInvitationServiceImplTest {
         service.invite(auth, jwt(true), held.key(), new InviteAgentRequest("new@example.com", AgentInviteMode.ADD));
 
         verify(linkInvitations).create(child.getId(), clubId, "new@example.com", false, LinkGrantedVia.AGENT_INVITE,
-                me.getId(), EMAIL);
+                me.getId(), EMAIL, null, null);
     }
 
     @Test
@@ -163,7 +163,7 @@ class AgentInvitationServiceImplTest {
         HeldPlayer adultSelf = new HeldPlayer("self:2", me, adult, profile, null);
         when(myPlayerAccess.resolve(auth, "self:2")).thenReturn(adultSelf);
         service.invite(auth, jwt(true), "self:2", new InviteAgentRequest("new@example.com", AgentInviteMode.ADD));
-        verify(linkInvitations).create(eq(adult.getId()), any(), any(), anyBool(), any(), any(), any());
+        verify(linkInvitations).create(eq(adult.getId()), any(), any(), anyBool(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -173,7 +173,7 @@ class AgentInvitationServiceImplTest {
 
         assertThatThrownBy(() -> service.invite(auth, jwt(true), held.key(),
                 new InviteAgentRequest("new@example.com", AgentInviteMode.ADD))).isInstanceOf(LinkRateLimitedException.class);
-        verify(linkInvitations, never()).create(any(), any(), any(), anyBool(), any(), any(), any());
+        verify(linkInvitations, never()).create(any(), any(), any(), anyBool(), any(), any(), any(), any(), any());
         verify(emailService, never()).sendAfterCommit(any());
     }
 

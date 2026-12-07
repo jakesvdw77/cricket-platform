@@ -1,8 +1,10 @@
 package com.cricketlegend.service.support;
 
 import com.cricketlegend.domain.LinkGrantedVia;
+import com.cricketlegend.domain.LinkPreset;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.exception.ConflictException;
 import com.cricketlegend.exception.ValidationException;
@@ -35,10 +37,7 @@ public class LinkInvitations {
         this.personRepository = personRepository;
     }
 
-    /**
-     * Saves the invitation. Refuses (400) a malformed address, the sender's own address or the player's own account, and
-     * (409) an email that already holds or has been invited to an open link for this player at this club.
-     */
+    /** A contact invitation (level {@code CONTACT}, every switch on): the club manager's invite and the earlier callers. */
     public PersonLink create(
             UUID subjectPersonId,
             UUID clubId,
@@ -47,6 +46,29 @@ public class LinkInvitations {
             LinkGrantedVia via,
             UUID invitedByPersonId,
             String senderEmail) {
+        return create(subjectPersonId, clubId, rawEmail, makeMain, via, invitedByPersonId, senderEmail,
+                PersonLinkLevel.CONTACT, null);
+    }
+
+    /**
+     * Saves the invitation. Refuses (400) a malformed address, the sender's own address or the player's own account, a
+     * level or preset that do not fit, a hand-over for anything but a contact, and (409) an email that already holds or has
+     * been invited to an open link for this player at this club. The switches come from the level's preset (docs/specs/171).
+     */
+    public PersonLink create(
+            UUID subjectPersonId,
+            UUID clubId,
+            String rawEmail,
+            boolean makeMain,
+            LinkGrantedVia via,
+            UUID invitedByPersonId,
+            String senderEmail,
+            PersonLinkLevel level,
+            LinkPreset requestedPreset) {
+        PersonLinkLevel linkLevel = level == null ? PersonLinkLevel.CONTACT : level;
+        if (makeMain && linkLevel != PersonLinkLevel.CONTACT) {
+            throw new ValidationException("Only a contact can be handed over to as the main contact.");
+        }
         String email = rawEmail == null ? "" : rawEmail.trim().toLowerCase(Locale.ROOT);
         if (!EMAIL.matcher(email).matches()) {
             throw new ValidationException("Enter a valid email address.");
@@ -74,7 +96,8 @@ public class LinkInvitations {
         if (alreadyInvited) {
             throw new ConflictException("That email has already been invited for this player.");
         }
-        return personLinkRepository.save(PersonLink.builder()
+        LinkPreset preset = LinkPresets.resolve(linkLevel, requestedPreset, subjectAdult(subjectPersonId, linkLevel));
+        PersonLink invitation = PersonLink.builder()
                 .invitedEmail(email)
                 .subjectPersonId(subjectPersonId)
                 .clubId(clubId)
@@ -84,6 +107,17 @@ public class LinkInvitations {
                 .grantedVia(via)
                 .grantedByPersonId(invitedByPersonId)
                 .expiresAt(now.plus(VALIDITY))
-                .build());
+                .level(linkLevel)
+                .build();
+        LinkPresets.apply(invitation, preset);
+        return personLinkRepository.save(invitation);
+    }
+
+    /** Only a PLAYER link needs the player's age (to pick the junior or adult preset). */
+    private boolean subjectAdult(UUID subjectPersonId, PersonLinkLevel level) {
+        if (level != PersonLinkLevel.PLAYER) {
+            return true;
+        }
+        return personRepository.findById(subjectPersonId).map(p -> LinkPresets.adult(p.getDateOfBirth())).orElse(true);
     }
 }

@@ -3,6 +3,7 @@ package com.cricketlegend.service.impl;
 import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.mapper.LinkRequestMapper;
 import com.cricketlegend.repository.ClubRepository;
@@ -75,7 +76,8 @@ public class AgentInvitationEmailServiceImpl implements AgentInvitationEmailServ
                     : personRepository.findById(link.getGrantedByPersonId()).orElse(null);
             String senderName = sender == null ? club.getName() : LinkRequestMapper.fullName(sender);
             String playerName = LinkRequestMapper.fullName(subject);
-            String mailSubject = senderName + " invited you to manage " + playerName + " at " + club.getName();
+            PersonLinkLevel level = link.getLevel() == null ? PersonLinkLevel.CONTACT : link.getLevel();
+            String mailSubject = subjectLine(level, senderName, playerName, club.getName());
 
             Context context = new Context();
             context.setVariable("subject", mailSubject);
@@ -83,6 +85,7 @@ public class AgentInvitationEmailServiceImpl implements AgentInvitationEmailServ
             context.setVariable("playerName", playerName);
             context.setVariable("clubName", club.getName());
             context.setVariable("makeMain", link.isMakeMain());
+            context.setVariable("level", level.name());
             context.setVariable("expiresOn", link.getExpiresAt() == null
                     ? null
                     : DATE.format(link.getExpiresAt().atZone(ZoneId.systemDefault())));
@@ -100,6 +103,15 @@ public class AgentInvitationEmailServiceImpl implements AgentInvitationEmailServ
             // the invitation stands and the invitee also sees it in the app
             log.warn("Agent invitation email failed: link={} reason={}", linkId, e.toString());
         }
+    }
+
+    /** docs/specs/171: the wording follows what the invitee becomes. */
+    private static String subjectLine(PersonLinkLevel level, String senderName, String playerName, String clubName) {
+        return switch (level) {
+            case PLAYER -> senderName + " invited you to use " + playerName + "'s own login at " + clubName;
+            case FOLLOWER -> senderName + " invited you to follow " + playerName;
+            case CONTACT -> senderName + " invited you to manage " + playerName + " at " + clubName;
+        };
     }
 
     private String accountUrl(String slug) {

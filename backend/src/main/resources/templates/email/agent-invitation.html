@@ -4,15 +4,30 @@
 <body>
 <div th:fragment="content">
     <p style="margin:0 0 16px;">Hi,</p>
-    <p style="margin:0 0 20px;">
+    <p th:if="${level == 'PLAYER'}" style="margin:0 0 20px;">
+        <strong th:text="${senderName}">Piet Botha</strong> invited you to use
+        <strong th:text="${playerName}">Sam Smith</strong>'s own login at
+        <strong th:text="${clubName}">Riverside CC</strong>.
+    </p>
+    <p th:if="${level == 'PLAYER'}" style="margin:0 0 20px; color:#52655c;">
+        If you accept, you can see this player's own stats, results and calendar. The main contact decides what else you can do.
+    </p>
+    <p th:if="${level == 'FOLLOWER'}" style="margin:0 0 20px;">
+        <strong th:text="${senderName}">Piet Botha</strong> invited you to follow
+        <strong th:text="${playerName}">Sam Smith</strong>.
+    </p>
+    <p th:if="${level == 'FOLLOWER'}" style="margin:0 0 20px; color:#52655c;">
+        If you accept, you can see this player's stats and results, and nothing else.
+    </p>
+    <p th:if="${level != 'PLAYER' and level != 'FOLLOWER'}" style="margin:0 0 20px;">
         <strong th:text="${senderName}">Piet Botha</strong> invited you to manage
         <strong th:text="${playerName}">Sam Smith</strong> at
         <strong th:text="${clubName}">Riverside CC</strong>.
     </p>
-    <p th:if="${makeMain}" style="margin:0 0 20px; color:#52655c;">
+    <p th:if="${level != 'PLAYER' and level != 'FOLLOWER' and makeMain}" style="margin:0 0 20px; color:#52655c;">
         You are invited as the parent, guardian or cricket agent for this player. If you accept, you become the main contact for this player.
     </p>
-    <p th:unless="${makeMain}" style="margin:0 0 20px; color:#52655c;">
+    <p th:if="${level != 'PLAYER' and level != 'FOLLOWER' and !makeMain}" style="margin:0 0 20px; color:#52655c;">
         You are invited as the parent, guardian or cricket agent for this player. If you accept, you are added as another contact for this player.
     </p>
     <p style="margin:0 0 20px;">

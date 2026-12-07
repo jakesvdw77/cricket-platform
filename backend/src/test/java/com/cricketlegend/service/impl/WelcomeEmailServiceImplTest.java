@@ -41,6 +41,7 @@ class WelcomeEmailServiceImplTest {
     private RoleAssignmentRepository roleRepository;
     private TeamManagerAssignmentRepository teamManagerRepository;
     private ScorerAssignmentRepository scorerRepository;
+    private com.cricketlegend.repository.PersonLinkRepository personLinkRepository;
     private Person person;
 
     private static SpringTemplateEngine engine() {
@@ -61,6 +62,7 @@ class WelcomeEmailServiceImplTest {
         roleRepository = mock(RoleAssignmentRepository.class);
         teamManagerRepository = mock(TeamManagerAssignmentRepository.class);
         scorerRepository = mock(ScorerAssignmentRepository.class);
+        personLinkRepository = mock(com.cricketlegend.repository.PersonLinkRepository.class);
         person = Person.builder().id(UUID.randomUUID()).firstName("Nia").lastName("Newcomer")
                 .email("nia@example.com").build();
         when(personRepository.findById(person.getId())).thenReturn(Optional.of(person));
@@ -71,7 +73,7 @@ class WelcomeEmailServiceImplTest {
 
     private WelcomeEmailServiceImpl service(String baseUrl) {
         return new WelcomeEmailServiceImpl(personRepository, roleRepository, teamManagerRepository, scorerRepository,
-                emailService, templateEngine, baseUrl, SUPPORT);
+                personLinkRepository, emailService, templateEngine, baseUrl, SUPPORT);
     }
 
     private String sentHtml(String baseUrl) {

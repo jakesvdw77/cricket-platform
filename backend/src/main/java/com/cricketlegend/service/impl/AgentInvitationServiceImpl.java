@@ -5,6 +5,7 @@ import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.LinkGrantedVia;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PersonStatus;
 import com.cricketlegend.dto.InvitationDto;
@@ -74,8 +75,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
     public void invite(Authentication authentication, Jwt jwt, String playerKey, InviteAgentRequest request) {
         String callerEmail = VerifiedEmail.require(jwt);
         HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
-        // a second agent (or a minor's own record) cannot add agents or hand over
-        if (!(held.main() || (held.self() && held.canEditMedical()))) {
+        // a second agent, a minor's own record or a junior's own login cannot add agents or hand over
+        if (!held.canManageAgents()) {
             log.warn("Agent invitation refused: account={} club={} reason=not-main", held.caller().getId(), held.profile().getClubId());
             throw new AccessDeniedException("Only the main contact can invite another contact.");
         }
@@ -87,9 +88,12 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                 request.mode() == AgentInviteMode.HANDOVER,
                 LinkGrantedVia.AGENT_INVITE,
                 held.caller().getId(),
-                callerEmail);
-        log.info("Agent invited: actor={} link={} subject={} club={} mode={}",
-                held.caller().getId(), link.getId(), held.subject().getId(), held.profile().getClubId(), request.mode());
+                callerEmail,
+                request.level(),
+                request.preset());
+        log.info("Agent invited: actor={} link={} subject={} club={} mode={} level={}",
+                held.caller().getId(), link.getId(), held.subject().getId(), held.profile().getClubId(), request.mode(),
+                link.getLevel());
         emailService.sendAfterCommit(link.getId());
     }
 
@@ -122,7 +126,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                             clubName,
                             sender == null ? clubName : LinkRequestMapper.fullName(sender),
                             l.isMakeMain(),
-                            l.getExpiresAt());
+                            l.getExpiresAt(),
+                            l.getLevel());
                 })
                 .toList();
     }
@@ -145,7 +150,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         Instant now = Instant.now();
         List<PersonLink> active = personLinkRepository.findActiveBySubjectAndClub(link.getSubjectPersonId(), link.getClubId());
         PersonLink currentMain = active.stream().filter(PersonLink::isMain).findFirst().orElse(null);
-        boolean becomesMain = link.isMakeMain() || currentMain == null;
+        // only a contact can become the main contact: the player's own login (and a follower) never does, and never steps one down
+        boolean becomesMain = link.getLevel() == PersonLinkLevel.CONTACT && (link.isMakeMain() || currentMain == null);
         try {
             if (currentMain != null && becomesMain) {
                 // the previous main steps down first, in this transaction, so the one-main index is never violated
@@ -161,8 +167,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("The main contact changed while you were accepting. Reload and try again.");
         }
-        log.info("Invitation accepted: actor={} link={} subject={} club={} main={} steppedDown={}",
-                caller.getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), becomesMain,
+        log.info("Invitation accepted: actor={} link={} subject={} club={} level={} main={} steppedDown={}",
+                caller.getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), link.getLevel(), becomesMain,
                 currentMain != null && becomesMain ? currentMain.getId() : null);
     }
 
@@ -198,6 +204,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                 long others = personLinkRepository
                         .findActiveBySubjectAndClub(link.getSubjectPersonId(), link.getClubId()).stream()
                         .filter(l -> !l.getId().equals(link.getId()))
+                        .filter(l -> l.getLevel() == PersonLinkLevel.CONTACT) // a player's own login can never take over
                         .count();
                 if (others > 0) {
                     throw new ConflictException("You are the main contact. Hand over to another contact first.");

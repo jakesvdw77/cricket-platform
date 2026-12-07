@@ -4187,7 +4187,7 @@ paths:
     post:
       tags:
       - me-players-controller
-      description: "Main agent (or the adult player on their own record) invites an email for 14 days. 403 for another agent, 400 for the caller's own email, 409 already an agent or invited, 429 after 5 invitations a day."
+      description: "Main contact (or the adult player on their own record) invites an email for 14 days. level (default CONTACT) says what the invitee becomes: another contact or the player's own login (PLAYER); FOLLOWER is refused until following ships. preset optionally picks the starting switches (CONTACT: every switch on; PLAYER_JUNIOR: availability and edit profile off; PLAYER_ADULT: every switch on; default by the player's age for PLAYER). mode HANDOVER is only for CONTACT. 403 for another agent, 400 for the caller's own email or a level and preset that do not fit, 409 already an agent or invited, 429 after 5 invitations a day."
       operationId: inviteAgent
       parameters:
       - name: playerKey
@@ -15669,6 +15669,20 @@ components:
           - ADD
         confirm:
           type: boolean
+        level:
+          description: "What the requester becomes (default CONTACT). PLAYER is the player's own login (never the main contact). FOLLOWER is refused (400): a follow is decided by the player's main contact."
+          type: string
+          enum:
+          - CONTACT
+          - PLAYER
+          - FOLLOWER
+        preset:
+          description: "Optional starting switches (default by level and the player's age)."
+          type: string
+          enum:
+          - CONTACT
+          - PLAYER_JUNIOR
+          - PLAYER_ADULT
       required:
       - mainAgentMode
       - confirm
@@ -15724,6 +15738,13 @@ components:
           enum:
           - ACTIVE
           - INVITED
+        level:
+          description: "Read-only for the club manager (docs/specs/171)."
+          type: string
+          enum:
+          - CONTACT
+          - PLAYER
+          - FOLLOWER
     PagePlayerAccountDto:
       type: object
       properties:
@@ -15794,6 +15815,20 @@ components:
           enum:
           - HANDOVER
           - ADD
+        level:
+          description: "Default CONTACT. FOLLOWER is refused (400) until following ships."
+          type: string
+          enum:
+          - CONTACT
+          - PLAYER
+          - FOLLOWER
+        preset:
+          description: "Optional starting switches. CONTACT level takes only CONTACT; PLAYER level takes PLAYER_JUNIOR or PLAYER_ADULT (default by the player's age)."
+          type: string
+          enum:
+          - CONTACT
+          - PLAYER_JUNIOR
+          - PLAYER_ADULT
       required:
       - email
       - mode
@@ -15814,6 +15849,13 @@ components:
         expiresAt:
           type: string
           format: date-time
+        level:
+          description: "What accepting makes the invitee: a contact, the player's own login or a follower. makeMain is only ever true for a contact."
+          type: string
+          enum:
+          - CONTACT
+          - PLAYER
+          - FOLLOWER
     ConfirmActionRequest:
       type: object
       properties:

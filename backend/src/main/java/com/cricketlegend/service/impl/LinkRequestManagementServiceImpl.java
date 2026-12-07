@@ -3,11 +3,13 @@ package com.cricketlegend.service.impl;
 import com.cricketlegend.config.AccessService;
 import com.cricketlegend.domain.Permission;
 import com.cricketlegend.domain.LinkGrantedVia;
+import com.cricketlegend.domain.LinkPreset;
 import com.cricketlegend.domain.LinkRequest;
 import com.cricketlegend.domain.LinkRequestStatus;
 import com.cricketlegend.domain.MainAgentMode;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PlayerProfile;
 import com.cricketlegend.domain.Section;
@@ -33,6 +35,7 @@ import com.cricketlegend.service.LinkRequestManagementService;
 import com.cricketlegend.service.LinkRequestOutcomeEmailService;
 import com.cricketlegend.service.PlayerSectionService;
 import com.cricketlegend.service.PlayerService;
+import com.cricketlegend.service.support.LinkPresets;
 import com.cricketlegend.service.support.LinkRequestSuggester;
 import com.cricketlegend.service.support.LinkRequestSuggester.Suggestion;
 import com.cricketlegend.service.support.PlayerSectionNames;
@@ -143,6 +146,10 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
             throw new ValidationException("Choose an existing player or enter a new player, not both and not neither.");
         }
         LinkRequest request = requireDecidable(authentication, clubId, requestId);
+        PersonLinkLevel level = body.level() == null ? PersonLinkLevel.CONTACT : body.level();
+        if (level == PersonLinkLevel.FOLLOWER) {
+            throw new ValidationException("A request to follow is decided by the player's main contact.");
+        }
         UUID actorId = accessService.resolveCurrentPersonId(authentication);
         Instant now = Instant.now();
         claim(request, LinkRequestStatus.APPROVED, now, actorId, null);
@@ -155,7 +162,9 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
             throw new ValidationException("The requester's own player record cannot be linked to themselves.");
         }
 
-        boolean main = grantLink(requesterId, subjectPersonId, clubId, body.mainAgentMode(), actorId, now);
+        boolean subjectAdult = LinkPresets.adult(personRepository.findById(subjectPersonId).map(Person::getDateOfBirth).orElse(null));
+        boolean main = grantLink(requesterId, subjectPersonId, clubId, body.mainAgentMode(), actorId, now,
+                level, LinkPresets.resolve(level, body.preset(), subjectAdult));
 
         request.setStatus(LinkRequestStatus.APPROVED);
         request.setResolvedSubjectPersonId(subjectPersonId);
@@ -244,12 +253,16 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
         return created.personId();
     }
 
-    /** Writes the CLUB_APPROVAL link; returns whether the requester is now the main agent. */
+    /**
+     * Writes the CLUB_APPROVAL link; returns whether the requester is now the main agent. The player's own login (docs/specs/171)
+     * is never main and never steps a main down; it takes the preset's switches.
+     */
     private boolean grantLink(
-            UUID requesterId, UUID subjectPersonId, UUID clubId, MainAgentMode mode, UUID actorId, Instant now) {
+            UUID requesterId, UUID subjectPersonId, UUID clubId, MainAgentMode mode, UUID actorId, Instant now,
+            PersonLinkLevel level, LinkPreset preset) {
         List<PersonLink> active = personLinkRepository.findActiveBySubjectAndClub(subjectPersonId, clubId);
         PersonLink currentMain = active.stream().filter(PersonLink::isMain).findFirst().orElse(null);
-        boolean becomesMain = currentMain == null || mode == MainAgentMode.MAKE_MAIN;
+        boolean becomesMain = level == PersonLinkLevel.CONTACT && (currentMain == null || mode == MainAgentMode.MAKE_MAIN);
         PersonLink own = personLinkRepository
                 .findFirstByAccountPersonIdAndSubjectPersonIdAndClubIdAndStatusIn(
                         requesterId, subjectPersonId, clubId, List.of(PersonLinkStatus.ACTIVE, PersonLinkStatus.INVITED))
@@ -278,6 +291,8 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
             link.setStatus(PersonLinkStatus.ACTIVE);
             link.setMain(becomesMain);
             link.setMakeMain(false);
+            link.setLevel(level);
+            LinkPresets.apply(link, preset);
             personLinkRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("The main contact changed while you were deciding. Reload and try again.");
