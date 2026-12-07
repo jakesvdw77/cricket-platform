@@ -11,11 +11,12 @@ import { HubPageHeader } from './HubPageHeader'
 import { HubPillStrip } from './HubPillStrip'
 import type { HubPillItem } from './HubPillStrip'
 import { MyPlayerPolls } from './MyPlayerPolls'
+import { PollChip as Chip } from './PollChip'
 import { ANSWER_TONES, HUB, darkFieldSx, darkMenuProps } from './hubStyle'
 import { shortDate } from './leagueFormat'
 
 // docs/specs/119 (Hub Availability sub-menus, mockup player-hub-availability-pills-round1): a pill row under the title. Open Polls
-// (the default, where the player answers), Closed Polls (closed in the last 30 days, read only) and My Responses (the current
+// (the default, where the player answers), Recently Closed Polls (closed in the last 30 days, read only) and My Responses (the current
 // season's polls, answered or not, with a Season dropdown). The pill is kept in the URL (`?tab=open|closed|responses`, replace), the
 // status chips in `?status=` and the dropdown in `?season=`. Every figure and every state comes from the server.
 const TABS = ['open', 'closed', 'responses'] as const
@@ -31,18 +32,6 @@ const STATUS_CHIPS: Array<{ id: '' | MyPollStatusFilter; label: string }> = [
 const column = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, minWidth: 0 } as const
 
 const ANSWER_LOOK: Record<string, { label: string; colour: string }> = { ...ANSWER_TONES, NOT_ANSWERED: { label: 'Not Answered', colour: HUB.muted } }
-
-function Chip({ label, colour, testId }: { label: string; colour: string; testId?: string }) {
-  return (
-    <Box
-      component="span"
-      data-testid={testId}
-      sx={{ display: 'inline-block', fontFamily: HUB.display, fontWeight: 700, fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', lineHeight: '18px', px: 0.875, border: 1, borderColor: 'currentColor', borderRadius: '3px', color: colour, whiteSpace: 'nowrap' }}
-    >
-      {label}
-    </Box>
-  )
-}
 
 function titleOf(row: MyPollHistoryRow): string {
   return row.kind === 'SQUAD' && row.homeName && row.awayName ? `${row.homeName} v ${row.awayName}` : row.title
@@ -60,28 +49,32 @@ function HistoryCard({ row, showOutcome }: { row: MyPollHistoryRow; showOutcome:
   const answers = row.answers.length > 0 ? row.answers : []
   return (
     <Box data-testid="history-card" sx={{ border: 1, borderColor: HUB.lineSoft, bgcolor: HUB.panelDark, borderRadius: '6px', p: { xs: 1.25, sm: 1.5 }, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.75, minWidth: 0, color: HUB.cream }}>
-      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, flexWrap: 'wrap', minWidth: 0 }}>
-        <Typography component="h3" sx={{ flex: '1 1 160px', minWidth: 0, fontFamily: HUB.display, fontWeight: 700, fontSize: 18, letterSpacing: '0.04em', textTransform: 'uppercase', overflowWrap: 'anywhere' }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>
+        <Typography component="h3" sx={{ flex: '1 1 0', minWidth: 0, fontFamily: HUB.display, fontWeight: 700, fontSize: 18, letterSpacing: '0.04em', textTransform: 'uppercase', overflowWrap: 'anywhere' }}>
           {titleOf(row)}
         </Typography>
-        {date && <Typography sx={{ fontFamily: HUB.display, fontWeight: 600, fontSize: 13, letterSpacing: '0.1em', color: HUB.muted, textTransform: 'uppercase' }}>{date}</Typography>}
+        <Box data-testid="poll-badges" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5, flexShrink: 0, maxWidth: '55%', minWidth: 0 }}>
+          {answers.length === 0 && <Chip label={ANSWER_LOOK.NOT_ANSWERED.label} colour={ANSWER_LOOK.NOT_ANSWERED.colour} testId="answer-chip" />}
+          {answers.map((answer, index) => {
+            const look = ANSWER_LOOK[answer.status] ?? ANSWER_LOOK.NOT_ANSWERED
+            return (
+              <Box key={answer.windowId ?? `squad-${index}`} sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.75, minWidth: 0, flexWrap: 'wrap' }}>
+                {row.kind === 'GROUP' && answer.label && <Typography component="span" sx={{ fontSize: 13, color: HUB.sand, overflowWrap: 'anywhere', textAlign: 'right' }}>{answer.label}</Typography>}
+                <Chip label={look.label} colour={look.colour} testId="answer-chip" />
+              </Box>
+            )
+          })}
+          {showOutcome && row.open && <Chip label="Open" colour={HUB.muted} testId="outcome-chip" />}
+          {row.selected === true && <Chip label="Selected" colour={STATS_TONES.blue} testId="outcome-chip" />}
+          {row.selected === false && <Chip label="Not Selected" colour={HUB.muted} testId="outcome-chip" />}
+        </Box>
       </Box>
-      {meta && <Typography sx={{ fontSize: 13, color: HUB.muted, overflowWrap: 'anywhere' }}>{meta}</Typography>}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, minWidth: 0 }}>
-        {answers.length === 0 && <Chip label={ANSWER_LOOK.NOT_ANSWERED.label} colour={ANSWER_LOOK.NOT_ANSWERED.colour} testId="answer-chip" />}
-        {answers.map((answer, index) => {
-          const look = ANSWER_LOOK[answer.status] ?? ANSWER_LOOK.NOT_ANSWERED
-          return (
-            <Box key={answer.windowId ?? `squad-${index}`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minWidth: 0, flexWrap: 'wrap' }}>
-              {row.kind === 'GROUP' && answer.label && <Typography component="span" sx={{ fontSize: 13, color: HUB.sand, overflowWrap: 'anywhere' }}>{answer.label}</Typography>}
-              <Chip label={look.label} colour={look.colour} testId="answer-chip" />
-            </Box>
-          )
-        })}
-        {showOutcome && row.open && <Chip label="Open" colour={HUB.muted} testId="outcome-chip" />}
-        {row.selected === true && <Chip label="Selected" colour={STATS_TONES.blue} testId="outcome-chip" />}
-        {row.selected === false && <Chip label="Not Selected" colour={HUB.muted} testId="outcome-chip" />}
-      </Box>
+      {(date || meta) && (
+        <Typography sx={{ fontSize: 13, color: HUB.muted, overflowWrap: 'anywhere' }}>
+          {date && <Box component="span" sx={{ fontFamily: HUB.display, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', mr: meta ? 1 : 0 }}>{date}</Box>}
+          {meta}
+        </Typography>
+      )}
     </Box>
   )
 }
@@ -179,7 +172,7 @@ export function HubAvailability({ playerKey, playerName }: { playerKey: string; 
 
   const pills: HubPillItem[] = [
     { id: 'open', label: 'Open Polls', count: open.data?.length ?? 0 },
-    { id: 'closed', label: 'Closed Polls', count: closedAll.data?.total ?? 0 },
+    { id: 'closed', label: 'Recently Closed Polls', count: closedAll.data?.total ?? 0 },
     { id: 'responses', label: 'My Responses', count: responsesAll.data?.summary.polls ?? 0 },
   ]
 
@@ -222,7 +215,7 @@ export function HubAvailability({ playerKey, playerName }: { playerKey: string; 
       <Box data-testid="availability-closed" sx={column}>
         <StatusChips value={status} onChange={(next) => update({ status: next || null })} />
         {(closed.data?.rows ?? []).length === 0 ? (
-          <Empty testId="closed-none" text={status ? `No closed polls with this answer in the last ${SINCE_DAYS} days` : `None closed in the last ${SINCE_DAYS} days`} />
+          <Empty testId="closed-none" text={status ? `No recently closed polls with this answer in the last ${SINCE_DAYS} days` : `None closed in the last ${SINCE_DAYS} days`} />
         ) : (
           (closed.data?.rows ?? []).map((row) => <HistoryCard key={row.pollId} row={row} showOutcome={false} />)
         )}

@@ -39,7 +39,7 @@ export function MyPlayerPolls({ playerKey, playerName }: { playerKey: string; pl
           playerName={playerName}
           saving={save.isPending && save.variables?.pollId === poll.pollId}
           error={failed[poll.pollId] ?? null}
-          onSave={(answers, onSaved) => {
+          onSave={(answers, onSaved, onFailed) => {
             setFailed((prev) => {
               const next = { ...prev }
               delete next[poll.pollId]
@@ -49,7 +49,10 @@ export function MyPlayerPolls({ playerKey, playerName }: { playerKey: string; pl
               { pollId: poll.pollId, answers },
               {
                 onSuccess: onSaved,
-                onError: (error) => setFailed((prev) => ({ ...prev, [poll.pollId]: isAxiosError(error) && error.response?.status === 409 ? 'closed' : 'failed' })),
+                onError: (error) => {
+                  onFailed?.()
+                  setFailed((prev) => ({ ...prev, [poll.pollId]: isAxiosError(error) && error.response?.status === 409 ? 'closed' : 'failed' }))
+                },
               },
             )
           }}
