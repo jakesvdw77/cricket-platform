@@ -97,12 +97,12 @@ describe('MyPlayerPage on a desktop', () => {
 
     expect(await screen.findByTestId('hub-profile')).toBeInTheDocument()
     expect(screen.getByTestId('profile-card')).toBeInTheDocument()
-    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Details', 'Cricket', 'Contacts', 'Followers'])
+    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Details', 'Cricket Skills', 'Contacts', 'Followers'])
     expect(within(menu()).getByRole('button', { name: 'Details' })).toHaveAttribute('aria-current', 'page')
 
-    await user.click(within(menu()).getByRole('button', { name: 'Cricket' }))
-    expect(within(menu()).getByRole('button', { name: 'Cricket' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('heading', { name: 'Cricket' })).toBeInTheDocument()
+    await user.click(within(menu()).getByRole('button', { name: 'Cricket Skills' }))
+    expect(within(menu()).getByRole('button', { name: 'Cricket Skills' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { name: 'Cricket Skills' })).toBeInTheDocument()
   })
 
   it('an unknown section means Home', async () => {

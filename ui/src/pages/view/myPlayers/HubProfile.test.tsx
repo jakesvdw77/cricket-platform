@@ -50,7 +50,7 @@ describe('HubProfile', () => {
         expect(screen.queryByText('Email', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByText('Jersey number', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByText('Wicketkeeper', { selector: 'small' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Cricket' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Cricket Skills' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Medical aid' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument()
   })

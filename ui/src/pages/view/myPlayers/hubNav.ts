@@ -114,7 +114,7 @@ export const HUB_NAV: HubNavItem[] = [
     label: 'Profile',
     children: [
       { id: 'profile.contact', label: 'Details' },
-      { id: 'profile.cricket', label: 'Cricket' },
+      { id: 'profile.cricket', label: 'Cricket Skills' },
       { id: 'profile.agents', label: 'Contacts' },
       // docs/specs/171 (owner, 2026-12-07): followers have their own page, for the main contact and an adult player only (whoever may manage contacts).
       { id: 'profile.followers', label: 'Followers', visibleWhen: (ctx) => ctx.player?.canManageAgents === true },

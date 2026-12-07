@@ -34,7 +34,7 @@ function dobText(iso: string | null): string | null {
 }
 
 export type ProfilePage = 'contact' | 'cricket' | 'agents' | 'followers'
-const TITLE: Record<ProfilePage, string> = { contact: 'Details', cricket: 'Cricket', agents: 'Contacts', followers: 'Followers' }
+const TITLE: Record<ProfilePage, string> = { contact: 'Details', cricket: 'Cricket Skills', agents: 'Contacts', followers: 'Followers' }
 
 function Facts({ fields }: { fields: Array<[string, FieldValue]> }) {
   const shown = fields.filter(([, value]) => has(value))

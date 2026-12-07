@@ -27,7 +27,7 @@ describe('HUB_NAV', () => {
     expect(childLabels('schedule')).toEqual(['Matches', 'Leagues', 'Calendar'])
     expect(childLabels('stats')).toEqual(['Player Stats', 'Team Stats', 'Leaderboards'])
     expect(childLabels('club')).toEqual(['Club info', 'Gallery', 'Social Media', 'Field Directory', 'Bookings', 'Other Services'])
-    expect(childLabels('profile')).toEqual(['Details', 'Cricket', 'Contacts', 'Followers'])
+    expect(childLabels('profile')).toEqual(['Details', 'Cricket Skills', 'Contacts', 'Followers'])
     expect(childLabels('account')).toEqual(['Invitations', 'Link requests', 'Link more players', 'Switch profile', 'Back to club', 'Sign out'])
   })
 
@@ -127,8 +127,8 @@ describe('bubblePill', () => {
 describe('visibleItems and resolveRoute', () => {
   it('shows the Followers page only to someone who may manage contacts', () => {
     const labels = (canManageAgents: boolean) => visibleItems({ ...ctx, player: { key: 'k1', canManageAgents } }).find((item) => item.id === 'profile')?.children?.map((child) => child.label)
-    expect(labels(true)).toEqual(['Details', 'Cricket', 'Contacts', 'Followers'])
-    expect(labels(false)).toEqual(['Details', 'Cricket', 'Contacts'])
+    expect(labels(true)).toEqual(['Details', 'Cricket Skills', 'Contacts', 'Followers'])
+    expect(labels(false)).toEqual(['Details', 'Cricket Skills', 'Contacts'])
   })
 
   it('shows everything when nothing has a gate', () => {
