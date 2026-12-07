@@ -209,6 +209,22 @@ class MatchDayContactsTest {
     }
 
     @Test
+    void aManagerAssignedOnlyToTheOtherSidesTeamIsNeverOffered() {
+        UUID otherTeam = UUID.randomUUID();
+        match.setAwayTeamId(otherTeam);
+        rows.clear();
+        rows.add(TeamManagerAssignment.builder().id(UUID.randomUUID()).clubId(clubId).personId(phoned.getId()).teamId(otherTeam)
+                .kind(TeamManagerKind.MATCH).matchId(match.getId()).build());
+        // the repository answers for the teams it is asked about, as the real query does
+        when(assignments.findByTeamIdIn(any())).thenAnswer(i -> {
+            java.util.Collection<UUID> asked = i.getArgument(0);
+            return rows.stream().filter(r -> asked.contains(r.getTeamId())).toList();
+        });
+
+        assertThat(names(kickOff)).isEmpty();
+    }
+
+    @Test
     void theSameManagerAssignedTwiceIsOfferedOnce() {
         assign(phoned);
 

@@ -88,6 +88,8 @@ All `/api/v1/me/**` are authenticated and authorised from the caller's own `ACTI
 | `DELETE /me/following/{linkId}` | the follower | stop following (a main contact removes a follower or cancels an invite with the existing `DELETE /me/links/{linkId}`, and removes a contact or the player's own login with `DELETE /me/players/{key}/contacts/{linkId}`) |
 | Existing `/me/players/**` endpoints | per level and switch | each endpoint checks one named capability on `HeldPlayer` (for example `canAnswerAvailability()`); a refused switch is 403 |
 
+The token endpoints are not rate limited: the token is 256 bits, only the invite itself is capped (5 a day).
+
 Followers are a separate tree on purpose: a follower's token can never reach `/me/players/**` because no `HeldPlayer` is built from a `FOLLOWER` link, so a missing check cannot leak contact, medical or profile fields.
 
 ## UI Requirements

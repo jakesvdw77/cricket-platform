@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -30,6 +31,7 @@ import com.cricketlegend.repository.PersonRepository;
 import com.cricketlegend.repository.PlayerProfileRepository;
 import com.cricketlegend.service.AgentInvitationEmailService;
 import com.cricketlegend.service.support.FollowInviteTokens;
+import com.cricketlegend.service.support.FollowedClubs;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.LinkAttemptLimiter;
 import com.cricketlegend.service.support.LinkInvitations;
@@ -83,8 +85,8 @@ class FollowInvitationServiceImplTest {
     @BeforeEach
     void setUp() {
         LinkInvitations real = new LinkInvitations(personLinkRepository, personRepository);
-        service = new FollowInvitationServiceImpl(myPlayerAccess, personRepository, personLinkRepository, playerProfileRepository,
-                clubRepository, real, limiter, emailService, BASE);
+        service = new FollowInvitationServiceImpl(myPlayerAccess, personRepository, personLinkRepository,
+                new FollowedClubs(playerProfileRepository, clubRepository), real, limiter, emailService, BASE);
         me = Person.builder().id(UUID.randomUUID()).firstName("Me").lastName("Mine").email(EMAIL).status(PersonStatus.ACTIVE).build();
         child = Person.builder().id(UUID.randomUUID()).firstName("Sam").lastName("Smith").dateOfBirth(LocalDate.now().minusYears(12)).build();
         profile = PlayerProfile.builder().id(UUID.randomUUID()).personId(child.getId()).clubId(clubId).active(true).build();
@@ -123,6 +125,7 @@ class FollowInvitationServiceImplTest {
         PersonLink link = PersonLink.builder().id(UUID.randomUUID()).subjectPersonId(child.getId()).level(level).status(status)
                 .expiresAt(expiresAt).inviteTokenHash(FollowInviteTokens.hash(token)).build();
         when(personLinkRepository.findByInviteTokenHash(FollowInviteTokens.hash(token))).thenReturn(Optional.of(link));
+        when(personLinkRepository.findByInviteTokenHashForUpdate(FollowInviteTokens.hash(token))).thenReturn(Optional.of(link));
         return link;
     }
 
@@ -243,6 +246,7 @@ class FollowInvitationServiceImplTest {
     void unknownUsedExpiredCancelledDeclinedAndNonFollowerTokensAllGiveTheSameNotFound() {
         // unknown: the repository finds nothing
         when(personLinkRepository.findByInviteTokenHash(FollowInviteTokens.hash("unknown"))).thenReturn(Optional.empty());
+        when(personLinkRepository.findByInviteTokenHashForUpdate(FollowInviteTokens.hash("unknown"))).thenReturn(Optional.empty());
         shareLink("used", PersonLinkStatus.ACTIVE, Instant.now().plus(1, ChronoUnit.DAYS), PersonLinkLevel.FOLLOWER);
         shareLink("expired", PersonLinkStatus.INVITED, Instant.now().minusSeconds(5), PersonLinkLevel.FOLLOWER);
         shareLink("cancelled", PersonLinkStatus.REVOKED, Instant.now().plus(1, ChronoUnit.DAYS), PersonLinkLevel.FOLLOWER);
@@ -337,8 +341,45 @@ class FollowInvitationServiceImplTest {
         service.decline(auth, jwt(true), "tok-1");
         // the hash is gone, so the lookup by the old token finds nothing any more
         when(personLinkRepository.findByInviteTokenHash(FollowInviteTokens.hash("tok-1"))).thenReturn(Optional.empty());
+        when(personLinkRepository.findByInviteTokenHashForUpdate(FollowInviteTokens.hash("tok-1"))).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.accept(auth, jwt(true), "tok-1")).isInstanceOf(NotFoundException.class);
         assertThat(link.getStatus()).isEqualTo(PersonLinkStatus.DECLINED);
+    }
+
+    @Test
+    void thePlayersOwnAccountCannotDeclineTheirOwnLinkAndItStaysOpen() {
+        PersonLink link = openShareLink("tok-1");
+        link.setSubjectPersonId(me.getId());
+
+        assertThatThrownBy(() -> service.decline(auth, jwt(true), "tok-1"))
+                .isInstanceOf(ValidationException.class).hasMessage("A player cannot follow themselves.");
+        assertThat(link.getStatus()).isEqualTo(PersonLinkStatus.INVITED);
+        assertThat(link.getInviteTokenHash()).isNotNull();
+        verify(personLinkRepository, never()).save(any());
+    }
+
+    @Test
+    void acceptAndDeclineTakeTheRowLockAndAPreviewDoesNot() {
+        openShareLink("tok-1");
+        service.preview(auth, "tok-1");
+        verify(personLinkRepository, never()).findByInviteTokenHashForUpdate(any());
+
+        service.accept(auth, jwt(true), "tok-1");
+        verify(personLinkRepository).findByInviteTokenHashForUpdate(FollowInviteTokens.hash("tok-1"));
+    }
+
+    @Test
+    void aSecondAcceptOfTheSameLinkAfterTheFirstCommittedIsTheIdenticalNotFound() {
+        PersonLink link = openShareLink("tok-1");
+        service.accept(auth, jwt(true), "tok-1");
+        // the second caller waited on the lock, then reads the committed row: used, hash cleared, no longer INVITED
+        assertThat(link.getInviteTokenHash()).isNull();
+        when(personLinkRepository.findByInviteTokenHashForUpdate(FollowInviteTokens.hash("tok-1"))).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.accept(auth, jwt(true), "tok-1"))
+                .isInstanceOf(NotFoundException.class).hasMessage("Not found");
+        assertThatThrownBy(() -> service.decline(auth, jwt(true), "tok-1")).isInstanceOf(NotFoundException.class);
+        verify(personLinkRepository, times(1)).saveAndFlush(any());
     }
 }

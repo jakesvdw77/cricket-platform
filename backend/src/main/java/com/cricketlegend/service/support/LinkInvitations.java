@@ -188,9 +188,7 @@ public class LinkInvitations {
      * login or a follower). The share-link hash is cleared so the link can never be used again.
      */
     public void activateFollower(PersonLink link, Person caller) {
-        if (link.getSubjectPersonId().equals(caller.getId())) {
-            throw new ValidationException("A player cannot follow themselves.");
-        }
+        refuseSelfFollow(link, caller);
         boolean connected = !personLinkRepository
                 .findByAccountPersonIdAndSubjectPersonIdAndStatusIn(
                         caller.getId(), link.getSubjectPersonId(), List.of(PersonLinkStatus.ACTIVE))
@@ -208,6 +206,13 @@ public class LinkInvitations {
             personLinkRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("You are already connected to this player.");
+        }
+    }
+
+    /** 400 when the caller is the player the follower link is about (also checked on decline: ck_person_link_not_self). */
+    public void refuseSelfFollow(PersonLink link, Person caller) {
+        if (link.getSubjectPersonId().equals(caller.getId())) {
+            throw new ValidationException("A player cannot follow themselves.");
         }
     }
 

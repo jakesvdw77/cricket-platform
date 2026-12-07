@@ -6,7 +6,6 @@ import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PersonStatus;
 import com.cricketlegend.domain.PlayerProfile;
-import com.cricketlegend.domain.PlayerVerificationStatus;
 import com.cricketlegend.exception.NotFoundException;
 import com.cricketlegend.repository.PersonLinkRepository;
 import com.cricketlegend.repository.PersonRepository;
@@ -79,9 +78,7 @@ public class FollowerAccess {
         return links.stream()
                 .filter(l -> people.containsKey(l.getSubjectPersonId()))
                 .map(l -> new Followed(l, caller, people.get(l.getSubjectPersonId()), profiles.stream()
-                        .filter(p -> p.getPersonId().equals(l.getSubjectPersonId())
-                                && p.isActive()
-                                && p.getVerificationStatus() != PlayerVerificationStatus.REJECTED)
+                        .filter(p -> p.getPersonId().equals(l.getSubjectPersonId()) && FollowedClubs.counts(p))
                         .toList()))
                 .sorted(Comparator.comparing((Followed f) -> nullToEmpty(f.subject().getFirstName()).toLowerCase())
                         .thenComparing(f -> nullToEmpty(f.subject().getLastName()).toLowerCase())

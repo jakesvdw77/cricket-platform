@@ -3,11 +3,13 @@ package com.cricketlegend.repository;
 import com.cricketlegend.domain.PersonLink;
 import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -108,6 +110,14 @@ public interface PersonLinkRepository extends JpaRepository<PersonLink, UUID> {
 
     /** The follower link a share-link token opens (by the SHA-256 hex of the token), whatever its status. */
     Optional<PersonLink> findByInviteTokenHash(String inviteTokenHash);
+
+    /**
+     * The same link with a row lock held to the end of the transaction, so two concurrent accepts or declines of one share link
+     * are serialised and the second sees the link already used (strictly single use).
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select l from PersonLink l where l.inviteTokenHash = :hash")
+    Optional<PersonLink> findByInviteTokenHashForUpdate(@Param("hash") String hash);
 
     /** The account's FOLLOWER links in one status (the Following list). */
     List<PersonLink> findByAccountPersonIdAndLevelAndStatus(

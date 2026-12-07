@@ -77,7 +77,8 @@ class AgentInvitationServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new AgentInvitationServiceImpl(myPlayerAccess, personRepository, personLinkRepository, clubRepository,
-                linkInvitations, limiter, emailService, playerProfileRepository);
+                linkInvitations, limiter, emailService,
+                new com.cricketlegend.service.support.FollowedClubs(playerProfileRepository, clubRepository));
         me = Person.builder().id(UUID.randomUUID()).firstName("Me").lastName("Mine").email(EMAIL)
                 .status(PersonStatus.ACTIVE).build();
         child = Person.builder().id(UUID.randomUUID()).firstName("Sam").lastName("Smith")

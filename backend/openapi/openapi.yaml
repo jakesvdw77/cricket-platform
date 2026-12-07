@@ -3266,6 +3266,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/FollowingPlayerDto"
+        "403":
+          description: Forbidden
   /api/v1/me/following/{linkId}:
     delete:
       tags:
@@ -3283,6 +3285,10 @@ paths:
       responses:
         "204":
           description: No Content
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
   /api/v1/me/following/{linkId}/stats:
     get:
       tags:
@@ -3632,6 +3638,16 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/FollowInviteCreatedDto"
+        "400":
+          description: Bad Request
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+        "409":
+          description: Conflict
+        "429":
+          description: Too Many Requests
   /api/v1/me/follow-invites/{token}:
     get:
       tags:
@@ -3652,6 +3668,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/FollowInvitePreviewDto"
+        "404":
+          description: Not Found
   /api/v1/me/follow-invites/{token}/accept:
     post:
       tags:
@@ -3672,11 +3690,19 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/FollowingPlayerDto"
+        "400":
+          description: Bad Request
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+        "409":
+          description: Conflict
   /api/v1/me/follow-invites/{token}/decline:
     post:
       tags:
       - me-follow-invites-controller
-      description: "docs/specs/171: the invitee declines; the link can never be used again. One identical 404 for any token that is not open."
+      description: "docs/specs/171: the invitee declines; the link can never be used again. 400 for the player own account. One identical 404 for any token that is not open."
       operationId: declineFollowInvite
       parameters:
       - name: token
@@ -3688,6 +3714,12 @@ paths:
       responses:
         "204":
           description: No Content
+        "400":
+          description: Bad Request
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
   /api/v1/manage/clubs/{clubId}/matches/{matchId}/scorers:
     get:
       tags:
@@ -4041,6 +4073,10 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MatchDayContactNumberDto"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
   /api/v1/me/players/{playerKey}/results:
     get:
       tags:
@@ -4656,7 +4692,7 @@ paths:
     post:
       tags:
       - me-players-controller
-      description: "Main contact (or the adult player on their own record) invites an email for 14 days. level (default CONTACT) says what the invitee becomes: another contact or the player's own login (PLAYER); FOLLOWER is refused with 400 (use POST /me/players/{playerKey}/follow-invites). preset optionally picks the starting switches (CONTACT: every switch on; PLAYER_JUNIOR: availability and edit profile off; PLAYER_ADULT: every switch on; default by the player's age for PLAYER). mode HANDOVER is only for CONTACT. 403 for another agent, 400 for the caller's own email or a level and preset that do not fit, 409 already an agent or invited, 429 after 5 invitations a day."
+      description: "Main contact (or the adult player on their own record) invites an email for 14 days. level (default CONTACT) says what the invitee becomes: another contact or the player's own login (PLAYER); FOLLOWER is not accepted on this path (use POST /me/players/{playerKey}/follow-invites). preset optionally picks the starting switches (CONTACT: every switch on; PLAYER_JUNIOR: availability and edit profile off; PLAYER_ADULT: every switch on; default by the player's age for PLAYER). mode HANDOVER is only for CONTACT. 403 for another agent, 400 for the caller's own email or a level and preset that do not fit, 409 already an agent or invited, 429 after 5 invitations a day."
       operationId: inviteAgent
       parameters:
       - name: playerKey
@@ -16372,7 +16408,7 @@ components:
           - HANDOVER
           - ADD
         level:
-          description: "Default CONTACT. FOLLOWER is refused (400) until following ships."
+          description: "Default CONTACT. FOLLOWER is not accepted on this path (use POST /me/players/{playerKey}/follow-invites)."
           type: string
           enum:
           - CONTACT

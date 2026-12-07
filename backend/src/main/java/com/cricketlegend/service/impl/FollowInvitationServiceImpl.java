@@ -1,26 +1,23 @@
 package com.cricketlegend.service.impl;
 
-import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.LinkGrantedVia;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLink;
 import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PersonStatus;
-import com.cricketlegend.domain.PlayerProfile;
 import com.cricketlegend.dto.FollowInviteCreatedDto;
 import com.cricketlegend.dto.FollowInvitePreviewDto;
 import com.cricketlegend.dto.FollowInviteRequest;
 import com.cricketlegend.dto.FollowingClubDto;
 import com.cricketlegend.dto.FollowingPlayerDto;
 import com.cricketlegend.exception.NotFoundException;
-import com.cricketlegend.repository.ClubRepository;
 import com.cricketlegend.repository.PersonLinkRepository;
 import com.cricketlegend.repository.PersonRepository;
-import com.cricketlegend.repository.PlayerProfileRepository;
 import com.cricketlegend.service.AgentInvitationEmailService;
 import com.cricketlegend.service.FollowInvitationService;
 import com.cricketlegend.service.support.FollowInviteTokens;
+import com.cricketlegend.service.support.FollowedClubs;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.LinkAttemptLimiter;
 import com.cricketlegend.service.support.LinkInvitations;
@@ -29,12 +26,9 @@ import com.cricketlegend.service.support.MaskedEmail;
 import com.cricketlegend.service.support.MyPlayerAccess;
 import com.cricketlegend.service.support.VerifiedEmail;
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,8 +46,7 @@ class FollowInvitationServiceImpl implements FollowInvitationService {
     private final MyPlayerAccess myPlayerAccess;
     private final PersonRepository personRepository;
     private final PersonLinkRepository personLinkRepository;
-    private final PlayerProfileRepository playerProfileRepository;
-    private final ClubRepository clubRepository;
+    private final FollowedClubs followedClubs;
     private final LinkInvitations linkInvitations;
     private final LinkAttemptLimiter limiter;
     private final AgentInvitationEmailService emailService;
@@ -63,8 +56,7 @@ class FollowInvitationServiceImpl implements FollowInvitationService {
             MyPlayerAccess myPlayerAccess,
             PersonRepository personRepository,
             PersonLinkRepository personLinkRepository,
-            PlayerProfileRepository playerProfileRepository,
-            ClubRepository clubRepository,
+            FollowedClubs followedClubs,
             LinkInvitations linkInvitations,
             LinkAttemptLimiter limiter,
             AgentInvitationEmailService emailService,
@@ -72,8 +64,7 @@ class FollowInvitationServiceImpl implements FollowInvitationService {
         this.myPlayerAccess = myPlayerAccess;
         this.personRepository = personRepository;
         this.personLinkRepository = personLinkRepository;
-        this.playerProfileRepository = playerProfileRepository;
-        this.clubRepository = clubRepository;
+        this.followedClubs = followedClubs;
         this.linkInvitations = linkInvitations;
         this.limiter = limiter;
         this.emailService = emailService;
@@ -115,7 +106,7 @@ class FollowInvitationServiceImpl implements FollowInvitationService {
     @Override
     @Transactional(readOnly = true)
     public FollowInvitePreviewDto preview(Authentication authentication, String token) {
-        PersonLink link = openInvitation(token);
+        PersonLink link = openInvitation(token, false);
         Person subject = personRepository.findById(link.getSubjectPersonId()).orElseThrow(FollowInvitationServiceImpl::notFound);
         return new FollowInvitePreviewDto(
                 subject.getFirstName(),
@@ -127,7 +118,7 @@ class FollowInvitationServiceImpl implements FollowInvitationService {
     public FollowingPlayerDto accept(Authentication authentication, Jwt jwt, String token) {
         VerifiedEmail.require(jwt);
         Person caller = caller(authentication);
-        PersonLink link = openInvitation(token);
+        PersonLink link = openInvitation(token, true);
         linkInvitations.activateFollower(link, caller);
         log.info("Follower invitation accepted: actor={} link={} subject={} via=share-link",
                 caller.getId(), link.getId(), link.getSubjectPersonId());
@@ -140,7 +131,8 @@ class FollowInvitationServiceImpl implements FollowInvitationService {
     public void decline(Authentication authentication, Jwt jwt, String token) {
         VerifiedEmail.require(jwt);
         Person caller = caller(authentication);
-        PersonLink link = openInvitation(token);
+        PersonLink link = openInvitation(token, true);
+        linkInvitations.refuseSelfFollow(link, caller);
         // the declining account is recorded because a link row must name an account, an email or a token (ck_person_link_target)
         link.setAccountPersonId(caller.getId());
         link.setStatus(PersonLinkStatus.DECLINED);
@@ -160,25 +152,19 @@ class FollowInvitationServiceImpl implements FollowInvitationService {
     }
 
     /** The unused, unexpired follower share link for this token, or one identical 404 (unknown, used, expired, cancelled, declined). */
-    private PersonLink openInvitation(String token) {
-        return personLinkRepository.findByInviteTokenHash(FollowInviteTokens.hash(token))
+    private PersonLink openInvitation(String token, boolean forUpdate) {
+        String hash = FollowInviteTokens.hash(token);
+        // accept and decline take a row lock so a concurrent second use waits, then finds the hash cleared (the same 404)
+        return (forUpdate ? personLinkRepository.findByInviteTokenHashForUpdate(hash) : personLinkRepository.findByInviteTokenHash(hash))
                 .filter(l -> l.getLevel() == PersonLinkLevel.FOLLOWER
                         && l.getStatus() == PersonLinkStatus.INVITED
                         && (l.getExpiresAt() == null || l.getExpiresAt().isAfter(Instant.now())))
                 .orElseThrow(FollowInvitationServiceImpl::notFound);
     }
 
-    /** The clubs the player is currently registered at, by name. */
+    /** The clubs the player is currently registered at (active, not rejected), by name. */
     private List<FollowingClubDto> clubs(UUID subjectPersonId) {
-        Set<UUID> clubIds = playerProfileRepository.findByPersonIdIn(Set.of(subjectPersonId)).stream()
-                .filter(PlayerProfile::isActive)
-                .map(PlayerProfile::getClubId)
-                .collect(Collectors.toSet());
-        Map<UUID, Club> byId = clubRepository.findAllById(clubIds).stream().collect(Collectors.toMap(Club::getId, c -> c));
-        return byId.values().stream()
-                .sorted(Comparator.comparing(Club::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(c -> new FollowingClubDto(c.getId(), c.getName()))
-                .toList();
+        return followedClubs.forPlayers(Set.of(subjectPersonId)).getOrDefault(subjectPersonId, List.of());
     }
 
     private String shareUrl(String token) {
