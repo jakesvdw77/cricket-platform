@@ -67,13 +67,16 @@ h2{font:700 21px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:
 <div class="card"><div class="h"><b>Dev Hollis</b><span class="chip">Contact</span><span class="ib bare">&#8942;</span></div></div>
 <div class="menu"><div>Make Main Contact</div><div class="d">Remove</div></div>
 <div class="card"><div class="h"><b>Sam Hollis</b><span class="chip mute">Player</span><span class="ib bare">&#8942;</span></div></div>
+<div style="font:700 22px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--sand);min-height:44px;display:flex;align-items:center">Followers</div>
 <div class="card"><div class="h"><b>Margaret Hollis</b><span class="chip mute">Follower</span><span class="ib bare">&#8942;</span></div><div class="note" style="border:0;padding-top:0">Sees stats and results only.</div></div>
+<div class="card"><div class="h"><b>Link invite</b><span class="chip mute">Invited</span><span class="ib bare">&#8942;</span></div><div class="note" style="border:0;padding-top:0">Link not used yet, expires 21 Dec</div></div>
+<div class="menu"><div class="d">Cancel Invite</div></div>
 </div></div>
-<p>The kebab (<b>Remove</b>, <b>Make Main Contact</b>). Make Main Contact asks for confirmation, as today. A follower's kebab has Remove only; the player's own login has Remove only.</p></div>
+<p>The kebab (<b>Remove</b>, <b>Make Main Contact</b>). Make Main Contact asks for confirmation, as today. A follower's kebab has Remove only; the player's own login has Remove only. Under <b>Followers</b>, an unused link invite sits beside the follower rows; its kebab has <b>Cancel Invite</b> (the link stops working at once). Followers can only be added by invitation.</p></div>
 </div>
 
-<h2>2 · Add: the choices, then email and preset</h2>
-<p class="why">Three choices, then one email field and the preset line that says what the new person gets. The preset can be changed afterwards on the card.</p>
+<h2>2 · Add: the choices, then email and preset, and Invite A Follower</h2>
+<p class="why">Three choices. Contact and own login lead to one email field and the preset line. <b>Invite A Follower</b> leads to its own sheet with two ways to invite: a single-use link or an email. Following is invite-only.</p>
 <div class="row">
 <div class="cap"><div class="phone"><div class="top"><span class="t">Add</span><span class="ib bare">&#10005;</span></div>
 <div class="body tri">
@@ -87,7 +90,21 @@ h2{font:700 21px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:
 <div class="preset"><small>Preset</small>Player, junior: stats, schedule and updates on; availability and editing off</div>
 <div class="note" style="border:0">An invitation is sent. Sam's login is created only when the email is verified.</div>
 <div class="actions"><span class="btn c">Cancel</span><span class="btn g">Send Invitation</span></div>
-</div></div><p>Step 2, own login. <b>Add A Contact</b> shows the preset "Contact: every switch on"; <b>Invite A Follower</b> shows "Follower: stats and results only".</p></div>
+</div></div><p>Step 2, own login. <b>Add A Contact</b> shows the preset "Contact: every switch on".</p></div>
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#8592;</span><span class="t">Invite A Follower</span></div>
+<div class="body tri">
+<div class="choice on"><b>Share Link</b><span>Send it by WhatsApp, message or copy it</span></div>
+<div class="inp" style="font-size:14px">https://cricketlegend.co.za/follow/Xk3p-demo</div>
+<div class="actions"><span class="btn c">Copy Link</span><span class="btn g">Share</span></div>
+<div class="note" style="border:0">One person can use this link. It stops working after 14 days or once someone joins.</div>
+<div class="choice"><b>Send By Email</b><span>Invite one person by email</span></div>
+</div></div><p>Step 2, Invite A Follower. Share Link generates the link when the sheet opens.</p></div>
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#8592;</span><span class="t">Send By Email</span></div>
+<div class="body">
+<div class="field"><small>Email</small><div class="inp">margaret.hollis@example.com</div></div>
+<div class="preset"><small>Preset</small>Follower: stats and results only</div>
+<div class="actions"><span class="btn c">Cancel</span><span class="btn g">Send Invitation</span></div>
+</div></div><p>Step 3, Send By Email. The emailed link works the same way: one person, 14 days.</p></div>
 </div>
 
 <h2>3 · A junior's own login: the Hub menu</h2>
@@ -108,13 +125,12 @@ h2{font:700 21px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:
 </div><p>Read only Profile for the junior. Note the placeholder uses "you" because it speaks to the junior directly; the owner may prefer "Priya decides what Sam can change" (first-name style, naming the main contact).</p></div>
 </div>
 
-<h2>4 · The main contact's Hub top card for a follow request</h2>
-<p class="why">Same place and style as the invitation card from spec 169. Approve is the gold primary; Decline is the quiet button.</p>
-<div class="row"><div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#9776;</span><span class="t">My Players</span></div>
+<h2>4 · After tapping the shared link</h2>
+<p class="why">The person is already signed in (or signs in first, then lands here). <b>The first signed-in person who opens the link becomes the follower</b> once they tap Follow; after that the link stops working. Nobody can ask to follow: there is no request screen.</p>
+<div class="row"><div class="cap"><div class="phone"><div class="top"><span class="t">Follow</span></div>
 <div class="body">
-<div class="req"><b>Margaret Hollis asks to follow Sam</b><span>Nana would see Sam's stats and results only.</span><div class="actions"><span class="btn c">Decline</span><span class="btn g">Approve</span></div></div>
-<div class="lrow"><span class="av">SH</span><div><b>Sam Hollis</b><small>Riverside Under 13</small></div></div>
-</div></div><p>One card per pending request, above the profile chooser. After a decision the card goes and a short confirmation shows.</p></div></div>
+<div class="req"><b>Follow Sam Hollis at Demo Cricket Club?</b><span>Followers see stats and results only.</span><div class="actions"><span class="btn c">No Thanks</span><span class="btn g">Follow</span></div></div>
+</div></div><p>The landing page. Follow adds the player to the Following list. No Thanks leaves the link unused until it expires. An expired, cancelled or used link shows one plain line saying it no longer works.</p></div></div>
 
 <h2>5 · Following, and a follower's read-only page</h2>
 <p class="why">A person who only follows lands on the Following list as their Hub home. There is <b>no profile chooser card</b> and no player selector. The page has two areas, Stats and Results.</p>
@@ -132,24 +148,6 @@ h2{font:700 21px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:
 <div class="card"><div class="h"><b>Read only</b></div><div class="note" style="border:0;padding-top:0">No schedule, availability, contacts or profile. Stop Following is on the Following list kebab.</div></div>
 </div></div><p>Follower's Stats and Results page. The same components as the Hub, without the player selector.</p></div>
 </div>
-
-<h2>6 · Find Yourself Or Your Child: the third choice</h2>
-<p class="why">The existing two choices (spec 169) plus <b>I Want To Follow A Player</b>, which opens the typed-details form. The approval line is adapted.</p>
-<div class="row"><div class="cap"><div class="phone"><div class="top"><span class="t">Find Yourself Or Your Child</span></div>
-<div class="body tri">
-<div class="choice"><b>I Am A Player</b><span>Find my own record</span></div>
-<div class="choice"><b>I Am A Parent Or Guardian</b><span>Find my child</span></div>
-<div class="choice on"><b>I Want To Follow A Player</b><span>Ask to see their stats and results</span></div>
-</div></div><p>Step 1.</p></div>
-<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#8592;</span><span class="t">Follow A Player</span></div>
-<div class="body">
-<div class="field"><small>First Name</small><div class="inp">Sam</div></div>
-<div class="field"><small>Surname</small><div class="inp">Hollis</div></div>
-<div class="field"><small>Date Of Birth</small><div class="inp">14 / 03 / 2012</div></div>
-<div class="field"><small>Club</small><div class="inp">Riverside Cricket Club</div></div>
-<div class="note" style="border:0">The player's main contact decides. If the details match, they are asked.</div>
-<div class="actions"><span class="btn c">Cancel</span><span class="btn g">Ask To Follow</span></div>
-</div></div><p>Step 2. The reply is the same whether or not the player exists (no enumeration).</p></div></div>
 
 <h2>For the owner to look at</h2>
 <p class="why">
