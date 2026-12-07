@@ -530,6 +530,36 @@ export interface MyMatchDto {
   liveScore?: LiveScoreSource | null
   stream?: MyMatchStreamDto | null
   result?: MyMatchResultDto | null
+  // docs/specs/172: who a selected player may ask to call, only in the match window; never a number (that is a separate read).
+  matchDayContacts?: MatchDayContactDto[] | null
+}
+
+export interface MatchDayContactDto {
+  managerId: string
+  firstName: string
+  role: string
+}
+
+export interface MatchDayContactNumberDto {
+  firstName: string
+  phone: string
+}
+
+export async function getMatchDayContact(key: string, matchId: string, managerId: string): Promise<MatchDayContactNumberDto> {
+  const { data } = await api.get<MatchDayContactNumberDto>(`/me/players/${key}/matches/${matchId}/match-day-contact/${managerId}`)
+  return data
+}
+
+// Only enabled while the dialog is open: a number is never prefetched or kept (gcTime 0).
+export function useMatchDayContact(key: string | undefined, matchId: string | undefined, managerId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: [...myPlayersKey, key, 'matches', matchId, 'match-day-contact', managerId],
+    queryFn: () => getMatchDayContact(key as string, matchId as string, managerId as string),
+    enabled: enabled && Boolean(key) && Boolean(matchId) && Boolean(managerId),
+    retry: false,
+    gcTime: 0,
+    staleTime: 0,
+  })
 }
 
 export async function getMyPlayerMatches(key: string, recentLimit?: number): Promise<MyMatchListDto> {
