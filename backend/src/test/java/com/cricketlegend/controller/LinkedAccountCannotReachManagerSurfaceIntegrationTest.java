@@ -102,11 +102,16 @@ class LinkedAccountCannotReachManagerSurfaceIntegrationTest extends AbstractLink
 
     @SuppressWarnings("unchecked")
     private static List<Operation> operations(Map<String, Object> root) {
+        return operations(root, List.of("/api/v1/manage/", "/api/v1/platform/"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Operation> operations(Map<String, Object> root, List<String> prefixes) {
         List<Operation> result = new ArrayList<>();
         Map<String, Object> paths = (Map<String, Object>) root.get("paths");
         for (Map.Entry<String, Object> entry : new TreeMap<>(paths).entrySet()) {
             String path = entry.getKey();
-            if (!path.startsWith("/api/v1/manage/") && !path.startsWith("/api/v1/platform/")) {
+            if (prefixes.stream().noneMatch(path::startsWith)) {
                 continue;
             }
             Map<String, Object> item = (Map<String, Object>) entry.getValue();
@@ -388,5 +393,84 @@ class LinkedAccountCannotReachManagerSurfaceIntegrationTest extends AbstractLink
         @SuppressWarnings("unchecked")
         Map<String, Object> meProps = (Map<String, Object>) ((Map<String, Object>) schemas.get("MeAccessDto")).get("properties");
         assertThat(meProps.keySet()).contains("personId", "platformAdmin", "clubAdminClubIds", "profiles");
+    }
+
+    /**
+     * docs/specs/171 Test Plan: a follower (an ACTIVE FOLLOWER link and nothing else) is refused by every manage and platform
+     * operation and by every {@code /api/v1/me/players/**} operation, the latter with the follower's own link id and with a real
+     * contact's link id as the player key. A 400 from body validation on a {@code /me/players} operation hides the check, so
+     * the body-carrying routes are called with valid bodies in {@code MeFollowingIntegrationTest}; here 2xx and 5xx fail.
+     */
+    @Test
+    void aFollowerIsRefusedByEveryManagePlatformAndPlayerOperationInTheOpenApiDocument() throws Exception {
+        Map<String, Object> root = load();
+        List<Operation> operations = operations(root, List.of("/api/v1/manage/", "/api/v1/platform/", "/api/v1/me/players/"));
+
+        Club club = club("Hillcrest");
+        Section section = section(club, "Juniors");
+        Person kid = playerPerson("Sam", "Smith", CHILD_DOB);
+        PlayerProfile profile = profile(club, kid, null);
+        tag(profile, section);
+        Person contact = account("Pat", "Parent");
+        var contactLink = link(contact, kid, club, true);
+        Person fan = account("Fran", "Fan");
+        com.cricketlegend.domain.PersonLink follow = com.cricketlegend.domain.PersonLink.builder().accountPersonId(fan.getId())
+                .subjectPersonId(kid.getId()).status(com.cricketlegend.domain.PersonLinkStatus.ACTIVE)
+                .level(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER).grantedVia(com.cricketlegend.domain.LinkGrantedVia.AGENT_INVITE)
+                .canSchedule(false).canAvailability(false).canUpdates(false).canEditProfile(false).build();
+        follow = personLinkRepository.save(follow);
+        assertThat(roleAssignmentRepository.findByPersonId(fan.getId())).isEmpty();
+
+        // controls: the contact's token holds the player; the follower's own tree answers 200
+        mockMvc.perform(get("/api/v1/me/players").with(as(contact))).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+        mockMvc.perform(get("/api/v1/me/following").with(as(fan))).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+
+        Map<String, HandlerMethod> handlers = handlers();
+        List<String> failures = new ArrayList<>();
+        int checked = 0;
+        for (String playerKey : List.of(follow.getId().toString(), contactLink.getId().toString())) {
+            Map<String, String> known = Map.of(
+                    "clubId", club.getId().toString(),
+                    "playerId", profile.getId().toString(),
+                    "sectionId", section.getId().toString(),
+                    "playerKey", playerKey,
+                    "linkId", contactLink.getId().toString());
+            for (Operation op : operations) {
+                checked++;
+                int actual = mockMvc.perform(request(root, op, known, as(fan))).andReturn().getResponse().getStatus();
+                boolean mePlayers = op.path().startsWith("/api/v1/me/players/");
+                boolean documentedOpen = DOCUMENTED_OPEN_TO_ANY_LOGIN.containsKey(op.name()) && actual >= 200 && actual < 300;
+                if (actual == 401 || actual == 403 || actual == 404 || documentedOpen) {
+                    continue;
+                }
+                HandlerMethod handler = handlers.get(op.name());
+                if (actual >= 200 && actual < 300 || actual >= 500) {
+                    failures.add(op.name() + " answered " + actual + " to a follower (player key " + playerKey + ")");
+                } else if (mePlayers && actual == 400) {
+                    continue; // body validation ran first; covered with valid bodies elsewhere
+                } else if (handler == null || !hasRealPreAuthorize(handler)) {
+                    failures.add(op.name() + " answered " + actual + " to a follower and has no @PreAuthorize (cannot classify)");
+                }
+            }
+        }
+
+        assertThat(failures).as("operations a follower can reach or that cannot be classified").isEmpty();
+        assertThat(checked).isGreaterThan(300);
+        assertThat(operations.stream().filter(o -> o.path().startsWith("/api/v1/me/players/")).count()).isGreaterThan(30);
+    }
+
+    @Test
+    void theSweepKnowsTheAccessLevelAndFollowerRoutes() throws Exception {
+        Map<String, Object> root = load();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> paths = (Map<String, Object>) root.get("paths");
+
+        assertThat(paths.keySet()).contains(
+                "/api/v1/me/players/{playerKey}/contacts/{linkId}/switches", "/api/v1/me/players/{playerKey}/contacts/{linkId}",
+                "/api/v1/me/players/{playerKey}/follow-invites", "/api/v1/me/follow-invites/{token}",
+                "/api/v1/me/follow-invites/{token}/accept", "/api/v1/me/follow-invites/{token}/decline",
+                "/api/v1/me/following", "/api/v1/me/following/{linkId}", "/api/v1/me/following/{linkId}/stats",
+                "/api/v1/me/following/{linkId}/results",
+                "/api/v1/me/players/{playerKey}/matches/{matchId}/match-day-contact/{managerId}");
     }
 }

@@ -155,4 +155,56 @@ class MyPlayerAccessTest {
         when(personRepository.findByKeycloakUserId("sub")).thenReturn(Optional.empty());
         assertThat(access.list(auth)).isEmpty();
     }
+
+    // ---- docs/specs/171: the area overload ----
+
+    @Test
+    void aSwitchedOffAreaIsForbiddenAfterTheKeyIsCheckedAndAnOpenOneResolves() {
+        Person kid = person("Kid", "Kidson");
+        profileOf(kid, true, PlayerVerificationStatus.VERIFIED);
+        PersonLink link = linkTo(kid);
+        link.setCanAvailability(false);
+        link.setCanSchedule(true);
+        String key = link.getId().toString();
+
+        assertThat(access.resolve(auth, key, PlayerArea.SCHEDULE).key()).isEqualTo(key);
+        assertThatThrownBy(() -> access.resolve(auth, key, PlayerArea.AVAILABILITY)).isInstanceOf(AccessDeniedException.class);
+        // the plain overload still resolves: the header read is never switched off
+        assertThat(access.resolve(auth, key).key()).isEqualTo(key);
+    }
+
+    @Test
+    void anUnheldOrMalformedKeyIsStillANotFoundNeverAForbiddenEvenForASwitchedOffArea() {
+        Person kid = person("Kid", "Kidson");
+        profileOf(kid, true, PlayerVerificationStatus.VERIFIED);
+        PersonLink link = linkTo(kid);
+        link.setCanAvailability(false);
+
+        for (String key : new String[] {UUID.randomUUID().toString(), "self:" + UUID.randomUUID(), "garbage", "", " "}) {
+            assertThatThrownBy(() -> access.resolve(auth, key, PlayerArea.AVAILABILITY)).as(key).isInstanceOf(NotFoundException.class);
+        }
+    }
+
+    @Test
+    void theMainContactTheOwnRecordAndAnyAreaAreNeverForbidden() {
+        PlayerProfile own = profileOf(me, true, PlayerVerificationStatus.VERIFIED);
+        Person kid = person("Kid", "Kidson");
+        profileOf(kid, true, PlayerVerificationStatus.VERIFIED);
+        PersonLink main = linkTo(kid);
+        main.setMain(true);
+        main.setCanAvailability(false);
+        main.setCanStatsResults(false);
+
+        for (PlayerArea area : PlayerArea.values()) {
+            assertThat(access.resolve(auth, main.getId().toString(), area)).isNotNull();
+            assertThat(access.resolve(auth, "self:" + own.getId(), area)).isNotNull();
+        }
+    }
+
+    @Test
+    void aSuspendedCallerIsForbiddenOnTheAreaOverloadToo() {
+        me.setStatus(PersonStatus.SUSPENDED);
+
+        assertThatThrownBy(() -> access.resolve(auth, "anything", PlayerArea.STATS_RESULTS)).isInstanceOf(AccessDeniedException.class);
+    }
 }

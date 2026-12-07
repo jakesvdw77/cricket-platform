@@ -81,4 +81,39 @@ class FollowingOpenApiCoverageTest {
         assertThat(props(schemas, "MeAccessDto")).containsKey("follows");
         assertThat(props(schemas, "MyPlayerAgentDto")).containsKey("expiresAt");
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theAccessLevelAndMatchDayContactRoutesAndSchemasAreDocumented() throws Exception {
+        Map<String, Object> root = root();
+        Map<String, Object> paths = (Map<String, Object>) root.get("paths");
+        Map<String, Object> schemas = (Map<String, Object>) ((Map<String, Object>) root.get("components")).get("schemas");
+
+        for (String[] route : new String[][] {
+            {"/api/v1/me/players/{playerKey}/contacts/{linkId}/switches", "put"},
+            {"/api/v1/me/players/{playerKey}/contacts/{linkId}", "delete"},
+            {"/api/v1/me/players/{playerKey}/matches/{matchId}/match-day-contact/{managerId}", "get"},
+            {"/api/v1/me/players/{playerKey}/follow-invites", "post"},
+            {"/api/v1/me/follow-invites/{token}", "get"},
+            {"/api/v1/me/follow-invites/{token}/accept", "post"},
+            {"/api/v1/me/follow-invites/{token}/decline", "post"}}) {
+            Map<String, Object> item = (Map<String, Object>) paths.get(route[0]);
+            assertThat(item).as(route[0]).isNotNull();
+            assertThat(item).as(route[0]).containsKey(route[1]);
+        }
+        assertThat(props(schemas, "LinkSwitchesDto").keySet())
+                .containsExactlyInAnyOrder("statsResults", "schedule", "availability", "updates", "editProfile");
+        assertThat(props(schemas, "UpdateSwitchesRequest").keySet())
+                .containsExactlyInAnyOrder("statsResults", "schedule", "availability", "updates", "editProfile");
+        assertThat(props(schemas, "MatchDayContactDto").keySet()).containsExactlyInAnyOrder("managerId", "firstName", "role");
+        assertThat(props(schemas, "MatchDayContactNumberDto").keySet()).containsExactlyInAnyOrder("firstName", "phone");
+        assertThat(props(schemas, "MyMatchDto")).containsKey("matchDayContacts");
+        assertThat(props(schemas, "MyMatchSummaryDto")).doesNotContainKey("matchDayContacts");
+        assertThat(props(schemas, "MyPlayerDto")).containsKeys("level", "canViewStatsResults", "canViewSchedule",
+                "canAnswerAvailability", "canViewUpdates", "canEditProfile");
+        assertThat(props(schemas, "InvitationDto")).containsKey("level");
+        assertThat(props(schemas, "InviteAgentRequest")).containsKeys("level", "preset");
+        assertThat(props(schemas, "ApproveLinkRequestRequest")).containsKeys("level", "preset");
+        assertThat(props(schemas, "MyPlayerAgentDto")).containsKeys("level", "switches");
+    }
 }

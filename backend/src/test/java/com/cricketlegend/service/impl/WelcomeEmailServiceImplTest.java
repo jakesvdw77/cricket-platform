@@ -237,4 +237,41 @@ class WelcomeEmailServiceImplTest {
         assertThatCode(() -> service(BASE).sendAfterCommit(person.getId())).doesNotThrowAnyException();
         org.mockito.Mockito.verifyNoInteractions(emailService);
     }
+
+    // ---- docs/specs/171: a junior's own login gets no welcome email ----
+
+    private void withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel level) {
+        when(personLinkRepository.findOpenInvitationsForEmail(eq("nia@example.com"), any()))
+                .thenReturn(List.of(com.cricketlegend.domain.PersonLink.builder().id(UUID.randomUUID()).level(level).build()));
+    }
+
+    @Test
+    void anOpenPlayerInvitationForTheEmailSuppressesTheWelcomeEmail() {
+        withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+
+        service(BASE).sendAfterCommit(person.getId());
+
+        org.mockito.Mockito.verifyNoInteractions(emailService);
+    }
+
+    @Test
+    void anOpenContactOrFollowerInvitationDoesNotSuppressTheWelcomeEmail() {
+        withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel.CONTACT);
+        service(BASE).sendAfterCommit(person.getId());
+        verify(emailService).send(eq("nia@example.com"), any(), any(), any());
+
+        org.mockito.Mockito.reset(emailService);
+        withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER);
+        service(BASE).sendAfterCommit(person.getId());
+        verify(emailService).send(eq("nia@example.com"), any(), any(), any());
+    }
+
+    @Test
+    void noInvitationAtAllStillSendsTheWelcomeEmail() {
+        when(personLinkRepository.findOpenInvitationsForEmail(any(), any())).thenReturn(List.of());
+
+        service(BASE).sendAfterCommit(person.getId());
+
+        verify(emailService).send(eq("nia@example.com"), any(), any(), any());
+    }
 }
