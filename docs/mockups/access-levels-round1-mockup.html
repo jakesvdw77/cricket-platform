@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Access levels and followers - round 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--cream:#F7F3E8;--gold:#E8B83D;--sand:#E2D5B0;--muted:rgba(247,243,232,.68);--line:rgba(247,243,232,.28);--soft:rgba(247,243,232,.14);--ink:#06241A;--disp:"Barlow Condensed",sans-serif;--body:"Barlow",sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--body);color:var(--cream);background:linear-gradient(180deg,#0e4a30,#0a3322 60%,#072419);padding:26px 20px 100px}
+h1{font:700 30px var(--disp);letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px}
+h2{font:700 21px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--sand);margin:38px 0 4px}
+.lead,.why{color:var(--muted);max-width:980px;line-height:1.5;margin:0 0 12px;font-size:14.5px}.why b,.lead b{color:var(--gold)}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.cap{width:375px;max-width:100%}.cap p{color:var(--muted);font-size:13.5px;line-height:1.45;margin:8px 2px 0}.cap p b{color:var(--gold)}
+.phone{width:375px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:rgba(7,36,26,.92);overflow:hidden}
+.top{height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 10px 0 14px}
+.top .t{flex:1;font:700 22px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.ib{width:44px;height:44px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.28);display:grid;place-items:center;color:var(--cream);font-size:18px;flex:none}
+.ib.bare{border:0;background:none}
+.body{padding:14px;display:grid;gap:12px}
+.pills{display:flex;gap:8px;overflow:hidden}.pill{height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;display:inline-flex;align-items:center;font:600 15px var(--body);white-space:nowrap}.pill.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.card{border:1px solid var(--soft);background:rgba(255,255,255,.04);border-radius:8px;padding:12px 12px 6px;display:grid;gap:4px}
+.card .h{display:flex;align-items:center;gap:8px;min-height:44px}.card .h b{flex:1;font:600 19px var(--body);min-width:0}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border:1px solid var(--gold);border-radius:11px;color:var(--gold);font:600 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.chip.main{background:var(--gold);color:var(--ink)}.chip.mute{border-color:var(--line);color:var(--muted)}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--soft);font-size:15px}.sw span{flex:1}
+.sw i{width:40px;height:22px;border-radius:11px;background:rgba(247,243,232,.22);position:relative;flex:none}.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--cream)}
+.sw.on i{background:var(--gold)}.sw.on i::after{left:21px;background:var(--ink)}.sw.lock{color:var(--muted)}.sw.lock i{opacity:.45}
+.note{color:var(--muted);font-size:13.5px;line-height:1.45;padding:6px 0 8px;border-top:1px solid var(--soft)}
+.btn{height:32px;padding:0 16px;border-radius:4px;display:inline-flex;align-items:center;font:600 14px var(--body);white-space:nowrap}
+.btn.g{background:var(--gold);color:var(--ink)}.btn.o{border:1px solid var(--gold);color:var(--gold)}.btn.c{border:1px solid var(--line);color:var(--cream);background:rgba(0,0,0,.28)}
+.hit{display:inline-flex;align-items:center;min-height:44px}
+.menu{border:1px solid var(--line);border-radius:6px;background:#0a2a1e;width:230px;margin-left:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.menu div{min-height:44px;display:flex;align-items:center;padding:0 16px;font-size:15px;border-top:1px solid var(--soft)}.menu div:first-child{border-top:0}.menu .d{color:#f0a79b}
+.choice{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:2px;min-height:64px;background:rgba(0,0,0,.2)}.choice b{font:600 17px var(--body)}.choice span{color:var(--muted);font-size:13.5px}.choice.on{border-color:var(--gold);background:rgba(232,184,61,.1)}
+.field{display:grid;gap:4px}.field small{color:var(--muted);font-size:13px}.inp{height:44px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.28);display:flex;align-items:center;padding:0 12px;font-size:15px}
+.preset{border:1px dashed var(--gold);border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.45}.preset small{display:block;color:var(--gold);font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+.actions{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.menurow{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--soft);font:600 17px var(--disp);letter-spacing:.08em;text-transform:uppercase;padding:0 14px}.menurow span.i{width:24px;color:var(--sand)}
+.menurow.hid{display:none}
+.ghost{border:1px dashed var(--line);border-radius:6px;padding:8px 12px;color:var(--muted);font-size:13px;margin:10px 14px}
+.ph{border:1px dashed var(--gold);border-radius:6px;padding:10px 12px;font-size:14px;margin:10px 14px;line-height:1.45}.ph small{display:block;color:var(--gold);font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase}
+.req{border:1px solid var(--gold);border-radius:8px;background:rgba(232,184,61,.08);padding:12px;display:grid;gap:10px}.req b{font:600 17px var(--body)}.req span{color:var(--muted);font-size:13.5px}
+.lrow{display:flex;align-items:center;gap:12px;min-height:64px;border:1px solid var(--soft);border-radius:8px;background:rgba(255,255,255,.04);padding:8px 12px}.lrow .av{width:40px;height:40px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font:700 16px var(--disp);flex:none}.lrow div{flex:1}.lrow b{display:block;font:600 17px var(--body)}.lrow small{color:var(--muted);font-size:13.5px}
+.fig{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fig div{border:1px solid var(--soft);border-radius:8px;background:rgba(255,255,255,.04);padding:10px 12px}.fig small{display:block;color:var(--muted);font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase}.fig b{font:700 30px var(--disp)}
+.tri{display:grid;gap:10px}
+.foot{border-top:1px solid var(--line);padding:12px 14px;font:600 13px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+</style></head><body>
+<h1>Access Levels And Followers: round 1</h1>
+<p class="lead">Made-up data (the Hollis family, Riverside Cricket Club); nothing is built. For <b>spec 171</b>. Every frame is 375 px, Player Hub dark style, compact 32 px buttons, 44 px touch targets for rows, switches and icon buttons. Gold dashed boxes are <b>copy still to be agreed</b>. Sam Hollis is the junior player, Priya Hollis the main contact, Dev Hollis a second parent, Nana (Margaret Hollis) a follower.</p>
+
+<h2>1 · Profile, Contacts (the main contact's view)</h2>
+<p class="why">One card per person, a level chip, and the five switches. The <b>main contact has no switches</b> (never limited), so that card only says so. The kebab opens Remove and Make Main Contact. Add sits in the page header like the other Hub pages.</p>
+<div class="row">
+<div class="cap"><div class="phone">
+<div class="top"><span class="ib bare">&#9776;</span><span class="t">Sam Hollis</span></div>
+<div class="body">
+<div class="pills"><span class="pill">Details</span><span class="pill">Playing</span><span class="pill on">Contacts</span></div>
+<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font:700 22px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--sand)">Contacts</span><span class="btn g">Add</span></div>
+<div class="card"><div class="h"><b>Priya Hollis</b><span class="chip main">Main Contact</span><span class="ib bare">&#8942;</span></div><div class="note" style="border:0;padding-top:0">The main contact can always do everything. Switches apply to everyone else.</div></div>
+<div class="card"><div class="h"><b>Dev Hollis</b><span class="chip">Contact</span><span class="ib bare">&#8942;</span></div>
+<div class="sw on"><span>Stats And Results</span><i></i></div><div class="sw on"><span>Schedule</span><i></i></div><div class="sw on"><span>Availability</span><i></i></div><div class="sw on"><span>Club Updates</span><i></i></div><div class="sw"><span>Edit Profile</span><i></i></div></div>
+<div class="card"><div class="h"><b>Sam Hollis</b><span class="chip mute">Player</span><span class="ib bare">&#8942;</span></div>
+<div class="sw on"><span>Stats And Results</span><i></i></div><div class="sw on"><span>Schedule</span><i></i></div><div class="sw"><span>Availability</span><i></i></div><div class="sw on"><span>Club Updates</span><i></i></div><div class="sw"><span>Edit Profile</span><i></i></div></div>
+</div></div>
+<p><b>Switches save at once</b> (no Save button), each with a short confirmation. Followers are listed further down under a Followers heading with Remove only, no switches (fixed stats and results).</p></div>
+
+<div class="cap"><div class="phone">
+<div class="top"><span class="ib bare">&#9776;</span><span class="t">Sam Hollis</span></div>
+<div class="body">
+<div class="pills"><span class="pill">Details</span><span class="pill">Playing</span><span class="pill on">Contacts</span></div>
+<div class="card"><div class="h"><b>Dev Hollis</b><span class="chip">Contact</span><span class="ib bare">&#8942;</span></div></div>
+<div class="menu"><div>Make Main Contact</div><div class="d">Remove</div></div>
+<div class="card"><div class="h"><b>Sam Hollis</b><span class="chip mute">Player</span><span class="ib bare">&#8942;</span></div></div>
+<div class="card"><div class="h"><b>Margaret Hollis</b><span class="chip mute">Follower</span><span class="ib bare">&#8942;</span></div><div class="note" style="border:0;padding-top:0">Sees stats and results only.</div></div>
+</div></div>
+<p>The kebab (<b>Remove</b>, <b>Make Main Contact</b>). Make Main Contact asks for confirmation, as today. A follower's kebab has Remove only; the player's own login has Remove only.</p></div>
+</div>
+
+<h2>2 · Add: the choices, then email and preset</h2>
+<p class="why">Three choices, then one email field and the preset line that says what the new person gets. The preset can be changed afterwards on the card.</p>
+<div class="row">
+<div class="cap"><div class="phone"><div class="top"><span class="t">Add</span><span class="ib bare">&#10005;</span></div>
+<div class="body tri">
+<div class="choice"><b>Add A Contact</b><span>A parent, guardian or agent who looks after Sam</span></div>
+<div class="choice"><b>Add The Player's Own Login</b><span>Sam signs in with their own email</span></div>
+<div class="choice"><b>Invite A Follower</b><span>Sees stats and results only</span></div>
+</div></div><p>Step 1, the choices.</p></div>
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#8592;</span><span class="t">Add The Player's Own Login</span></div>
+<div class="body">
+<div class="field"><small>Email</small><div class="inp">sam.hollis@example.com</div></div>
+<div class="preset"><small>Preset</small>Player, junior: stats, schedule and updates on; availability and editing off</div>
+<div class="note" style="border:0">An invitation is sent. Sam's login is created only when the email is verified.</div>
+<div class="actions"><span class="btn c">Cancel</span><span class="btn g">Send Invitation</span></div>
+</div></div><p>Step 2, own login. <b>Add A Contact</b> shows the preset "Contact: every switch on"; <b>Invite A Follower</b> shows "Follower: stats and results only".</p></div>
+</div>
+
+<h2>3 · A junior's own login: the Hub menu</h2>
+<p class="why">With Availability and Edit Profile off, those areas are <b>hidden, not locked</b>. The Profile page explains why in one line.</p>
+<div class="row">
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#9776;</span><span class="t">Sam Hollis</span></div>
+<div>
+<div class="menurow"><span class="i">&#9733;</span>Overview</div>
+<div class="menurow"><span class="i">&#9776;</span>Stats And Results</div>
+<div class="menurow"><span class="i">&#128197;</span>Schedule</div>
+<div class="menurow"><span class="i">&#9993;</span>Club Updates</div>
+<div class="menurow"><span class="i">&#9786;</span>Profile</div>
+<div class="ghost">Hidden for Sam, not shown greyed out: Availability, and the Edit Profile actions.</div>
+</div></div><p>Menu for a junior's own login.</p></div>
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#9776;</span><span class="t">Profile</span></div>
+<div class="body"><div class="card"><div class="h"><b>Sam Hollis</b></div><div class="note">Born 2012 &middot; Riverside Under 13</div></div></div>
+<div class="ph"><small>Placeholder copy, to agree</small>Your contact decides what you can change.</div>
+</div><p>Read only Profile for the junior. Note the placeholder uses "you" because it speaks to the junior directly; the owner may prefer "Priya decides what Sam can change" (first-name style, naming the main contact).</p></div>
+</div>
+
+<h2>4 · The main contact's Hub top card for a follow request</h2>
+<p class="why">Same place and style as the invitation card from spec 169. Approve is the gold primary; Decline is the quiet button.</p>
+<div class="row"><div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#9776;</span><span class="t">My Players</span></div>
+<div class="body">
+<div class="req"><b>Margaret Hollis asks to follow Sam</b><span>Nana would see Sam's stats and results only.</span><div class="actions"><span class="btn c">Decline</span><span class="btn g">Approve</span></div></div>
+<div class="lrow"><span class="av">SH</span><div><b>Sam Hollis</b><small>Riverside Under 13</small></div></div>
+</div></div><p>One card per pending request, above the profile chooser. After a decision the card goes and a short confirmation shows.</p></div></div>
+
+<h2>5 · Following, and a follower's read-only page</h2>
+<p class="why">A person who only follows lands on the Following list as their Hub home. There is <b>no profile chooser card</b> and no player selector. The page has two areas, Stats and Results.</p>
+<div class="row">
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#9776;</span><span class="t">Following</span></div>
+<div class="body">
+<div class="lrow"><span class="av">SH</span><div><b>Sam Hollis</b><small>Riverside Cricket Club &middot; 212 runs this season</small></div><span class="ib bare">&#8250;</span></div>
+<div class="lrow"><span class="av">TH</span><div><b>Tom Hollis</b><small>Northside Cricket Club &middot; 9 wickets this season</small></div><span class="ib bare">&#8250;</span></div>
+<div class="note" style="border:0">Following a player does not give access to anything else about them.</div>
+</div></div><p>The Following list (Hub home for a follower). Name, club, one headline figure.</p></div>
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#8592;</span><span class="t">Sam Hollis</span></div>
+<div class="body">
+<div class="pills"><span class="pill on">Stats</span><span class="pill">Results</span></div>
+<div class="fig"><div><small>Runs</small><b>212</b></div><div><small>Wickets</small><b>7</b></div><div><small>Matches</small><b>11</b></div><div><small>Best Score</small><b>58</b></div></div>
+<div class="card"><div class="h"><b>Read only</b></div><div class="note" style="border:0;padding-top:0">No schedule, availability, contacts or profile. Stop Following is on the Following list kebab.</div></div>
+</div></div><p>Follower's Stats and Results page. The same components as the Hub, without the player selector.</p></div>
+</div>
+
+<h2>6 · Find Yourself Or Your Child: the third choice</h2>
+<p class="why">The existing two choices (spec 169) plus <b>I Want To Follow A Player</b>, which opens the typed-details form. The approval line is adapted.</p>
+<div class="row"><div class="cap"><div class="phone"><div class="top"><span class="t">Find Yourself Or Your Child</span></div>
+<div class="body tri">
+<div class="choice"><b>I Am A Player</b><span>Find my own record</span></div>
+<div class="choice"><b>I Am A Parent Or Guardian</b><span>Find my child</span></div>
+<div class="choice on"><b>I Want To Follow A Player</b><span>Ask to see their stats and results</span></div>
+</div></div><p>Step 1.</p></div>
+<div class="cap"><div class="phone"><div class="top"><span class="ib bare">&#8592;</span><span class="t">Follow A Player</span></div>
+<div class="body">
+<div class="field"><small>First Name</small><div class="inp">Sam</div></div>
+<div class="field"><small>Surname</small><div class="inp">Hollis</div></div>
+<div class="field"><small>Date Of Birth</small><div class="inp">14 / 03 / 2012</div></div>
+<div class="field"><small>Club</small><div class="inp">Riverside Cricket Club</div></div>
+<div class="note" style="border:0">The player's main contact decides. If the details match, they are asked.</div>
+<div class="actions"><span class="btn c">Cancel</span><span class="btn g">Ask To Follow</span></div>
+</div></div><p>Step 2. The reply is the same whether or not the player exists (no enumeration).</p></div></div>
+
+<h2>For the owner to look at</h2>
+<p class="why">
+<b>1.</b> Level chip names and the "Follower" chip appearing on the Contacts page (spec lists it, shown here).<br>
+<b>2.</b> Switches save immediately, no Save button.<br>
+<b>3.</b> The main contact card shows no switches, with a one line note.<br>
+<b>4.</b> The junior's explanatory line: "your contact" (placeholder) against naming the main contact by first name.<br>
+<b>5.</b> Hidden areas leave no trace for the junior, so they cannot ask for what they cannot see; the line on Profile is the only hint.<br>
+<b>6.</b> Add as a header button on the Contacts page rather than a bottom button.<br>
+<b>7.</b> Follower row kebab (Remove only) lives on Contacts under its own heading, so the main contact sees everyone in one place.</p>
+</body></html>
