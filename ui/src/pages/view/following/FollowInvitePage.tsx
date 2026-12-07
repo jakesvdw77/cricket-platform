@@ -6,7 +6,7 @@ import { isAxiosError } from 'axios'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { PageBackdrop } from '../../../components/PageBackdrop'
-import { useAcceptFollowInvite, useDeclineFollowInvite, useFollowInvitePreview } from '../../../api/followingApi'
+import { useAcceptFollowInvite, useFollowInvitePreview } from '../../../api/followingApi'
 import { keycloak } from '../../../auth/keycloak'
 import { useKeycloakSettled } from '../../../auth/sessionExpiry'
 import { clearPendingFollowToken, storePendingFollowToken } from '../../../utils/pendingFollow'
@@ -48,7 +48,6 @@ export default function FollowInvitePage() {
   const signedIn = settled && Boolean(keycloak.authenticated)
   const preview = useFollowInvitePreview(token, signedIn)
   const accept = useAcceptFollowInvite()
-  const decline = useDeclineFollowInvite()
 
   // Signed out: remember the link for this tab until sign in or account creation is done.
   useEffect(() => {
@@ -101,7 +100,7 @@ export default function FollowInvitePage() {
   if (!preview.data) return <Card testId="follow-invite-loading"><Skeleton variant="rounded" height={120} /></Card>
 
   const { firstName, clubNames } = preview.data
-  const busy = accept.isPending || decline.isPending
+  const busy = accept.isPending
   const acceptCode = errorCodeOf(accept.error)
   const acceptStatus = statusOf(accept.error)
   let failure: string | null = null
@@ -111,7 +110,6 @@ export default function FollowInvitePage() {
     else if (acceptStatus === 409) failure = `You are already connected to ${firstName}.`
     else failure = 'We could not do that. Please try again.'
   }
-  if (decline.isError) failure = 'We could not do that. Please try again.'
 
   return (
     <Card testId="follow-invite">
@@ -139,14 +137,11 @@ export default function FollowInvitePage() {
           size="compact"
           sx={{ ...hubOutlineButton, ...buttonSx, bgcolor: blackAlpha(0.28) }}
           disabled={busy}
-          onClick={() =>
-            decline.mutate(token, {
-              onSuccess: () => {
-                clearPendingFollowToken()
-                navigate('/account', { replace: true })
-              },
-            })
-          }
+          onClick={() => {
+            // No Thanks only leaves: a mis-tap must not burn the single-use link (it still expires by itself).
+            clearPendingFollowToken()
+            navigate('/account', { replace: true })
+          }}
         >
           No Thanks
         </Button>
