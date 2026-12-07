@@ -116,7 +116,7 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
           onChange={(e) => setDateOfBirth(e.target.value)}
           disabled={!player.canEditDateOfBirth}
           error={Boolean(dobError)}
-          helperText={dobError ?? (player.canEditDateOfBirth ? undefined : 'Only the main agent or the adult player can change this')}
+          helperText={dobError ?? (player.canEditDateOfBirth ? undefined : 'Only the main contact or the adult player can change this')}
           inputProps={{ max: new Date().toISOString().slice(0, 10) }}
           InputLabelProps={{ shrink: true }}
         />
@@ -142,7 +142,7 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
         {canEditEmail ? (
           <EmailInput value={email} onChange={setEmail} error={emailError} />
         ) : (
-          <Input label="Email" value={player.email ?? ''} disabled helperText="Only the main agent can change this" />
+          <Input label="Email" value={player.email ?? ''} disabled helperText="Only the main contact can change this" />
         )}
         <Input label="Alternative contact name" value={altContactName} onChange={(e) => setAltContactName(e.target.value)} />
         <PhoneInput label="Alternative contact phone" value={altContactPhone} onChange={setAltContactPhone} />
@@ -186,7 +186,7 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
       </Typography>}
       {!player.canEditMedical && (
         <Typography variant="caption" color="text.secondary">
-          Only the main agent or the player can change medical aid details.
+          Only the main contact or the player can change medical aid details.
         </Typography>
       )}
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' } }}>

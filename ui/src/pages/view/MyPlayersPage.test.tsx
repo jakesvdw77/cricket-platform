@@ -112,7 +112,7 @@ describe('MyPlayersPage', () => {
     expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(0)
   })
 
-  it('asks to confirm first when accepting would make the person the main agent', async () => {
+  it('asks to confirm first when accepting would make the person the main contact', async () => {
     setup([player(), AMAN], { 'GET /me/invitations': [invitation({ makeMain: true })], 'POST /me/links/l1/accept': {} })
 
     await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))

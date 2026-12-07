@@ -27,7 +27,7 @@ describe('HUB_NAV', () => {
     expect(childLabels('schedule')).toEqual(['Matches', 'Leagues', 'Calendar'])
     expect(childLabels('stats')).toEqual(['Player Stats', 'Team Stats', 'Leaderboards'])
     expect(childLabels('club')).toEqual(['Club info', 'Gallery', 'Social Media', 'Field Directory', 'Bookings', 'Other Services'])
-    expect(childLabels('profile')).toEqual(['Contact', 'Cricket', 'Agents'])
+    expect(childLabels('profile')).toEqual(['Contact', 'Cricket', 'Contacts'])
     expect(childLabels('account')).toEqual(['Invitations', 'Link requests', 'Link more players', 'Switch profile', 'Back to club', 'Sign out'])
   })
 

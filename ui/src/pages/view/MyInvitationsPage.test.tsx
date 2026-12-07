@@ -45,7 +45,7 @@ describe('MyInvitationsPage', () => {
     expect(within(tile).getByText('Zane Botha')).toBeInTheDocument()
     expect(within(tile).getByText('Riverside CC · Invited by Sam Smith')).toBeInTheDocument()
     expect(within(tile).getByText(/Expires/)).toBeInTheDocument()
-    expect(within(tile).queryByText('This will make you the main agent')).not.toBeInTheDocument()
+    expect(within(tile).queryByText('You would be the main contact for Zane (parent, guardian or cricket agent)')).not.toBeInTheDocument()
   })
 
   it('accepts an ordinary invitation straight away', async () => {
@@ -69,11 +69,11 @@ describe('MyInvitationsPage', () => {
     const user = userEvent.setup()
     setup([invitation({ makeMain: true })])
 
-    expect(await screen.findByText('This will make you the main agent')).toBeInTheDocument()
+    expect(await screen.findByText('You would be the main contact for Zane (parent, guardian or cricket agent)')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Accept' }))
 
     const confirm = screen.getByRole('alert')
-    expect(confirm).toHaveTextContent('Accept and become the main agent for Zane Botha?')
+    expect(confirm).toHaveTextContent('Accept and become the main contact for Zane Botha?')
     expect(calls(http.post, '/me/links/l1/accept')).toHaveLength(0)
 
     await user.click(within(confirm).getByRole('button', { name: 'Not now' }))

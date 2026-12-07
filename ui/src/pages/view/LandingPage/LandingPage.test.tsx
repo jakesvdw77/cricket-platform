@@ -74,6 +74,22 @@ describe('LandingPage lead-capture form', () => {
 })
 
 describe('LandingPage login dialog', () => {
+  it('opens the login dialog straight away for the address /?login=1 (the welcome email button)', async () => {
+    window.history.pushState({}, '', '/?login=1')
+    try {
+      renderLandingPage()
+      expect(await screen.findByRole('dialog')).toBeInTheDocument()
+      expect(screen.getByText('Log in to your club')).toBeInTheDocument()
+    } finally {
+      window.history.pushState({}, '', '/')
+    }
+  })
+
+  it('does not open the login dialog on the plain front page', () => {
+    renderLandingPage()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('opens the login dialog when "Log in" is clicked, and closes it via the close icon', async () => {
     const user = userEvent.setup()
     renderLandingPage()

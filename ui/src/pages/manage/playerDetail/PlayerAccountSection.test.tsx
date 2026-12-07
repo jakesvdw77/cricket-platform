@@ -31,25 +31,25 @@ describe('PlayerAccountSection', () => {
     renderSection()
 
     expect(await screen.findByText('Priya Naidoo (p***@example.com)')).toBeInTheDocument()
-    expect(screen.getByText('Other agents')).toBeInTheDocument()
+    expect(screen.getByText('Other contacts')).toBeInTheDocument()
     expect(screen.getByText('2')).toBeInTheDocument()
     expect(screen.getByTestId('player-agent-actions')).toBeInTheDocument()
   })
 
-  it('shows No main agent when nobody is the main agent', async () => {
+  it('shows No main agent when nobody is the main contact', async () => {
     routeApi(http, { [`GET ${LINKS}`]: [] })
     renderSection()
 
-    expect(await screen.findAllByText('No main agent')).not.toHaveLength(0)
+    expect(await screen.findAllByText('No main contact')).not.toHaveLength(0)
     expect(screen.getByText('0')).toBeInTheDocument()
   })
 
-  it('hides the card on a failed read rather than showing a wrong No main agent', async () => {
+  it('hides the card on a failed read rather than showing a wrong No main contact', async () => {
     routeApi(http, { [`GET ${LINKS}`]: httpError(403) })
     renderSection()
 
     await vi.waitFor(() => expect(http.get).toHaveBeenCalled())
     await vi.waitFor(() => expect(screen.queryByTestId('player-account-section')).not.toBeInTheDocument())
-    expect(screen.queryByText('No main agent')).not.toBeInTheDocument()
+    expect(screen.queryByText('No main contact')).not.toBeInTheDocument()
   })
 })

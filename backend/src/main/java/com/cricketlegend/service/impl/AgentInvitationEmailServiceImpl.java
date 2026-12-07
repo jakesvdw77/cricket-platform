@@ -87,6 +87,10 @@ public class AgentInvitationEmailServiceImpl implements AgentInvitationEmailServ
                     ? null
                     : DATE.format(link.getExpiresAt().atZone(ZoneId.systemDefault())));
             context.setVariable("accountUrl", accountUrl(club.getSlug()));
+            context.setVariable("invitedEmail", link.getInvitedEmail());
+            context.setVariable("guideUrl", (frontendBaseUrl.endsWith("/")
+                    ? frontendBaseUrl.substring(0, frontendBaseUrl.length() - 1)
+                    : frontendBaseUrl) + "/guides?for=parent");
             context.setVariable("supportAddress", supportAddress);
             String html = templateEngine.process("email/agent-invitation", context);
 

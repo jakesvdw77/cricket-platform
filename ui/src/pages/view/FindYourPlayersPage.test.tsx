@@ -53,7 +53,7 @@ const fill = async (user: ReturnType<typeof userEvent.setup>, form: HTMLElement,
 beforeEach(() => vi.clearAllMocks())
 
 describe('FindYourPlayersPage', () => {
-  describe('matched players with no main agent', () => {
+  describe('matched players with no main contact', () => {
     it('registers once, then shows a pre-ticked list with the birth year and no full date of birth', async () => {
       setup({ withoutMainAgent: [free(), free({ ref: 'ref-2', firstName: 'Zara', surnameInitial: 'N', birthYear: 2014 })], withMainAgent: [] })
 
@@ -301,14 +301,14 @@ describe('FindYourPlayersPage', () => {
     })
   })
 
-  describe('players that already have a main agent', () => {
+  describe('players that already have a main contact', () => {
     it('shows a masked-contact block, never the full address, and no Confirm when everyone has an agent', async () => {
       setup({ withoutMainAgent: [], withMainAgent: [taken()] })
 
-      expect(await screen.findByRole('heading', { name: 'Contact the main agent' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Ask the main contact' })).toBeInTheDocument()
       const block = within(screen.getByTestId('main-agent-block'))
       expect(block.getByText('Zane B.')).toBeInTheDocument()
-      expect(block.getByText('Main agent: s***@example.com')).toBeInTheDocument()
+      expect(block.getByText('Main contact: s***@example.com')).toBeInTheDocument()
       expect(block.getByText(/We never show the full address/)).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument()
     })
@@ -355,7 +355,7 @@ describe('FindYourPlayersPage', () => {
 
       expect(await screen.findByRole('checkbox', { name: 'Aman N.' })).toBeChecked()
       expect(within(screen.getByTestId('main-agent-block')).getByText('Zane B.')).toBeInTheDocument()
-      expect(screen.getAllByRole('heading', { name: 'Contact the main agent' })).toHaveLength(1)
+      expect(screen.getAllByRole('heading', { name: 'Ask the main contact' })).toHaveLength(1)
     })
   })
 

@@ -23,8 +23,8 @@ export function PlayerAccountSection({ clubId, playerId, playerName = 'this play
       title="Account"
       icon={<ManageAccountsOutlinedIcon />}
       fields={[
-        { label: 'Main agent', value: links.data ? (main ? `${main.agentName} (${main.maskedEmail})` : 'No main agent') : null },
-        { label: 'Other agents', value: others === null ? null : String(others) },
+        { label: 'Main contact', value: links.data ? (main ? `${main.agentName} (${main.maskedEmail})` : 'No main contact') : null },
+        { label: 'Other contacts', value: others === null ? null : String(others) },
       ]}
     >
       <PlayerAgentActions clubId={clubId} playerId={playerId} playerName={playerName} />

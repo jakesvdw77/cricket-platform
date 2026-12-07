@@ -179,7 +179,7 @@ export default function FindYourPlayersPage() {
     const { withoutMainAgent: free, withMainAgent: taken } = matches.data
     const all = [...free, ...taken]
     const single = all.length === 1 ? all[0] : null
-    const title = all.length === 0 ? 'No player found' : free.length === 0 ? 'Contact the main agent' : single?.adult ? 'Is this you?' : 'Are these your players?'
+    const title = all.length === 0 ? 'No player found' : free.length === 0 ? 'Ask the main contact' : single?.adult ? 'Is this you?' : 'Are these your players?'
     const selected = free.filter((p) => !unticked.has(p.ref))
     if (all.length === 0 && !who) {
       body = (
@@ -296,10 +296,10 @@ export default function FindYourPlayersPage() {
             <Box data-testid="main-agent-block" sx={{ ...darkBox, p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {free.length > 0 && (
                 <Typography component="h2" sx={{ ...hubHeading, fontSize: 18 }}>
-                  Contact the main agent
+                  Ask the main contact
                 </Typography>
               )}
-              <Lead>These players already have a main agent. Ask them to add you from their Player Hub screen. We never show the full address.</Lead>
+              <Lead>These players already have a main contact. Ask them to add you from their Player Hub screen. We never show the full address.</Lead>
               {taken.map((p) => (
                 <Box key={p.ref} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <PlayerAvatar p={p} />
@@ -311,7 +311,7 @@ export default function FindYourPlayersPage() {
                       {detail(p)}
                     </Typography>
                     <Typography variant="caption" display="block" sx={{ color: HUB.muted }}>
-                      Main agent: {p.maskedMainAgentEmail}
+                      Main contact: {p.maskedMainAgentEmail}
                     </Typography>
                   </Box>
                 </Box>

@@ -35,12 +35,12 @@ export function PlayerAccountsList({ clubId }: { clubId: string }) {
     setFilters(patch)
   }
   const data = accounts.data
-  const noMainToggle = <CompactSwitch checked={noMainAgent} onChange={(checked) => change({ noMainAgent: checked })} label="No main agent" />
+  const noMainToggle = <CompactSwitch checked={noMainAgent} onChange={(checked) => change({ noMainAgent: checked })} label="No main contact" />
 
   return (
     <Box component="section" aria-labelledby="player-accounts-heading" sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Typography id="player-accounts-heading" variant="h6" component="h2" fontWeight={700}>
-        Players and their main agent
+        Players and their main contact
       </Typography>
 
       <FilterBar
@@ -54,7 +54,7 @@ export function PlayerAccountsList({ clubId }: { clubId: string }) {
           setSearch(value)
         }}
         searchPlaceholder="Search by player name"
-        extraChips={noMainAgent ? [{ key: 'no-main', label: 'No main agent', onRemove: () => change({ noMainAgent: false }) }] : []}
+        extraChips={noMainAgent ? [{ key: 'no-main', label: 'No main contact', onRemove: () => change({ noMainAgent: false }) }] : []}
         viewControls={noMainToggle}
         onClearAll={() => {
           setPage(0)
@@ -77,7 +77,7 @@ export function PlayerAccountsList({ clubId }: { clubId: string }) {
       {data && data.content.length === 0 && (
         <EmptyState
           title="No players found"
-          description={noMainAgent ? 'Every player with these filters has a main agent.' : 'No players match these filters.'}
+          description={noMainAgent ? 'Every player with these filters has a main contact.' : 'No players match these filters.'}
         />
       )}
       {data && data.content.length > 0 && (
@@ -90,15 +90,15 @@ export function PlayerAccountsList({ clubId }: { clubId: string }) {
                   key={account.playerId}
                   title={fullName}
                   avatar={{ fallback: initialsFromName(fullName), shape: 'circular' }}
-                  badge={account.mainAgentName ? undefined : { label: 'No main agent', tone: 'warning' }}
+                  badge={account.mainAgentName ? undefined : { label: 'No main contact', tone: 'warning' }}
                   description={account.sectionName ?? 'No section'}
                   fields={[
-                    { label: 'Main agent', value: account.mainAgentName ? `${account.mainAgentName}${account.mainAgentMaskedEmail ? ` (${account.mainAgentMaskedEmail})` : ''}` : 'Not recorded' },
-                    { label: 'Other agents', value: String(account.otherAgentCount) },
+                    { label: 'Main contact', value: account.mainAgentName ? `${account.mainAgentName}${account.mainAgentMaskedEmail ? ` (${account.mainAgentMaskedEmail})` : ''}` : 'Not recorded' },
+                    { label: 'Other contacts', value: String(account.otherAgentCount) },
                   ]}
                   footerActions={
                     <Button variant="secondary" size="compact" onClick={() => setManaging({ playerId: account.playerId, name: fullName })}>
-                      Manage agents
+                      Manage contacts
                     </Button>
                   }
                 />
@@ -109,7 +109,7 @@ export function PlayerAccountsList({ clubId }: { clubId: string }) {
         </>
       )}
       <Dialog open={Boolean(managing)} onClose={() => setManaging(null)} fullWidth maxWidth="sm">
-        <DialogTitle>{managing ? `Agents for ${managing.name}` : ''}</DialogTitle>
+        <DialogTitle>{managing ? `Contacts for ${managing.name}` : ''}</DialogTitle>
         <DialogContent>{managing && <PlayerAgentActions clubId={clubId} playerId={managing.playerId} playerName={managing.name} />}</DialogContent>
       </Dialog>
     </Box>

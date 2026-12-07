@@ -133,7 +133,7 @@ public class LinkServiceImpl implements LinkService {
                         .build());
             } catch (DataIntegrityViolationException e) {
                 // someone else became main agent between the lookup and the insert (partial unique index)
-                throw new ConflictException("One or more of these players already has a main agent.");
+                throw new ConflictException("One or more of these players already has a main contact.");
             }
             linked.add(candidate.view());
             log.info("Link created: account={} subject={} club={} via=EMAIL_MATCH main=true",

@@ -49,7 +49,7 @@ export const OFFER = {
       title: 'Players and parents',
       points: [
         'A Player Hub on a phone: upcoming matches, availability, results and their own figures',
-        'Parents and agents sign in and follow their players',
+        'Parents, guardians and agents sign in and follow their players',
         'The club approves every link',
         'Messages and notifications from the club, and a photo gallery',
       ],

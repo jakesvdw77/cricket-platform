@@ -43,14 +43,14 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
         </Typography>
         {invitation.makeMain && (
           <Typography fontSize={14} fontWeight={600} sx={{ color: HUB.gold, mt: 0.5 }}>
-            This will make you the main agent
+            You would be the main contact for {invitation.playerName.split(' ')[0]} (parent, guardian or cricket agent)
           </Typography>
         )}
       </Box>
       {confirming ? (
         <Box role="alert" sx={{ border: 1, borderColor: HUB.gold, borderRadius: '4px', p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1 }}>
           <Typography fontSize={14}>
-            Accept and become the main agent for {invitation.playerName}? The current main agent stays an agent but can no longer add or remove agents.
+            Accept and become the main contact for {invitation.playerName}?
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={() => accept.mutate(invitation.linkId)}>

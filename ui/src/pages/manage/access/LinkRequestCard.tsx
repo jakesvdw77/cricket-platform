@@ -80,7 +80,7 @@ export function LinkRequestCard({ request, onApprove, onDecline, onNewPlayer }: 
               </Alert>
             )}
             <Typography variant="body2" color="text.secondary">
-              {s.hasMainAgent ? `Already has a main agent${s.mainAgentName ? ` (${s.mainAgentName})` : ''}` : 'No main agent yet'}
+              {s.hasMainAgent ? `Already has a main contact${s.mainAgentName ? ` (${s.mainAgentName})` : ''}` : 'No main contact yet'}
             </Typography>
           </>
         ) : (

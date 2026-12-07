@@ -57,14 +57,14 @@ public class LinkInvitations {
         Person existing = personRepository.findByEmailIgnoreCase(email).orElse(null);
         if (existing != null) {
             if (existing.getId().equals(subjectPersonId)) {
-                throw new ValidationException("A player cannot be their own agent.");
+                throw new ValidationException("A player cannot be their own contact.");
             }
             boolean alreadyLinked = personLinkRepository
                     .findFirstByAccountPersonIdAndSubjectPersonIdAndClubIdAndStatusIn(
                             existing.getId(), subjectPersonId, clubId, List.of(PersonLinkStatus.ACTIVE, PersonLinkStatus.INVITED))
                     .isPresent();
             if (alreadyLinked) {
-                throw new ConflictException("That person is already an agent for this player.");
+                throw new ConflictException("That person is already a contact for this player.");
             }
         }
         Instant now = Instant.now();

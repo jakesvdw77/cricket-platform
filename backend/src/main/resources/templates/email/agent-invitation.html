@@ -10,10 +10,14 @@
         <strong th:text="${clubName}">Riverside CC</strong>.
     </p>
     <p th:if="${makeMain}" style="margin:0 0 20px; color:#52655c;">
-        If you accept, you become the main agent for this player.
+        You are invited as the parent, guardian or cricket agent for this player. If you accept, you become the main contact for this player.
+    </p>
+    <p th:unless="${makeMain}" style="margin:0 0 20px; color:#52655c;">
+        You are invited as the parent, guardian or cricket agent for this player. If you accept, you are added as another contact for this player.
     </p>
     <p style="margin:0 0 20px;">
-        Log in or register with this email address, then open the Player Hub to accept.
+        Log in or register with <strong th:text="${invitedEmail}">this email address</strong>, then open the Player Hub to accept.
+        It must be the address this email was sent to, or the invitation will not show.
     </p>
     <table role="presentation" cellpadding="0" cellspacing="0">
         <tr>
@@ -26,6 +30,10 @@
             </td>
         </tr>
     </table>
+    <p style="margin:20px 0 0; color:#52655c; font-size:14px;">
+        New to this? <a th:href="${guideUrl}" href="#" style="color:#2f6e4f; font-weight:600;">Watch the short guide</a>
+        to see how to get in.
+    </p>
     <p th:if="${expiresOn != null}" style="margin:24px 0 0; color:#52655c; font-size:13px;">
         This invitation expires on <span th:text="${expiresOn}">1 January 2027</span>.
     </p>
