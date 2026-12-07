@@ -1,4 +1,5 @@
 import { Alert, Box, ButtonBase, MenuItem, Select, Skeleton, Typography } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import { useSearchParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { useMyClosedPolls, useMyPollResponses } from '../../../api/meAvailabilityApi'
@@ -89,34 +90,38 @@ function StatusChips({ value, onChange }: { value: string; onChange: (next: stri
   return (
     <Box role="group" aria-label="Status" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
       <Typography component="span" sx={{ fontFamily: HUB.display, fontWeight: 600, fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', color: HUB.muted, mr: 0.5 }}>Status</Typography>
-      {STATUS_CHIPS.map((chip) => {
-        const on = chip.id === value
-        return (
-          <ButtonBase
-            key={chip.id || 'all'}
-            aria-pressed={on}
-            onClick={() => onChange(chip.id)}
-            sx={{
-              position: 'relative',
-              minHeight: 32,
-              px: 1.5,
-              borderRadius: 999,
-              border: 1,
-              borderColor: on ? HUB.sand : HUB.lineSoft,
-              bgcolor: on ? creamAlpha(0.12) : 'transparent',
-              color: on ? HUB.cream : HUB.muted,
-              fontFamily: 'inherit',
-              fontSize: 13,
-              fontWeight: 500,
-              // A 44 px touch target around the 32 px chip.
-              '&::after': { content: '""', position: 'absolute', inset: '-6px 0' },
-              '&.Mui-focusVisible': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 },
-            }}
-          >
-            {chip.label}
-          </ButtonBase>
-        )
-      })}
+      <Box sx={{ display: 'flex', maxWidth: '100%', overflowX: 'auto', py: '6px', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+        <Box sx={{ display: 'flex', minWidth: 'max-content', border: `1px solid ${HUB.line}`, borderRadius: '6px', overflow: 'hidden', bgcolor: blackAlpha(0.28) }}>
+          {STATUS_CHIPS.map((chip, index) => {
+            const on = chip.id === value
+            return (
+              <ButtonBase
+                key={chip.id || 'all'}
+                aria-pressed={on}
+                onClick={() => onChange(chip.id)}
+                sx={{
+                  position: 'relative',
+                  height: 32,
+                  px: 1.5,
+                  borderLeft: index === 0 ? 0 : `1px solid ${HUB.line}`,
+                  bgcolor: on ? HUB.gold : 'transparent',
+                  color: on ? HUB.ink : HUB.cream,
+                  fontFamily: 'inherit',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  // A 44 px touch target around the 32 px segment.
+                  '&::after': { content: '""', position: 'absolute', inset: '-6px 0' },
+                  '&:hover': { bgcolor: on ? HUB.gold : alpha(HUB.gold, 0.12) },
+                  '&.Mui-focusVisible': { outline: `2px solid ${HUB.cream}`, outlineOffset: -2 },
+                }}
+              >
+                {chip.label}
+              </ButtonBase>
+            )
+          })}
+        </Box>
+      </Box>
     </Box>
   )
 }

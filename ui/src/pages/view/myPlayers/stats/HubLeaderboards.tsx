@@ -167,7 +167,7 @@ export function HubLeaderboards({ playerKey }: { playerKey: string }) {
           </Box>
         )}
         {standingQuery.isLoading && <Skeleton variant="rounded" height={240} sx={{ bgcolor: creamAlpha(0.12), borderRadius: '22px', maxWidth: 560 }} />}
-        <HubPillStrip compact label="Leaderboard" items={TABS} selectedId={tab} onSelect={(item) => selectTab(item.id as BoardTab)} />
+        <HubPillStrip compact variant="tabs" label="Leaderboard" items={TABS} selectedId={tab} onSelect={(item) => selectTab(item.id as BoardTab)} />
         {tab === 'awards' ? (
           <BoardAwards playerKey={playerKey} scope={scope} empty={empty} enabled={ready} />
         ) : (
