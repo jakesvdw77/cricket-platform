@@ -4704,6 +4704,7 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/LinkSwitchesDto"
+  /api/v1/me/players/{playerKey}/contacts/{linkId}:
     delete:
       tags:
       - me-players-controller
