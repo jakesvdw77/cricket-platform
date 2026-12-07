@@ -94,7 +94,7 @@ export default function MyPlayersPage() {
             I Am A Player
           </Button>
           <Button size="compact" sx={{ ...hubGoldButton, ...hubTouchMinHeight(32) }} onClick={() => navigate('/welcome?as=parent')}>
-            I Am A Parent Or Guardian
+            I Am A Parent, Guardian Or Cricket Agent
           </Button>
         </Box>
         <Typography fontSize={13} sx={{ mt: 1.25, color: HUB.muted }}>

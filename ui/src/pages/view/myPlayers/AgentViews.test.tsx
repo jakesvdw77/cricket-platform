@@ -24,7 +24,7 @@ describe('AgentChangeView', () => {
     const user = userEvent.setup()
     renderWithProviders(<AgentChangeView player={player} mode="HANDOVER" />)
 
-    expect(screen.getByRole('heading', { name: 'Edit contacts' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Manage Contacts' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Hand over (change main contact)' })).toHaveAttribute('aria-pressed', 'true')
     await user.type(screen.getByLabelText('Email address'), 'nope')
     await user.click(screen.getByRole('button', { name: 'Continue' }))

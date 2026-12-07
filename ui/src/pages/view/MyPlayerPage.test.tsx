@@ -272,13 +272,13 @@ describe('MyPlayerPage on a desktop', () => {
       expect(screen.getByRole('button', { name: 'Back to Profile' })).toBeInTheDocument()
     })
 
-    it('the Agents Edit opens the edit view, where the toggle switches to hand over, and Back to Profile returns', async () => {
+    it('Manage Contacts opens the edit view, where the toggle switches to hand over, and Back to Profile returns', async () => {
       const user = userEvent.setup()
       setup('/account/players/k1/profile/agents', { player: makeMyPlayer({ agents: [agent()], agentCount: 1 }) })
 
-      await user.click(await screen.findByRole('button', { name: 'Edit' }))
+      await user.click(await screen.findByRole('button', { name: 'Manage Contacts' }))
       expect(await screen.findByTestId('agent-change-view')).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Edit contacts' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Manage Contacts' })).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Hand over (change main contact)' }))
       expect(screen.getByRole('button', { name: 'Hand over (change main contact)' })).toHaveAttribute('aria-pressed', 'true')
 

@@ -173,7 +173,7 @@ describe('FindYourPlayersPage', () => {
       expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
       expect(screen.getByText(/The club approves every link/)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'I Am A Player' })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'I Am A Parent Or Guardian' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'I Am A Parent, Guardian Or Cricket Agent' })).toBeInTheDocument()
       expect(screen.queryByTestId('link-request-form')).not.toBeInTheDocument()
       expect(calls(http.get, '/me/invitations').length).toBeGreaterThan(0)
     })
@@ -190,10 +190,10 @@ describe('FindYourPlayersPage', () => {
       expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
     })
 
-    it('"I Am A Parent Or Guardian" opens the form worded for your child\'s details', async () => {
+    it('"I Am A Parent, Guardian Or Cricket Agent" opens the form worded for your child\'s details', async () => {
       setup(none)
 
-      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Parent Or Guardian' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Parent, Guardian Or Cricket Agent' }))
 
       expect(await screen.findByTestId('link-request-form')).toBeInTheDocument()
       expect(screen.getByText(/Enter your child's details below/)).toBeInTheDocument()
@@ -247,7 +247,7 @@ describe('FindYourPlayersPage', () => {
 
       expect(await screen.findByRole('heading', { name: 'Find Yourself Or Your Child' })).toBeInTheDocument()
       expect(screen.getByText(/The club approves every link/)).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'I Am A Parent Or Guardian' }))
+      await user.click(screen.getByRole('button', { name: 'I Am A Parent, Guardian Or Cricket Agent' }))
       expect(await screen.findByRole('heading', { name: 'No player found' })).toBeInTheDocument()
       expect(screen.getByText((_, node) => node?.tagName === 'P' && /We could not find a player with priya@example.com at any club/.test(node.textContent ?? ''))).toBeInTheDocument()
       const form = await screen.findByTestId('link-request-form')

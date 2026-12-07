@@ -165,7 +165,7 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }} data-testid="agent-change-view">
       <HubLeaveConfirm />
-      <HubPageHeader title="Edit contacts" />
+      <HubPageHeader title="Manage Contacts" />
       <ToggleButtonGroup exclusive size="small" aria-label="What to do" value={mode} onChange={(_event, value: AgentMode | null) => value && changeMode(value)} sx={toggleSx}>
         <ToggleButton value="ADD">Add another contact</ToggleButton>
         <ToggleButton value="HANDOVER">Hand over (change main contact)</ToggleButton>

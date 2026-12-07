@@ -84,7 +84,7 @@ describe('HubProfile', () => {
   it('offers the photo edit on every page, including Agents where a non-manager has no Edit', async () => {
     renderProfile(makeMyPlayer({ canManageAgents: false }), 'agents')
 
-    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Manage Contacts' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Edit photo and date of birth' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/account/players/k1/profile/agents/edit-card')
   })
@@ -107,15 +107,15 @@ describe('HubProfile', () => {
       expect(agents.getByText('Pending invitation')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Hand over' })).not.toBeInTheDocument()
 
-      await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Manage Contacts' }))
       expect(await screen.findByTestId('location')).toHaveTextContent('/account/players/k1/profile/agents/edit')
     })
 
-    it('another agent sees only a count and can Leave, with no Edit', async () => {
+    it('another agent sees only a count and can Leave, with no Manage Contacts', async () => {
       agentsPage(makeMyPlayer({ main: false, canManageAgents: false, agentCount: 2, agents: [] }))
 
       expect(within(screen.getByTestId('my-player-agents')).getByText('2 contacts manage this player.')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Manage Contacts' })).not.toBeInTheDocument()
       await userEvent.click(screen.getByRole('button', { name: 'Leave' }))
       expect(await screen.findByTestId('location')).toHaveTextContent('/account/players/k1/profile/agents/leave')
     })

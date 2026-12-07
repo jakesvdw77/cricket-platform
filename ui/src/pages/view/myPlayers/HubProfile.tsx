@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Avatar, Box, Chip, Typography } from '@mui/material'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
+import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
 import { Button } from '../../../components/Button'
 import { BOWLING_TYPE_OPTIONS } from '../../../components/PlayerForm/PlayerForm'
 import type { MyPlayer } from '../../../api/myPlayersApi'
@@ -166,8 +167,9 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
       title={TITLE[page]}
       actions={
         editable ? (
-          <Button size="compact" startIcon={<EditOutlinedIcon />} onClick={() => navigate(`${base}/${page}/edit`)} sx={hubGoldButton}>
-            Edit
+          <Button size="compact" startIcon={page === 'agents' ? <GroupOutlinedIcon /> : <EditOutlinedIcon />} onClick={() => navigate(`${base}/${page}/edit`)} sx={hubGoldButton}>
+            {/* The Contacts page does not edit fields: it adds, hands over and cancels, so its button says so (owner, 2026-12-07). */}
+            {page === 'agents' ? 'Manage Contacts' : 'Edit'}
           </Button>
         ) : undefined
       }
