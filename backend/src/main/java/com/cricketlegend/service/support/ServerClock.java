@@ -46,6 +46,15 @@ public final class ServerClock {
     }
 
     /**
+     * The given local hour on the evening before the day the instant falls on (docs/specs/172: 18:00 the evening before a match).
+     * Server clock like every other rule here until the club time zone (docs/specs/152) is built.
+     */
+    public static Instant eveningBefore(Instant instant, int hour) {
+        return instant.atZone(ZoneId.systemDefault()).toLocalDate().minusDays(1).atTime(hour, 0)
+                .atZone(ZoneId.systemDefault()).toInstant();
+    }
+
+    /**
      * The current instant on the server clock. Read once per request that needs several aggregates
      * to agree on "now" (docs/specs/071-league-card-redesign.md's {@code LeagueServiceImpl.list}).
      */

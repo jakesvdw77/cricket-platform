@@ -49,6 +49,7 @@ import com.cricketlegend.service.support.LeagueResultText;
 import com.cricketlegend.service.support.LeagueSide;
 import com.cricketlegend.service.support.LineupAlphabetical;
 import com.cricketlegend.service.support.LiveScoreResolver;
+import com.cricketlegend.service.support.MatchDayContacts;
 import com.cricketlegend.service.support.MyMatchContext;
 import com.cricketlegend.service.support.MySelectionRule;
 import com.cricketlegend.service.support.MyPlayerAccess;
@@ -107,6 +108,7 @@ class MyMatchServiceImpl implements MyMatchService {
     private final PersonRepository personRepository;
     private final ResultService resultService;
     private final MyFieldService fieldService;
+    private final MatchDayContacts matchDayContacts;
 
     MyMatchServiceImpl(
             MyPlayerAccess access,
@@ -122,7 +124,8 @@ class MyMatchServiceImpl implements MyMatchService {
             PlayerProfileRepository profileRepository,
             PersonRepository personRepository,
             ResultService resultService,
-            MyFieldService fieldService) {
+            MyFieldService fieldService,
+            MatchDayContacts matchDayContacts) {
         this.access = access;
         this.seasonRepository = seasonRepository;
         this.squadRepository = squadRepository;
@@ -137,6 +140,7 @@ class MyMatchServiceImpl implements MyMatchService {
         this.personRepository = personRepository;
         this.resultService = resultService;
         this.fieldService = fieldService;
+        this.matchDayContacts = matchDayContacts;
     }
 
     @Override
@@ -238,7 +242,8 @@ class MyMatchServiceImpl implements MyMatchService {
                 field == null ? null : field.accessNote(),
                 homeSide, awaySide, selection(m, myTeams, profileId, ctx),
                 availability(m, myTeams, profileId), liveScore, stream,
-                result == null ? null : resultDto(result, home.name(), away.name()));
+                result == null ? null : resultDto(result, home.name(), away.name()),
+                matchDayContacts.contacts(held, m, myTeams, ctx.sidesByMatch().getOrDefault(m.getId(), List.of()), ctx.playersBySide(), now));
     }
 
     // ---- list rows ----

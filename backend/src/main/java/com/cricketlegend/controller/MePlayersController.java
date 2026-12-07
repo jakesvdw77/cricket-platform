@@ -2,6 +2,7 @@ package com.cricketlegend.controller;
 
 import com.cricketlegend.dto.InviteAgentRequest;
 import com.cricketlegend.dto.LinkSwitchesDto;
+import com.cricketlegend.dto.MatchDayContactNumberDto;
 import com.cricketlegend.dto.MyFieldDto;
 import com.cricketlegend.dto.MyLeagueDto;
 import com.cricketlegend.dto.MyLeaguesDto;
@@ -20,6 +21,7 @@ import com.cricketlegend.dto.UpdateMyPlayerRequest;
 import com.cricketlegend.dto.UpdateSwitchesRequest;
 import com.cricketlegend.service.AgentInvitationService;
 import com.cricketlegend.service.ContactSwitchesService;
+import com.cricketlegend.service.MatchDayContactService;
 import com.cricketlegend.service.MyFieldService;
 import com.cricketlegend.service.MyLeagueService;
 import com.cricketlegend.service.MyMatchService;
@@ -29,6 +31,7 @@ import com.cricketlegend.service.MyResultService;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -59,6 +62,7 @@ class MePlayersController {
     private final MyLeagueService myLeagueService;
     private final MyMatchService myMatchService;
     private final MyResultService myResultService;
+    private final MatchDayContactService matchDayContactService;
 
     MePlayersController(
             MyPlayerService myPlayerService,
@@ -68,7 +72,8 @@ class MePlayersController {
             MyFieldService myFieldService,
             MyLeagueService myLeagueService,
             MyMatchService myMatchService,
-            MyResultService myResultService) {
+            MyResultService myResultService,
+            MatchDayContactService matchDayContactService) {
         this.myPlayerService = myPlayerService;
         this.myPlayerPollService = myPlayerPollService;
         this.agentInvitationService = agentInvitationService;
@@ -77,6 +82,7 @@ class MePlayersController {
         this.myLeagueService = myLeagueService;
         this.myMatchService = myMatchService;
         this.myResultService = myResultService;
+        this.matchDayContactService = matchDayContactService;
     }
 
     // Write endpoints below: MyPlayerAccess (inside the services) is the only authorisation gate, from the caller's own rows.
@@ -166,6 +172,21 @@ class MePlayersController {
     @GetMapping("/{playerKey}/matches/{matchId}")
     MyMatchDto match(Authentication authentication, @PathVariable String playerKey, @PathVariable UUID matchId) {
         return myMatchService.get(authentication, playerKey, matchId);
+    }
+
+    /**
+     * docs/specs/172: the phone of one team manager of the match, for a selected held player around the match only. One 404
+     * for everything outside the rule; never cached.
+     */
+    @GetMapping("/{playerKey}/matches/{matchId}/match-day-contact/{managerId}")
+    ResponseEntity<MatchDayContactNumberDto> matchDayContact(
+            Authentication authentication,
+            @PathVariable String playerKey,
+            @PathVariable UUID matchId,
+            @PathVariable UUID managerId) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore().cachePrivate())
+                .body(matchDayContactService.get(authentication, playerKey, matchId, managerId));
     }
 
     /**

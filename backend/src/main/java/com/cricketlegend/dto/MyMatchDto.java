@@ -7,12 +7,14 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.UUID;
 
 /**
  * docs/specs/135: one match for the Player Hub match page. Response only. Deliberately carries no manager-only data:
  * no other player's availability, notes, contacts, draft results or scoring/streaming links beyond the validated
- * {@code liveScore} and (live only) {@code stream}.
+ * {@code liveScore} and (live only) {@code stream}. {@code matchDayContacts} (docs/specs/172) names the team managers a selected
+ * player may call around the match, never a number; empty outside the window or when not selected.
  */
 public record MyMatchDto(
         UUID matchId,
@@ -37,4 +39,5 @@ public record MyMatchDto(
         MyMatchAvailabilityDto availability,
         LiveScoreSource liveScore,
         MyMatchStreamDto stream,
-        MyMatchResultDto result) {}
+        MyMatchResultDto result,
+        List<MatchDayContactDto> matchDayContacts) {}

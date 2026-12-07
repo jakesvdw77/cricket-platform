@@ -4009,6 +4009,38 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MyMatchDto"
+  /api/v1/me/players/{playerKey}/matches/{matchId}/match-day-contact/{managerId}:
+    get:
+      tags:
+      - me-players-controller
+      description: "docs/specs/172: the first name and phone of one team manager of the match, for a held player who is selected in the announced side, from 18:00 the evening before the match until the end of that manager's access window. One identical 404 outside the window, for a player not selected, a manager not assigned to the match, or a manager without a phone. Needs the schedule area (403 when switched off). Cache-Control is private, no-store. The audit line carries ids only."
+      operationId: getMyPlayerMatchDayContact
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: managerId
+        in: path
+        required: true
+        description: "The Person id of the manager, as listed in matchDayContacts on the match."
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MatchDayContactNumberDto"
   /api/v1/me/players/{playerKey}/results:
     get:
       tags:
@@ -25417,6 +25449,11 @@ components:
           oneOf:
           - type: 'null'
           - $ref: "#/components/schemas/MyMatchResultDto"
+        matchDayContacts:
+          type: array
+          description: "docs/specs/172: the team managers a selected player may call, only from 18:00 the evening before the match until the end of the manager's access window; empty otherwise. Names only, never a number (see the match-day-contact read)."
+          items:
+            $ref: "#/components/schemas/MatchDayContactDto"
       required:
       - matchId
       - date
@@ -25426,6 +25463,26 @@ components:
       - home
       - away
       - selection
+    MatchDayContactDto:
+      type: object
+      description: "docs/specs/172: one team manager a selected player may call. managerId is the Person id. No phone, email or notes."
+      properties:
+        managerId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        role:
+          type: string
+          example: Team Manager
+    MatchDayContactNumberDto:
+      type: object
+      description: "docs/specs/172: the number of one match-day contact. Only from the separate read; Cache-Control private, no-store."
+      properties:
+        firstName:
+          type: string
+        phone:
+          type: string
     MyScheduleItemDto:
       type: object
       description: "One fixture of the whole league schedule (docs/specs/123). date and time are on the server clock (time to the minute, HH:mm); matchId is opaque and only a list key."
