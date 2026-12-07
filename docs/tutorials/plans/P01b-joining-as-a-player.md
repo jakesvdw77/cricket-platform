@@ -44,6 +44,11 @@
 3. The same registration observations as P01a (prefill, privacy, Google).
 4. **The club approves every link** (the landing page says so): after "Is this you?", an adult player waits for the club to approve. That waiting state is the main thing P02b has to show clearly; check it when reviewing.
 
+## Obscured screens (docs/standards/tutorials.md rule 3a)
+
+- **Consent screen (spec 168):** in the video its body (`consent-body`) is blurred, the heading, the two ticks and the buttons stay sharp; the narration says it is a one-time agreement to the terms and to names being visible to other signed-in users, and that it will not be shown again, without quoting it. In check mode the real wording is read and asserted, both ticks are required, Accept continues, and a second sign-in does not show it again.
+- **Password fields:** typed as dots, never shown.
+
 ## Review log (changes made, with PR numbers)
 
 (none yet)

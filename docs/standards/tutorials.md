@@ -27,6 +27,15 @@ The script file is the single source (scenes, narration, on-screen steps, covera
 
 Videos are recorded on a demo club with made-up adult names and fake phone numbers, never on live data, never with junior names, never with a real person's email in view. Emails are rendered from the real template with demo values, not filmed from a real inbox. Use a plus-address you control for the demo login; the signed-in session file holds tokens and is never committed.
 
+## 3a. Shown but obscured in the video, fully tested (owner, 2026-12-06)
+
+Some screens must appear in a tutorial so the viewer knows they exist, but their **content must not be readable on video** because it can change before and after go-live or is sensitive: the **consent and waiver wording** (spec 168; the lawyer may change it), a password being typed (always dots), any real personal detail. The rule is the same for all of them:
+
+- **In the recording** the screen is shown with its content **blurred** (a CSS blur applied to the content region by the recording script at record time; the heading, the tick boxes and the buttons stay sharp so the viewer sees the step), and the narration says **what the screen is for, never what it says**.
+- **In the test (check mode)** nothing is obscured: the script reads and asserts the real screen (it appears, the wording loads, both ticks are required, Accept And Continue works, it is never shown again after accepting, a changed version asks again). So the tutorial still tests the screen even though the video hides it.
+- The content region of such a screen carries a stable test id (for the consent screen, `consent-body`) so the recording script can blur exactly that region and the check can read it.
+- The plan for the video lists each obscured screen and what the narration says about it.
+
 ## 4. Keep them current
 
 A spec that changes a screen named in a tutorial updates that tutorial's script (and coverage table) in the same change, and the video is re-recorded before release. Each tutorial carries a last-checked date. A new function added to a feature adds a row to its coverage table.

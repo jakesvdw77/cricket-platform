@@ -10,7 +10,12 @@ const context = await browser.newContext(desktop ? { viewport: { width: 1280, he
 const page = await context.newPage()
 await page.goto('http://demo.localhost:5173/login')
 console.log('Sign in in the browser window as the demo team manager ...')
-await page.waitForURL(new RegExp(process.env.LANDING ?? '/account(/|$)'), { timeout: 5 * 60 * 1000 })
+// Poll the address instead of waitForURL: a redirect during sign-in can abort a pending navigation wait (net::ERR_ABORTED).
+const landing = new RegExp(process.env.LANDING ?? '/account(/|$)')
+for (const end = Date.now() + 5 * 60 * 1000; !landing.test(page.url()); ) {
+  if (Date.now() > end) throw new Error('Timed out waiting for ' + landing)
+  await page.waitForTimeout(500)
+}
 await page.waitForTimeout(2000)
 console.log('Landed on', page.url())
 await context.storageState({ path: path.join(process.env.TUTORIAL_DIR ?? path.join(os.homedir(), 'Development', 'cricketlegend-tutorials', '01-team-manager'), 'state.json') })

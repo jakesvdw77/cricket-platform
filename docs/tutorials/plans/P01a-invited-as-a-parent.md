@@ -49,6 +49,11 @@ Walk the journey as the demo parent (below) and check each screen. Anything you 
 4. The team manager invitation email now links to its guide; the agent invitation email does not. Suggest the same "New to this? Watch the short guide" line pointing at P01 once it is published.
 5. Google sign-in is offered on the sign-in page but not on the registration page; a parent who prefers Google has to go back to sign in. Confirm that is intended.
 
+## Obscured screens (docs/standards/tutorials.md rule 3a)
+
+- **Consent screen (spec 168):** in the video its body (`consent-body`) is blurred, the heading, the two ticks and the buttons stay sharp; the narration says it is a one-time agreement to the terms and to names being visible to other signed-in users, and that it will not be shown again, without quoting it. In check mode the real wording is read and asserted, both ticks are required, Accept continues, and a second sign-in does not show it again.
+- **Password fields:** typed as dots, never shown.
+
 ## Review log (changes made, with PR numbers)
 
 Reviewed by the owner on 2026-12-06 (the demo club, the real sign-up). This is **journey J1** in the roadmap: an existing player with no agent linked, the parent invited by the club (the go-live case).
@@ -59,6 +64,35 @@ Reviewed by the owner on 2026-12-06 (the demo club, the real sign-up). This is *
 - The demo journey names: the parent **Jordan Hollis** and the junior **Riley Hollis** (decided 2026-12-06).
 - Before recording: walk the journey fresh once more with new accounts (the check mode does this with throwaway addresses).
 
+### Fresh walk 2026-12-06 (after specs 166, 168, 169, 170 are live), check mode
+
+`tools/tutorials/check-p01a.mjs` walks the real journey on the demo club with a throwaway parent address and asserts every step: **13 checks pass**. Casey invites Riley Hollis's parent from the manager screens; the invitation email (who, what accepting means, expiry); the button reaches sign-in with Create an account; registration; Verify your email page and the verification email; **the first screen is the Hub with the invitation card, no extra clicks**; the **welcome email arrives once** (Hi Jordan, Watch The Guides for parents, the guides address written out, no child or club names); accepting asks for a confirmation (Yes, accept / Not now) and then opens Riley's Home. The consent step is asserted only when the platform has consent switched on (it is off), and its screen is blurred in the video.
+
+New observations for the owner:
+
+1. **The welcome email's Open Cricket Legend button goes to the platform front page**, not into the app; a parent has no club address to hand. Suggest the button goes to the sign-in (`/login` on the platform) or the front page offers a clear Sign in; decide before the video shows the email.
+2. **The invitation email and the Hub still say "main agent"** (open question 1). The Hub card now reads "This will make you the main agent" and the confirmation "The current main agent stays an agent but can no longer add or remove agents", which is shown even when there is no current main agent.
+3. The registration email field is still not prefilled from the invitation (open question 2).
+4. After the verification link the parent goes **straight into the Hub** (no Keycloak "verified" page), which is good.
+5. The welcome email arrives about the same moment as the Hub card; in the video it is shown after the Hub scene as "you will also get a welcome email".
+
 ## Freeze
 
 Not frozen. When you are happy with the screens, say "P01 frozen"; I will record the commit here, write the narration from the frozen screens for your approval, add the check-mode assertions, then record.
+
+## Narration (draft for approval, 2026-12-06; P01 frozen)
+
+Pace about 2.5 words a second, about 90 seconds in all. The consent screen is left out while consent ships off (it is added, blurred, when it goes live). The welcome email is shown after the invitation card, as a "keep this for later" moment. Recorded on a phone (390 x 844), demo club, made-up Hollis family.
+
+| # | Scene (what is on screen) | Narration | Status |
+|---|---|---|---|
+| 1 | Intro card: "Parent Guide, 1 of 15: Getting in". | Welcome. This short guide shows a parent how to get into Cricket Legend, in about a minute and a half. | draft |
+| 2 | The invitation email; the Open Player Hub button pulses. | First, look for an email from your club. Its subject says who invited you, and which player it is about. If you accept, you become the main contact for that player, as parent, guardian or cricket agent. The email also says when the invitation ends. Choose Open Player Hub. | draft |
+| 3 | The sign-in page; Create an account is circled. | If this is your first time, choose Create an account. | draft |
+| 4 | The registration form, filled in. | Use the same email address the invitation was sent to, or the invitation will not show. Then add your name and a password, and choose Create an account. | draft |
+| 5 | Check your email page, then the verification email and its button. | Next, we ask you to check your email, to make sure the address is yours. Open the message, and choose the button. | draft |
+| 6 | Signed in: the Player Hub with the invitation card. | You are now signed in. Your invitation is waiting on the home page. It names the player, and says you would be the main contact. Accepting it is the next guide. | draft |
+| 7 | The welcome email, the guides button pulsing. | You will also receive a welcome email. Keep it. It links to all the guides, so you can find them again. | draft |
+| 8 | Closing card with the support address. | That is all it takes to get in. If you need help, write to support at cricketlegend dot co dot za. | draft |
+
+Coverage: invitation email (who, which player, main contact, expiry, button) scene 2; Create an account scene 3; same-address rule and registration scene 4; verification scenes 5; invitation card scene 6; welcome email and guides link scene 7. Not shown, with reason: consent screen (ships off, wording with the lawyer), Google sign-in (covered by the sign-in guide, P01b player track), accepting the invitation (P02).
