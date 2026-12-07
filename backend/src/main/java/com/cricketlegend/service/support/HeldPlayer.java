@@ -76,7 +76,8 @@ public record HeldPlayer(String key, Person caller, Person subject, PlayerProfil
 
     /** Whether this account may invite, hand over, or cancel invitations: the main agent or the adult player. */
     public boolean canManageAgents() {
-        return canEditMedical();
+        // docs/specs/171: a player's own login (PLAYER level) never invites or sets switches, whatever the age
+        return !playerLevel() && canEditMedical();
     }
 
     /** Decision 20: the main agent and the adult player themselves (a missing date of birth counts as adult). */
