@@ -118,8 +118,8 @@ export const HUB_NAV: HubNavItem[] = [
     label: 'Following',
     // docs/specs/171 (owner, 2026-12-07): Following is a main item with two sub items, each shown only when it applies; the parent hides when both are hidden.
     children: [
-      // The players this person follows: the key-less /account/following area (FollowingListPage), reached from here by href.
-      { id: 'following.following', label: 'Following', href: '/account/following', visibleWhen: (ctx) => (ctx.follows ?? 0) > 0 },
+      // The players this person follows: the key-less /account/following area (FollowingListPage), reached from here by href. Always shown (owner, 2026-12-07): with no follows it explains how to start.
+      { id: 'following.following', label: 'Following', href: '/account/following' },
       // The people following THIS player, for the main contact and an adult player only (whoever may manage contacts).
       { id: 'following.followers', label: 'Followers', visibleWhen: (ctx) => ctx.player?.canManageAgents === true },
     ],

@@ -9,13 +9,13 @@ const byId = (id: string) => HUB_NAV.find((item) => item.id === id) as HubNavIte
 const childLabels = (id: string) => byId(id).children?.map((child) => child.label)
 
 describe('HUB_NAV', () => {
-  it('has the eight main items plus the conditional Following, in order (Home first, docs/specs/162; Following before Profile, docs/specs/171), never more than nine (Account and Menu are route-only)', () => {
+  it('has the eight main items plus Following, in order (Home first, docs/specs/162; Following before Profile, docs/specs/171), never more than nine (Account and Menu are route-only)', () => {
     const menu = HUB_NAV.filter((item) => item.inMenu !== false)
     expect(menu.map((item) => item.id)).toEqual(['home', 'polls', 'schedule', 'results', 'stats', 'notifications', 'club', 'following', 'profile'])
     expect(menu.map((item) => item.label)).toEqual(['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Following', 'Profile'])
     expect(menu.length).toBeLessThanOrEqual(9)
-    // Eight when Following is hidden (nobody followed, no contact rights), nine only when it shows.
-    expect(visibleItems(ctx)).toHaveLength(8)
+    // Following always shows (its Following sub item explains how to start when nobody is followed yet).
+    expect(visibleItems(ctx)).toHaveLength(9)
     expect(visibleItems({ ...ctx, follows: 2 })).toHaveLength(9)
   })
 
@@ -129,12 +129,12 @@ describe('bubblePill', () => {
 })
 
 describe('visibleItems and resolveRoute', () => {
-  it('shows the Followers page only to someone who may manage contacts, and the Following page only to someone who follows anyone', () => {
+  it('shows the Followers page only to someone who may manage contacts, and the Following page to everyone', () => {
     const labels = (canManageAgents: boolean, follows?: number) => visibleItems({ ...ctx, follows, player: { key: 'k1', canManageAgents } }).find((item) => item.id === 'following')?.children?.map((child) => child.label)
     expect(labels(true, 2)).toEqual(['Following', 'Followers'])
-    expect(labels(true)).toEqual(['Followers'])
+    expect(labels(true)).toEqual(['Following', 'Followers'])
     expect(labels(false, 1)).toEqual(['Following'])
-    expect(labels(false, 0)).toBeUndefined()
+    expect(labels(false, 0)).toEqual(['Following'])
   })
 
   it('opens the Following parent on Followers (the Following sub item is a key-less page reached by href)', () => {
@@ -142,8 +142,8 @@ describe('visibleItems and resolveRoute', () => {
     expect(defaultChild(byId('following'))?.id).toBe('following.followers')
   })
 
-  it('shows everything when nothing has a gate (Following needs a follow or contact rights)', () => {
-    expect(visibleItems(ctx).map((item) => item.id)).toEqual(HUB_NAV.filter((item) => item.inMenu !== false && item.id !== 'following').map((item) => item.id))
+  it('shows everything when nothing has a gate (Following always shows its Following page)', () => {
+    expect(visibleItems(ctx).map((item) => item.id)).toEqual(HUB_NAV.filter((item) => item.inMenu !== false).map((item) => item.id))
   })
 
   it('drops a gated item, and a parent whose children are all dropped', () => {

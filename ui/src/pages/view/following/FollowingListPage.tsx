@@ -37,9 +37,9 @@ export default function FollowingListPage() {
     body = (
       <Box data-testid="following-empty" sx={{ border: 1, borderStyle: 'dashed', borderColor: HUB.line, borderRadius: '4px', p: 2.5, bgcolor: blackAlpha(0.22), color: HUB.muted }}>
         <Box component="b" sx={{ display: 'block', color: HUB.cream, fontFamily: HUB.display, fontSize: 22, letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 600, mb: 0.5 }}>
-          Not following anyone
+          Not following anyone yet
         </Box>
-        A player's main contact can send you a link to follow them.
+        You are not following anyone yet. Ask the main contact of a player to send you an invite link.
       </Box>
     )
   } else {
