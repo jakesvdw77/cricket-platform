@@ -34,6 +34,7 @@ import com.cricketlegend.service.MyPlayerPollHistoryService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MatchSideNames;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.MySelectionRule;
 import com.cricketlegend.service.support.PollHistoryRules;
 import com.cricketlegend.service.support.SeasonResolution;
@@ -113,7 +114,7 @@ public class MyPlayerPollHistoryServiceImpl implements MyPlayerPollHistoryServic
     @Override
     @Transactional(readOnly = true)
     public MyClosedPollsDto closed(Authentication authentication, String key, Integer sinceDays, String status) {
-        HeldPlayer held = access.resolve(authentication, key);
+        HeldPlayer held = access.resolve(authentication, key, PlayerArea.AVAILABILITY);
         int days = sinceDays == null ? DEFAULT_SINCE_DAYS : sinceDays;
         if (days < 1 || days > MAX_SINCE_DAYS) {
             throw new ValidationException("sinceDays must be between 1 and " + MAX_SINCE_DAYS);
@@ -131,7 +132,7 @@ public class MyPlayerPollHistoryServiceImpl implements MyPlayerPollHistoryServic
     @Override
     @Transactional(readOnly = true)
     public MyPollResponsesDto responses(Authentication authentication, String key, UUID seasonId, String status) {
-        HeldPlayer held = access.resolve(authentication, key);
+        HeldPlayer held = access.resolve(authentication, key, PlayerArea.AVAILABILITY);
         MyPollStatusFilter filter = parseStatus(status);
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();

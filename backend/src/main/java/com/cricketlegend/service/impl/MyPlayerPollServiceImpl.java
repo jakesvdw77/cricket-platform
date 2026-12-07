@@ -34,6 +34,7 @@ import com.cricketlegend.service.SectionAvailabilityAudienceResolver;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MatchSideNames;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.RoundAnswerWriter;
 import com.cricketlegend.service.support.SquadPollAnswerWriter;
 import java.util.ArrayList;
@@ -113,7 +114,7 @@ public class MyPlayerPollServiceImpl implements MyPlayerPollService {
     @Override
     @Transactional(readOnly = true)
     public List<MyPollDto> list(Authentication authentication, String key) {
-        UUID playerId = access.resolve(authentication, key).profile().getId();
+        UUID playerId = access.resolve(authentication, key, PlayerArea.AVAILABILITY).profile().getId();
         List<MatchAvailabilityPoll> polls = pollRepository.findOpenForPlayer(playerId);
         List<SectionAvailabilityRound> rounds = roundRepository.findOpenForPlayer(playerId);
         List<MyPollDto> result = new ArrayList<>(squadPolls(polls, playerId));
@@ -125,7 +126,7 @@ public class MyPlayerPollServiceImpl implements MyPlayerPollService {
     @Transactional
     public PublicAnswersDto saveAnswers(
             Authentication authentication, String key, UUID pollId, PublicAnswersRequest request) {
-        HeldPlayer held = access.resolve(authentication, key);
+        HeldPlayer held = access.resolve(authentication, key, PlayerArea.AVAILABILITY);
         UUID playerId = held.profile().getId();
         MatchAvailabilityPoll poll = pollRepository.findById(pollId).orElse(null);
         PublicAnswersDto saved;

@@ -17,6 +17,7 @@ import com.cricketlegend.repository.PlayerProfileRepository;
 import com.cricketlegend.service.MyPlayerService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.PlayerGroupLabels;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -95,7 +96,7 @@ public class MyPlayerServiceImpl implements MyPlayerService {
     @Override
     @Transactional
     public MyPlayerDto update(Authentication authentication, String key, UpdateMyPlayerRequest request) {
-        HeldPlayer held = access.resolve(authentication, key);
+        HeldPlayer held = access.resolve(authentication, key, PlayerArea.EDIT_PROFILE);
         PlayerProfile profile = held.profile();
         List<String> changed = new ArrayList<>();
 
@@ -188,9 +189,8 @@ public class MyPlayerServiceImpl implements MyPlayerService {
                         .thenComparing(l -> MyPlayerMapper.name(accounts.get(l.getAccountPersonId())).toLowerCase())
                         .thenComparing(PersonLink::getId))
                 .map(l -> mapper.toAgent(
-                        l.getId(),
+                        l,
                         accounts.get(l.getAccountPersonId()),
-                        l.isMain(),
                         held.link() != null && l.getId().equals(held.link().getId()),
                         reveal))
                 .collect(Collectors.toCollection(ArrayList::new));
@@ -198,7 +198,7 @@ public class MyPlayerServiceImpl implements MyPlayerService {
             // invitations this player has sent and that are still open, by masked invited email, after the agents
             personLinkRepository
                     .findOpenInvitationsBySubjectAndClub(held.subject().getId(), profile.getClubId(), Instant.now())
-                    .forEach(l -> agents.add(mapper.toInvited(l.getId(), l.getInvitedEmail())));
+                    .forEach(l -> agents.add(mapper.toInvited(l)));
         }
         return mapper.toDto(held, clubName, label, sections, teams, links.size(), agents);
     }

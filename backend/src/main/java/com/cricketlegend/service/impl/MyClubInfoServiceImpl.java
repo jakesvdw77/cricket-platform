@@ -25,6 +25,7 @@ import com.cricketlegend.service.MyClubInfoService;
 import com.cricketlegend.service.support.ClubInfoRules;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -72,7 +73,7 @@ class MyClubInfoServiceImpl implements MyClubInfoService {
     @Override
     @Transactional(readOnly = true)
     public MyClubInfoDto info(Authentication authentication, String playerKey) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         UUID clubId = held.profile().getClubId();
         String clubName = clubRepository.findById(clubId).map(Club::getName).orElse(null);
         ClubProfile profile = clubProfileRepository.findById(clubId).orElseGet(ClubProfile::new);

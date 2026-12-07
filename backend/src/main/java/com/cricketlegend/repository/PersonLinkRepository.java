@@ -18,6 +18,7 @@ public interface PersonLinkRepository extends JpaRepository<PersonLink, UUID> {
             select l from PersonLink l
             where l.accountPersonId = :accountPersonId and l.status = :status
               and l.subjectPersonId in :subjectPersonIds
+              and l.level <> com.cricketlegend.domain.PersonLinkLevel.FOLLOWER
             """)
     List<PersonLink> findByAccountAndSubjects(
             @Param("accountPersonId") UUID accountPersonId,
@@ -29,6 +30,7 @@ public interface PersonLinkRepository extends JpaRepository<PersonLink, UUID> {
             select l from PersonLink l
             where l.main = true and l.status = com.cricketlegend.domain.PersonLinkStatus.ACTIVE
               and l.subjectPersonId in :subjectPersonIds
+              and l.level <> com.cricketlegend.domain.PersonLinkLevel.FOLLOWER
             """)
     List<PersonLink> findActiveMains(@Param("subjectPersonIds") Collection<UUID> subjectPersonIds);
 
@@ -37,6 +39,7 @@ public interface PersonLinkRepository extends JpaRepository<PersonLink, UUID> {
             select l from PersonLink l
             where l.subjectPersonId = :subjectPersonId and l.clubId = :clubId
               and l.status = com.cricketlegend.domain.PersonLinkStatus.ACTIVE
+              and l.level <> com.cricketlegend.domain.PersonLinkLevel.FOLLOWER
             """)
     List<PersonLink> findActiveBySubjectAndClub(
             @Param("subjectPersonId") UUID subjectPersonId, @Param("clubId") UUID clubId);
@@ -46,6 +49,7 @@ public interface PersonLinkRepository extends JpaRepository<PersonLink, UUID> {
             select l from PersonLink l
             where l.subjectPersonId in :subjectPersonIds and l.clubId = :clubId
               and l.status = com.cricketlegend.domain.PersonLinkStatus.ACTIVE
+              and l.level <> com.cricketlegend.domain.PersonLinkLevel.FOLLOWER
             """)
     List<PersonLink> findActiveBySubjectsAndClub(
             @Param("subjectPersonIds") Collection<UUID> subjectPersonIds, @Param("clubId") UUID clubId);
@@ -54,8 +58,17 @@ public interface PersonLinkRepository extends JpaRepository<PersonLink, UUID> {
     Optional<PersonLink> findFirstByAccountPersonIdAndSubjectPersonIdAndClubIdAndStatusIn(
             UUID accountPersonId, UUID subjectPersonId, UUID clubId, Collection<PersonLinkStatus> statuses);
 
-    /** The account's links in one status (docs/specs/119 My players: the ACTIVE ones). */
-    List<PersonLink> findByAccountPersonIdAndStatus(UUID accountPersonId, PersonLinkStatus status);
+    /**
+     * The account's links in one status (docs/specs/119 My players: the ACTIVE ones), never a FOLLOWER link: a follower is
+     * not a held player (docs/specs/171).
+     */
+    @Query("""
+            select l from PersonLink l
+            where l.accountPersonId = :accountPersonId and l.status = :status
+              and l.level <> com.cricketlegend.domain.PersonLinkLevel.FOLLOWER
+            """)
+    List<PersonLink> findByAccountPersonIdAndStatus(
+            @Param("accountPersonId") UUID accountPersonId, @Param("status") PersonLinkStatus status);
 
     /** Invitations (INVITED, not expired) waiting for this verified email, oldest first (docs/specs/119, slice 4). */
     @Query("""

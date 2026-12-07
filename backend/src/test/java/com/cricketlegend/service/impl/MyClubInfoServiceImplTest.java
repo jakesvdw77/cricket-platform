@@ -65,6 +65,7 @@ class MyClubInfoServiceImplTest {
         service = new MyClubInfoServiceImpl(myPlayerAccess, clubRepository, clubProfileRepository, clubContactRepository);
         held = adultSelf();
         when(myPlayerAccess.resolve(authentication, "key")).thenAnswer(i -> held);
+        when(myPlayerAccess.resolve(authentication, "key", com.cricketlegend.service.support.PlayerArea.UPDATES)).thenAnswer(i -> held);
         when(clubRepository.findById(clubId)).thenReturn(Optional.of(Club.builder().id(clubId).name("Hillcrest CC").build()));
         when(clubContactRepository.countDirectory(eq(clubId), anyString(), anyString())).thenReturn(0L);
         when(clubContactRepository.directoryByName(eq(clubId), anyString(), anyString(), any(Pageable.class))).thenReturn(List.of());
@@ -396,6 +397,7 @@ class MyClubInfoServiceImplTest {
     @Test
     void aKeyThatIsNotHeldPassesTheAccessNotFoundThrough() {
         when(myPlayerAccess.resolve(authentication, "nope")).thenThrow(new NotFoundException("Player not found"));
+        when(myPlayerAccess.resolve(authentication, "nope", com.cricketlegend.service.support.PlayerArea.UPDATES)).thenThrow(new NotFoundException("Player not found"));
 
         assertThatThrownBy(() -> service.contacts(authentication, "nope", null, null, null, null, null))
                 .isInstanceOf(NotFoundException.class).hasMessage("Player not found");

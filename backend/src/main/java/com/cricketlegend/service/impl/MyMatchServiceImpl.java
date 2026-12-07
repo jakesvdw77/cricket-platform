@@ -52,6 +52,7 @@ import com.cricketlegend.service.support.LiveScoreResolver;
 import com.cricketlegend.service.support.MyMatchContext;
 import com.cricketlegend.service.support.MySelectionRule;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.PlayerDisplayName;
 import com.cricketlegend.service.support.SeasonResolution;
 import com.cricketlegend.service.support.ServerClock;
@@ -141,7 +142,7 @@ class MyMatchServiceImpl implements MyMatchService {
     @Override
     @Transactional(readOnly = true)
     public MyMatchListDto list(Authentication authentication, String playerKey, Integer recentLimit) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.SCHEDULE);
         int limit = recentLimit == null ? RECENT_CAP : recentLimit;
         if (limit < 1 || limit > RECENT_MAX) {
             throw new ValidationException("recentLimit must be between 1 and " + RECENT_MAX + ".");
@@ -192,7 +193,7 @@ class MyMatchServiceImpl implements MyMatchService {
     @Override
     @Transactional(readOnly = true)
     public MyMatchDto get(Authentication authentication, String playerKey, UUID matchId) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.SCHEDULE);
         UUID clubId = held.profile().getClubId();
         UUID profileId = held.profile().getId();
         Match m = matchRepository.findById(matchId).filter(x -> clubId.equals(x.getClubId())).orElse(null);

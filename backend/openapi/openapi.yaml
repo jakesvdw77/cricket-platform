@@ -4204,6 +4204,37 @@ paths:
       responses:
         "204":
           description: No Content
+  /api/v1/me/players/{playerKey}/contacts/{linkId}/switches:
+    put:
+      tags:
+      - me-players-controller
+      description: "The main contact (or the adult player on their own record) replaces the five switches of one other contact or of the player's own login. 403 for any other contact, 404 for a key the caller does not hold or a link that is not an ACTIVE or INVITED link of this player at this club, 409 for the main contact (never limited) or a follower (fixed set). A switched-off area is refused with 403 on every /me/players/** endpoint of that area."
+      operationId: updateSwitches
+      parameters:
+      - name: playerKey
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: linkId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSwitchesRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LinkSwitchesDto"
   /api/v1/manage/media:
     post:
       tags:
@@ -24017,6 +24048,59 @@ components:
           type: [string, 'null']
         main:
           type: boolean
+        level:
+          description: "Null unless the viewer may manage contacts (same rule as linkId)."
+          type: [string, 'null']
+          enum:
+          - CONTACT
+          - PLAYER
+          - FOLLOWER
+          - null
+        switches:
+          description: "Null unless the viewer may manage contacts, and always null for the main contact (never limited by a switch)."
+          oneOf:
+          - $ref: "#/components/schemas/LinkSwitchesDto"
+          - type: 'null'
+    LinkSwitchesDto:
+      type: object
+      description: "The five switches a main contact sets for another contact or the player's own login (docs/specs/171)."
+      properties:
+        statsResults:
+          type: boolean
+        schedule:
+          type: boolean
+        availability:
+          type: boolean
+        updates:
+          type: boolean
+        editProfile:
+          type: boolean
+      required:
+      - statsResults
+      - schedule
+      - availability
+      - updates
+      - editProfile
+    UpdateSwitchesRequest:
+      type: object
+      description: "All five switches, replaced as a set."
+      properties:
+        statsResults:
+          type: boolean
+        schedule:
+          type: boolean
+        availability:
+          type: boolean
+        updates:
+          type: boolean
+        editProfile:
+          type: boolean
+      required:
+      - statsResults
+      - schedule
+      - availability
+      - updates
+      - editProfile
     MyPlayerDto:
       type: object
       description: "The date of birth is shown to a linked account here only (owner decision). agents (all active agents including the caller, main first; open invitations too when canManageAgents) is filled for every linked agent; agentCount counts every active agent including the caller. myLinkId is the caller's own link id (null on the adult player's own record)."
@@ -24106,6 +24190,24 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MyPlayerAgentDto"
+        level:
+          description: "The caller's own link level (docs/specs/171); null on the player's own record."
+          type: [string, 'null']
+          enum:
+          - CONTACT
+          - PLAYER
+          - FOLLOWER
+          - null
+        canViewStatsResults:
+          type: boolean
+        canViewSchedule:
+          type: boolean
+        canAnswerAvailability:
+          type: boolean
+        canViewUpdates:
+          type: boolean
+        canEditProfile:
+          type: boolean
     UpdateMyPlayerRequest:
       type: object
       description: "The whitelist and nothing else. A blank text clears the field. For a non-main non-self agent a medical aid or email value that differs from the stored one is 403 and null leaves it untouched."

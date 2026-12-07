@@ -25,6 +25,7 @@ import com.cricketlegend.service.GalleryService;
 import com.cricketlegend.service.MediaService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -114,14 +115,14 @@ class GalleryServiceImpl implements GalleryService {
     @Override
     @Transactional(readOnly = true)
     public GalleryPageDto list(Authentication authentication, String playerKey, GalleryQuery query, Integer page, Integer size) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         return pageOf(held.profile().getClubId(), held.caller().getId(), false, query, page, size);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<GalleryImageDto> latest(Authentication authentication, String playerKey, Integer limit) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         int count = limit == null ? MAX_LATEST : limit;
         if (count < 1 || count > MAX_LATEST) {
             throw new ValidationException("limit must be between 1 and " + MAX_LATEST);
@@ -142,7 +143,7 @@ class GalleryServiceImpl implements GalleryService {
             UUID leagueId,
             UUID teamId,
             boolean tagMyPlayer) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         List<UUID> players = tagMyPlayer ? List.of(held.profile().getId()) : List.of();
         return create(held.profile().getClubId(), held.caller().getId(), false, medium, thumb, caption, leagueId, teamId, players);
     }
@@ -150,7 +151,7 @@ class GalleryServiceImpl implements GalleryService {
     @Override
     @Transactional(readOnly = true)
     public GalleryFiltersDto filters(Authentication authentication, String playerKey) {
-        return filtersOf(myPlayerAccess.resolve(authentication, playerKey).profile().getClubId());
+        return filtersOf(myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES).profile().getClubId());
     }
 
     @Override
@@ -187,7 +188,7 @@ class GalleryServiceImpl implements GalleryService {
     @Override
     @Transactional
     public void delete(Authentication authentication, String playerKey, UUID imageId) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         GalleryImage image = imageRepository.findById(imageId)
                 .filter(found -> held.profile().getClubId().equals(found.getClubId()))
                 .filter(found -> held.caller().getId().equals(found.getUploadedByPersonId()))

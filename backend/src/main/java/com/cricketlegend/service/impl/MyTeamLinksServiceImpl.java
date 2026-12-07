@@ -11,6 +11,7 @@ import com.cricketlegend.service.MyTeamLinksService;
 import com.cricketlegend.service.support.ClubInfoRules;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.security.core.Authentication;
@@ -41,7 +42,7 @@ class MyTeamLinksServiceImpl implements MyTeamLinksService {
     @Override
     @Transactional(readOnly = true)
     public List<MyTeamLinksDto> teamLinks(Authentication authentication, String playerKey) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.SCHEDULE);
         ClubProfile profile = clubProfileRepository.findById(held.profile().getClubId()).orElseGet(ClubProfile::new);
         if (!profile.isHubInfoLinks()) {
             return List.of();

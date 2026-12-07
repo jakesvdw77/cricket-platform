@@ -101,7 +101,7 @@ class MyResultServiceImplTest {
         service = new MyResultServiceImpl(access, matchListService, statsService, resultService, scorecardService,
                 seasonRepository, teamRepository, leagueRepository);
         PlayerProfile profile = PlayerProfile.builder().id(profileId).clubId(clubId).active(true).build();
-        when(access.resolve(authentication, "key")).thenReturn(new HeldPlayer("key", null, null, profile, null));
+        when(access.resolve(authentication, "key", com.cricketlegend.service.support.PlayerArea.STATS_RESULTS)).thenReturn(new HeldPlayer("key", null, null, profile, null));
     }
 
     // ---- fixtures ----
@@ -140,14 +140,14 @@ class MyResultServiceImplTest {
         assertThat(out.scope().seasonId()).isEqualTo(season);
         assertThat(out.scope().teamId()).isEqualTo(teamId);
         assertThat(out.scope().leagueId()).isEqualTo(leagueId);
-        verify(access).resolve(authentication, "key");
+        verify(access).resolve(authentication, "key", com.cricketlegend.service.support.PlayerArea.STATS_RESULTS);
         verifyNoInteractions(resultService); // an empty page needs no result headers
     }
 
     @Test
     void aRefusedCallerReadsNothing() {
-        when(access.resolve(authentication, "nope")).thenThrow(new NotFoundException("Player not found"));
-        when(access.resolve(authentication, "suspended")).thenThrow(new AccessDeniedException("suspended"));
+        when(access.resolve(authentication, "nope", com.cricketlegend.service.support.PlayerArea.STATS_RESULTS)).thenThrow(new NotFoundException("Player not found"));
+        when(access.resolve(authentication, "suspended", com.cricketlegend.service.support.PlayerArea.STATS_RESULTS)).thenThrow(new AccessDeniedException("suspended"));
         UUID any = UUID.randomUUID();
 
         for (String key : List.of("nope", "suspended")) {

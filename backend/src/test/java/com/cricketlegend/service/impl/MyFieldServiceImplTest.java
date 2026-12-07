@@ -68,7 +68,7 @@ class MyFieldServiceImplTest {
                 Mappers.getMapper(MyFieldMapper.class));
         PlayerProfile profile = PlayerProfile.builder().id(UUID.randomUUID()).personId(UUID.randomUUID()).clubId(clubId)
                 .active(true).build();
-        when(access.resolve(auth, "key")).thenReturn(new HeldPlayer("key", null, null, profile, null));
+        when(access.resolve(auth, "key", com.cricketlegend.service.support.PlayerArea.SCHEDULE)).thenReturn(new HeldPlayer("key", null, null, profile, null));
         when(playingAreaRepository.findById(any())).thenAnswer(i -> Optional.ofNullable(areas.get(i.getArgument(0))));
         when(seasonRepository.findByClubId(clubId)).thenReturn(List.of(Season.builder().id(seasonId).clubId(clubId)
                 .label("now").startDate(LocalDate.now().minusDays(10)).endDate(LocalDate.now().plusDays(10))

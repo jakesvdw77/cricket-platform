@@ -87,7 +87,7 @@ class GalleryServiceImplTest {
         held = new PlayerProfile();
         held.setId(UUID.randomUUID());
         held.setClubId(clubId);
-        lenient().when(access.resolve(any(), anyString())).thenReturn(new HeldPlayer("self:x", person, person, held, null));
+        lenient().when(access.resolve(any(), anyString(), any())).thenReturn(new HeldPlayer("self:x", person, person, held, null));
         lenient().when(media.upload(any(MultipartFile.class), any(Map.class)))
                 .thenReturn(new MediaUploadResponse("/media/a.jpg"), new MediaUploadResponse("/media/b.jpg"));
         lenient().when(images.countByUploadedByPersonIdAndUploadedAtAfter(any(), any())).thenReturn(0L);

@@ -85,7 +85,7 @@ class MyMatchServiceImplTest {
                 profileRepository, personRepository, resultService, fieldService);
         PlayerProfile profile = PlayerProfile.builder().id(profileId).clubId(clubId).active(true).build();
         Person subject = Person.builder().dateOfBirth(LocalDate.of(1990, 1, 1)).build();
-        when(access.resolve(authentication, "key")).thenReturn(new HeldPlayer("key", null, subject, profile, null));
+        when(access.resolve(authentication, "key", com.cricketlegend.service.support.PlayerArea.SCHEDULE)).thenReturn(new HeldPlayer("key", null, subject, profile, null));
         when(squadRepository.findByPlayerProfileId(profileId)).thenReturn(List.of(
                 TeamSquadMember.builder().teamId(myTeamId).seasonId(seasonId).playerProfileId(profileId).build()));
         Team team = Team.builder().id(myTeamId).clubId(clubId).name("Colts").active(true).build();

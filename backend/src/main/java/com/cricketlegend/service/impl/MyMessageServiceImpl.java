@@ -15,6 +15,7 @@ import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MessagePaging;
 import com.cricketlegend.service.support.MessageSearchPattern;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.ServerClock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -55,7 +56,7 @@ class MyMessageServiceImpl implements MyMessageService {
     @Override
     @Transactional(readOnly = true)
     public Page<MyMessageDto> list(Authentication authentication, String playerKey, String scope, String q, Integer page, Integer size) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         boolean recentOnly = parseRecentOnly(scope);
         String pattern = toPattern(q);
         Instant since = ServerClock.now().minus(RECENT_DAYS, ChronoUnit.DAYS);
@@ -68,14 +69,14 @@ class MyMessageServiceImpl implements MyMessageService {
     @Override
     @Transactional(readOnly = true)
     public MyMessagesSummaryDto summary(Authentication authentication, String playerKey) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         return new MyMessagesSummaryDto(recipientRepository.countUnread(held.profile().getId()));
     }
 
     @Override
     @Transactional
     public void markRead(Authentication authentication, String playerKey, UUID messageId) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         UUID playerId = held.profile().getId();
         if (!recipientRepository.existsActive(messageId, playerId)) {
             throw new MessageNotFoundException();
@@ -86,7 +87,7 @@ class MyMessageServiceImpl implements MyMessageService {
     @Override
     @Transactional
     public MyMessagesMarkedDto markAllRead(Authentication authentication, String playerKey) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         int marked = recipientRepository.markAllRead(held.profile().getId(), ServerClock.now());
         log.info("Messages marked read: playerId={}, count={}", held.profile().getId(), marked);
         return new MyMessagesMarkedDto(marked);
@@ -95,7 +96,7 @@ class MyMessageServiceImpl implements MyMessageService {
     @Override
     @Transactional(readOnly = true)
     public MyMessageDto get(Authentication authentication, String playerKey, UUID messageId) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.UPDATES);
         MyMessageView row = recipientRepository
                 .findOneForPlayer(messageId, held.profile().getId())
                 .orElseThrow(MessageNotFoundException::new);

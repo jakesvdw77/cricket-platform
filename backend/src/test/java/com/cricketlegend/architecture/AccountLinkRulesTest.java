@@ -33,7 +33,7 @@ class AccountLinkRulesTest {
     private static final String LINK_OWNERS =
             "com\\.cricketlegend\\.service\\."
                     + "(impl\\.(LinkServiceImpl|MyLinkRequestServiceImpl|LinkRequestManagementServiceImpl|PlayerAccountServiceImpl"
-                    + "|MyPlayerServiceImpl|AgentInvitationServiceImpl|AgentInvitationEmailServiceImpl|LinkRequestOutcomeEmailServiceImpl)"
+                    + "|MyPlayerServiceImpl|AgentInvitationServiceImpl|AgentInvitationEmailServiceImpl|LinkRequestOutcomeEmailServiceImpl|ContactSwitchesServiceImpl)"
                     + "|support\\.(LinkAttemptLimiter|LinkInvitations|MyPlayerAccess|ProfileResolver))(\\$.*)?";
 
     @Test
@@ -63,6 +63,7 @@ class AccountLinkRulesTest {
                 "com.cricketlegend.service.impl.AgentInvitationServiceImpl",
                 "com.cricketlegend.service.impl.AgentInvitationEmailServiceImpl",
                 "com.cricketlegend.service.impl.LinkRequestOutcomeEmailServiceImpl",
+                "com.cricketlegend.service.impl.ContactSwitchesServiceImpl",
                 "com.cricketlegend.service.support.LinkAttemptLimiter",
                 "com.cricketlegend.service.support.LinkInvitations",
                 "com.cricketlegend.service.support.MyPlayerAccess",

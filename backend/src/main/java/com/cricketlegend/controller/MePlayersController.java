@@ -1,6 +1,7 @@
 package com.cricketlegend.controller;
 
 import com.cricketlegend.dto.InviteAgentRequest;
+import com.cricketlegend.dto.LinkSwitchesDto;
 import com.cricketlegend.dto.MyFieldDto;
 import com.cricketlegend.dto.MyLeagueDto;
 import com.cricketlegend.dto.MyLeaguesDto;
@@ -16,7 +17,9 @@ import com.cricketlegend.dto.MyResultSummaryDto;
 import com.cricketlegend.dto.PublicAnswersDto;
 import com.cricketlegend.dto.PublicAnswersRequest;
 import com.cricketlegend.dto.UpdateMyPlayerRequest;
+import com.cricketlegend.dto.UpdateSwitchesRequest;
 import com.cricketlegend.service.AgentInvitationService;
+import com.cricketlegend.service.ContactSwitchesService;
 import com.cricketlegend.service.MyFieldService;
 import com.cricketlegend.service.MyLeagueService;
 import com.cricketlegend.service.MyMatchService;
@@ -50,6 +53,7 @@ class MePlayersController {
     private final MyPlayerService myPlayerService;
     private final MyPlayerPollService myPlayerPollService;
     private final AgentInvitationService agentInvitationService;
+    private final ContactSwitchesService contactSwitchesService;
     private final MyFieldService myFieldService;
     private final MyLeagueService myLeagueService;
     private final MyMatchService myMatchService;
@@ -59,6 +63,7 @@ class MePlayersController {
             MyPlayerService myPlayerService,
             MyPlayerPollService myPlayerPollService,
             AgentInvitationService agentInvitationService,
+            ContactSwitchesService contactSwitchesService,
             MyFieldService myFieldService,
             MyLeagueService myLeagueService,
             MyMatchService myMatchService,
@@ -66,6 +71,7 @@ class MePlayersController {
         this.myPlayerService = myPlayerService;
         this.myPlayerPollService = myPlayerPollService;
         this.agentInvitationService = agentInvitationService;
+        this.contactSwitchesService = contactSwitchesService;
         this.myFieldService = myFieldService;
         this.myLeagueService = myLeagueService;
         this.myMatchService = myMatchService;
@@ -81,6 +87,16 @@ class MePlayersController {
             @Valid @RequestBody InviteAgentRequest request) {
         agentInvitationService.invite(authentication, jwt, playerKey, request);
         return ResponseEntity.noContent().build();
+    }
+
+    /** docs/specs/171: the main contact (or the adult player) sets what one other contact, or the player's own login, may do. */
+    @PutMapping("/{playerKey}/contacts/{linkId}/switches")
+    LinkSwitchesDto updateSwitches(
+            Authentication authentication,
+            @PathVariable String playerKey,
+            @PathVariable UUID linkId,
+            @Valid @RequestBody UpdateSwitchesRequest request) {
+        return contactSwitchesService.update(authentication, playerKey, linkId, request);
     }
 
     @GetMapping

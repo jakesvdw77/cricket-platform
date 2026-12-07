@@ -20,6 +20,7 @@ import com.cricketlegend.service.support.HubRankingPolicy;
 import com.cricketlegend.service.support.LeaderboardPlayers;
 import com.cricketlegend.service.support.MyLeaderboardBuilder;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.MyStatsBuilder;
 import com.cricketlegend.service.support.MyStatsDrill;
 import com.cricketlegend.service.support.PlayerStatsCalculator;
@@ -90,7 +91,7 @@ class MyStatsServiceImpl implements MyStatsService {
             UUID leagueId,
             UUID teamId,
             String competition) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS);
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         StatsScope.Competition comp = StatsScopeResolver.parseCompetition(competition);
@@ -186,7 +187,7 @@ class MyStatsServiceImpl implements MyStatsService {
             String competition,
             Integer page,
             Integer size) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS);
         StatsScope.Competition comp = StatsScopeResolver.parseCompetition(competition);
         StatsDrillFilter.Kind drillKind = StatsDrillFilter.parseKind(kind);
         StatsDrillFilter.Filter drillFilter = StatsDrillFilter.parseFilter(drillKind, filter);

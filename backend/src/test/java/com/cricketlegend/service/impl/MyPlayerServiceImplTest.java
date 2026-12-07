@@ -119,7 +119,8 @@ class MyPlayerServiceImplTest {
                 .subjectPersonId(child.getId()).clubId(clubId).status(PersonLinkStatus.ACTIVE).main(main)
                 .createdAt(Instant.now()).build();
         HeldPlayer held = new HeldPlayer(link.getId().toString(), caller, child, profile, link);
-        when(access.resolve(auth, held.key())).thenReturn(held);
+        org.mockito.Mockito.lenient().when(access.resolve(auth, held.key())).thenReturn(held);
+        org.mockito.Mockito.lenient().when(access.resolve(auth, held.key(), com.cricketlegend.service.support.PlayerArea.EDIT_PROFILE)).thenReturn(held);
         return held;
     }
 
@@ -127,7 +128,8 @@ class MyPlayerServiceImplTest {
         PlayerProfile own = PlayerProfile.builder().id(UUID.randomUUID()).personId(who.getId()).clubId(clubId).active(true)
                 .medicalAidProvider("Discovery").build();
         HeldPlayer held = new HeldPlayer("self:" + own.getId(), who, who, own, null);
-        when(access.resolve(auth, held.key())).thenReturn(held);
+        org.mockito.Mockito.lenient().when(access.resolve(auth, held.key())).thenReturn(held);
+        org.mockito.Mockito.lenient().when(access.resolve(auth, held.key(), com.cricketlegend.service.support.PlayerArea.EDIT_PROFILE)).thenReturn(held);
         return held;
     }
 
@@ -307,7 +309,8 @@ class MyPlayerServiceImplTest {
                 .subjectPersonId(child.getId()).clubId(clubId).status(PersonLinkStatus.ACTIVE).main(false)
                 .createdAt(Instant.now()).build();
         HeldPlayer asSecond = new HeldPlayer(secondLink.getId().toString(), second, child, profile, secondLink);
-        when(access.resolve(auth, asSecond.key())).thenReturn(asSecond);
+        org.mockito.Mockito.lenient().when(access.resolve(auth, asSecond.key())).thenReturn(asSecond);
+        org.mockito.Mockito.lenient().when(access.resolve(auth, asSecond.key(), com.cricketlegend.service.support.PlayerArea.EDIT_PROFILE)).thenReturn(asSecond);
         when(personLinkRepository.findActiveBySubjectAndClub(child.getId(), clubId))
                 .thenReturn(List.of(mine, theirs, secondLink));
 
