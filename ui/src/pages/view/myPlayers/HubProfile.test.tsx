@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -10,13 +11,16 @@ import { agent, emptyDetails, makeMyPlayer } from '../../../test/myPlayerFixture
 
 // docs/specs/119 3C and 121: the card shows on every page, fields with no value are hidden, each page has one Edit, agents are shown by role.
 function renderProfile(player: MyPlayer, page: ProfilePage = 'contact') {
+  // The Access page's contact cards save and remove through the query hooks, so a client is needed.
   return render(
-    <MemoryRouter initialEntries={['/account/players/k1/profile']}>
-      <Routes>
-        <Route path="/account/players/k1/profile" element={<HubProfile player={player} page={page} />} />
-        <Route path="*" element={<LocationProbe />} />
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/account/players/k1/profile']}>
+        <Routes>
+          <Route path="/account/players/k1/profile" element={<HubProfile player={player} page={page} />} />
+          <Route path="*" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
@@ -103,7 +107,7 @@ describe('HubProfile', () => {
       const agents = within(screen.getByTestId('my-player-agents'))
       expect(agents.getByText('Priya Naidoo')).toBeInTheDocument()
       expect(agents.getByText('p***@example.com')).toBeInTheDocument()
-      expect(agents.getByText('Main contact')).toBeInTheDocument()
+      expect(agents.getByText('Main Contact')).toBeInTheDocument()
       expect(agents.getByText('Pending invitation')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Hand over' })).not.toBeInTheDocument()
 

@@ -160,7 +160,7 @@ describe('visibleItems and resolveRoute', () => {
 
   it('hides an area whose switch is off (docs/specs/171), and a hidden route falls back to Home', () => {
     const junior: HubNavContext = { ...ctx, player: { key: 'k1', canAnswerAvailability: false, canViewSchedule: false, canViewStatsResults: false, canViewUpdates: false } }
-    expect(visibleItems(junior).map((item) => item.id)).toEqual(['home', 'club', 'profile'])
+    expect(visibleItems(junior).map((item) => item.id)).toEqual(['home', 'club', 'following', 'profile'])
     const statsOnly: HubNavContext = { ...ctx, player: { key: 'k1', canAnswerAvailability: false, canViewSchedule: true, canViewStatsResults: true, canViewUpdates: true } }
     const ids = visibleItems(statsOnly).map((item) => item.id)
     expect(ids).not.toContain('polls')

@@ -57,10 +57,11 @@ const findMenu = () => screen.findByRole('navigation', { name: 'Player sections'
 beforeEach(() => vi.clearAllMocks())
 afterEach(clearViewport)
 
-const ROOT_BARS = ['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Profile']
+// Following always shows (spec 171), before Profile.
+const ROOT_BARS = ['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Following', 'Profile']
 
 describe('MyPlayerPage on a desktop', () => {
-  it('opens on Home with the eight-item menu, the player card and the Polls pill', async () => {
+  it('opens on Home with the nine-item menu, the player card and the Polls pill', async () => {
     setup('/account/players/k1', { polls: [poll('a'), poll('b')] })
 
     expect(await screen.findByText('Aman Naidoo', { selector: 'p' })).toBeInTheDocument()
@@ -266,7 +267,7 @@ describe('MyPlayerPage on a desktop', () => {
       setup('/account/players/k1/profile/contact/edit')
 
       expect(await screen.findByTestId('my-player-edit-form')).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Edit contact' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Edit details' })).toBeInTheDocument()
       expect(screen.queryByRole('navigation', { name: 'Player sections' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Back to players' })).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Back to Profile' })).toBeInTheDocument()
@@ -325,7 +326,7 @@ describe('MyPlayerPage on a phone (menu first, then a page)', () => {
     expect(screen.queryByRole('button', { name: 'Back to menu' })).not.toBeInTheDocument()
   })
 
-  it('the menu screen (/menu) is the player card and the eight bars, with no page and no Back', async () => {
+  it('the menu screen (/menu) is the player card and the nine bars, with no page and no Back', async () => {
     setup('/account/players/k1/menu', { polls: [poll('a')] })
 
     await within(await findMenu()).findByRole('button', { name: /^Polls, 1 new/ })

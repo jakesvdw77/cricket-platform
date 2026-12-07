@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../../api/axiosConfig'
@@ -141,5 +141,54 @@ describe('RemoveLinkView', () => {
     renderWithProviders(<RemoveLinkView player={player} linkId={null} kind="leave" onDone={vi.fn()} />)
 
     expect(screen.getByRole('button', { name: 'Yes, leave' })).toBeDisabled()
+  })
+})
+
+// docs/specs/171: adding offers a contact or the player's own login (level PLAYER); a hand over is always to a contact.
+describe('AgentChangeView access levels', () => {
+  it('offers Add A Contact (selected) and the own login; the own login sends level PLAYER and explains the starting access', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<AgentChangeView player={player} mode="ADD" />)
+
+    const group = screen.getByRole('radiogroup', { name: 'Who to add' })
+    expect(within(group).getByRole('radio', { name: /Add A Contact/ })).toHaveAttribute('aria-checked', 'true')
+    await user.click(within(group).getByRole('radio', { name: /Add The Player's Own Login/ }))
+    expect(within(group).getByRole('radio', { name: /Add The Player's Own Login/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByTestId('own-login-preset')).toHaveTextContent('Under 18: stats, schedule and updates on; availability and editing off.')
+
+    await user.type(screen.getByLabelText('Email address'), 'Aman@Example.com')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(screen.getByRole('alert')).toHaveTextContent("Invite aman@example.com to use Aman's own login?")
+    await user.click(screen.getByRole('button', { name: 'Send invitation' }))
+
+    await waitFor(() => expect(calls(http.post, AGENTS)).toHaveLength(1))
+    expect(calls(http.post, AGENTS)[0][1]).toEqual({ email: 'aman@example.com', mode: 'ADD', level: 'PLAYER' })
+  })
+
+  it('a hand over has no level choice and never sends a level', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<AgentChangeView player={player} mode="HANDOVER" />)
+
+    expect(screen.queryByRole('radiogroup', { name: 'Who to add' })).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Email address'), 'new@example.com')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Send invitation' }))
+
+    await waitFor(() => expect(calls(http.post, AGENTS)).toHaveLength(1))
+    expect(calls(http.post, AGENTS)[0][1]).toEqual({ email: 'new@example.com', mode: 'HANDOVER' })
+  })
+
+  it('lists pending contact invitations but leaves follower invitations to the Followers page', () => {
+    const withPending = makeMyPlayer({
+      agents: [
+        { linkId: 'p1', name: 'Pat Parent', main: false, status: 'INVITED', level: 'CONTACT' },
+        { linkId: 'f1', name: 'Gran Smith', main: false, status: 'INVITED', level: 'FOLLOWER' },
+      ],
+    })
+    renderWithProviders(<AgentChangeView player={withPending} mode="ADD" />)
+
+    const rows = screen.getAllByTestId('pending-invitation')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toHaveTextContent('Pat Parent')
   })
 })

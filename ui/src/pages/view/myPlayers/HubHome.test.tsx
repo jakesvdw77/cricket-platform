@@ -172,6 +172,47 @@ describe('HubHome Team Manager card', () => {
   })
 })
 
+// docs/specs/171: a switched-off area is never read and its cards are absent; a person who follows players gets the quiet Following card.
+describe('HubHome access switches and Following', () => {
+  it('shows the cards of no area the main contact has switched off', async () => {
+    renderHome({
+      ...FULL,
+      'GET /me/players/k1': makeMyPlayer({ firstName: 'Sam', lastName: 'Naidoo', canAnswerAvailability: false, canViewSchedule: false, canViewStatsResults: false, canViewUpdates: false }),
+    })
+    await screen.findByTestId('home-card-invitations')
+    await waitFor(() => expect(cardIds()).toEqual(['invitations']))
+    expect(screen.queryByTestId('home-card-polls-error')).not.toBeInTheDocument()
+  })
+
+  it('a switch that is off hides only its own cards', async () => {
+    renderHome({ ...FULL, 'GET /me/players/k1': makeMyPlayer({ firstName: 'Sam', lastName: 'Naidoo', canAnswerAvailability: false }) })
+    await screen.findByTestId('home-card-latestResult')
+    expect(cardIds()).toEqual(['notifications', 'invitations', 'nextMatch', 'selected', 'latestResult'])
+  })
+
+  it('shows the Following card, quiet and last, opening the Following list in this Hub', async () => {
+    renderHome({ ...FULL, 'GET /me/following': [{ linkId: 'f1', firstName: 'Zara', lastName: 'Khan', clubs: [{ clubId: 'c9', name: 'Hillcrest CC' }] }] })
+    const card = await screen.findByTestId('home-card-following')
+    expect(cardIds().at(-1)).toBe('following')
+    expect(card).toHaveAttribute('data-tone', 'quiet')
+    expect(card).toHaveTextContent('Following 1 player')
+    expect(within(card).getByRole('link')).toHaveAttribute('href', '/account/players/k1/following/following?from=home')
+  })
+
+  it('shows no Following card for nobody followed or a failed read, and never an error card for it', async () => {
+    const empty = renderHome({ ...FULL, 'GET /me/following': [] })
+    await screen.findByTestId('home-card-latestResult')
+    expect(screen.queryByTestId('home-card-following')).not.toBeInTheDocument()
+    empty.unmount()
+    cleanup()
+
+    renderHome({ ...FULL, 'GET /me/following': httpError(500) })
+    await screen.findByTestId('home-card-latestResult')
+    expect(screen.queryByTestId('home-card-following')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('home-card-following-error')).not.toBeInTheDocument()
+  })
+})
+
 describe('HubHome loading and failure', () => {
   it('shows a loading card while its read is pending, without affecting the others', async () => {
     renderHome({ ...FULL, 'GET /me/players/k1/results': () => new Promise(() => undefined) })

@@ -59,6 +59,7 @@ function renderPage() {
           <Route path="/account" element={<div>Account Page</div>} />
           <Route path="/choose-profile" element={<div>Chooser Page</div>} />
           <Route path="/consent" element={<LocationProbe />} />
+          <Route path="/follow/:token" element={<LocationProbe />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -75,6 +76,7 @@ describe('PostLoginRedirect', () => {
     useMyLinkRequests.mockReturnValue({ isLoading: false, data: [] })
     useMyInvitations.mockReturnValue({ isLoading: false, data: [] })
     window.localStorage.clear()
+    window.sessionStorage.clear()
     consentState.value = { isPending: false, isError: false, data: { personKnown: true, required: false, document: null } }
   })
 
@@ -326,5 +328,33 @@ describe('PostLoginRedirect', () => {
       renderPage()
       expect(await screen.findByText('Admin Home Page')).toBeInTheDocument()
     })
+  })
+  // docs/specs/171 slice 2B: a person who only follows is not sent to Find your players, and a follow link opened signed out is resumed first.
+  it('sends a person who follows players but holds none to the Hub, not to /welcome', async () => {
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE', follows: 2 }))
+
+    renderPage()
+
+    expect(await screen.findByText('Account Page')).toBeInTheDocument()
+    expect(screen.queryByText('Welcome Page')).not.toBeInTheDocument()
+  })
+
+  it('returns to a follow link kept for this tab, and only once the sign in is done', async () => {
+    window.sessionStorage.setItem('pendingFollowToken', 'tok 1')
+    activateSession.mockResolvedValueOnce(meAccess({ personId: 'p-1', personStatus: 'ACTIVE' }))
+
+    renderPage()
+
+    expect(await screen.findByTestId('location')).toHaveTextContent('/follow/tok%201')
+    expect(screen.queryByText('Welcome Page')).not.toBeInTheDocument()
+  })
+
+  it('takes the follow link before a manager or Hub landing', async () => {
+    window.sessionStorage.setItem('pendingFollowToken', 'abc')
+    activateSession.mockResolvedValueOnce(meAccess({ platformAdmin: false, clubAdminClubIds: ['club-1'] }))
+
+    renderPage()
+
+    expect(await screen.findByTestId('location')).toHaveTextContent('/follow/abc')
   })
 })
