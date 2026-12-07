@@ -5,9 +5,9 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import type { MyPlayerAgent } from '../../../api/myPlayersApi'
 import { useRemoveMyLink } from '../../../api/meApi'
-import { HUB, darkMenuProps, hubPageHeading } from './hubStyle'
+import { HUB, darkMenuProps } from './hubStyle'
 
-// docs/specs/171 (slice 2B), mockup 1: the Followers heading under the contacts on the main contact's Contacts page. An active follower has a
+// docs/specs/171 (slice 2B), mockup 1: the rows of the Followers page (its own Profile page, owner 2026-12-07). An active follower has a
 // Follower chip and Remove; an unused invitation (a link or an email) has an Invited chip, its expiry and Cancel Invite. Both are one
 // DELETE /me/links/{linkId} behind a confirm. Followers have no switches: what they see is fixed (stats and results).
 const expiryText = (iso?: string | null): string | null => {
@@ -73,12 +73,12 @@ function FollowerRow({ agent, playerFirstName }: { agent: MyPlayerAgent; playerF
 export function FollowerRows({ followers, playerFirstName }: { followers: MyPlayerAgent[]; playerFirstName: string }) {
   return (
     <Box data-testid="my-player-followers" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.25 }}>
-      <Typography component="h3" sx={{ ...hubPageHeading, fontSize: 22, color: HUB.sand, minHeight: 44, display: 'flex', alignItems: 'center' }}>
-        Followers
+      <Typography fontSize={14} sx={{ color: HUB.muted }}>
+        Following is by invitation: nobody can ask to follow.
       </Typography>
       {followers.length === 0 ? (
         <Typography fontSize={15} sx={{ color: HUB.muted }}>
-          No followers yet. Choose Manage Contacts, then Invite A Follower.
+          {`No followers yet. Invite a relative or friend to follow ${playerFirstName}'s stats and results.`}
         </Typography>
       ) : (
         <>

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from './axiosConfig'
+import { registerAccount } from './meApi'
 
 // docs/specs/171 (slice 2B): following a player by invitation. A follower sees one player's statistics and results (never a contact, medical,
 // date of birth or schedule field), so there is a separate read tree: GET /me/following, then /me/following/{linkId}/stats and /results
@@ -90,6 +91,8 @@ export function useAcceptFollowInvite() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (token: string) => {
+      // A brand-new account has no Person yet; registering is idempotent and creates it (the same step the Find your players screen takes).
+      await registerAccount()
       const { data } = await api.post<FollowingPlayer>(`/me/follow-invites/${encodeURIComponent(token)}/accept`)
       return data
     },

@@ -97,7 +97,7 @@ describe('MyPlayerPage on a desktop', () => {
 
     expect(await screen.findByTestId('hub-profile')).toBeInTheDocument()
     expect(screen.getByTestId('profile-card')).toBeInTheDocument()
-    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Details', 'Cricket', 'Contacts'])
+    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Details', 'Cricket', 'Contacts', 'Followers'])
     expect(within(menu()).getByRole('button', { name: 'Details' })).toHaveAttribute('aria-current', 'page')
 
     await user.click(within(menu()).getByRole('button', { name: 'Cricket' }))

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert, Box, Chip, Snackbar, Switch, Typography } from '@mui/material'
+import { Alert, Box, Chip, Collapse, Snackbar, Switch, Typography } from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { alpha } from '@mui/material/styles'
 import { useUpdateContactSwitches } from '../../../api/myPlayersApi'
 import type { ContactSwitches, MyPlayerAgent } from '../../../api/myPlayersApi'
@@ -36,6 +37,10 @@ export function ContactCard({ playerKey, playerFirstName, agent }: { playerKey: 
   const server = agent.switches ?? null
   const current = server && shown && shown.base === JSON.stringify(server) ? shown.value : server
   const first = agent.name.split(' ')[0]
+  // Owner, 2026-12-07: the five switches sit in a section that starts closed; it stays as the person left it while the page is open.
+  const [open, setOpen] = useState(false)
+  const onCount = current ? SWITCHES.filter(([key]) => current[key]).length : 0
+  const summary = onCount === SWITCHES.length ? 'All on' : `${onCount} of ${SWITCHES.length} on`
 
   const toggle = (key: keyof ContactSwitches, on: boolean) => {
     if (!server || !current || !agent.linkId) return
@@ -72,15 +77,38 @@ export function ContactCard({ playerKey, playerFirstName, agent }: { playerKey: 
           The main contact can always do everything. Switches apply to everyone else.
         </Typography>
       )}
-      {!agent.main && current &&
-        SWITCHES.map(([key, label]) => (
-          <Box key={key} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 44, borderTop: 1, borderColor: HUB.lineSoft }}>
-            <Typography component="span" fontSize={15} sx={{ flex: 1 }} id={`${agent.linkId}-${key}`}>
-              {label}
+      {!agent.main && current && (
+        <>
+          <Box
+            component="button"
+            type="button"
+            aria-expanded={open}
+            aria-controls={`${agent.linkId}-access`}
+            onClick={() => setOpen((value) => !value)}
+            sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 44, width: '100%', p: 0, m: 0, border: 0, borderTop: 1, borderColor: HUB.lineSoft, bgcolor: 'transparent', color: HUB.cream, font: 'inherit', textAlign: 'left', cursor: 'pointer', '&:focus-visible': { outline: `2px solid ${HUB.gold}`, outlineOffset: -2 } }}
+          >
+            <Typography component="span" fontSize={15} fontWeight={600} sx={{ flex: 1 }}>
+              Access
             </Typography>
-            <Switch size="small" checked={current[key]} disabled={update.isPending} onChange={(event) => toggle(key, event.target.checked)} inputProps={{ 'aria-labelledby': `${agent.linkId}-${key}` }} sx={switchSx} />
+            {!open && (
+              <Typography component="span" fontSize={13.5} sx={{ color: HUB.muted }}>
+                {summary}
+              </Typography>
+            )}
+            <ExpandMoreIcon aria-hidden sx={{ transition: 'transform 150ms', transform: open ? 'rotate(180deg)' : 'none' }} />
           </Box>
-        ))}
+          <Collapse in={open} unmountOnExit id={`${agent.linkId}-access`}>
+            {SWITCHES.map(([key, label]) => (
+              <Box key={key} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 44, borderTop: 1, borderColor: HUB.lineSoft }}>
+                <Typography component="span" fontSize={15} sx={{ flex: 1 }} id={`${agent.linkId}-${key}`}>
+                  {label}
+                </Typography>
+                <Switch size="small" checked={current[key]} disabled={update.isPending} onChange={(event) => toggle(key, event.target.checked)} inputProps={{ 'aria-labelledby': `${agent.linkId}-${key}` }} sx={switchSx} />
+              </Box>
+            ))}
+          </Collapse>
+        </>
+      )}
       {/* A plain toast that closes by itself; lifted above the Hub's bottom ticker so it is never covered. */}
       <Snackbar open={Boolean(message)} autoHideDuration={2500} onClose={() => setMessage(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ bottom: { xs: 76, sm: 76 } }}>
         <Alert severity={message?.tone ?? 'success'} variant="filled" sx={{ py: 0, alignItems: 'center' }}>

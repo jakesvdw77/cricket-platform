@@ -7,6 +7,9 @@ import { Button } from '../../../components/Button'
 import { Input } from '../../../components/Input'
 import { useCreateFollowInvite } from '../../../api/followingApi'
 import type { FollowInvitation } from '../../../api/followingApi'
+import type { MyPlayer } from '../../../api/myPlayersApi'
+import { HubLeaveConfirm, useHubLeaveGuard } from './hubLeaveGuard'
+import { HubPageHeader } from './HubPageHeader'
 import { HUB, darkFieldSx, hubGoldButton, hubOutlineButton } from './hubStyle'
 import { blackAlpha } from '../../../brandTokens'
 
@@ -130,7 +133,7 @@ export function FollowerInvite({ playerKey, playerFirstName, email, onEmailChang
   return (
     <Box data-testid="follower-invite" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
       <Typography fontSize={14} sx={{ color: HUB.muted }}>
-        {`A follower sees ${playerFirstName}'s stats and results only. Following is by invitation: nobody can ask to follow.`}
+        {`A follower sees ${playerFirstName}'s stats and results only.`}
       </Typography>
       <Box role="radiogroup" aria-label="How to invite" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1 }}>
         <WayChoice title="Share Link" text="Send it by WhatsApp, message or copy it" selected={way === 'link'} onSelect={chooseLink} disabled={create.isPending} />
@@ -183,9 +186,24 @@ export function FollowerInvite({ playerKey, playerFirstName, email, onEmailChang
       )}
       {way === 'email' && sent && (
         <Box role="alert" sx={{ border: 1, borderColor: HUB.gold, borderRadius: '4px', p: 1.5, bgcolor: blackAlpha(0.3) }}>
-          <Typography fontSize={15}>{`Invitation sent to ${sent}. It shows under Followers on the Contacts page until it is used, and expires after 14 days.`}</Typography>
+          <Typography fontSize={15}>{`Invitation sent to ${sent}. It shows on the Followers page until it is used, and expires after 14 days.`}</Typography>
         </Box>
       )}
+    </Box>
+  )
+}
+
+// docs/specs/171 (owner, 2026-12-07): the invite sheet is the Followers page's own edit view, profile/followers/edit. Back (the Hub footer) returns to the Followers page.
+export function EditFollowersView({ player }: { player: MyPlayer }) {
+  // The email and "sent" live here so the leave guard sees unsent input.
+  const [email, setEmail] = useState('')
+  const [sent, setSent] = useState<string | null>(null)
+  useHubLeaveGuard(email.trim() !== '' && !sent)
+  return (
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }} data-testid="follower-invite-view">
+      <HubLeaveConfirm />
+      <HubPageHeader title="Invite Followers" />
+      {player.canManageAgents && <FollowerInvite playerKey={player.key} playerFirstName={player.firstName} email={email} onEmailChange={setEmail} sent={sent} onSent={setSent} />}
     </Box>
   )
 }

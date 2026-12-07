@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Avatar, Box, Chip, Typography } from '@mui/material'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
+import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline'
 import { Button } from '../../../components/Button'
 import { BOWLING_TYPE_OPTIONS } from '../../../components/PlayerForm/PlayerForm'
 import type { MyPlayer } from '../../../api/myPlayersApi'
@@ -32,8 +33,8 @@ function dobText(iso: string | null): string | null {
   return `${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} (age ${age})`
 }
 
-export type ProfilePage = 'contact' | 'cricket' | 'agents'
-const TITLE: Record<ProfilePage, string> = { contact: 'Details', cricket: 'Cricket', agents: 'Contacts' }
+export type ProfilePage = 'contact' | 'cricket' | 'agents' | 'followers'
+const TITLE: Record<ProfilePage, string> = { contact: 'Details', cricket: 'Cricket', agents: 'Contacts', followers: 'Followers' }
 
 function Facts({ fields }: { fields: Array<[string, FieldValue]> }) {
   const shown = fields.filter(([, value]) => has(value))
@@ -156,7 +157,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
   const batting = player.battingStance ? STANCE[player.battingStance] : null
   const alt = [player.altContactName, player.altContactPhone].filter(Boolean).join(', ')
   // Contact and Cricket have an Edit unless the Edit Profile switch is off (docs/specs/171); Agents only for someone who may manage agents.
-  const editable = page === 'agents' ? player.canManageAgents : player.canEditProfile
+  const editable = page === 'agents' || page === 'followers' ? player.canManageAgents : player.canEditProfile
 
   // docs/specs/171: a player's own login with any switch off is told who decides, in one line (Hub copy uses first names).
   const limited = player.level === 'PLAYER' && !(player.canViewStatsResults && player.canViewSchedule && player.canAnswerAvailability && player.canViewUpdates && player.canEditProfile)
@@ -168,9 +169,9 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
       title={TITLE[page]}
       actions={
         editable ? (
-          <Button size="compact" startIcon={page === 'agents' ? <GroupOutlinedIcon /> : <EditOutlinedIcon />} onClick={() => navigate(`${base}/${page}/edit`)} sx={hubGoldButton}>
+          <Button size="compact" startIcon={page === 'agents' ? <GroupOutlinedIcon /> : page === 'followers' ? <PeopleOutlineIcon /> : <EditOutlinedIcon />} onClick={() => navigate(`${base}/${page}/edit`)} sx={hubGoldButton}>
             {/* The Contacts page does not edit fields: it adds, hands over and cancels, so its button says so (owner, 2026-12-07). */}
-            {page === 'agents' ? 'Manage Contacts' : 'Edit'}
+            {page === 'agents' ? 'Manage Contacts' : page === 'followers' ? 'Invite Followers' : 'Edit'}
           </Button>
         ) : undefined
       }
@@ -181,9 +182,8 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
   if (page === 'agents') {
     // Primary first, then the other active agents, invitations last (the server sends this order; this keeps it for any list).
     const rank = (agent: MyPlayerAgent) => (agent.main ? 0 : agent.status === 'INVITED' ? 2 : 1)
-    // docs/specs/171: followers are listed under their own Followers heading (main contact and adult player only), never among the contacts.
+    // docs/specs/171: followers have their own Followers page, never among the contacts.
     const agents = player.agents.filter((agent) => agent.level !== 'FOLLOWER').sort((a, b) => rank(a) - rank(b))
-    const followers = player.agents.filter((agent) => agent.level === 'FOLLOWER')
     const agentLine = player.agentCount === 1 ? '1 contact manages this player.' : `${player.agentCount} contacts manage this player.`
     body = (
       <>
@@ -202,7 +202,6 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
             </Typography>
           )}
         </Box>
-        {player.canManageAgents && <FollowerRows followers={followers} playerFirstName={player.firstName} />}
         {!player.canManageAgents && !player.self && player.myLinkId && (
           <Box>
             <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => navigate(`${base}/agents/leave`)}>
@@ -212,6 +211,8 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
         )}
       </>
     )
+  } else if (page === 'followers') {
+    body = player.canManageAgents ? <FollowerRows followers={player.agents.filter((agent) => agent.level === 'FOLLOWER')} playerFirstName={player.firstName} /> : <Empty />
   } else {
     const fields: Array<[string, FieldValue]> =
       page === 'contact' ? [['Phone', player.phone], ['Email', player.email], ['Alternative contact', alt]] : [['Batting', batting], ['Bowling', bowling], ['Wicketkeeper', player.isWicketKeeper ? 'Yes' : null]]

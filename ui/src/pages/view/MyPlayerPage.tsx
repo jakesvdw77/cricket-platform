@@ -8,6 +8,7 @@ import { useMyMessagesSummary } from '../../api/myMessageApi'
 import { useMyPlayer, useMyPlayerMatch, useMyPlayerPolls, useMyPlayers } from '../../api/myPlayersApi'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
 import { EditAgentsView, RemoveLinkView } from './myPlayers/AgentViews'
+import { EditFollowersView } from './myPlayers/FollowerInvite'
 import { MyPlayerEditForm } from './myPlayers/MyPlayerEditForm'
 import type { EditSection } from './myPlayers/MyPlayerEditForm'
 import { HubProfile } from './myPlayers/HubProfile'
@@ -95,6 +96,7 @@ export default function MyPlayerPage() {
             canAnswerAvailability: player.canAnswerAvailability,
             canViewUpdates: player.canViewUpdates,
             canEditProfile: player.canEditProfile,
+            canManageAgents: player.canManageAgents,
           }
         : null,
       person: null,
@@ -207,6 +209,8 @@ export default function MyPlayerPage() {
         onModeChange={(next) => setSearch({ mode: next === 'HANDOVER' ? 'handover' : 'add' }, { replace: true })}
       />
     )
+  } else if (subView && leaf === 'edit' && sub === 'followers') {
+    panel = player && <EditFollowersView player={player} />
   } else if (subView) {
     const cardEdit = leaf === 'edit-card'
     panel = player && (

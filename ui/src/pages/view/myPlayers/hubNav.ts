@@ -21,7 +21,7 @@ export interface HubPillCounts {
 // What `visibleWhen` can read. `clubSwitches` is keyed by switch id; empty for now (Decision 13).
 export interface HubNavContext {
   // docs/specs/171: the area switches of the held player. Absent means on (a context built without them shows every area).
-  player: { key: string; clubId?: string; canViewStatsResults?: boolean; canViewSchedule?: boolean; canAnswerAvailability?: boolean; canViewUpdates?: boolean; canEditProfile?: boolean } | null
+  player: { key: string; clubId?: string; canViewStatsResults?: boolean; canViewSchedule?: boolean; canAnswerAvailability?: boolean; canViewUpdates?: boolean; canEditProfile?: boolean; canManageAgents?: boolean } | null
   person: { name?: string } | null
   clubSwitches: Record<string, boolean>
   // Account rows that only some people have: a manager's way back to the club, and a second profile to switch to.
@@ -116,6 +116,8 @@ export const HUB_NAV: HubNavItem[] = [
       { id: 'profile.contact', label: 'Details' },
       { id: 'profile.cricket', label: 'Cricket' },
       { id: 'profile.agents', label: 'Contacts' },
+      // docs/specs/171 (owner, 2026-12-07): followers have their own page, for the main contact and an adult player only (whoever may manage contacts).
+      { id: 'profile.followers', label: 'Followers', visibleWhen: (ctx) => ctx.player?.canManageAgents === true },
     ],
   },
   // docs/specs/162: the phone's full menu screen, /account/players/:key/menu (the bare address is Home now). Route-only: never a row of itself.
@@ -144,13 +146,13 @@ export const PROFILE_SUBVIEWS: Record<string, string> = {
   leave: 'Leave',
 }
 export const PROFILE_EDIT_PAGES = ['contact', 'cricket']
-export const PROFILE_PAGES = [...PROFILE_EDIT_PAGES, 'agents']
+export const PROFILE_PAGES = [...PROFILE_EDIT_PAGES, 'agents', 'followers']
 
 // True when `view` is a real Profile sub view of the page `item`.
 export function isProfileSubView(item: string | undefined, view: string | undefined): boolean {
   if (!view || !(view in PROFILE_SUBVIEWS) || !item) return false
-  // The Agents page's own edit is profile/agents/edit (add or hand over, pending invitations).
-  if (view === 'edit') return PROFILE_EDIT_PAGES.includes(item) || item === 'agents'
+  // The Agents page's own edit is profile/agents/edit (add or hand over, pending invitations); the Followers page's is profile/followers/edit (the invite sheet).
+  if (view === 'edit') return PROFILE_EDIT_PAGES.includes(item) || item === 'agents' || item === 'followers'
   // The card's own edit (photo and date of birth) opens from any Profile page and returns to it.
   if (view === 'edit-card') return PROFILE_PAGES.includes(item)
   return item === 'agents'
