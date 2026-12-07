@@ -250,7 +250,7 @@ export function HubAvailability({ playerKey, playerName }: { playerKey: string; 
   return (
     <Box sx={column}>
       <HubPageHeader title="Availability" actions={seasonSelect} />
-      <HubPillStrip compact label="Availability" items={pills} selectedId={tab} onSelect={(item) => update({ tab: item.id, status: null })} />
+      <HubPillStrip variant="tabs" label="Availability" items={pills} selectedId={tab} onSelect={(item) => update({ tab: item.id, status: null })} />
       {body}
     </Box>
   )

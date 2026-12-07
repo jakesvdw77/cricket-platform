@@ -48,10 +48,10 @@ describe('HubPhoneBarButtons', () => {
     expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument()
   })
 
-  it('marks Home as the current page only while Home is showing', () => {
+  it('shows no Home button on Home itself (it would do nothing), but keeps Menu', () => {
     renderButtons({ onHome: true })
-    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('button', { name: 'Menu' })).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('button', { name: 'Home' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument()
   })
 
   it('does not mark Home current on another page', () => {
