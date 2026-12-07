@@ -64,18 +64,16 @@ export function ContactCard({ playerKey, playerFirstName, agent, onRemoved }: { 
   }
 
   // The card is gone once the server's list refreshes, so the success toast is shown by the page (onRemoved); the error toast stays here.
-  const confirmRemove = () => {
+  const confirmRemove = async () => {
     if (!agent.linkId) return
-    remove.mutate(agent.linkId, {
-      onSuccess: () => {
-        setConfirming(false)
-        onRemoved?.(`Access removed for ${first}.`)
-      },
-      onError: () => {
-        setConfirming(false)
-        setMessage({ tone: 'error', text: `We could not remove ${first}. Nothing has changed.` })
-      },
-    })
+    setConfirming(false)
+    try {
+      // mutateAsync, not mutate with callbacks: the card unmounts when the refreshed list drops it, which would skip mutate's callbacks.
+      await remove.mutateAsync(agent.linkId)
+      onRemoved?.(`Access removed for ${first}.`)
+    } catch {
+      setMessage({ tone: 'error', text: `We could not remove ${first}. Nothing has changed.` })
+    }
   }
 
   return (
