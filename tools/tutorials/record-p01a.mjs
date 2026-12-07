@@ -107,8 +107,13 @@ await scene(3, async (at, t, mark) => {
   await page.goto(hrefOf(invite, /href="([^"]+\/account)"/)); await page.waitForURL(/realms/)
   await page.getByRole('link', { name: 'Create an account' }).waitFor(); await sleep(500)
   mark()
-  await at(900); await spotlight(page.getByRole('link', { name: 'Create an account' }))
-  await at(t - 1500); await page.getByRole('link', { name: 'Create an account' }).click()
+  await at(600); await spotlight(page.getByRole('link', { name: 'Create an account' }))
+  await at(4200)
+  await page.getByRole('link', { name: 'Create an account' }).evaluate((el) => { el.style.animation = '' })
+  await spotlight(page.locator('a,button').filter({ hasText: 'Google' }).first())
+  await at(t - 1500)
+  await page.locator('a,button').filter({ hasText: 'Google' }).first().evaluate((el) => { el.style.animation = '' })
+  await page.getByRole('link', { name: 'Create an account' }).click()
 })
 // 4. The registration form: same email, name, password.
 await scene(4, async (at, t, mark) => {
