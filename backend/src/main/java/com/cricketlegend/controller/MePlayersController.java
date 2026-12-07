@@ -33,6 +33,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -97,6 +98,13 @@ class MePlayersController {
             @PathVariable UUID linkId,
             @Valid @RequestBody UpdateSwitchesRequest request) {
         return contactSwitchesService.update(authentication, playerKey, linkId, request);
+    }
+
+    /** docs/specs/171: the main contact (or the adult player) removes another contact, or the player's own login, at once. */
+    @DeleteMapping("/{playerKey}/contacts/{linkId}")
+    ResponseEntity<Void> removeContact(Authentication authentication, @PathVariable String playerKey, @PathVariable UUID linkId) {
+        contactSwitchesService.remove(authentication, playerKey, linkId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping

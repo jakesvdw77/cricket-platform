@@ -184,6 +184,23 @@ export function useUpdateContactSwitches(key: string) {
   })
 }
 
+export async function removeContactAccess(key: string, linkId: string): Promise<void> {
+  await api.delete(`/me/players/${key}/contacts/${linkId}`)
+}
+
+// docs/specs/171: the main contact (or the adult player) removes another contact or the player's own login. Refetches the player and the lists.
+export function useRemoveContactAccess(key: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (linkId: string) => removeContactAccess(key, linkId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: [...myPlayersKey, key], exact: true })
+      await queryClient.invalidateQueries({ queryKey: myPlayersKey, exact: true })
+      await queryClient.invalidateQueries({ queryKey: ['me'] })
+    },
+  })
+}
+
 // docs/specs/146: the scoreboard ticker passes `enabled` and a longer `staleTime`; every other caller passes nothing.
 export interface ReadOptions {
   enabled?: boolean

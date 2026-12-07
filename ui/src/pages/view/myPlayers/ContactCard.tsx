@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Alert, Box, Chip, Collapse, Snackbar, Switch, Typography } from '@mui/material'
+import { Alert, Box, Chip, Collapse, IconButton, Menu, MenuItem, Snackbar, Switch, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { alpha } from '@mui/material/styles'
-import { useUpdateContactSwitches } from '../../../api/myPlayersApi'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
+import { useRemoveContactAccess, useUpdateContactSwitches } from '../../../api/myPlayersApi'
 import type { ContactSwitches, MyPlayerAgent } from '../../../api/myPlayersApi'
-import { HUB } from './hubStyle'
+import { HUB, darkMenuProps } from './hubStyle'
 
 // docs/specs/171: one card per person on the main contact's Contacts page. The name, a level chip and, for everyone but the main contact,
 // the five switches. A switch saves at once (all five are sent together) and reverts with an error line if the server refuses.
@@ -29,8 +31,11 @@ const switchSx = {
   '& .Mui-focusVisible .MuiSwitch-thumb': { outline: `2px solid ${HUB.gold}` },
 } as const
 
-export function ContactCard({ playerKey, playerFirstName, agent }: { playerKey: string; playerFirstName: string; agent: MyPlayerAgent }) {
+export function ContactCard({ playerKey, playerFirstName, agent, onRemoved }: { playerKey: string; playerFirstName: string; agent: MyPlayerAgent; onRemoved?: (text: string) => void }) {
   const update = useUpdateContactSwitches(playerKey)
+  const remove = useRemoveContactAccess(playerKey)
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+  const [confirming, setConfirming] = useState(false)
   // What the screen shows while a save is in flight or just done; dropped as soon as the server's own list differs from what it was based on.
   const [shown, setShown] = useState<{ base: string; value: ContactSwitches } | null>(null)
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
@@ -58,6 +63,21 @@ export function ContactCard({ playerKey, playerFirstName, agent }: { playerKey: 
     )
   }
 
+  // The card is gone once the server's list refreshes, so the success toast is shown by the page (onRemoved); the error toast stays here.
+  const confirmRemove = () => {
+    if (!agent.linkId) return
+    remove.mutate(agent.linkId, {
+      onSuccess: () => {
+        setConfirming(false)
+        onRemoved?.(`Access removed for ${first}.`)
+      },
+      onError: () => {
+        setConfirming(false)
+        setMessage({ tone: 'error', text: `We could not remove ${first}. Nothing has changed.` })
+      },
+    })
+  }
+
   return (
     <Box data-testid="contact-card" sx={{ border: 1, borderColor: HUB.lineSoft, bgcolor: alpha('#fff', 0.04), borderRadius: '8px', px: 1.5, pt: 0.5, pb: 0.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 44, flexWrap: 'wrap' }}>
@@ -66,7 +86,34 @@ export function ContactCard({ playerKey, playerFirstName, agent }: { playerKey: 
         </Typography>
         {agent.you && <Chip size="small" variant="outlined" label="You" sx={{ color: HUB.cream, borderColor: HUB.cream, height: 22 }} />}
         {levelChip(agent)}
+        {!agent.main && agent.linkId && (
+          <IconButton aria-label={`Actions for ${agent.name}`} aria-haspopup="menu" onClick={(event) => setMenuAnchor(event.currentTarget)} sx={{ width: 44, height: 44, mr: -1, color: HUB.cream, '&.Mui-focusVisible': { outline: `2px solid ${HUB.gold}` } }}>
+            <MoreVertIcon />
+          </IconButton>
+        )}
       </Box>
+      <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)} {...darkMenuProps}>
+        <MenuItem
+          sx={{ minHeight: 44 }}
+          onClick={() => {
+            setMenuAnchor(null)
+            setConfirming(true)
+          }}
+        >
+          Remove Access
+        </MenuItem>
+      </Menu>
+      <ConfirmDialog
+        open={confirming}
+        title="Remove Access?"
+        description={`${first} will lose access to ${playerFirstName} straight away.`}
+        confirmLabel="Remove Access"
+        pendingLabel="Working…"
+        destructive
+        pending={remove.isPending}
+        onConfirm={confirmRemove}
+        onClose={() => setConfirming(false)}
+      />
       {agent.maskedEmail && (
         <Typography fontSize={14} sx={{ color: HUB.muted, pb: 0.5 }}>
           {agent.maskedEmail}

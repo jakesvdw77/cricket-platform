@@ -12,6 +12,7 @@ import com.cricketlegend.repository.PersonLinkRepository;
 import com.cricketlegend.service.ContactSwitchesService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import java.time.Instant;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,5 +63,37 @@ public class ContactSwitchesServiceImpl implements ContactSwitchesService {
                 held.caller().getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), link.getLevel(),
                 request.statsResults(), request.schedule(), request.availability(), request.updates(), request.editProfile());
         return MyPlayerMapper.switches(link);
+    }
+
+    @Override
+    @Transactional
+    public void remove(Authentication authentication, String playerKey, UUID linkId) {
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        if (!held.canManageAgents()) {
+            log.warn("Contact removal refused: account={} club={} reason=not-main", held.caller().getId(), held.profile().getClubId());
+            throw new AccessDeniedException("Only the main contact can remove another contact.");
+        }
+        PersonLink link = personLinkRepository.findById(linkId)
+                .filter(l -> l.getSubjectPersonId().equals(held.subject().getId())
+                        && held.profile().getClubId().equals(l.getClubId())
+                        && l.getStatus() == PersonLinkStatus.ACTIVE
+                        && (l.getLevel() == PersonLinkLevel.CONTACT || l.getLevel() == PersonLinkLevel.PLAYER
+                                || l.getLevel() == PersonLinkLevel.FOLLOWER))
+                .orElseThrow(() -> new NotFoundException("Not found"));
+        if (link.getLevel() == PersonLinkLevel.FOLLOWER) {
+            throw new ConflictException("A follower is removed from the followers list.");
+        }
+        if (link.isMain()) {
+            throw new ConflictException("This is the main contact. Hand over to another contact first.");
+        }
+        if (held.caller().getId().equals(link.getAccountPersonId())) {
+            throw new ConflictException("This is your own link. Use Leave instead.");
+        }
+        link.setStatus(PersonLinkStatus.REVOKED);
+        link.setRevokedAt(Instant.now());
+        link.setRevokedByPersonId(held.caller().getId());
+        personLinkRepository.save(link);
+        log.info("Contact removed: actor={} link={} subject={} club={} level={}",
+                held.caller().getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), link.getLevel());
     }
 }

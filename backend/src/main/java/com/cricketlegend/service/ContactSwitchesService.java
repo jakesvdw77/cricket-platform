@@ -15,4 +15,12 @@ public interface ContactSwitchesService {
      * at INFO with ids only.
      */
     LinkSwitchesDto update(Authentication authentication, String playerKey, UUID linkId, UpdateSwitchesRequest request);
+
+    /**
+     * Removes another contact, or the player's own login, from the held player at once. Only whoever {@code canManageAgents}:
+     * 403 otherwise, 404 for a key the caller does not hold or a link that is not an ACTIVE CONTACT or PLAYER link of this
+     * player at this club, 409 for the main contact (hand over instead), the caller's own link (use Leave) or a follower
+     * (removed with DELETE /me/links/{id}). Logged at INFO with ids only.
+     */
+    void remove(Authentication authentication, String playerKey, UUID linkId);
 }

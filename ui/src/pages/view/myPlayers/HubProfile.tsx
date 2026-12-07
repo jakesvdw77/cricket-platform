@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { Avatar, Box, Chip, Typography } from '@mui/material'
+import { useState } from 'react'
+import { Alert, Avatar, Box, Chip, Snackbar, Typography } from '@mui/material'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline'
@@ -151,6 +152,9 @@ function ProfileCard({ player, onEdit }: { player: MyPlayer; onEdit: (() => void
 
 export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePage }) {
   const navigate = useNavigate()
+  // The removed contact's card is gone by the time the list refreshes, so its success toast lives here.
+  const [removedText, setRemovedText] = useState<string | null>(null)
+  const onRemoved = (text: string) => setRemovedText(text)
   const base = `/account/players/${player.key}/profile`
   // docs/specs/171: the Followers page lives under the Following menu item (following/followers), not Profile.
   const pageBase = page === 'followers' ? `/account/players/${player.key}/following` : base
@@ -193,7 +197,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
           {agents.length > 0 ? (
             agents.map((agent, index) =>
               player.canManageAgents && agent.status === 'ACTIVE' && agent.linkId ? (
-                <ContactCard key={agent.linkId} playerKey={player.key} playerFirstName={player.firstName} agent={agent} />
+                <ContactCard key={agent.linkId} playerKey={player.key} playerFirstName={player.firstName} agent={agent} onRemoved={onRemoved} />
               ) : (
                 <AgentRow key={agent.linkId ?? `${agent.name}-${index}`} agent={agent} />
               ),
@@ -247,6 +251,11 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
       )}
       {heading}
       {body}
+      <Snackbar open={Boolean(removedText)} autoHideDuration={2500} onClose={() => setRemovedText(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ bottom: { xs: 76, sm: 76 } }}>
+        <Alert severity="success" variant="filled" sx={{ py: 0, alignItems: 'center' }}>
+          {removedText}
+        </Alert>
+      </Snackbar>
     </Box>
   )
 }
