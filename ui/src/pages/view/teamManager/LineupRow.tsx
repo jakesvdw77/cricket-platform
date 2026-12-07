@@ -1,11 +1,11 @@
-import { Box, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material'
+import { Box, IconButton, Typography } from '@mui/material'
 import { useState } from 'react'
-import { Button } from '../../../components/Button'
 import PhoneIcon from '@mui/icons-material/Phone'
 import { creamAlpha } from '../../../brandTokens'
 import type { TeamManagerPlayerDto } from '../../../api/teamManagerApi'
 import { phoneHref } from '../myPlayers/clubInfo/clubInfoFormat'
-import { HUB, hubDialogPaperSx, hubGoldButton, hubOutlineButton } from '../myPlayers/hubStyle'
+import { CallNumberDialog } from '../../../components/CallNumberDialog'
+import { HUB } from '../myPlayers/hubStyle'
 import { fullName } from './utils/teamManagerFormat'
 
 // docs/specs/164: one player of the line-up or squad. The batting number (when given), the full name, the shirt number and the C, W/K and 12th
@@ -32,21 +32,7 @@ export function ContactLines({ player }: { player: TeamManagerPlayerDto }) {
       >
         <PhoneIcon fontSize="small" />
       </IconButton>
-      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs" PaperProps={{ sx: hubDialogPaperSx }}>
-        <DialogTitle sx={{ fontSize: 20, fontWeight: 700, overflowWrap: 'anywhere' }}>{name}</DialogTitle>
-        <DialogContent sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
-          {usable.map((contact) => (
-            <Box key={`${contact.label}-${contact.phone}`} data-testid="contact-option" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.5 }}>
-              <Typography sx={{ fontSize: 14, color: HUB.muted }}>{contact.label}</Typography>
-              <Typography sx={{ fontSize: 22, fontWeight: 700, letterSpacing: 0.5 }}>{contact.phone}</Typography>
-              <Button component="a" href={phoneHref(contact.phone) ?? undefined} size="compact" sx={[hubGoldButton, { minHeight: 44 }] as never}>Call Number</Button>
-            </Box>
-          ))}
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button variant="secondary" size="compact" onClick={() => setOpen(false)} sx={[hubOutlineButton, { minHeight: 44 }] as never}>Close</Button>
-        </DialogActions>
-      </Dialog>
+      {open && <CallNumberDialog title={name} lines={usable} onClose={() => setOpen(false)} />}
     </Box>
   )
 }

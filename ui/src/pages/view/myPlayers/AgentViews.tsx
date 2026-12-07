@@ -45,7 +45,7 @@ const toggleSx = {
 // docs/specs/171: what a person added in ADD mode becomes: a contact or the player's own login. Followers are invited from the Followers page.
 type AddChoice = InviteLevel
 const ADD_CHOICES: Array<{ level: AddChoice; title: string; text: (first: string) => string }> = [
-  { level: 'CONTACT', title: 'Add A Contact', text: (first) => `A parent, guardian or agent who looks after ${first}` },
+  { level: 'CONTACT', title: 'Add A Contact', text: (first) => `A parent, guardian or cricket agent who looks after ${first}` },
   { level: 'PLAYER', title: "Add The Player's Own Login", text: (first) => `${first} signs in with their own email` },
 ]
 

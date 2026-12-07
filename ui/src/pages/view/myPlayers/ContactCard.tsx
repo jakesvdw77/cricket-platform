@@ -6,7 +6,7 @@ import { alpha } from '@mui/material/styles'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { useRemoveContactAccess, useUpdateContactSwitches } from '../../../api/myPlayersApi'
 import type { ContactSwitches, MyPlayerAgent } from '../../../api/myPlayersApi'
-import { HUB, darkMenuProps } from './hubStyle'
+import { HUB, darkMenuProps, hubTouchMinHeight } from './hubStyle'
 
 // docs/specs/171: one card per person on the main contact's Contacts page. The name, a level chip and, for everyone but the main contact,
 // the five switches. A switch saves at once (all five are sent together) and reverts with an error line if the server refuses.
@@ -92,7 +92,7 @@ export function ContactCard({ playerKey, playerFirstName, agent, onRemoved }: { 
       </Box>
       <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)} {...darkMenuProps}>
         <MenuItem
-          sx={{ minHeight: 44 }}
+          sx={hubTouchMinHeight(44)}
           onClick={() => {
             setMenuAnchor(null)
             setConfirming(true)

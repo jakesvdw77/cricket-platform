@@ -45,6 +45,7 @@ export function HubTabBar<T extends string>({ tabs, value, onChange, counts, ari
             role="tab"
             id={hubTabId(idPrefix, tab.id)}
             aria-selected={selected}
+            aria-label={count !== undefined ? `${tab.label}, ${count}` : undefined}
             aria-controls={hubPanelId(idPrefix, tab.id)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}

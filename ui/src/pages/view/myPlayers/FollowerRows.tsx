@@ -5,7 +5,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import type { MyPlayerAgent } from '../../../api/myPlayersApi'
 import { useRemoveMyLink } from '../../../api/meApi'
-import { HUB, darkMenuProps } from './hubStyle'
+import { HUB, darkMenuProps, hubTouchMinHeight } from './hubStyle'
 
 // docs/specs/171 (slice 2B), mockup 1: the rows of the Followers page (its own Profile page, owner 2026-12-07). An active follower has a
 // Follower chip and Remove; an unused invitation (a link or an email) has an Invited chip, its expiry and Cancel Invite. Both are one
@@ -41,7 +41,7 @@ function FollowerRow({ agent, playerFirstName }: { agent: MyPlayerAgent; playerF
       </Typography>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)} {...darkMenuProps}>
         <MenuItem
-          sx={{ minHeight: 44 }}
+          sx={hubTouchMinHeight(44)}
           onClick={() => {
             setAnchor(null)
             setConfirming(true)

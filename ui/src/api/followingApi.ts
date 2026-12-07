@@ -78,7 +78,7 @@ export async function getFollowInvitePreview(token: string): Promise<FollowInvit
 // ['me'] so accepting (which refreshes everything under it) does not read the now-used link again.
 export function useFollowInvitePreview(token: string | undefined, enabled = true) {
   return useQuery({
-    queryKey: ['follow-invite', 'preview'],
+    queryKey: ['follow-invite', 'preview', token ?? ''],
     queryFn: () => getFollowInvitePreview(token as string),
     enabled: Boolean(token) && enabled,
     retry: false,
