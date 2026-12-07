@@ -80,11 +80,12 @@ All `/api/v1/me/**` are authenticated and authorised from the caller's own `ACTI
 | `GET /me/players/{key}` (existing; its `agents` list is extended, amended 2026-12-07) | held player | the existing list of contacts now carries each link's level and switches; masked emails only for the main contact (as today). No separate `/contacts` read. |
 | `PUT /me/players/{key}/contacts/{linkId}/switches` | main contact, adult player | set the five switches for one contact or the player's own login (not for a follower, not for the main contact) |
 | `POST /me/players/{key}/invitations` (extends 150) | main contact, adult player | invite an email with a `level` (`CONTACT`, `PLAYER`, `FOLLOWER`) and optional preset |
+| `POST /me/players/{key}/agents` (existing; gains `level` and `preset`, amended 2026-12-07 instead of a new `/invitations` path) | main contact, adult player | invite an email as a Contact or as the player's own login |
 | `POST /me/players/{key}/follow-invites` | main contact, adult player | create a follower invitation: with an `email` it sends the invitation email; without one it returns a single-use share link (the token is shown once and never stored) |
 | `GET /me/follow-invites/{token}`, `POST /me/follow-invites/{token}/accept`, `POST .../decline` | any signed-in, verified person | preview (the player's first name and club only) and accept or decline a share-link invitation; an unknown, used, expired or cancelled token is the same 404 |
 | `GET /me/following` | any signed-in person | the players the caller follows: name, club names, a headline figure; nothing else |
 | `GET /me/following/{linkId}/stats`, `GET /me/following/{linkId}/results` | the follower | the player's stats and published results, read only, built from the same services as the Hub (spec 145, 147) behind a follower-only DTO |
-| `DELETE /me/following/{linkId}` | the follower, the main contact | stop following, or remove a follower |
+| `DELETE /me/following/{linkId}` | the follower | stop following (a main contact removes a follower or cancels an invite with the existing `DELETE /me/links/{linkId}`, and removes a contact or the player's own login with `DELETE /me/players/{key}/contacts/{linkId}`) |
 | Existing `/me/players/**` endpoints | per level and switch | each endpoint checks one named capability on `HeldPlayer` (for example `canAnswerAvailability()`); a refused switch is 403 |
 
 Followers are a separate tree on purpose: a follower's token can never reach `/me/players/**` because no `HeldPlayer` is built from a `FOLLOWER` link, so a missing check cannot leak contact, medical or profile fields.

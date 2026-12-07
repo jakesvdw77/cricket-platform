@@ -20,10 +20,10 @@ A player who is running late, or has a problem on the way to a match, has no way
 
 1. **Who sees it:** a player who is **selected in the announced side** of that match, through every login that can see that match: the main contact, other contacts, the adult player and **a junior's own login** (the person most likely to be late). Not a player who is not selected, and never a follower. A login whose `schedule` switch (spec 171) is off does not see the match, so does not see the number.
 2. **Which number:** the phone of the **team manager assigned to that match** (an on-the-day assignment for the match, or a standing assignment for the team, season or league that is active for it). If several managers are assigned, each is shown with their first name. A manager with **no phone on record** is not shown, and when nobody has a number the card is absent (no empty state, no hint that someone is missing).
-3. **When:** from **18:00 on the evening before the match** until the **end of the team manager's access window** for that match (match start plus the club's hours, spec 164 rule 3, the same `TeamManagerWindow`). Outside the window the number is not in any response. A cancelled match shows nothing. The evening cut-off uses the club's time zone (spec 152).
+3. **When:** from **18:00 on the evening before the match** until the **end of the team manager's access window** for that match (match start plus the club's hours, spec 164 rule 3, the same `TeamManagerWindow`). Outside the window the number is not in any response. A cancelled match shows nothing. The evening cut-off uses the **server clock** until spec 152 (club time zone) is built; only `ServerClock.eveningBefore` changes then.
 4. **How:** on the Hub match page a card **Match-Day Contact** shows the manager's **first name and role** ("Priya, Team Manager") and a **Show Number** button; tapping it opens the number dialog the team manager's own screen uses, with a **Call** button (`tel:`). The number is **never in the list, a card, a share, a print or a log**, and it is only sent when asked for: a separate read, `GET /me/players/{key}/matches/{matchId}/match-day-contact/{managerId}`, so a screen that only lists the match never carries a number.
 5. **Notice to the manager:** the assign dialog and the invitation email for a team manager say "Selected players and their contacts can call you on match day, from the evening before until your access ends." A manager can ask the club to remove their number from their account (the existing Details page); there is no opt-out switch in this spec.
-6. **Audit:** the read writes one INFO line with ids only (caller, match, manager), never the number. Rate limit: the existing per-caller read limit; no new table.
+6. **Audit:** the read writes one INFO line with ids only (caller, match, manager), never the number. No separate rate limit (the read is behind sign-in, the held-player check and the window); add one if abuse appears.
 
 ## User Stories
 
@@ -34,7 +34,7 @@ A player who is running late, or has a problem on the way to a match, has no way
 
 ## Data Model Changes
 
-None. The number is `Person.phone` of the assigned manager (spec 164 assignments already point at a `Person`); the window is computed by `TeamManagerWindow`; the zone is the club's (spec 152).
+None. The number is `Person.phone` of the assigned manager (spec 164 assignments already point at a `Person`); the window is computed by `TeamManagerWindow`; the zone is the server's until spec 152 is built.
 
 ## API Contract
 

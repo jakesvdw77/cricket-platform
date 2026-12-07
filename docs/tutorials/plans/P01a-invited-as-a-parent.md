@@ -96,3 +96,7 @@ Pace about 2.5 words a second, about 90 seconds in all. The consent screen is le
 | 8 | Closing card with the support address. | That is all it takes to get in. If you need help, write to support at cricketlegend dot co dot za. | approved 2026-12-06 |
 
 Coverage: invitation email (who, which player, main contact, expiry, button) scene 2; Create an account and Google (same address) scene 3; same-address rule and registration scene 4; verification scenes 5; invitation card scene 6; welcome email and guides link scene 7. Not shown, with reason: consent screen (ships off, wording with the lawyer), accepting the invitation (P02).
+
+## Re-check after specs 171 and 172 (added 2026-12-07)
+
+The published video is unaffected by the new levels (the invitation card shows the same words for a contact). Screens that changed since it was recorded and must be re-checked when P01a, P01b or a Hub guide is next recorded: the Hub tab bar and filter strips (underlined tabs, one connected filter bar), the Invitations card for the player and follower levels, no Home button on Home. New guides needed: P01b (a player or a junior with their own login), the Access guide (switches, Remove Access) and a Following guide (invite a follower by link or email, the Following menu). Rule 3a: the Match-Day Contact number dialog shows a real phone number, so it is blurred in the recording and asserted in check mode.

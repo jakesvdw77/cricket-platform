@@ -21,6 +21,7 @@ erDiagram
     SEASON ||--o{ TEAM_MANAGER_ASSIGNMENT : "standing (kind SEASON)"
     LEAGUE_SEASON ||--o{ TEAM_MANAGER_ASSIGNMENT : "standing (kind LEAGUE)"
     PERSON ||--o{ SCORER_ASSIGNMENT : "is assigned (spec 165)"
+    PERSON ||--o{ PERSON_LINK : "acts for or follows a player (specs 119, 171)"
     MATCH ||--o{ SCORER_ASSIGNMENT : "to set up in an external scoring app"
 
     PERSON {
@@ -79,6 +80,7 @@ erDiagram
 
 - **`PERSON`** — global, one row per human, forever (`001-tenancy-identity-model.md`). The only entity a Keycloak login ever attaches to.
 - **`ROLE_ASSIGNMENT`** — the administrative-capability grant, scoped to `GLOBAL`/`CLUB`/`SECTION`. Named in `001`, **not yet built** anywhere in code.
+- **`PERSON_LINK`** (built, `docs/specs/119` and `171`) — one account's relationship to one player (the subject, also a `PERSON`): a `level` (`CONTACT`, `PLAYER` for a junior's own login, `FOLLOWER`), five switches (`can_stats_results`, `can_schedule`, `can_availability`, `can_updates`, `can_edit_profile`) the main contact controls (the main contact is never limited), club-scoped except a follower (`club_id` null, across clubs). A follower is only ever invited (email, or a single-use share link whose token is stored as `invite_token_hash`). Followers are excluded from every `/me/players/**` read and use the separate `/me/following` tree.
 - **`TEAM_MANAGER_ASSIGNMENT`** (built, `docs/specs/164-team-manager.md`) — a person looking after one team for a season, a league season or a single match. It is a separate table, not a `ROLE_ASSIGNMENT`: it carries no `/manage` permission, only the Team Manager view in the Player Hub. Access is a time window (`TeamManagerWindow`): standing kinds end the day after the season or league season ends, a match kind ends a club-set number of hours (24 by default) after the match starts, enforced on every request by `TeamManagerAccess` (403 `TEAM_MANAGER_ACCESS_ENDED`). The person is found or created by email like any other `PERSON`.
 - **`CONTACT`** — a named point of contact *for a Club* (chairman, treasurer, groundskeeper...), **not built yet** (the "Club Contacts" spec, `docs/roadmap.md`). One `Club` has many `Contact` rows — a real, ordinary foreign key, same shape as `Club` → `Section`. No inherent login capability.
 - `SUBSCRIPTION.responsible_person_id` (`014`) is the first real edge from `PERSON` to the rest of the tenancy model — a `Person` gets linked to a `Club` today by being accountable for its `Subscription`, well before any login or role exists.
