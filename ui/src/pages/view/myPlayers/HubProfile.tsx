@@ -4,6 +4,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import { Button } from '../../../components/Button'
 import { BOWLING_TYPE_OPTIONS } from '../../../components/PlayerForm/PlayerForm'
 import type { MyPlayer } from '../../../api/myPlayersApi'
+import { ContactCard } from './ContactCard'
 import { HubPageHeader } from './HubPageHeader'
 import { HUB, hubGoldButton, hubOutlineButton, hubPageHeading } from './hubStyle'
 import type { MyPlayerAgent } from '../../../api/myPlayersApi'
@@ -98,7 +99,7 @@ function AgentRow({ agent }: { agent: MyPlayerAgent }) {
 // The player card at the top of every Profile page (docs/specs/121): avatar, name, club and group, the jersey tile, then date
 // of birth with age, club, sections and teams. Its one control is the pencil badge on the photo, which opens the photo and date of birth edit view.
 // Any linked person may change the photo, so the pencil is always offered (date of birth follows canEditDateOfBirth in the form).
-function ProfileCard({ player, onEdit }: { player: MyPlayer; onEdit: () => void }) {
+function ProfileCard({ player, onEdit }: { player: MyPlayer; onEdit: (() => void) | null }) {
   const initials = `${player.firstName[0] ?? ''}${player.lastName[0] ?? ''}`.toUpperCase()
   return (
     <Box data-testid="profile-card" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.75 }}>
@@ -106,11 +107,11 @@ function ProfileCard({ player, onEdit }: { player: MyPlayer; onEdit: () => void 
         {/* Owner, 2026-11-12: the photo is the control. A round pencil badge on its corner opens the photo and date of birth edit view, so
             the page has one Edit button (the heading's) and no second, look-alike one. */}
         <Box
-          component="button"
-          type="button"
-          aria-label="Edit photo and date of birth"
-          onClick={onEdit}
-          sx={{ position: 'relative', flex: 'none', p: 0, m: 0, border: 0, bgcolor: 'transparent', borderRadius: '50%', cursor: 'pointer', font: 'inherit', '&:focus-visible': { outline: `2px solid ${HUB.cream}`, outlineOffset: 3 } }}
+          component={onEdit ? 'button' : 'div'}
+          type={onEdit ? 'button' : undefined}
+          aria-label={onEdit ? 'Edit photo and date of birth' : undefined}
+          onClick={onEdit ?? undefined}
+          sx={{ position: 'relative', flex: 'none', p: 0, m: 0, border: 0, bgcolor: 'transparent', borderRadius: '50%', cursor: onEdit ? 'pointer' : 'default', font: 'inherit', '&:focus-visible': { outline: `2px solid ${HUB.cream}`, outlineOffset: 3 } }}
         >
           <Avatar
             src={player.photoUrl ?? undefined}
@@ -119,14 +120,14 @@ function ProfileCard({ player, onEdit }: { player: MyPlayer; onEdit: () => void 
           >
             {initials}
           </Avatar>
-          <Box
+          {onEdit && <Box
             component="span"
             aria-hidden
             data-testid="photo-edit-badge"
             sx={{ position: 'absolute', right: -2, bottom: -2, width: 28, height: 28, borderRadius: '50%', bgcolor: HUB.gold, color: HUB.ink, border: `2px solid ${HUB.ink}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             <EditOutlinedIcon sx={{ fontSize: 16 }} />
-          </Box>
+          </Box>}
         </Box>
         <Box sx={{ minWidth: 0, flex: '1 1 200px' }}>
           <Typography sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: { xs: 26, md: 'clamp(26px, 3vw, 36px)' }, lineHeight: 1, letterSpacing: '0.02em', textTransform: 'uppercase', overflowWrap: 'anywhere' }}>
@@ -152,8 +153,13 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
   const bowling = [player.bowlingArm ? ARM[player.bowlingArm] : null, bowlingType].filter(Boolean).join(', ')
   const batting = player.battingStance ? STANCE[player.battingStance] : null
   const alt = [player.altContactName, player.altContactPhone].filter(Boolean).join(', ')
-  // Contact and Cricket always have an Edit; Agents only for someone who may manage agents.
-  const editable = page !== 'agents' || player.canManageAgents
+  // Contact and Cricket have an Edit unless the Edit Profile switch is off (docs/specs/171); Agents only for someone who may manage agents.
+  const editable = page === 'agents' ? player.canManageAgents : player.canEditProfile
+
+  // docs/specs/171: a player's own login with any switch off is told who decides, in one line (Hub copy uses first names).
+  const limited = player.level === 'PLAYER' && !(player.canViewStatsResults && player.canViewSchedule && player.canAnswerAvailability && player.canViewUpdates && player.canEditProfile)
+  const mainContact = player.agents.find((agent) => agent.main)
+  const limitedLine = limited ? (mainContact ? `${mainContact.name.split(' ')[0]} decides what ${player.firstName} can change.` : 'Your contact decides what can be changed.') : null
 
   const heading = (
     <HubPageHeader
@@ -176,11 +182,15 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
     const agentLine = player.agentCount === 1 ? '1 contact manages this player.' : `${player.agentCount} contacts manage this player.`
     body = (
       <>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0.5 }} data-testid="my-player-agents">
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.25 }} data-testid="my-player-agents">
           {agents.length > 0 ? (
-            agents.map((agent, index) => (
-              <AgentRow key={agent.linkId ?? `${agent.name}-${index}`} agent={agent} />
-            ))
+            agents.map((agent, index) =>
+              player.canManageAgents && agent.status === 'ACTIVE' && agent.linkId ? (
+                <ContactCard key={agent.linkId} playerKey={player.key} playerFirstName={player.firstName} agent={agent} />
+              ) : (
+                <AgentRow key={agent.linkId ?? `${agent.name}-${index}`} agent={agent} />
+              ),
+            )
           ) : (
             <Typography fontSize={15} sx={{ color: HUB.muted }}>
               {player.agentCount > 0 ? agentLine : 'No contacts manage this player.'}
@@ -220,7 +230,12 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
 
   return (
     <Box data-testid="hub-profile" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.75 }}>
-      <ProfileCard player={player} onEdit={() => navigate(`${base}/${page}/edit-card`)} />
+      <ProfileCard player={player} onEdit={player.canEditProfile ? () => navigate(`${base}/${page}/edit-card`) : null} />
+      {limitedLine && (
+        <Typography data-testid="limited-line" fontSize={14} sx={{ color: HUB.muted }}>
+          {limitedLine}
+        </Typography>
+      )}
       {heading}
       {body}
     </Box>

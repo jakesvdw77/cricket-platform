@@ -93,6 +93,9 @@ export function PlayerAgentActions({ clubId, playerId, playerName }: PlayerAgent
               </Typography>
             </Box>
             {link.main && <Chip size="small" label="Main contact" color="primary" />}
+            {/* docs/specs/171: read only for the manager. */}
+            {!link.main && link.level === 'PLAYER' && <Chip size="small" label="Player" variant="outlined" />}
+            {link.level === 'FOLLOWER' && <Chip size="small" label="Follower" variant="outlined" />}
             {link.status === 'INVITED' && <Chip size="small" label="Pending" variant="outlined" />}
             {!link.main && link.status !== 'INVITED' && (
               <Button variant="secondary" size="compact" onClick={() => setPending({ kind: 'make-main', link })}>

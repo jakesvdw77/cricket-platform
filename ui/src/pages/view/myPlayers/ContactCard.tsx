@@ -1,0 +1,91 @@
+import { useState } from 'react'
+import { Alert, Box, Chip, Snackbar, Switch, Typography } from '@mui/material'
+import { alpha } from '@mui/material/styles'
+import { useUpdateContactSwitches } from '../../../api/myPlayersApi'
+import type { ContactSwitches, MyPlayerAgent } from '../../../api/myPlayersApi'
+import { HUB } from './hubStyle'
+
+// docs/specs/171: one card per person on the main contact's Contacts page. The name, a level chip and, for everyone but the main contact,
+// the five switches. A switch saves at once (all five are sent together) and reverts with an error line if the server refuses.
+const SWITCHES: Array<[keyof ContactSwitches, string]> = [
+  ['statsResults', 'Stats And Results'],
+  ['schedule', 'Schedule'],
+  ['availability', 'Availability'],
+  ['updates', 'Club Updates'],
+  ['editProfile', 'Edit Profile'],
+]
+
+function levelChip(agent: MyPlayerAgent) {
+  if (agent.main) return <Chip size="small" label="Main Contact" sx={{ bgcolor: HUB.gold, color: HUB.ink, fontWeight: 700, height: 22 }} />
+  if (agent.level === 'PLAYER') return <Chip size="small" variant="outlined" label="Player" sx={{ color: HUB.muted, borderColor: HUB.line, height: 22 }} />
+  return <Chip size="small" variant="outlined" label="Contact" sx={{ color: HUB.gold, borderColor: HUB.gold, height: 22 }} />
+}
+
+const switchSx = {
+  '& .MuiSwitch-switchBase.Mui-checked': { color: HUB.gold },
+  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { bgcolor: HUB.gold, opacity: 0.6 },
+  '& .MuiSwitch-track': { bgcolor: alpha(HUB.cream, 0.4) },
+  '& .Mui-focusVisible .MuiSwitch-thumb': { outline: `2px solid ${HUB.gold}` },
+} as const
+
+export function ContactCard({ playerKey, playerFirstName, agent }: { playerKey: string; playerFirstName: string; agent: MyPlayerAgent }) {
+  const update = useUpdateContactSwitches(playerKey)
+  // What the screen shows while a save is in flight or just done; dropped as soon as the server's own list differs from what it was based on.
+  const [shown, setShown] = useState<{ base: string; value: ContactSwitches } | null>(null)
+  const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
+  const server = agent.switches ?? null
+  const current = server && shown && shown.base === JSON.stringify(server) ? shown.value : server
+  const first = agent.name.split(' ')[0]
+
+  const toggle = (key: keyof ContactSwitches, on: boolean) => {
+    if (!server || !current || !agent.linkId) return
+    const next = { ...current, [key]: on }
+    setShown({ base: JSON.stringify(server), value: next })
+    update.mutate(
+      { linkId: agent.linkId, switches: next },
+      {
+        onSuccess: () => setMessage({ tone: 'success', text: `Saved for ${first}.` }),
+        onError: () => {
+          setShown(null)
+          setMessage({ tone: 'error', text: `We could not save the change for ${first}. ${playerFirstName}'s access is unchanged.` })
+        },
+      },
+    )
+  }
+
+  return (
+    <Box data-testid="contact-card" sx={{ border: 1, borderColor: HUB.lineSoft, bgcolor: alpha('#fff', 0.04), borderRadius: '8px', px: 1.5, pt: 0.5, pb: 0.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 44, flexWrap: 'wrap' }}>
+        <Typography fontWeight={600} fontSize={19} sx={{ flex: '1 1 auto', minWidth: 0, overflowWrap: 'anywhere' }}>
+          {agent.name}
+        </Typography>
+        {agent.you && <Chip size="small" variant="outlined" label="You" sx={{ color: HUB.cream, borderColor: HUB.cream, height: 22 }} />}
+        {levelChip(agent)}
+      </Box>
+      {agent.maskedEmail && (
+        <Typography fontSize={14} sx={{ color: HUB.muted, pb: 0.5 }}>
+          {agent.maskedEmail}
+        </Typography>
+      )}
+      {agent.main && (
+        <Typography fontSize={13.5} sx={{ color: HUB.muted, py: 0.75, pb: 1 }}>
+          The main contact can always do everything. Switches apply to everyone else.
+        </Typography>
+      )}
+      {!agent.main && current &&
+        SWITCHES.map(([key, label]) => (
+          <Box key={key} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 44, borderTop: 1, borderColor: HUB.lineSoft }}>
+            <Typography component="span" fontSize={15} sx={{ flex: 1 }} id={`${agent.linkId}-${key}`}>
+              {label}
+            </Typography>
+            <Switch size="small" checked={current[key]} disabled={update.isPending} onChange={(event) => toggle(key, event.target.checked)} inputProps={{ 'aria-labelledby': `${agent.linkId}-${key}` }} sx={switchSx} />
+          </Box>
+        ))}
+      <Snackbar open={Boolean(message)} autoHideDuration={4000} onClose={() => setMessage(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert severity={message?.tone ?? 'success'} onClose={() => setMessage(null)}>
+          {message?.text}
+        </Alert>
+      </Snackbar>
+    </Box>
+  )
+}

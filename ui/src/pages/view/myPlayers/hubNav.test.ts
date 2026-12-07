@@ -142,6 +142,16 @@ describe('visibleItems and resolveRoute', () => {
     expect(visibleItems({ ...ctx, clubSwitches: { y: true } }, items)[1].children).toHaveLength(2)
   })
 
+  it('hides an area whose switch is off (docs/specs/171), and a hidden route falls back to Home', () => {
+    const junior: HubNavContext = { ...ctx, player: { key: 'k1', canAnswerAvailability: false, canViewSchedule: false, canViewStatsResults: false, canViewUpdates: false } }
+    expect(visibleItems(junior).map((item) => item.id)).toEqual(['home', 'club', 'profile'])
+    const statsOnly: HubNavContext = { ...ctx, player: { key: 'k1', canAnswerAvailability: false, canViewSchedule: true, canViewStatsResults: true, canViewUpdates: true } }
+    const ids = visibleItems(statsOnly).map((item) => item.id)
+    expect(ids).not.toContain('polls')
+    expect(ids).toEqual(expect.arrayContaining(['schedule', 'results', 'stats', 'notifications']))
+    expect(resolveRoute('polls', 'availability', visibleItems(junior))).toMatchObject({ root: false, section: { id: 'home' } })
+  })
+
   it('resolves the bare address to Home, the menu screen as the root, a section, an item, and falls back to Home for unknown values', () => {
     expect(resolveRoute(undefined, undefined)).toMatchObject({ root: false, section: { id: 'home' } })
     expect(resolveRoute('menu', undefined)).toMatchObject({ root: true, section: { id: 'menu' } })

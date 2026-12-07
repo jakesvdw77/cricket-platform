@@ -20,7 +20,8 @@ export interface HubPillCounts {
 
 // What `visibleWhen` can read. `clubSwitches` is keyed by switch id; empty for now (Decision 13).
 export interface HubNavContext {
-  player: { key: string; clubId?: string } | null
+  // docs/specs/171: the area switches of the held player. Absent means on (a context built without them shows every area).
+  player: { key: string; clubId?: string; canViewStatsResults?: boolean; canViewSchedule?: boolean; canAnswerAvailability?: boolean; canViewUpdates?: boolean; canEditProfile?: boolean } | null
   person: { name?: string } | null
   clubSwitches: Record<string, boolean>
   // Account rows that only some people have: a manager's way back to the club, and a second profile to switch to.
@@ -45,18 +46,23 @@ export interface HubNavItem {
   visibleWhen?: (ctx: HubNavContext) => boolean
 }
 
+// docs/specs/171: a switched-off area is hidden, not locked. A route to a hidden id falls back to Home through resolveRoute.
+const areaOn = (flag: 'canViewStatsResults' | 'canViewSchedule' | 'canAnswerAvailability' | 'canViewUpdates') => (ctx: HubNavContext) => ctx.player?.[flag] !== false
+
 export const HUB_NAV: HubNavItem[] = [
   // docs/specs/162: Home is the Hub's default page; its cards carry the attention, so the row has no pill.
   { id: 'home', label: 'Home' },
   {
     id: 'polls',
     label: 'Polls',
+    visibleWhen: areaOn('canAnswerAvailability'),
     // The open-polls pill sits on the child and bubbles up to Polls (bubblePill). Room for more poll types later.
     children: [{ id: 'polls.availability', label: 'Availability', pill: 'openPolls' }],
   },
   {
     id: 'schedule',
     label: 'Schedule',
+    visibleWhen: areaOn('canViewSchedule'),
     children: [
       // docs/specs/135: live now (Live Now, Upcoming, Recent), no longer a Soon item.
       { id: 'schedule.matches', label: 'Matches' },
@@ -66,10 +72,11 @@ export const HUB_NAV: HubNavItem[] = [
     ],
   },
   // docs/specs/145: Results is a leaf. Owner, 2026-11-12: the order is chronological, Availability, Schedule, Results, Stats.
-  { id: 'results', label: 'Results' },
+  { id: 'results', label: 'Results', visibleWhen: areaOn('canViewStatsResults') },
   {
     id: 'stats',
     label: 'Stats',
+    visibleWhen: areaOn('canViewStatsResults'),
     children: [
       // docs/specs/147: My stats, Team stats and Leaderboards are live. Leaderboards is always visible (the owner's amendment: no club switch yet).
       { id: 'stats.mine', label: 'Player Stats' },
@@ -80,6 +87,7 @@ export const HUB_NAV: HubNavItem[] = [
   {
     id: 'notifications',
     label: 'Notifications',
+    visibleWhen: areaOn('canViewUpdates'),
     // docs/specs/161: Notifications is a group that opens on Recent. The unread pill sits on Recent and bubbles up to Notifications.
     children: [
       { id: 'notifications.recent', label: 'Recent', pill: 'unreadMessages' },

@@ -13,10 +13,12 @@ import {
   Radio,
   RadioGroup,
   TextField,
+  ToggleButton,
   Typography,
 } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '../../../components/Button'
+import { CompactToggleGroup } from '../../../components/CompactToggleGroup'
 import { Input } from '../../../components/Input'
 import { SectionTreeSelect } from '../../../components/SectionTreeSelect'
 import { listPlayers } from '../../../api/playerApi'
@@ -52,11 +54,14 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
   const [lastName, setLastName] = useState('')
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [sectionId, setSectionId] = useState<string | null>(null)
+  // docs/specs/171: what the requester becomes. The player's own login is never the main contact.
+  const [level, setLevel] = useState<'CONTACT' | 'PLAYER'>('CONTACT')
 
   useEffect(() => {
     if (!request) return
     setStep('choose')
     setAgentMode(null)
+    setLevel('CONTACT')
     approve.reset()
     const suggested = request.suggestedPlayer
     setPicked(suggested ? { id: suggested.playerId, label: name(suggested) } : null)
@@ -89,8 +94,9 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
   const mainAgentName = links.data?.find((link) => link.main)?.agentName ?? (suggested?.playerId === picked?.id ? suggested?.mainAgentName : null)
 
   const options = useMemo(() => (players.data ?? []).map((p: Player) => ({ id: p.id, label: name(p) })), [players.data])
-  const effectiveMode: MainAgentMode = existing && hasMainAgent ? (agentMode ?? 'ADD') : 'MAKE_MAIN'
-  const choiceComplete = existing ? Boolean(picked) && (!hasMainAgent || agentMode !== null) : Boolean(firstName.trim() && lastName.trim() && dateOfBirth)
+  const ownLogin = level === 'PLAYER'
+  const effectiveMode: MainAgentMode = existing && hasMainAgent && !ownLogin ? (agentMode ?? 'ADD') : 'MAKE_MAIN'
+  const choiceComplete = existing ? Boolean(picked) && (!hasMainAgent || ownLogin || agentMode !== null) : Boolean(firstName.trim() && lastName.trim() && dateOfBirth)
   const busy = approve.isPending
 
   const submit = () => {
@@ -99,11 +105,12 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
       {
         id: request.id,
         input: existing
-          ? { playerId: picked?.id, mainAgentMode: effectiveMode, confirm: true }
+          ? { playerId: picked?.id, mainAgentMode: effectiveMode, confirm: true, ...(ownLogin ? { level } : {}) }
           : {
               newPlayer: { firstName: firstName.trim(), lastName: lastName.trim(), dateOfBirth, ...(sectionId ? { sectionId } : {}) },
               mainAgentMode: 'MAKE_MAIN',
               confirm: true,
+              ...(ownLogin ? { level } : {}),
             },
       },
       { onSuccess: onClose },
@@ -113,7 +120,9 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
   const confirmLines = existing
     ? [
         `Link ${request?.requesterName} (${request?.requesterEmail}) to ${picked?.label}.`,
-        effectiveMode === 'MAKE_MAIN'
+        ownLogin
+          ? "They become the player's own login, not a contact. The main contact decides what it can see and do."
+          : effectiveMode === 'MAKE_MAIN'
           ? hasMainAgent
             ? `They become the main contact and replace ${mainAgentName ?? 'the current main contact'}.`
             : 'They become the main contact.'
@@ -121,8 +130,24 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
       ]
     : [
         `Create the player ${firstName.trim()} ${lastName.trim()}, born ${formatDateOfBirth(dateOfBirth)}, as a verified player.`,
-        `Link ${request?.requesterName} (${request?.requesterEmail}) as their main contact.`,
+        ownLogin ? `Link ${request?.requesterName} (${request?.requesterEmail}) as the player's own login.` : `Link ${request?.requesterName} (${request?.requesterEmail}) as their main contact.`,
       ]
+
+  const accessLevel = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+      <Typography variant="body2" fontWeight={600} id="approve-access-level">
+        Access Level
+      </Typography>
+      <CompactToggleGroup<'CONTACT' | 'PLAYER'> ariaLabel="Access Level" value={level} onChange={setLevel}>
+        <ToggleButton value="CONTACT" aria-label="Contact">
+          Contact
+        </ToggleButton>
+        <ToggleButton value="PLAYER" aria-label="Player">
+          Player
+        </ToggleButton>
+      </CompactToggleGroup>
+    </Box>
+  )
 
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="sm">
@@ -153,7 +178,8 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
                 Suggested by name and date of birth{suggested.sectionName ? `, ${suggested.sectionName}` : ''}.
               </Typography>
             )}
-            {picked && hasMainAgent && (
+            {accessLevel}
+            {picked && hasMainAgent && !ownLogin && (
               <FormControl>
                 <FormLabel id="main-agent-mode-label">{mainAgentName ?? 'This player'} is already the main contact. What should happen?</FormLabel>
                 <RadioGroup aria-labelledby="main-agent-mode-label" value={agentMode ?? ''} onChange={(event) => setAgentMode(event.target.value as MainAgentMode)}>
@@ -167,6 +193,7 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
 
         {step === 'choose' && !existing && (
           <>
+            {accessLevel}
             <Input label="First name" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="off" />
             <Input label="Last name" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="off" />
             <Input
@@ -191,7 +218,7 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
               <Alert severity="warning">{dobDiffersText(request.typedDateOfBirth)}</Alert>
             )}
             <Typography variant="body2" color="text.secondary">
-              They will be able to see this player and answer availability. Please check you have verified the request.
+              {ownLogin ? "They will use this player's own login, starting with the access set for the player's age. Please check you have verified the request." : 'They will be able to see this player and answer availability. Please check you have verified the request.'}
             </Typography>
           </Box>
         )}

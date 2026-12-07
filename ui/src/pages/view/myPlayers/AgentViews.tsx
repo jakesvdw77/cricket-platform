@@ -6,7 +6,7 @@ import { alpha } from '@mui/material/styles'
 import { Button } from '../../../components/Button'
 import { Input } from '../../../components/Input'
 import { useInviteAgent } from '../../../api/myPlayersApi'
-import type { MyPlayer, MyPlayerAgent } from '../../../api/myPlayersApi'
+import type { InviteLevel, MyPlayer, MyPlayerAgent } from '../../../api/myPlayersApi'
 import { useRemoveMyLink } from '../../../api/meApi'
 import { HubLeaveConfirm, useHubLeaveGuard } from './hubLeaveGuard'
 import { HubPageHeader } from './HubPageHeader'
@@ -41,6 +41,54 @@ const toggleSx = {
     '&.Mui-focusVisible': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 },
   },
 } as const
+
+// docs/specs/171: what a person added in ADD mode becomes. There is no follower choice here: following is invite-only (slice 2).
+const ADD_CHOICES: Array<{ level: InviteLevel; title: string; text: (first: string) => string }> = [
+  { level: 'CONTACT', title: 'Add A Contact', text: (first) => `A parent, guardian or agent who looks after ${first}` },
+  { level: 'PLAYER', title: "Add The Player's Own Login", text: (first) => `${first} signs in with their own email` },
+]
+
+function AddChoices({ first, value, onChange }: { first: string; value: InviteLevel; onChange: (level: InviteLevel) => void }) {
+  return (
+    <Box role="radiogroup" aria-label="Who to add" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1 }}>
+      {ADD_CHOICES.map((choice) => {
+        const selected = choice.level === value
+        return (
+          <Box
+            key={choice.level}
+            component="button"
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(choice.level)}
+            sx={{
+              textAlign: 'left',
+              font: 'inherit',
+              color: HUB.cream,
+              cursor: 'pointer',
+              minHeight: 64,
+              p: '12px 14px',
+              display: 'grid',
+              gap: 0.25,
+              border: 1,
+              borderColor: selected ? HUB.gold : HUB.line,
+              borderRadius: '8px',
+              bgcolor: selected ? alpha(HUB.gold, 0.12) : blackAlpha(0.2),
+              '&:focus-visible': { outline: `2px solid ${HUB.gold}`, outlineOffset: 2 },
+            }}
+          >
+            <Typography component="b" fontSize={17} fontWeight={600}>
+              {choice.title}
+            </Typography>
+            <Typography component="span" fontSize={13.5} sx={{ color: HUB.muted }}>
+              {choice.text(first)}
+            </Typography>
+          </Box>
+        )
+      })}
+    </Box>
+  )
+}
 
 // A pending invitation with its own Cancel invitation (a small inline confirm first; nothing opens over the console).
 function PendingRow({ agent }: { agent: MyPlayerAgent }) {
@@ -88,7 +136,10 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
   const [email, setEmail] = useState('')
   const [step, setStep] = useState<'email' | 'confirm' | 'sent'>('email')
   const [error, setError] = useState<string | undefined>()
+  // docs/specs/171: a hand over is always to a contact; adding offers a contact or the player's own login.
+  const [addLevel, setAddLevel] = useState<InviteLevel>('CONTACT')
   const handover = mode === 'HANDOVER'
+  const ownLogin = !handover && addLevel === 'PLAYER'
   const address = email.trim().toLowerCase()
   const pending = player.agents.filter((agent) => agent.status === 'INVITED')
   useHubLeaveGuard(email.trim() !== '' && step !== 'sent')
@@ -119,14 +170,25 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
         <ToggleButton value="ADD">Add another contact</ToggleButton>
         <ToggleButton value="HANDOVER">Hand over (change main contact)</ToggleButton>
       </ToggleButtonGroup>
+      {!handover && step === 'email' && <AddChoices first={player.firstName} value={addLevel} onChange={setAddLevel} />}
       {step === 'email' && (
         <Box component="form" noValidate onSubmit={next} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, ...darkFieldSx }}>
           <Typography fontSize={14} sx={{ color: HUB.muted }}>
             {handover
               ? `Enter the email address of the person who will become the main contact for ${player.firstName}. They accept by signing in with that address.`
-              : `Enter the email address of another contact for ${player.firstName}. They can see and update ${player.firstName} and answer availability, but cannot add or remove contacts.`}
+              : ownLogin
+                ? `Enter the email address ${player.firstName} will sign in with. They accept by signing in with that address, and the login is created only when the email is verified.`
+                : `Enter the email address of another contact for ${player.firstName}. They can see and update ${player.firstName} and answer availability, but cannot add or remove contacts.`}
           </Typography>
           <Input label="Email address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={Boolean(error)} helperText={error} autoComplete="off" />
+          {ownLogin && (
+            <Box data-testid="own-login-preset" sx={{ border: 1, borderStyle: 'dashed', borderColor: HUB.gold, borderRadius: '6px', p: '10px 12px', fontSize: 14, lineHeight: 1.45 }}>
+              <Box component="small" sx={{ display: 'block', color: HUB.gold, fontFamily: HUB.display, fontWeight: 600, fontSize: 12, letterSpacing: '.14em', textTransform: 'uppercase' }}>
+                Starting access
+              </Box>
+              Under 18: stats, schedule and updates on; availability and editing off. 18 or over: everything on. Each switch can be changed afterwards on the Contacts page.
+            </Box>
+          )}
           <Box>
             <Button type="submit" size="compact" sx={hubGoldButton}>
               Continue
@@ -139,7 +201,9 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
           <Confirm>
             {handover
               ? `Hand over ${player.firstName} to ${address}? You stay a contact until they accept.`
-              : `Add ${address} as a contact for ${player.firstName}? They will be able to see and update the player and answer availability.`}
+              : ownLogin
+                ? `Invite ${address} to use ${player.firstName}'s own login? They will see ${player.firstName}'s own record, with the access shown on the Contacts page.`
+                : `Add ${address} as a contact for ${player.firstName}? They will be able to see and update the player and answer availability.`}
           </Confirm>
           {invite.isError && <Alert severity="error">We could not send the invitation. Please try again.</Alert>}
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -147,7 +211,7 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
               size="compact"
               sx={hubGoldButton}
               disabled={invite.isPending}
-              onClick={() => invite.mutate({ email: address, mode }, { onSuccess: () => setStep('sent') })}
+              onClick={() => invite.mutate(ownLogin ? { email: address, mode, level: 'PLAYER' } : { email: address, mode }, { onSuccess: () => setStep('sent') })}
             >
               {invite.isPending ? 'Sending…' : 'Send invitation'}
             </Button>

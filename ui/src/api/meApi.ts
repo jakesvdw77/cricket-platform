@@ -197,6 +197,8 @@ export interface MyInvitation {
   invitedByName: string
   makeMain: boolean
   expiresAt: string
+  // docs/specs/171: what the invitation is for (a contact, or the player's own login).
+  level?: 'CONTACT' | 'PLAYER' | 'FOLLOWER'
 }
 
 export async function listMyInvitations(): Promise<MyInvitation[]> {

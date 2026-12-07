@@ -85,7 +85,23 @@ export default function MyPlayerPage() {
   const clubHome = useClubHome()
   const hasProfileSwitch = Boolean(useProfileSwitch())
   const ctx = useMemo<HubNavContext>(
-    () => ({ player: player ? { key: player.key, clubId: player.clubId } : null, person: null, clubSwitches: {}, hasClubHome: Boolean(clubHome), hasProfileSwitch }),
+    () => ({
+      player: player
+        ? {
+            key: player.key,
+            clubId: player.clubId,
+            canViewStatsResults: player.canViewStatsResults,
+            canViewSchedule: player.canViewSchedule,
+            canAnswerAvailability: player.canAnswerAvailability,
+            canViewUpdates: player.canViewUpdates,
+            canEditProfile: player.canEditProfile,
+          }
+        : null,
+      person: null,
+      clubSwitches: {},
+      hasClubHome: Boolean(clubHome),
+      hasProfileSwitch,
+    }),
     [player, clubHome, hasProfileSwitch],
   )
   const tree = useMemo(() => visibleItems(ctx), [ctx])

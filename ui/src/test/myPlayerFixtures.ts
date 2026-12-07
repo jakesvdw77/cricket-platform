@@ -32,6 +32,12 @@ export function makeMyPlayer(overrides: Partial<MyPlayer> = {}): MyPlayer {
     canManageAgents: true,
     myLinkId: 'my-link',
     agents: [],
+    level: null,
+    canViewStatsResults: true,
+    canViewSchedule: true,
+    canAnswerAvailability: true,
+    canViewUpdates: true,
+    canEditProfile: true,
     ...overrides,
   }
 }

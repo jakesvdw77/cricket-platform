@@ -24,13 +24,37 @@ export interface MyPlayerSummary {
 // The full list of agents, primary first, for every linked agent (docs/specs/121). maskedEmail and linkId only come for the
 // main agent; INVITED rows too, after the active ones.
 export interface MyPlayerAgent {
-  linkId?: string
+  linkId?: string | null
   name: string
-  maskedEmail?: string
+  maskedEmail?: string | null
   main: boolean
   // True on the caller's own row.
   you?: boolean
   status: 'ACTIVE' | 'INVITED'
+  // docs/specs/171: only for whoever canManageAgents; switches is null for the main contact (never limited).
+  level?: LinkLevel | null
+  switches?: ContactSwitches | null
+}
+
+// docs/specs/171: what a link is. FOLLOWER arrives in slice 2 and is never listed under /me/players.
+export type LinkLevel = 'CONTACT' | 'PLAYER' | 'FOLLOWER'
+export type InviteLevel = 'CONTACT' | 'PLAYER'
+export type InvitePreset = 'CONTACT' | 'PLAYER_JUNIOR' | 'PLAYER_ADULT'
+
+// The five areas a main contact switches on or off for another contact or the player's own login.
+export interface ContactSwitches {
+  statsResults: boolean
+  schedule: boolean
+  availability: boolean
+  updates: boolean
+  editProfile: boolean
+}
+
+export interface InviteAgentRequest {
+  email: string
+  mode: 'HANDOVER' | 'ADD'
+  level?: InviteLevel
+  preset?: InvitePreset
 }
 
 export interface MyPlayer extends MyPlayerSummary {
@@ -58,6 +82,13 @@ export interface MyPlayer extends MyPlayerSummary {
   myLinkId?: string | null
   // Only filled for the main agent.
   agents: MyPlayerAgent[]
+  // docs/specs/171: null on the player's own record; the area flags are all true for the own record and the main contact.
+  level: LinkLevel | null
+  canViewStatsResults: boolean
+  canViewSchedule: boolean
+  canAnswerAvailability: boolean
+  canViewUpdates: boolean
+  canEditProfile: boolean
 }
 
 export interface UpdateMyPlayerRequest {
@@ -137,6 +168,20 @@ export function useUpdateMyPlayer(key: string) {
   })
 }
 
+export async function updateContactSwitches(key: string, linkId: string, body: ContactSwitches): Promise<ContactSwitches> {
+  const { data } = await api.put<ContactSwitches>(`/me/players/${key}/contacts/${linkId}/switches`, body)
+  return data
+}
+
+// docs/specs/171: all five switches are sent together (replaced as a set). The player is refetched so the list and the caller's own flags stay true.
+export function useUpdateContactSwitches(key: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ linkId, switches }: { linkId: string; switches: ContactSwitches }) => updateContactSwitches(key, linkId, switches),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...myPlayersKey, key], exact: true }),
+  })
+}
+
 // docs/specs/146: the scoreboard ticker passes `enabled` and a longer `staleTime`; every other caller passes nothing.
 export interface ReadOptions {
   enabled?: boolean
@@ -165,14 +210,14 @@ export function useSaveMyPlayerPollAnswers(key: string) {
   })
 }
 
-export async function inviteMyPlayerAgent(key: string, body: { email: string; mode: 'HANDOVER' | 'ADD' }): Promise<void> {
+export async function inviteMyPlayerAgent(key: string, body: InviteAgentRequest): Promise<void> {
   await api.post(`/me/players/${key}/agents`, body)
 }
 
 export function useInviteAgent(key: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { email: string; mode: 'HANDOVER' | 'ADD' }) => inviteMyPlayerAgent(key, body),
+    mutationFn: (body: InviteAgentRequest) => inviteMyPlayerAgent(key, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...myPlayersKey, key] }),
   })
 }
