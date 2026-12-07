@@ -81,8 +81,9 @@ export function ContactCard({ playerKey, playerFirstName, agent }: { playerKey: 
             <Switch size="small" checked={current[key]} disabled={update.isPending} onChange={(event) => toggle(key, event.target.checked)} inputProps={{ 'aria-labelledby': `${agent.linkId}-${key}` }} sx={switchSx} />
           </Box>
         ))}
-      <Snackbar open={Boolean(message)} autoHideDuration={4000} onClose={() => setMessage(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
-        <Alert severity={message?.tone ?? 'success'} onClose={() => setMessage(null)}>
+      {/* A plain toast that closes by itself; lifted above the Hub's bottom ticker so it is never covered. */}
+      <Snackbar open={Boolean(message)} autoHideDuration={2500} onClose={() => setMessage(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ bottom: { xs: 76, sm: 76 } }}>
+        <Alert severity={message?.tone ?? 'success'} variant="filled" sx={{ py: 0, alignItems: 'center' }}>
           {message?.text}
         </Alert>
       </Snackbar>
