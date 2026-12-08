@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { audienceFromParam, buildCourses, courseForGuide, formatGuideLength, getTranscript, nextStep, parseCourseDefinitions, parseTranscript, getGuides, groupGuides, guideAudienceLabel, guidesFor, guideUrl, paramForAudience, parseGuides, useGuides } from './tutorialsApi'
+import { audienceFromParam, buildCourses, courseForAudience, courseForGuide, formatGuideLength, getTranscript, nextStep, parseCourseDefinitions, parseTranscript, getGuides, groupGuides, guideAudienceLabel, guidesFor, guideUrl, paramForAudience, parseGuides, useGuides } from './tutorialsApi'
 import type { Guide } from './tutorialsApi'
 
 const entry = (id: string, audience: string, extra: Record<string, unknown> = {}) => ({ id, title: `T ${id}`, audience, video: `${id}.mp4`, durationSeconds: 60, ...extra })
@@ -170,6 +170,27 @@ describe('tutorialsApi', () => {
       expect(await getTranscript('a.vtt')).toEqual(['Hi.'])
       expect(await getTranscript('a.vtt')).toEqual([])
       expect(await getTranscript('a.vtt')).toEqual([])
+    })
+
+    it('a video shared through alsoIn shows in both courses with each course\'s own step', () => {
+      const shared = guide('every-week', 'PARENT', { course: 'parent', step: 3, alsoIn: [{ course: 'club', step: 5 }, { course: 'club', step: 9 }, { course: 'scorer', bonus: true }, { nope: true }] })
+      expect(shared.alsoIn).toEqual([{ course: 'club', step: 5, bonus: false }, { course: 'scorer', step: null, bonus: true }])
+      const courses = buildCourses([shared, guide('own', 'CLUB_MANAGER', { course: 'club', step: 1 })], defs)
+      const club = courses.find((c) => c.id === 'club')!
+      expect(club.steps.map((step) => step.guides[0].id)).toEqual(['own', 'every-week'])
+      expect(club.guides[1]).toMatchObject({ course: 'club', step: 5, bonus: false })
+      expect(courses.find((c) => c.id === 'parent')!.guides[0]).toMatchObject({ id: 'every-week', course: 'parent', step: 3 })
+      expect(courses.find((c) => c.id === 'scorer')!.steps[0].bonus).toBe(true)
+    })
+
+    it('a role finds its course through alsoAudiences, and a guide for that role joins it', () => {
+      const match = parseCourseDefinitions({ courses: [{ id: 'match-day', title: 'Match day', audience: 'TEAM_MANAGER', alsoAudiences: ['SCORER', 'TEAM_MANAGER', 'NOPE'], order: 1 }] })
+      expect(match[0].alsoAudiences).toEqual(['SCORER'])
+      const courses = buildCourses([guide('tm', 'TEAM_MANAGER'), guide('sc', 'SCORER')], match)
+      expect(courses[0].guides.map((g) => g.id).sort()).toEqual(['sc', 'tm'])
+      expect(courseForAudience(courses, 'SCORER')?.id).toBe('match-day')
+      expect(courseForAudience(courses, 'TEAM_MANAGER')?.id).toBe('match-day')
+      expect(courseForAudience(courses, 'PLAYER')).toBeUndefined()
     })
 
     it('reads a transcript out of a WebVTT file', () => {

@@ -11,6 +11,7 @@ const course: Course = {
   summary: 'From the first invitation to match day and the results.',
   order: 1,
   status: 'live',
+  alsoAudiences: [],
   steps: [],
   guides: [],
   durationSeconds: 1020,

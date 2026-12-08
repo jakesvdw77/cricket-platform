@@ -19,8 +19,8 @@ const guide = (id: string, title: string, audience: Guide['audience'], extra: Pa
 })
 
 const definitions: CourseDefinition[] = [
-  { id: 'parent', title: 'Parent course', audience: 'PARENT', tagline: 'For parents and guardians', summary: 'From the first invitation to match day and the results.', order: 1, status: 'live' },
-  { id: 'scorer', title: 'Scorer course', audience: 'SCORER', tagline: 'For scorers', summary: 'Capture a match ball by ball.', order: 2, status: 'soon' },
+  { id: 'parent', title: 'Parent course', audience: 'PARENT', tagline: 'For parents and guardians', summary: 'From the first invitation to match day and the results.', order: 1, status: 'live', alsoAudiences: [] },
+  { id: 'scorer', title: 'Scorer course', audience: 'SCORER', tagline: 'For scorers', summary: 'Capture a match ball by ball.', order: 2, status: 'soon', alsoAudiences: [] },
 ]
 
 const courses = buildCourses(

@@ -49,9 +49,9 @@ describe('HubAvailability', () => {
     renderAvailability({ 'GET /me/players/k1/polls/closed': closed([row()], 4), 'GET /me/players/k1/polls/responses': responses() })
 
     const nav = screen.getByRole('navigation', { name: 'Availability' })
-    expect(await within(nav).findByRole('button', { name: /Recently Closed Polls/ })).toHaveTextContent('4')
-    expect(within(nav).getByRole('button', { name: /Open Polls/ })).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('button', { name: /My Responses/ })).toHaveTextContent('5')
+    expect(await within(nav).findByRole('button', { name: /Recently Closed/ })).toHaveTextContent('4')
+    expect(within(nav).getByRole('button', { name: /^Open/ })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('button', { name: /Responses/ })).toHaveTextContent('5')
     expect(screen.getByText('No open availability polls for Sam right now.')).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Season' })).not.toBeInTheDocument()
   })
@@ -59,7 +59,7 @@ describe('HubAvailability', () => {
   it('keeps the chosen pill in the URL with replace and clears the status when the pill changes', async () => {
     renderAvailability({ 'GET /me/players/k1/polls/closed': closed(), 'GET /me/players/k1/polls/responses': responses() }, '/availability?tab=responses&status=AVAILABLE')
 
-    await userEvent.click(screen.getByRole('button', { name: /Recently Closed Polls/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Recently Closed/ }))
 
     expect(screen.getByTestId('location')).toHaveTextContent('/availability?tab=closed')
     expect(screen.getByTestId('location')).not.toHaveTextContent('status=')
@@ -68,8 +68,8 @@ describe('HubAvailability', () => {
   it('treats an unknown tab or status in the URL as the defaults', async () => {
     renderAvailability({ 'GET /me/players/k1/polls/closed': closed(), 'GET /me/players/k1/polls/responses': responses() }, '/availability?tab=nonsense&status=BOGUS')
 
-    expect(screen.getByRole('button', { name: /Open Polls/ })).toHaveAttribute('aria-current', 'page')
-    await screen.findByRole('button', { name: /Recently Closed Polls/ })
+    expect(screen.getByRole('button', { name: /^Open/ })).toHaveAttribute('aria-current', 'page')
+    await screen.findByRole('button', { name: /Recently Closed/ })
   })
 
   describe('Recently Closed Polls', () => {

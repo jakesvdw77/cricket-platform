@@ -9,9 +9,10 @@ const list = {
   courses: [
     { id: 'club', title: 'Club course', audience: 'CLUB_MANAGER', order: 1 },
     { id: 'parent', title: 'Parent course', audience: 'PARENT', order: 2 },
-    { id: 'scorer', title: 'Scorer course', audience: 'SCORER', order: 3, status: 'soon' },
+    { id: 'match-day', title: 'Match day course', audience: 'TEAM_MANAGER', alsoAudiences: ['SCORER'], order: 3 },
+    { id: 'player', title: 'Player course', audience: 'PLAYER', order: 4, status: 'soon' },
   ],
-  guides: [g('cm', 'Club Guide', 'CLUB_MANAGER'), g('p1', 'First', 'PARENT', { step: 1 })],
+  guides: [g('cm', 'Club Guide', 'CLUB_MANAGER'), g('p1', 'First', 'PARENT', { step: 1 }), g('tm', 'Team Guide', 'TEAM_MANAGER')],
 }
 
 function renderAt(path: string, body: unknown = list) {
@@ -37,7 +38,7 @@ describe('GuidesPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Guides' })).toBeInTheDocument()
     expect(await screen.findByTestId('course-card-parent')).toBeInTheDocument()
     expect(screen.getByTestId('course-card-club')).toBeInTheDocument()
-    expect(screen.getByTestId('course-card-scorer')).toHaveTextContent('Coming soon')
+    expect(screen.getByTestId('course-card-player')).toHaveTextContent('Coming soon')
   })
 
   it('an old ?for=parent link goes to the Parent course', async () => {
@@ -45,8 +46,13 @@ describe('GuidesPage', () => {
     expect(await screen.findByTestId('course-page')).toBeInTheDocument()
   })
 
-  it('?for= a coming soon role stays on the guides page', async () => {
+  it('an old ?for=scorer link goes to the course that holds the scorer videos', async () => {
     renderAt('/guides?for=scorer')
+    expect(await screen.findByTestId('course-page')).toBeInTheDocument()
+  })
+
+  it('?for= a coming soon role stays on the guides page', async () => {
+    renderAt('/guides?for=player')
     expect(await screen.findByTestId('course-card-parent')).toBeInTheDocument()
   })
 

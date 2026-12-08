@@ -52,6 +52,8 @@ None in the database. `index.json` gains a `courses` list and three optional gui
 - `transcript` is an optional text or `.vtt` file name under `/tutorials/`; absent means the Transcript tab reads the captions file.
 - Unknown fields and a missing or invalid `courses` list are ignored: the page falls back to one course per audience that has guides.
 
+**Sharing and role links (owner, 2026-12-08).** A video can also appear in other courses through `alsoIn: [{ "course": "player", "step": 3, "bonus": false }]`: each course gives it its own place, progress is per video so a tick carries across, and the single-video page names its main course. A course can list other audiences it serves with `alsoAudiences` (the Team manager and scorer course serves `SCORER`), so a `?for=scorer` link, and a guide with that audience and no `course`, finds it. The Team Manager and Scorer videos are one course (id `match-day`); Scorer is no longer a course of its own.
+
 ## API Contract
 
 No backend endpoint. Static files as in 167 (`GET /tutorials/index.json` with `no-cache`, media with a day's cache). Watch progress lives only in the browser (`localStorage`, key `cl.guides.progress.v1`, a map of guide id to `{ watched: boolean, seconds: number }`); it is per device and lost if cleared. Server-side progress is a later spec if the owner wants it across devices.

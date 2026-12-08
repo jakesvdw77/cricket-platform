@@ -3,7 +3,7 @@ import { Box, Container, Typography } from '@mui/material'
 import { Button } from '../../components/Button'
 import { GuideBrowser } from '../../components/GuideBrowser'
 import { EmptyState } from '../../components/EmptyState'
-import { audienceFromParam, courseHref, useCourses } from '../../api/tutorialsApi'
+import { audienceFromParam, courseForAudience, courseHref, useCourses } from '../../api/tutorialsApi'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
@@ -15,7 +15,7 @@ export default function GuidesPage() {
   useDocumentTitle('Guides | Cricket Legend')
 
   const audience = audienceFromParam(params.get('for'))
-  const target = audience ? courses.find((course) => course.audience === audience && course.status === 'live') : undefined
+  const target = audience ? courseForAudience(courses, audience) : undefined
   if (target) return <Navigate to={courseHref(target)} replace />
 
   return (

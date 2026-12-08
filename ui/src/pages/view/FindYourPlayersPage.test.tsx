@@ -267,6 +267,7 @@ describe('FindYourPlayersPage', () => {
         lastName: 'Naidoo',
         dateOfBirth: '2012-03-04',
         contactNumber: '082 555 0100',
+        requesterRole: 'PARENT',
       })
       expect(await screen.findByRole('heading', { name: 'Thanks, the club will review this' })).toBeInTheDocument()
     })

@@ -34,6 +34,14 @@ export interface Guide {
   // A text or .vtt file, relative to /tutorials/; absent means the Transcript tab reads the captions file.
   transcript?: string | null
   resources?: GuideResource[]
+  // Other courses that also show this guide, each with its own place there (a video shared between the Parent and Player courses).
+  alsoIn?: GuideAlsoIn[]
+}
+
+export interface GuideAlsoIn {
+  course: string
+  step: number | null
+  bonus: boolean
 }
 
 export interface GuideResource {
@@ -93,6 +101,17 @@ function parseGuide(raw: unknown): Guide | null {
       if (label && href) resources.push({ label, href })
     }
   }
+  const alsoIn: GuideAlsoIn[] = []
+  if (Array.isArray(entry.alsoIn)) {
+    for (const value of entry.alsoIn) {
+      if (!value || typeof value !== 'object') continue
+      const item = value as Record<string, unknown>
+      const courseId = text(item.course)
+      if (courseId && !alsoIn.some((other) => other.course === courseId)) {
+        alsoIn.push({ course: courseId, step: typeof item.step === 'number' && Number.isFinite(item.step) ? item.step : null, bonus: item.bonus === true })
+      }
+    }
+  }
   const course = text(entry.course)
   const alternativeTo = text(entry.alternativeTo)
   const transcript = text(entry.transcript)
@@ -115,6 +134,7 @@ function parseGuide(raw: unknown): Guide | null {
     ...(entry.bonus === true ? { bonus: true } : {}),
     ...(transcript ? { transcript } : {}),
     ...(resources.length > 0 ? { resources } : {}),
+    ...(alsoIn.length > 0 ? { alsoIn } : {}),
   }
 }
 
@@ -168,6 +188,8 @@ export interface CourseDefinition {
   summary: string
   order: number | null
   status: CourseStatus
+  // Other audiences whose guides belong here (the Team manager and scorer course lists SCORER), so a link for that role finds it.
+  alsoAudiences: GuideAudience[]
 }
 
 // One position in a course: one guide, or two that are an either-or choice (1a OR 1b). A bonus step is one guide after the numbered ones.
@@ -204,6 +226,7 @@ export function parseCourseDefinitions(json: unknown): CourseDefinition[] {
       summary: text(entry.summary) ?? '',
       order: typeof entry.order === 'number' && Number.isFinite(entry.order) ? entry.order : null,
       status: entry.status === 'soon' ? 'soon' : 'live',
+      alsoAudiences: Array.isArray(entry.alsoAudiences) ? GUIDE_AUDIENCES.map((item) => item.audience).filter((audience) => audience !== entry.audience && (entry.alsoAudiences as unknown[]).includes(audience)) : [],
     })
   }
   return courses
@@ -219,6 +242,7 @@ function defaultDefinitions(guides: Guide[]): CourseDefinition[] {
     summary: '',
     order: index + 1,
     status: 'live',
+    alsoAudiences: [],
   }))
 }
 
@@ -239,10 +263,16 @@ export function buildCourses(guides: Guide[], definitions: CourseDefinition[]): 
   })
   const ids = new Set(defs.map((def) => def.id))
   // A guide names its course; without a (known) one it joins the first course for its audience.
-  const ownerOf = (guide: Guide): string | undefined => (guide.course && ids.has(guide.course) ? guide.course : defs.find((def) => def.audience === guide.audience)?.id)
+  const ownerOf = (guide: Guide): string | undefined =>
+    guide.course && ids.has(guide.course) ? guide.course : defs.find((def) => def.audience === guide.audience || def.alsoAudiences.includes(guide.audience))?.id
 
   return defs.map((def) => {
-    const own = guides.filter((guide) => ownerOf(guide) === def.id)
+    // The guides that belong here, plus those another course shares in through alsoIn (with this course's own step and Bonus).
+    const own: Guide[] = guides.flatMap((guide) => {
+      if (ownerOf(guide) === def.id) return [guide]
+      const shared = guide.alsoIn?.find((entry) => entry.course === def.id)
+      return shared ? [{ ...guide, course: def.id, step: shared.step, bonus: shared.bonus, alternativeTo: null }] : []
+    })
     const steps: CourseStep[] = []
     for (const guide of own.filter((entry) => !entry.bonus).sort(compareLessons)) {
       const partner = steps.find((step) => step.guides.some((other) => other.id === guide.alternativeTo || other.alternativeTo === guide.id))
@@ -277,6 +307,10 @@ export async function getTranscript(file: string): Promise<string[]> {
     return []
   }
 }
+
+// The course a role's link should open: the one for that audience, or one that lists it in alsoAudiences. A coming soon course is skipped.
+export const courseForAudience = (courses: Course[], audience: GuideAudience): Course | undefined =>
+  courses.find((course) => course.status === 'live' && (course.audience === audience || course.alsoAudiences.includes(audience)))
 
 export const courseHref = (course: Course): string => `/guides/course/${course.id}`
 
