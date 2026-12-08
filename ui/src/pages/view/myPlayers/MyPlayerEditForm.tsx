@@ -177,16 +177,11 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
       {!section && <Typography variant="subtitle2" component="h2" fontWeight={700}>
         Cricket
       </Typography>}
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' } }}>
         <Input label="Batting stance" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={battingStance} onChange={select<BattingStance>(setBattingStance)}>
           <MenuItem value="">Not specified</MenuItem>
           <MenuItem value="RIGHT_HANDED">Right-handed</MenuItem>
           <MenuItem value="LEFT_HANDED">Left-handed</MenuItem>
-        </Input>
-        <Input label="Bowling arm" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={bowlingArm} onChange={select<BowlingArm>(setBowlingArm)}>
-          <MenuItem value="">Not specified</MenuItem>
-          <MenuItem value="RIGHT_ARM">Right-arm</MenuItem>
-          <MenuItem value="LEFT_ARM">Left-arm</MenuItem>
         </Input>
         <Input label="Batting position" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={battingPosition} onChange={select<BattingPosition>(setBattingPosition)}>
           <MenuItem value="">Not specified</MenuItem>
@@ -196,6 +191,12 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
             </MenuItem>
           ))}
         </Input>
+        <FormControlLabel control={<Checkbox checked={isWicketKeeper} onChange={(e) => setIsWicketKeeper(e.target.checked)} />} label="Wicketkeeper" />
+        <Input label="Bowling arm" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={bowlingArm} onChange={select<BowlingArm>(setBowlingArm)}>
+          <MenuItem value="">Not specified</MenuItem>
+          <MenuItem value="RIGHT_ARM">Right-arm</MenuItem>
+          <MenuItem value="LEFT_ARM">Left-arm</MenuItem>
+        </Input>
         <Input label="Bowling type" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={bowlingType} onChange={select<BowlingType>(setBowlingType)}>
           <MenuItem value="">Not specified</MenuItem>
           {BOWLING_TYPE_OPTIONS.map((option) => (
@@ -204,7 +205,6 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
             </MenuItem>
           ))}
         </Input>
-        <FormControlLabel control={<Checkbox checked={isWicketKeeper} onChange={(e) => setIsWicketKeeper(e.target.checked)} />} label="Wicketkeeper" />
         <FormControlLabel control={<Checkbox checked={isPartTimeBowler} onChange={(e) => setIsPartTimeBowler(e.target.checked)} />} label="Part-time bowler" />
       </Box>
         </>

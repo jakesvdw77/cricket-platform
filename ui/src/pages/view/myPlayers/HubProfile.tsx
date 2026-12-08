@@ -223,7 +223,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
     body = player.canManageAgents ? <FollowerRows followers={player.agents.filter((agent) => agent.level === 'FOLLOWER')} playerFirstName={player.firstName} /> : <Empty />
   } else {
     const fields: Array<[string, FieldValue]> =
-      page === 'contact' ? (isUnder18(player.dateOfBirth) ? [['Parent or guardian phone', player.phone], ['Parent or guardian email', player.email], ['Second contact', alt]] : [['Phone', player.phone], ['Email', player.email], ['Alternative contact', alt]]) : [['Batting', batting], ['Batting position', player.battingPosition ? BATTING_POSITION_LABEL[player.battingPosition] : null], ['Bowling', bowling], ['Part-time bowler', player.isPartTimeBowler ? 'Yes' : null], ['Wicketkeeper', player.isWicketKeeper ? 'Yes' : null]]
+      page === 'contact' ? (isUnder18(player.dateOfBirth) ? [['Parent or guardian phone', player.phone], ['Parent or guardian email', player.email], ['Second contact', alt]] : [['Phone', player.phone], ['Email', player.email], ['Alternative contact', alt]]) : [['Batting', batting], ['Batting position', player.battingPosition ? BATTING_POSITION_LABEL[player.battingPosition] : null], ['Wicketkeeper', player.isWicketKeeper ? 'Yes' : null], ['Bowling', bowling], ['Part-time bowler', player.isPartTimeBowler ? 'Yes' : null]]
     // docs/specs/164 rule 8: a viewer who can edit sees what is still missing, with a hint, instead of a blank page; the junior's phone says why it matters.
     // A viewer who cannot edit keeps the plain "Nothing added yet".
     if (player.canEditProfile) {
