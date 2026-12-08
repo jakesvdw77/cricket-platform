@@ -19,6 +19,10 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
   const busy = accept.isPending || decline.isPending
   const failed = accept.isError || decline.isError
   // docs/specs/169: on the Hub's first screen the card is a sentence with 44 px buttons on a phone.
+  // docs/specs/171: a contact manages the player; the player's own login is the player's own access.
+  const ownLogin = invitation.level === 'PLAYER'
+  // docs/specs/171: a follower sees statistics and results only.
+  const follower = invitation.level === 'FOLLOWER'
   const buttonSx = prominent ? { ...hubTouchMinHeight(32), flex: { xs: 1, sm: 'none' } } : {}
 
   return (
@@ -26,7 +30,11 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
       <Box>
         {prominent ? (
           <Typography component="h2" sx={{ fontFamily: HUB.display, fontWeight: 700, fontSize: 24, letterSpacing: '.02em', lineHeight: 1.15, overflowWrap: 'anywhere' }}>
-            {invitation.invitedByName} invited you to manage {invitation.playerName} at {invitation.clubName}
+            {follower
+              ? `${invitation.invitedByName} invited you to follow ${invitation.playerName}`
+              : ownLogin
+              ? `${invitation.invitedByName} invited you to use ${invitation.playerName}'s own login at ${invitation.clubName}`
+              : `${invitation.invitedByName} invited you to manage ${invitation.playerName} at ${invitation.clubName}`}
           </Typography>
         ) : (
           <>
@@ -41,6 +49,16 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
         <Typography fontSize={13} sx={{ color: HUB.muted }}>
           Expires {formatDateTime(invitation.expiresAt)}
         </Typography>
+        {follower && (
+          <Typography fontSize={14} fontWeight={600} sx={{ color: HUB.gold, mt: 0.5 }}>
+            Followers see stats and results only.
+          </Typography>
+        )}
+        {ownLogin && (
+          <Typography fontSize={14} fontWeight={600} sx={{ color: HUB.gold, mt: 0.5 }}>
+            This is {invitation.playerName.split(' ')[0]}'s own login, not a contact
+          </Typography>
+        )}
         {invitation.makeMain && (
           <Typography fontSize={14} fontWeight={600} sx={{ color: HUB.gold, mt: 0.5 }}>
             You would be the main contact for {invitation.playerName.split(' ')[0]} (parent, guardian or cricket agent)

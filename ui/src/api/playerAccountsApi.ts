@@ -39,6 +39,9 @@ export interface ApproveLinkRequestInput {
   newPlayer?: { firstName: string; lastName: string; dateOfBirth: string; sectionId?: string }
   mainAgentMode: MainAgentMode
   confirm: true
+  // docs/specs/171: contact (default) or the player's own login; the preset is the starting switches.
+  level?: 'CONTACT' | 'PLAYER'
+  preset?: 'CONTACT' | 'PLAYER_JUNIOR' | 'PLAYER_ADULT'
 }
 
 export interface PlayerAccount {
@@ -59,6 +62,8 @@ export interface PlayerLink {
   status?: 'ACTIVE' | 'INVITED'
   grantedVia: string
   since: string
+  // docs/specs/171: read only for the manager.
+  level?: 'CONTACT' | 'PLAYER' | 'FOLLOWER'
 }
 
 export interface PlayerAccountsParams {

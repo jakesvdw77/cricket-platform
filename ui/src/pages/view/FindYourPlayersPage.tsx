@@ -191,7 +191,7 @@ export default function FindYourPlayersPage() {
               I Am A Player
             </Button>
             <Button sx={{ ...bigButton, ...hubGoldButton }} onClick={() => setWho('parent')}>
-              I Am A Parent Or Guardian
+              I Am A Parent, Guardian Or Cricket Agent
             </Button>
           </Box>
         </>

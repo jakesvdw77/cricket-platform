@@ -24,13 +24,39 @@ export interface MyPlayerSummary {
 // The full list of agents, primary first, for every linked agent (docs/specs/121). maskedEmail and linkId only come for the
 // main agent; INVITED rows too, after the active ones.
 export interface MyPlayerAgent {
-  linkId?: string
+  linkId?: string | null
   name: string
-  maskedEmail?: string
+  maskedEmail?: string | null
   main: boolean
   // True on the caller's own row.
   you?: boolean
   status: 'ACTIVE' | 'INVITED'
+  // docs/specs/171: only for whoever canManageAgents; switches is null for the main contact (never limited).
+  level?: LinkLevel | null
+  switches?: ContactSwitches | null
+  // docs/specs/171: when an INVITED row stops working (a contact, the player's own login or a follower invitation).
+  expiresAt?: string | null
+}
+
+// docs/specs/171: what a link is. A FOLLOWER is never a held player; followers appear only as rows on the main contact's Contacts page.
+export type LinkLevel = 'CONTACT' | 'PLAYER' | 'FOLLOWER'
+export type InviteLevel = 'CONTACT' | 'PLAYER'
+export type InvitePreset = 'CONTACT' | 'PLAYER_JUNIOR' | 'PLAYER_ADULT'
+
+// The five areas a main contact switches on or off for another contact or the player's own login.
+export interface ContactSwitches {
+  statsResults: boolean
+  schedule: boolean
+  availability: boolean
+  updates: boolean
+  editProfile: boolean
+}
+
+export interface InviteAgentRequest {
+  email: string
+  mode: 'HANDOVER' | 'ADD'
+  level?: InviteLevel
+  preset?: InvitePreset
 }
 
 export interface MyPlayer extends MyPlayerSummary {
@@ -58,6 +84,13 @@ export interface MyPlayer extends MyPlayerSummary {
   myLinkId?: string | null
   // Only filled for the main agent.
   agents: MyPlayerAgent[]
+  // docs/specs/171: null on the player's own record; the area flags are all true for the own record and the main contact.
+  level: LinkLevel | null
+  canViewStatsResults: boolean
+  canViewSchedule: boolean
+  canAnswerAvailability: boolean
+  canViewUpdates: boolean
+  canEditProfile: boolean
 }
 
 export interface UpdateMyPlayerRequest {
@@ -137,6 +170,37 @@ export function useUpdateMyPlayer(key: string) {
   })
 }
 
+export async function updateContactSwitches(key: string, linkId: string, body: ContactSwitches): Promise<ContactSwitches> {
+  const { data } = await api.put<ContactSwitches>(`/me/players/${key}/contacts/${linkId}/switches`, body)
+  return data
+}
+
+// docs/specs/171: all five switches are sent together (replaced as a set). The player is refetched so the list and the caller's own flags stay true.
+export function useUpdateContactSwitches(key: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ linkId, switches }: { linkId: string; switches: ContactSwitches }) => updateContactSwitches(key, linkId, switches),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...myPlayersKey, key], exact: true }),
+  })
+}
+
+export async function removeContactAccess(key: string, linkId: string): Promise<void> {
+  await api.delete(`/me/players/${key}/contacts/${linkId}`)
+}
+
+// docs/specs/171: the main contact (or the adult player) removes another contact or the player's own login. Refetches the player and the lists.
+export function useRemoveContactAccess(key: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (linkId: string) => removeContactAccess(key, linkId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: [...myPlayersKey, key], exact: true })
+      await queryClient.invalidateQueries({ queryKey: myPlayersKey, exact: true })
+      await queryClient.invalidateQueries({ queryKey: ['me'] })
+    },
+  })
+}
+
 // docs/specs/146: the scoreboard ticker passes `enabled` and a longer `staleTime`; every other caller passes nothing.
 export interface ReadOptions {
   enabled?: boolean
@@ -165,14 +229,14 @@ export function useSaveMyPlayerPollAnswers(key: string) {
   })
 }
 
-export async function inviteMyPlayerAgent(key: string, body: { email: string; mode: 'HANDOVER' | 'ADD' }): Promise<void> {
+export async function inviteMyPlayerAgent(key: string, body: InviteAgentRequest): Promise<void> {
   await api.post(`/me/players/${key}/agents`, body)
 }
 
 export function useInviteAgent(key: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { email: string; mode: 'HANDOVER' | 'ADD' }) => inviteMyPlayerAgent(key, body),
+    mutationFn: (body: InviteAgentRequest) => inviteMyPlayerAgent(key, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...myPlayersKey, key] }),
   })
 }
@@ -466,6 +530,36 @@ export interface MyMatchDto {
   liveScore?: LiveScoreSource | null
   stream?: MyMatchStreamDto | null
   result?: MyMatchResultDto | null
+  // docs/specs/172: who a selected player may ask to call, only in the match window; never a number (that is a separate read).
+  matchDayContacts?: MatchDayContactDto[] | null
+}
+
+export interface MatchDayContactDto {
+  managerId: string
+  firstName: string
+  role: string
+}
+
+export interface MatchDayContactNumberDto {
+  firstName: string
+  phone: string
+}
+
+export async function getMatchDayContact(key: string, matchId: string, managerId: string): Promise<MatchDayContactNumberDto> {
+  const { data } = await api.get<MatchDayContactNumberDto>(`/me/players/${key}/matches/${matchId}/match-day-contact/${managerId}`)
+  return data
+}
+
+// Only enabled while the dialog is open: a number is never prefetched or kept (gcTime 0).
+export function useMatchDayContact(key: string | undefined, matchId: string | undefined, managerId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: [...myPlayersKey, key, 'matches', matchId, 'match-day-contact', managerId],
+    queryFn: () => getMatchDayContact(key as string, matchId as string, managerId as string),
+    enabled: enabled && Boolean(key) && Boolean(matchId) && Boolean(managerId),
+    retry: false,
+    gcTime: 0,
+    staleTime: 0,
+  })
 }
 
 export async function getMyPlayerMatches(key: string, recentLimit?: number): Promise<MyMatchListDto> {

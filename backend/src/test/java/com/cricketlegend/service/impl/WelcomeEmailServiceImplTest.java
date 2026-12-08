@@ -41,6 +41,7 @@ class WelcomeEmailServiceImplTest {
     private RoleAssignmentRepository roleRepository;
     private TeamManagerAssignmentRepository teamManagerRepository;
     private ScorerAssignmentRepository scorerRepository;
+    private com.cricketlegend.repository.PersonLinkRepository personLinkRepository;
     private Person person;
 
     private static SpringTemplateEngine engine() {
@@ -61,6 +62,7 @@ class WelcomeEmailServiceImplTest {
         roleRepository = mock(RoleAssignmentRepository.class);
         teamManagerRepository = mock(TeamManagerAssignmentRepository.class);
         scorerRepository = mock(ScorerAssignmentRepository.class);
+        personLinkRepository = mock(com.cricketlegend.repository.PersonLinkRepository.class);
         person = Person.builder().id(UUID.randomUUID()).firstName("Nia").lastName("Newcomer")
                 .email("nia@example.com").build();
         when(personRepository.findById(person.getId())).thenReturn(Optional.of(person));
@@ -71,7 +73,7 @@ class WelcomeEmailServiceImplTest {
 
     private WelcomeEmailServiceImpl service(String baseUrl) {
         return new WelcomeEmailServiceImpl(personRepository, roleRepository, teamManagerRepository, scorerRepository,
-                emailService, templateEngine, baseUrl, SUPPORT);
+                personLinkRepository, emailService, templateEngine, baseUrl, SUPPORT);
     }
 
     private String sentHtml(String baseUrl) {
@@ -234,5 +236,42 @@ class WelcomeEmailServiceImplTest {
 
         assertThatCode(() -> service(BASE).sendAfterCommit(person.getId())).doesNotThrowAnyException();
         org.mockito.Mockito.verifyNoInteractions(emailService);
+    }
+
+    // ---- docs/specs/171: a junior's own login gets no welcome email ----
+
+    private void withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel level) {
+        when(personLinkRepository.findOpenInvitationsForEmail(eq("nia@example.com"), any()))
+                .thenReturn(List.of(com.cricketlegend.domain.PersonLink.builder().id(UUID.randomUUID()).level(level).build()));
+    }
+
+    @Test
+    void anOpenPlayerInvitationForTheEmailSuppressesTheWelcomeEmail() {
+        withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+
+        service(BASE).sendAfterCommit(person.getId());
+
+        org.mockito.Mockito.verifyNoInteractions(emailService);
+    }
+
+    @Test
+    void anOpenContactOrFollowerInvitationDoesNotSuppressTheWelcomeEmail() {
+        withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel.CONTACT);
+        service(BASE).sendAfterCommit(person.getId());
+        verify(emailService).send(eq("nia@example.com"), any(), any(), any());
+
+        org.mockito.Mockito.reset(emailService);
+        withOpenInvitation(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER);
+        service(BASE).sendAfterCommit(person.getId());
+        verify(emailService).send(eq("nia@example.com"), any(), any(), any());
+    }
+
+    @Test
+    void noInvitationAtAllStillSendsTheWelcomeEmail() {
+        when(personLinkRepository.findOpenInvitationsForEmail(any(), any())).thenReturn(List.of());
+
+        service(BASE).sendAfterCommit(person.getId());
+
+        verify(emailService).send(eq("nia@example.com"), any(), any(), any());
     }
 }

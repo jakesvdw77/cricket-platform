@@ -351,7 +351,7 @@ class MyPlayerMatchesIntegrationTest extends AbstractLinkIntegrationTest {
                 "matchId", "date", "time", "startedAt", "phase", "status", "league", "season", "venue", "playingAreaId",
                 "playingAreaName", "playingAreaLatitude", "playingAreaLongitude", "playingAreaAccessLatitude",
                 "playingAreaAccessLongitude", "playingAreaAccessNote", "home", "away", "selection", "availability",
-                "liveScore", "stream", "result");
+                "liveScore", "stream", "result", "matchDayContacts");
         assertThat(keys(node.get("home"))).containsExactlyInAnyOrder("name", "logoUrl", "mine", "announced", "showBattingOrder", "players");
         assertThat(keys(node.get("stream"))).containsExactlyInAnyOrder("url", "provider", "embedUrl");
         assertThat(keys(node.get("liveScore"))).containsExactlyInAnyOrder("kind", "url", "host");

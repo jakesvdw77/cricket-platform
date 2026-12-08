@@ -14,6 +14,7 @@ import com.cricketlegend.service.TeamStatsService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.HeldTeamHistory;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.MyTeamStatsBuilder;
 import com.cricketlegend.service.support.StatsScope;
 import com.cricketlegend.service.support.StatsScopeResolver;
@@ -63,7 +64,7 @@ class MyTeamStatsServiceImpl implements MyTeamStatsService {
             UUID seasonId,
             UUID leagueId,
             String competition) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS);
         UUID clubId = held.profile().getClubId();
         if (teamId == null) {
             throw new ValidationException("teamId is required.");

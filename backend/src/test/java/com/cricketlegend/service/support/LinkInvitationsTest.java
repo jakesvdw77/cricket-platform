@@ -108,4 +108,96 @@ class LinkInvitationsTest {
         assertThatThrownBy(() -> create("agent@example.com", null)).isInstanceOf(ConflictException.class);
         verify(personLinkRepository, never()).save(any());
     }
+
+    // ---- docs/specs/171: levels, presets and followers ----
+
+    private PersonLink createLevel(String email, boolean makeMain, com.cricketlegend.domain.PersonLinkLevel level,
+            com.cricketlegend.domain.LinkPreset preset) {
+        return invitations.create(subject, club, email, makeMain, LinkGrantedVia.AGENT_INVITE, sender, "me@example.com", level, preset);
+    }
+
+    @Test
+    void aContactInvitationHasEverySwitchOn() {
+        PersonLink link = createLevel("a@example.com", false, null, null);
+
+        assertThat(link.getLevel()).isEqualTo(com.cricketlegend.domain.PersonLinkLevel.CONTACT);
+        assertThat(link.isCanStatsResults() && link.isCanSchedule() && link.isCanAvailability() && link.isCanUpdates()
+                && link.isCanEditProfile()).isTrue();
+    }
+
+    @Test
+    void aPlayerInvitationForAJuniorDefaultsToTheJuniorSwitches() {
+        when(personRepository.findById(subject)).thenReturn(Optional.of(
+                Person.builder().id(subject).dateOfBirth(java.time.LocalDate.now().minusYears(12)).build()));
+
+        PersonLink link = createLevel("kid@example.com", false, com.cricketlegend.domain.PersonLinkLevel.PLAYER, null);
+
+        assertThat(link.getLevel()).isEqualTo(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+        assertThat(link.isCanAvailability()).isFalse();
+        assertThat(link.isCanEditProfile()).isFalse();
+        assertThat(link.isCanStatsResults() && link.isCanSchedule() && link.isCanUpdates()).isTrue();
+    }
+
+    @Test
+    void aPlayerInvitationForAnAdultDefaultsToEverySwitchOnAndAnExplicitPresetWins() {
+        when(personRepository.findById(subject)).thenReturn(Optional.of(
+                Person.builder().id(subject).dateOfBirth(java.time.LocalDate.of(1990, 1, 1)).build()));
+
+        PersonLink adult = createLevel("a@example.com", false, com.cricketlegend.domain.PersonLinkLevel.PLAYER, null);
+        PersonLink forcedJunior = createLevel("b@example.com", false, com.cricketlegend.domain.PersonLinkLevel.PLAYER,
+                com.cricketlegend.domain.LinkPreset.PLAYER_JUNIOR);
+
+        assertThat(adult.isCanAvailability() && adult.isCanEditProfile()).isTrue();
+        assertThat(forcedJunior.isCanAvailability() || forcedJunior.isCanEditProfile()).isFalse();
+    }
+
+    @Test
+    void aHandOverIsOnlyForAContactAndAFollowerIsNeverMadeHere() {
+        assertThatThrownBy(() -> createLevel("a@example.com", true, com.cricketlegend.domain.PersonLinkLevel.PLAYER, null))
+                .isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> createLevel("a@example.com", false, com.cricketlegend.domain.PersonLinkLevel.FOLLOWER, null))
+                .isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> createLevel("a@example.com", false, com.cricketlegend.domain.PersonLinkLevel.CONTACT,
+                com.cricketlegend.domain.LinkPreset.PLAYER_ADULT)).isInstanceOf(ValidationException.class);
+        verify(personLinkRepository, never()).save(any());
+    }
+
+    @Test
+    void aFollowerByEmailHasNoClubNoTokenAndStatsAndResultsOnly() {
+        LinkInvitations.FollowerInvite made = invitations.createFollower(subject, " Fan@Example.com ", LinkGrantedVia.AGENT_INVITE, sender, "me@example.com");
+
+        assertThat(made.token()).isNull();
+        PersonLink link = made.link();
+        assertThat(link.getInvitedEmail()).isEqualTo("fan@example.com");
+        assertThat(link.getClubId()).isNull();
+        assertThat(link.getInviteTokenHash()).isNull();
+        assertThat(link.getLevel()).isEqualTo(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER);
+        assertThat(link.getStatus()).isEqualTo(PersonLinkStatus.INVITED);
+        assertThat(link.isCanStatsResults()).isTrue();
+        assertThat(link.isCanSchedule() || link.isCanAvailability() || link.isCanUpdates() || link.isCanEditProfile()).isFalse();
+    }
+
+    @Test
+    void aFollowerByShareLinkHoldsOnlyTheHashOfTheTokenItReturns() {
+        LinkInvitations.FollowerInvite made = invitations.createFollower(subject, "  ", LinkGrantedVia.AGENT_INVITE, sender, "me@example.com");
+
+        assertThat(made.token()).isNotBlank();
+        assertThat(made.link().getInvitedEmail()).isNull();
+        assertThat(made.link().getInviteTokenHash()).isEqualTo(FollowInviteTokens.hash(made.token())).isNotEqualTo(made.token());
+    }
+
+    @Test
+    void activatingAFollowerRefusesTheSubjectThemselvesAndAnyoneAlreadyConnected() {
+        PersonLink link = PersonLink.builder().id(UUID.randomUUID()).subjectPersonId(subject).inviteTokenHash("h")
+                .level(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER).status(PersonLinkStatus.INVITED).build();
+        Person self = Person.builder().id(subject).build();
+        assertThatThrownBy(() -> invitations.activateFollower(link, self)).isInstanceOf(ValidationException.class);
+
+        Person fan = Person.builder().id(UUID.randomUUID()).build();
+        when(personLinkRepository.findByAccountPersonIdAndSubjectPersonIdAndStatusIn(any(), any(), any()))
+                .thenReturn(List.of(PersonLink.builder().build()));
+        assertThatThrownBy(() -> invitations.activateFollower(link, fan)).isInstanceOf(ConflictException.class);
+        assertThat(link.getStatus()).isEqualTo(PersonLinkStatus.INVITED);
+        assertThat(link.getInviteTokenHash()).isEqualTo("h");
+    }
 }

@@ -111,7 +111,7 @@ class MyLeagueServiceImplTest {
                 resultService, Mappers.getMapper(MyLeagueMapper.class), shareSettings, fieldService);
 
         PlayerProfile profile = PlayerProfile.builder().id(profileId).clubId(clubId).active(true).build();
-        when(access.resolve(authentication, "key")).thenReturn(new HeldPlayer("key", null, null, profile, null));
+        when(access.resolve(authentication, "key", com.cricketlegend.service.support.PlayerArea.SCHEDULE)).thenReturn(new HeldPlayer("key", null, null, profile, null));
         when(seasonRepository.findByClubId(clubId)).thenAnswer(i -> List.copyOf(seasons));
         when(squadRepository.findByPlayerProfileId(profileId)).thenAnswer(i -> List.copyOf(squad));
         when(teamRepository.findAllById(any())).thenAnswer(i -> byIds(teams, i.getArgument(0), Team::getId));

@@ -4,8 +4,8 @@ import { Route } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../api/axiosConfig'
 import type { MyInvitation } from '../../api/meApi'
-import MyInvitationsPage from './MyInvitationsPage'
-import { calls, httpError, renderRoutes, routeApi } from '../../test/accountTestUtils'
+import MyInvitationsPage, { InvitationTile } from './MyInvitationsPage'
+import { calls, httpError, renderRoutes, renderWithProviders, routeApi } from '../../test/accountTestUtils'
 import type { ApiMock } from '../../test/accountTestUtils'
 
 vi.mock('../../auth/keycloak', () => ({ keycloak: { tokenParsed: { name: 'Priya Naidoo' }, logout: vi.fn() } }))
@@ -105,5 +105,42 @@ describe('MyInvitationsPage', () => {
     setup([], { 'GET /me/invitations': httpError(500) })
 
     expect(await screen.findByText('We could not load your invitations. Please try again later.')).toBeInTheDocument()
+  })
+  // docs/specs/171: the tile says what the invitation is for, by level, in first names; a contact manages, the own login is the player's own.
+  describe('by access level', () => {
+    it('a contact invitation is unchanged: manage the player, no level line', async () => {
+      setup([invitation({ level: 'CONTACT' })])
+
+      const tile = await screen.findByTestId('invitation-tile')
+      expect(tile).not.toHaveTextContent('own login')
+      expect(tile).not.toHaveTextContent('Followers see')
+    })
+
+    it("a player's own login invitation says it is the own login and not a contact", async () => {
+      setup([invitation({ level: 'PLAYER' })])
+
+      const tile = await screen.findByTestId('invitation-tile')
+      expect(within(tile).getByText("This is Zane's own login, not a contact")).toBeInTheDocument()
+      expect(within(tile).queryByText(/main contact for/)).not.toBeInTheDocument()
+    })
+
+    it('a follower invitation says stats and results only, and never mentions managing', async () => {
+      setup([invitation({ level: 'FOLLOWER', clubName: 'Riverside CC' })])
+
+      const tile = await screen.findByTestId('invitation-tile')
+      expect(within(tile).getByText('Followers see stats and results only.')).toBeInTheDocument()
+      expect(tile).not.toHaveTextContent('own login')
+    })
+
+    it.each([
+      ['FOLLOWER', 'Sam Smith invited you to follow Zane Botha'],
+      ['PLAYER', "Sam Smith invited you to use Zane Botha's own login at Riverside CC"],
+      ['CONTACT', 'Sam Smith invited you to manage Zane Botha at Riverside CC'],
+    ] as const)('the prominent tile for %s reads as one sentence', (level, sentence) => {
+      routeApi(http, {})
+      renderWithProviders(<InvitationTile invitation={invitation({ level })} prominent />)
+
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(sentence)
+    })
   })
 })

@@ -12,6 +12,7 @@ import com.cricketlegend.repository.PlayingAreaRepository;
 import com.cricketlegend.repository.SeasonRepository;
 import com.cricketlegend.service.MyFieldService;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.PlayingAreaMatchResolver;
 import com.cricketlegend.service.support.SeasonResolution;
 import java.util.Collection;
@@ -67,7 +68,7 @@ class MyFieldServiceImpl implements MyFieldService {
     @Override
     @Transactional(readOnly = true)
     public List<MyFieldDto> list(Authentication authentication, String playerKey) {
-        UUID clubId = myPlayerAccess.resolve(authentication, playerKey).profile().getClubId();
+        UUID clubId = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.SCHEDULE).profile().getClubId();
 
         Set<UUID> homeIds = new LinkedHashSet<>();
         for (ClubPlayingArea link : clubPlayingAreaRepository.findByClubIdAndHomeTrue(clubId)) {

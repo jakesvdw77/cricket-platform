@@ -48,3 +48,7 @@ Desktop recording (1280 x 720), unlike tutorial 01 (this is a manager screen, us
 - [ ] Desktop viewport 1280 x 720 recording support in `tools/tutorials/record.mjs` (a per-tutorial viewport and a `manager` session).
 - [x] Gaps in the coverage table: accepted by the owner 2026-12-05 as out of scope for this video (version 2 may add them).
 - [x] Narration approved by the owner (2026-12-05), with the listed gaps accepted for this video: failure messages, who may assign, the invitation email, and assigning from other pages are named or left out, not shown.
+
+## Re-check after spec 172 (added 2026-12-07)
+
+The Assign Team Manager dialog now carries a notice: "Selected players and their contacts can call you on match day, from the evening before until your access ends." The assign email has the same sentence. Known gap: the recorded video predates it; mention it when this tutorial is next re-recorded.

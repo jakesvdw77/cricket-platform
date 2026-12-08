@@ -5,8 +5,10 @@ import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.LinkGrantedVia;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PersonStatus;
+import com.cricketlegend.dto.FollowingClubDto;
 import com.cricketlegend.dto.InvitationDto;
 import com.cricketlegend.dto.InviteAgentRequest;
 import com.cricketlegend.exception.ConflictException;
@@ -18,6 +20,7 @@ import com.cricketlegend.repository.PersonLinkRepository;
 import com.cricketlegend.repository.PersonRepository;
 import com.cricketlegend.service.AgentInvitationEmailService;
 import com.cricketlegend.service.AgentInvitationService;
+import com.cricketlegend.service.support.FollowedClubs;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.LinkAttemptLimiter;
 import com.cricketlegend.service.support.LinkInvitations;
@@ -51,6 +54,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
     private final LinkInvitations linkInvitations;
     private final LinkAttemptLimiter limiter;
     private final AgentInvitationEmailService emailService;
+    private final FollowedClubs followedClubs;
 
     public AgentInvitationServiceImpl(
             MyPlayerAccess myPlayerAccess,
@@ -59,7 +63,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
             ClubRepository clubRepository,
             LinkInvitations linkInvitations,
             LinkAttemptLimiter limiter,
-            AgentInvitationEmailService emailService) {
+            AgentInvitationEmailService emailService,
+            FollowedClubs followedClubs) {
         this.myPlayerAccess = myPlayerAccess;
         this.personRepository = personRepository;
         this.personLinkRepository = personLinkRepository;
@@ -67,6 +72,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         this.linkInvitations = linkInvitations;
         this.limiter = limiter;
         this.emailService = emailService;
+        this.followedClubs = followedClubs;
     }
 
     @Override
@@ -74,8 +80,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
     public void invite(Authentication authentication, Jwt jwt, String playerKey, InviteAgentRequest request) {
         String callerEmail = VerifiedEmail.require(jwt);
         HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
-        // a second agent (or a minor's own record) cannot add agents or hand over
-        if (!(held.main() || (held.self() && held.canEditMedical()))) {
+        // a second agent, a minor's own record or a junior's own login cannot add agents or hand over
+        if (!held.canManageAgents()) {
             log.warn("Agent invitation refused: account={} club={} reason=not-main", held.caller().getId(), held.profile().getClubId());
             throw new AccessDeniedException("Only the main contact can invite another contact.");
         }
@@ -87,9 +93,12 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                 request.mode() == AgentInviteMode.HANDOVER,
                 LinkGrantedVia.AGENT_INVITE,
                 held.caller().getId(),
-                callerEmail);
-        log.info("Agent invited: actor={} link={} subject={} club={} mode={}",
-                held.caller().getId(), link.getId(), held.subject().getId(), held.profile().getClubId(), request.mode());
+                callerEmail,
+                request.level(),
+                request.preset());
+        log.info("Agent invited: actor={} link={} subject={} club={} mode={} level={}",
+                held.caller().getId(), link.getId(), held.subject().getId(), held.profile().getClubId(), request.mode(),
+                link.getLevel());
         emailService.sendAfterCommit(link.getId());
     }
 
@@ -109,20 +118,28 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                 .stream()
                 .collect(Collectors.toMap(Person::getId, p -> p));
         Map<UUID, String> clubNames = clubRepository
-                .findAllById(open.stream().map(PersonLink::getClubId).collect(Collectors.toSet()))
+                .findAllById(open.stream().map(PersonLink::getClubId).filter(Objects::nonNull).collect(Collectors.toSet()))
                 .stream()
                 .collect(Collectors.toMap(Club::getId, Club::getName));
+        // docs/specs/171: a follower invitation has no club of its own, so it shows the player's own club(s)
+        Map<UUID, String> followedClubs = followedClubNames(open.stream()
+                .filter(l -> l.getLevel() == PersonLinkLevel.FOLLOWER)
+                .map(PersonLink::getSubjectPersonId)
+                .collect(Collectors.toSet()));
         return open.stream()
                 .map(l -> {
                     Person sender = l.getGrantedByPersonId() == null ? null : people.get(l.getGrantedByPersonId());
-                    String clubName = clubNames.get(l.getClubId());
+                    String clubName = l.getLevel() == PersonLinkLevel.FOLLOWER
+                            ? followedClubs.get(l.getSubjectPersonId())
+                            : clubNames.get(l.getClubId());
                     return new InvitationDto(
                             l.getId(),
                             LinkRequestMapper.fullName(people.get(l.getSubjectPersonId())),
                             clubName,
                             sender == null ? clubName : LinkRequestMapper.fullName(sender),
                             l.isMakeMain(),
-                            l.getExpiresAt());
+                            l.getExpiresAt(),
+                            l.getLevel());
                 })
                 .toList();
     }
@@ -132,6 +149,12 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
     public void accept(Authentication authentication, Jwt jwt, UUID linkId) {
         Person caller = caller(authentication);
         PersonLink link = openInvitation(jwt, linkId);
+        if (link.getLevel() == PersonLinkLevel.FOLLOWER) {
+            // docs/specs/171: a follower is never main, has no club and holds stats and results only
+            linkInvitations.activateFollower(link, caller);
+            log.info("Invitation accepted: actor={} link={} subject={} level=FOLLOWER", caller.getId(), link.getId(), link.getSubjectPersonId());
+            return;
+        }
         if (link.getSubjectPersonId().equals(caller.getId())) {
             throw new ValidationException("A player cannot be their own contact.");
         }
@@ -145,7 +168,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         Instant now = Instant.now();
         List<PersonLink> active = personLinkRepository.findActiveBySubjectAndClub(link.getSubjectPersonId(), link.getClubId());
         PersonLink currentMain = active.stream().filter(PersonLink::isMain).findFirst().orElse(null);
-        boolean becomesMain = link.isMakeMain() || currentMain == null;
+        // only a contact can become the main contact: the player's own login (and a follower) never does, and never steps one down
+        boolean becomesMain = link.getLevel() == PersonLinkLevel.CONTACT && (link.isMakeMain() || currentMain == null);
         try {
             if (currentMain != null && becomesMain) {
                 // the previous main steps down first, in this transaction, so the one-main index is never violated
@@ -161,8 +185,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("The main contact changed while you were accepting. Reload and try again.");
         }
-        log.info("Invitation accepted: actor={} link={} subject={} club={} main={} steppedDown={}",
-                caller.getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), becomesMain,
+        log.info("Invitation accepted: actor={} link={} subject={} club={} level={} main={} steppedDown={}",
+                caller.getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), link.getLevel(), becomesMain,
                 currentMain != null && becomesMain ? currentMain.getId() : null);
     }
 
@@ -184,6 +208,10 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         Person caller = caller(authentication);
         PersonLink link = personLinkRepository.findById(linkId).orElseThrow(AgentInvitationServiceImpl::notFound);
         Instant now = Instant.now();
+        if (link.getLevel() == PersonLinkLevel.FOLLOWER) {
+            removeFollower(authentication, caller, link, now);
+            return;
+        }
         if (link.getStatus() == PersonLinkStatus.INVITED && caller.getId().equals(link.getGrantedByPersonId())) {
             link.setStatus(PersonLinkStatus.REVOKED);
             link.setRevokedAt(now);
@@ -198,6 +226,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                 long others = personLinkRepository
                         .findActiveBySubjectAndClub(link.getSubjectPersonId(), link.getClubId()).stream()
                         .filter(l -> !l.getId().equals(link.getId()))
+                        .filter(l -> l.getLevel() == PersonLinkLevel.CONTACT) // a player's own login can never take over
                         .count();
                 if (others > 0) {
                     throw new ConflictException("You are the main contact. Hand over to another contact first.");
@@ -213,6 +242,38 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
             return;
         }
         throw notFound();
+    }
+
+    /**
+     * docs/specs/171: a main contact (or the adult player) cancels an unused follower invitation and removes an active follower;
+     * a follower may also remove their own follow. Anyone else gets the same 404 as for a link that does not exist. A cancelled
+     * share link keeps its hash (the row must name an account, an email or a token) but is no longer INVITED, so it opens nothing.
+     */
+    private void removeFollower(Authentication authentication, Person caller, PersonLink link, Instant now) {
+        boolean own = link.getStatus() == PersonLinkStatus.ACTIVE && caller.getId().equals(link.getAccountPersonId());
+        boolean open = link.getStatus() == PersonLinkStatus.INVITED || link.getStatus() == PersonLinkStatus.ACTIVE;
+        if (!open || !(own || managesPlayer(authentication, link.getSubjectPersonId()))) {
+            throw notFound();
+        }
+        link.setStatus(PersonLinkStatus.REVOKED);
+        link.setRevokedAt(now);
+        link.setRevokedByPersonId(caller.getId());
+        personLinkRepository.save(link);
+        log.info("Follow removed: actor={} link={} subject={} byFollower={}", caller.getId(), link.getId(), link.getSubjectPersonId(), own);
+    }
+
+    /** True when the caller holds this player as the main contact or the adult player (the one canManageAgents rule). */
+    private boolean managesPlayer(Authentication authentication, UUID subjectPersonId) {
+        return myPlayerAccess.list(authentication).stream()
+                .anyMatch(h -> h.subject().getId().equals(subjectPersonId) && h.canManageAgents());
+    }
+
+    /** The club name(s) of each player, joined for display ("Riverside CC" or "Riverside CC, Hillside CC"). */
+    private Map<UUID, String> followedClubNames(java.util.Set<UUID> subjectIds) {
+        Map<UUID, String> joined = new java.util.HashMap<>();
+        followedClubs.forPlayers(subjectIds).forEach((personId, clubs) ->
+                joined.put(personId, clubs.stream().map(FollowingClubDto::name).collect(Collectors.joining(", "))));
+        return joined;
     }
 
     private Person caller(Authentication authentication) {

@@ -7,6 +7,7 @@ import { activateSession, useMyInvitations, useMyLinkRequests } from '../../../a
 import { useMyPlayerResults } from '../../../api/meResultsApi'
 import { useMyMessages, useMyMessagesSummary } from '../../../api/myMessageApi'
 import { useMyPlayer, useMyPlayerMatches, useMyPlayerPolls } from '../../../api/myPlayersApi'
+import { useMyFollowing } from '../../../api/followingApi'
 import { useScorerMatches } from '../../../api/scorerApi'
 import { useTeamManagerMatches } from '../../../api/teamManagerApi'
 import { HubPageHeader } from './HubPageHeader'
@@ -52,15 +53,22 @@ export function HubHome({ playerKey }: { playerKey: string }) {
   }, [playerKey])
 
   // The ticker's hook options and query keys (useTickerData.ts), so the cache is shared.
-  const matches = useMyPlayerMatches(playerKey, { enabled: true })
-  const polls = useMyPlayerPolls(playerKey, { enabled: true, staleTime: POLLS_STALE_MS })
-  const results = useMyPlayerResults(playerKey, DEFAULT_SCOPE, true, RESULTS_STALE_MS)
-  const summary = useMyMessagesSummary(playerKey)
+  // docs/specs/171: an area the main contact has switched off is not read (the server refuses it) and its cards are simply absent.
+  const canPolls = player?.canAnswerAvailability !== false
+  const canSchedule = player?.canViewSchedule !== false
+  const canResults = player?.canViewStatsResults !== false
+  const canUpdates = player?.canViewUpdates !== false
+  const matches = useMyPlayerMatches(playerKey, { enabled: canSchedule })
+  const polls = useMyPlayerPolls(playerKey, { enabled: canPolls, staleTime: POLLS_STALE_MS })
+  const results = useMyPlayerResults(playerKey, DEFAULT_SCOPE, canResults, RESULTS_STALE_MS)
+  const summary = useMyMessagesSummary(canUpdates ? playerKey : undefined)
   const unread = summary.data?.unreadCount ?? 0
   // The Recent list is always read (a cheap page of 5) but only used while something is unread.
-  const recent = useMyMessages(playerKey, { scope: 'recent', page: 0, size: 5 })
+  const recent = useMyMessages(canUpdates ? playerKey : undefined, { scope: 'recent', page: 0, size: 5 })
   const invitations = useMyInvitations()
   const requests = useMyLinkRequests()
+  // docs/specs/171: the Following card; a pending or failed read shows nothing.
+  const following = useMyFollowing()
 
   // docs/specs/164: read only for a person who holds a team manager assignment (the same cached access read the rest of the Hub uses).
   const access = useQuery({ queryKey: ['me', 'activate'], queryFn: activateSession, retry: false }).data
@@ -86,14 +94,15 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     firstName: player?.firstName ?? 'This player',
     now,
     anchor,
-    polls: sourceOf(polls),
-    notifications,
+    polls: canPolls ? sourceOf(polls) : { state: 'ready', data: [] },
+    notifications: canUpdates ? notifications : { state: 'ready', data: { unreadCount: 0, recent: [] } },
     account,
-    matches: sourceOf(matches),
-    results: resultRows !== undefined ? { state: 'ready', data: resultRows } : { state: results.isError ? 'error' : 'pending' },
+    matches: canSchedule ? sourceOf(matches) : { state: 'ready', data: { live: [], upcoming: [], recent: [] } },
+    results: !canResults ? { state: 'ready', data: [] } : resultRows !== undefined ? { state: 'ready', data: resultRows } : { state: results.isError ? 'error' : 'pending' },
     // A failed or loading manager read never shows a card to everyone else: only a ready, non-empty read does.
     teamManager: managed.data !== undefined ? { state: 'ready', data: managed.data } : undefined,
     scorer: scored.data !== undefined ? { state: 'ready', data: scored.data } : undefined,
+    follows: following.data !== undefined ? { state: 'ready', data: following.data.length } : undefined,
   }
 
   const home = buildHomeCards(input)
@@ -113,6 +122,7 @@ export function HubHome({ playerKey }: { playerKey: string }) {
     latestResult: () => void results.refetch(),
     teamManager: () => void managed.refetch(),
     scorer: () => void scored.refetch(),
+    following: () => void following.refetch(),
   }
 
   return (

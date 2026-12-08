@@ -1,6 +1,8 @@
 import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
 import api from './axiosConfig'
 import { myPlayersKey } from './myPlayersApi'
+import { HELD_PLAYER_SOURCE, usePlayerSource } from './playerSource'
+import type { PlayerSourceValue } from './playerSource'
 
 // docs/specs/145 (Player Hub Results): the held player's results that a manager has shown in the Player Hub.
 // Backend: GET /api/v1/me/players/{playerKey}/results[/summary|/filters|/{matchId}], authorised by the caller's own active link.
@@ -188,34 +190,37 @@ const params = (scope: MyResultScope) => ({
   ...(scope.competition ? { competition: scope.competition } : {}),
 })
 
-export const myResultsKey = (key: string | undefined) => [...myPlayersKey, key, 'results'] as const
+export const myResultsKey = (key: string | undefined, root: readonly string[] = myPlayersKey) => [...root, key, 'results'] as const
 
-export async function getMyPlayerResults(key: string, scope: MyResultScope, page: number): Promise<MyResultList> {
-  const { data } = await api.get<MyResultList>(`/me/players/${key}/results`, { params: { ...params(scope), page, size: RESULTS_PAGE_SIZE } })
+export async function getMyPlayerResults(key: string, scope: MyResultScope, page: number, source: PlayerSourceValue = HELD_PLAYER_SOURCE): Promise<MyResultList> {
+  const { data } = await api.get<MyResultList>(`${source.base(key)}/results`, { params: { ...params(scope), ...source.params, page, size: RESULTS_PAGE_SIZE } })
   return data
 }
 
-export async function getMyPlayerResultsSummary(key: string, scope: MyResultScope): Promise<MyResultSummary> {
-  const { data } = await api.get<MyResultSummary>(`/me/players/${key}/results/summary`, { params: params(scope) })
+export async function getMyPlayerResultsSummary(key: string, scope: MyResultScope, source: PlayerSourceValue = HELD_PLAYER_SOURCE): Promise<MyResultSummary> {
+  const { data } = await api.get<MyResultSummary>(`${source.base(key)}/results/summary`, { params: { ...params(scope), ...source.params } })
   return data
 }
 
-export async function getMyPlayerResultsFilters(key: string): Promise<MyResultFilters> {
-  const { data } = await api.get<MyResultFilters>(`/me/players/${key}/results/filters`)
+export async function getMyPlayerResultsFilters(key: string, source: PlayerSourceValue = HELD_PLAYER_SOURCE): Promise<MyResultFilters> {
+  const url = `${source.base(key)}/results/filters`
+  const { data } = Object.keys(source.params).length > 0 ? await api.get<MyResultFilters>(url, { params: source.params }) : await api.get<MyResultFilters>(url)
   return data
 }
 
-export async function getMyPlayerResult(key: string, matchId: string): Promise<MyResultDetail> {
-  const { data } = await api.get<MyResultDetail>(`/me/players/${key}/results/${matchId}`)
+export async function getMyPlayerResult(key: string, matchId: string, source: PlayerSourceValue = HELD_PLAYER_SOURCE): Promise<MyResultDetail> {
+  const url = `${source.base(key)}/results/${matchId}`
+  const { data } = Object.keys(source.params).length > 0 ? await api.get<MyResultDetail>(url, { params: source.params }) : await api.get<MyResultDetail>(url)
   return data
 }
 
 // The list, page by page: more rows are asked of the server (never sliced in the browser) and flattened by the caller.
 // docs/specs/146: the scoreboard ticker also passes a longer `staleTime`.
 export function useMyPlayerResults(key: string | undefined, scope: MyResultScope, enabled = true, staleTime?: number) {
+  const source = usePlayerSource()
   return useInfiniteQuery({
-    queryKey: [...myResultsKey(key), 'list', params(scope)],
-    queryFn: ({ pageParam }) => getMyPlayerResults(key as string, scope, pageParam),
+    queryKey: [...myResultsKey(key, source.keyRoot), 'list', params(scope)],
+    queryFn: ({ pageParam }) => getMyPlayerResults(key as string, scope, pageParam, source),
     initialPageParam: 0,
     getNextPageParam: (last) => (last.page.hasMore ? last.page.number + 1 : undefined),
     placeholderData: keepPreviousData,
@@ -226,9 +231,10 @@ export function useMyPlayerResults(key: string | undefined, scope: MyResultScope
 }
 
 export function useMyPlayerResultsSummary(key: string | undefined, scope: MyResultScope, enabled = true) {
+  const source = usePlayerSource()
   return useQuery({
-    queryKey: [...myResultsKey(key), 'summary', params(scope)],
-    queryFn: () => getMyPlayerResultsSummary(key as string, scope),
+    queryKey: [...myResultsKey(key, source.keyRoot), 'summary', params(scope)],
+    queryFn: () => getMyPlayerResultsSummary(key as string, scope, source),
     placeholderData: keepPreviousData,
     retry: false,
     enabled: Boolean(key) && enabled,
@@ -240,6 +246,7 @@ export function useMyPlayerResultsSummary(key: string | undefined, scope: MyResu
 export function useMyPlayerResultsSummaries(key: string | undefined, scopes: MyResultScope[], enabled = true) {
   // Two chips can ask for the same scope (for example "All Leagues" and "All Teams" both mean no filter): ask once per distinct scope, or React
   // Query logs "Duplicate Queries found". The result keeps one entry per requested scope, in order.
+  const source = usePlayerSource()
   const unique: MyResultScope[] = []
   const at: number[] = scopes.map((scope) => {
     const id = JSON.stringify(params(scope))
@@ -250,8 +257,8 @@ export function useMyPlayerResultsSummaries(key: string | undefined, scopes: MyR
   })
   const results = useQueries({
     queries: unique.map((scope) => ({
-      queryKey: [...myResultsKey(key), 'summary', params(scope)],
-      queryFn: () => getMyPlayerResultsSummary(key as string, scope),
+      queryKey: [...myResultsKey(key, source.keyRoot), 'summary', params(scope)],
+      queryFn: () => getMyPlayerResultsSummary(key as string, scope, source),
       retry: false,
       enabled: Boolean(key) && enabled,
     })),
@@ -260,18 +267,20 @@ export function useMyPlayerResultsSummaries(key: string | undefined, scopes: MyR
 }
 
 export function useMyPlayerResultsFilters(key: string | undefined) {
+  const source = usePlayerSource()
   return useQuery({
-    queryKey: [...myResultsKey(key), 'filters'],
-    queryFn: () => getMyPlayerResultsFilters(key as string),
+    queryKey: [...myResultsKey(key, source.keyRoot), 'filters'],
+    queryFn: () => getMyPlayerResultsFilters(key as string, source),
     retry: false,
     enabled: Boolean(key),
   })
 }
 
 export function useMyPlayerResult(key: string | undefined, matchId: string | undefined) {
+  const source = usePlayerSource()
   return useQuery({
-    queryKey: [...myResultsKey(key), 'detail', matchId],
-    queryFn: () => getMyPlayerResult(key as string, matchId as string),
+    queryKey: [...myResultsKey(key, source.keyRoot), 'detail', matchId],
+    queryFn: () => getMyPlayerResult(key as string, matchId as string, source),
     retry: false,
     enabled: Boolean(key) && Boolean(matchId),
   })

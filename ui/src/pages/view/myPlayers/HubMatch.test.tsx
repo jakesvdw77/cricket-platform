@@ -251,3 +251,22 @@ describe('HubMatch played, missing and failing', () => {
     expect(screen.getByTestId('hub-match-loading')).toHaveAttribute('aria-busy', 'true')
   })
 })
+
+// docs/specs/172: the Match-Day Contact card shows on the match page only when the server sent contacts, and never carries a number in the list.
+describe('HubMatch match-day contact', () => {
+  it('shows the card for a selected player with the number hidden until asked', async () => {
+    renderMatch(matchDto({ matchDayContacts: [{ managerId: 'tm1', firstName: 'Pat', role: 'Team Manager' }] }))
+
+    const card = await screen.findByTestId('match-day-contact')
+    expect(within(card).getByText('Pat, Team Manager')).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Show Number for Pat' })).toBeInTheDocument()
+    expect(http.get.mock.calls.map((call) => String(call[0])).filter((url) => url.includes('match-day-contact'))).toEqual([])
+  })
+
+  it.each([[undefined], [null], [[]]])('shows no card when the contacts are %j', async (contacts) => {
+    renderMatch(matchDto({ matchDayContacts: contacts as never }))
+
+    await screen.findByTestId('hub-match')
+    expect(screen.queryByTestId('match-day-contact')).not.toBeInTheDocument()
+  })
+})

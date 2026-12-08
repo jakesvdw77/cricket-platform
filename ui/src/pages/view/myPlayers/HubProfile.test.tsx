@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -10,13 +11,16 @@ import { agent, emptyDetails, makeMyPlayer } from '../../../test/myPlayerFixture
 
 // docs/specs/119 3C and 121: the card shows on every page, fields with no value are hidden, each page has one Edit, agents are shown by role.
 function renderProfile(player: MyPlayer, page: ProfilePage = 'contact') {
+  // The Access page's contact cards save and remove through the query hooks, so a client is needed.
   return render(
-    <MemoryRouter initialEntries={['/account/players/k1/profile']}>
-      <Routes>
-        <Route path="/account/players/k1/profile" element={<HubProfile player={player} page={page} />} />
-        <Route path="*" element={<LocationProbe />} />
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/account/players/k1/profile']}>
+        <Routes>
+          <Route path="/account/players/k1/profile" element={<HubProfile player={player} page={page} />} />
+          <Route path="*" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
@@ -50,9 +54,9 @@ describe('HubProfile', () => {
         expect(screen.queryByText('Email', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByText('Jersey number', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByText('Wicketkeeper', { selector: 'small' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Cricket' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Cricket Skills' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Medical aid' })).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Contact' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument()
   })
 
   it('says Nothing added yet on a page with no details', () => {
@@ -84,7 +88,7 @@ describe('HubProfile', () => {
   it('offers the photo edit on every page, including Agents where a non-manager has no Edit', async () => {
     renderProfile(makeMyPlayer({ canManageAgents: false }), 'agents')
 
-    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Manage Access' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Edit photo and date of birth' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/account/players/k1/profile/agents/edit-card')
   })
@@ -103,19 +107,19 @@ describe('HubProfile', () => {
       const agents = within(screen.getByTestId('my-player-agents'))
       expect(agents.getByText('Priya Naidoo')).toBeInTheDocument()
       expect(agents.getByText('p***@example.com')).toBeInTheDocument()
-      expect(agents.getByText('Main contact')).toBeInTheDocument()
+      expect(agents.getByText('Main Contact')).toBeInTheDocument()
       expect(agents.getByText('Pending invitation')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Hand over' })).not.toBeInTheDocument()
 
-      await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Manage Access' }))
       expect(await screen.findByTestId('location')).toHaveTextContent('/account/players/k1/profile/agents/edit')
     })
 
-    it('another agent sees only a count and can Leave, with no Edit', async () => {
+    it('another agent sees only a count and can Leave, with no Manage Access', async () => {
       agentsPage(makeMyPlayer({ main: false, canManageAgents: false, agentCount: 2, agents: [] }))
 
       expect(within(screen.getByTestId('my-player-agents')).getByText('2 contacts manage this player.')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Manage Access' })).not.toBeInTheDocument()
       await userEvent.click(screen.getByRole('button', { name: 'Leave' }))
       expect(await screen.findByTestId('location')).toHaveTextContent('/account/players/k1/profile/agents/leave')
     })

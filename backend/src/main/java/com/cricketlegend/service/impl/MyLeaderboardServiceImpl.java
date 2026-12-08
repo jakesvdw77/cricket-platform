@@ -28,6 +28,7 @@ import com.cricketlegend.service.support.HubRankingPolicy;
 import com.cricketlegend.service.support.LeaderboardPlayers;
 import com.cricketlegend.service.support.MyLeaderboardBuilder;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.SeasonResolution;
 import com.cricketlegend.service.support.StatsScopeResolver;
 import java.time.LocalDate;
@@ -102,7 +103,7 @@ class MyLeaderboardServiceImpl implements MyLeaderboardService {
             String minimum,
             Integer page,
             Integer size) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS);
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         if (!List.of("batting", "bowling", "fielding").contains(group)) {
@@ -119,7 +120,7 @@ class MyLeaderboardServiceImpl implements MyLeaderboardService {
     @Transactional(readOnly = true)
     public MyLeaderboardStandingDto standing(
             Authentication authentication, String playerKey, UUID seasonId, UUID leagueId, UUID teamId) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS);
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         MyLeaderboardScope scope = new MyLeaderboardScope(seasonId, leagueId, teamId);
@@ -136,7 +137,7 @@ class MyLeaderboardServiceImpl implements MyLeaderboardService {
     @Transactional(readOnly = true)
     public MyLeaderboardAwardsDto awards(
             Authentication authentication, String playerKey, UUID seasonId, UUID leagueId, UUID teamId) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS);
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         MyLeaderboardScope scope = new MyLeaderboardScope(seasonId, leagueId, teamId);
@@ -166,7 +167,7 @@ class MyLeaderboardServiceImpl implements MyLeaderboardService {
     @Override
     @Transactional(readOnly = true)
     public MyLeaderboardFiltersDto filters(Authentication authentication, String playerKey) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS);
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         boolean rankings = rankingPolicy.allowsRankings(clubId);

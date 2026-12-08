@@ -12,6 +12,7 @@ import { HubLiveScore } from './HubLiveScore'
 import { HubMatchLinks } from './HubMatchLinks'
 import { HubWeatherPanel } from './HubFixtureLocation'
 import { HubMatchFigures } from './HubMatchFigures'
+import { MatchDayContactCard } from './MatchDayContactCard'
 import { HubMatchSide } from './HubMatchSide'
 import { LiveBadge } from './LiveBadge'
 import { answerLabel, statusBadgeLabel } from './matchFormat'
@@ -106,6 +107,7 @@ export function HubMatch({ playerKey, matchId, from, onAnswerAvailability }: Hub
         </Box>
       </Box>
       {match.phase === 'RECENT' && <HubMatchLinks stream={match.stream} liveScore={match.liveScore} />}
+      <MatchDayContactCard playerKey={playerKey} matchId={match.matchId} contacts={match.matchDayContacts} />
       <HubMatchFigures match={match} now={now} />
       <HubWeatherPanel match={match} />
       {match.phase === 'UPCOMING' && <HubLiveScore source={match.liveScore} variant="card" owner={{ name: mine.name, logoUrl: mine.logoUrl }} />}

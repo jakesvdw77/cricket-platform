@@ -235,6 +235,10 @@ export function AssignTeamManagerDialog({
                 </CompactToggleGroup>
               )}
 
+              <Typography variant="body2" color="text.secondary" data-testid="match-day-notice">
+                Selected players and their contacts can call you on match day, from the evening before until your access ends.
+              </Typography>
+
               {kind === 'SEASON' &&
                 (seasons.length > 1 ? (
                   <Input label="Season" select value={chosenSeasonId} onChange={(event) => setChosenSeasonId(event.target.value)} disabled={busy}>

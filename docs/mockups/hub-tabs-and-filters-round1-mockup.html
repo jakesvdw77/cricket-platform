@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hub Tabs And Filters Mockup (Round 1)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Mockup: Player Hub tabs and filters, current versus two options (owner, 2026-12-07). Hub dark palette from hubStyle.ts / brandTokens.ts. */
+  :root { --bg:#e9ece9; --ground:#0b2018; --bar:#123624; --cream:#F7F3E8; --sand:#E2D5B0; --gold:#E8B83D; --ink:#06241A; --muted:rgba(247,243,232,.66); --line:rgba(247,243,232,.28); --soft:rgba(247,243,232,.14); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); font-family:"Barlow","Helvetica Neue",Arial,sans-serif; padding:24px 16px 48px; color:#1d2a22; }
+  h1 { font-size:20px; margin:0 0 6px; text-align:center; }
+  h2 { font-size:16px; margin:36px 0 4px; text-align:center; text-transform:uppercase; letter-spacing:.06em; }
+  p.note { text-align:center; font-size:13px; margin:0 auto 14px; max-width:760px; color:#44524a; line-height:1.45; }
+  .reco { max-width:760px; margin:12px auto 0; background:#fff; border-left:5px solid #0F5132; border-radius:6px; padding:12px 16px; font-size:14px; line-height:1.5; }
+  .reco b { color:#0F5132; }
+  .row { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; align-items:flex-start; }
+  figure { margin:0; } figcaption { text-align:center; font-weight:700; font-size:12px; margin-bottom:8px; text-transform:uppercase; letter-spacing:.06em; max-width:375px; }
+  .phone { width:375px; height:560px; background:var(--ground); border-radius:22px; border:6px solid #000; overflow:hidden; display:flex; flex-direction:column; color:var(--cream); }
+  .top { height:52px; background:var(--bar); display:flex; align-items:center; justify-content:space-between; padding:0 14px; border-bottom:1px solid var(--line); flex:none; }
+  .back { font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; font-weight:600; letter-spacing:.14em; text-transform:uppercase; font-size:14px; }
+  .avatar { width:32px; height:32px; border-radius:50%; background:rgba(247,243,232,.25); display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .body { flex:1; padding:12px 14px; overflow:hidden; }
+  .body h3 { margin:0 0 4px; font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; font-size:24px; font-weight:600; color:var(--sand); }
+  .tag { font-size:11px; color:var(--muted); margin:0 0 6px; }
+
+  /* CURRENT: two stacked rows of pills, 44 px */
+  .pills { display:flex; gap:8px; padding:6px 0; }
+  .pill { min-height:44px; padding:0 16px; display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:15px; color:var(--cream); border:1px solid var(--line); border-radius:999px; white-space:nowrap; }
+  .pill.on { background:var(--gold); border-color:var(--gold); color:var(--ink); }
+  .pill .n { min-width:20px; height:20px; padding:0 6px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; background:rgba(247,243,232,.16); }
+  .pill.on .n { background:rgba(6,36,26,.22); }
+
+  /* OPTION 1: text tabs with gold underline, 44 px high */
+  .tabs { display:flex; gap:22px; border-bottom:1px solid var(--soft); margin:0 -14px 10px; padding:0 14px; }
+  .tab { min-height:44px; display:inline-flex; align-items:center; font-weight:600; font-size:16px; color:var(--muted); border-bottom:3px solid transparent; margin-bottom:-1px; }
+  .tab.on { color:var(--cream); border-bottom-color:var(--gold); }
+  /* connected segmented control: 32 px visual, 44 px touch via ::after */
+  .seg { display:flex; width:100%; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:rgba(0,0,0,.28); }
+  .seg.auto { width:auto; display:inline-flex; }
+  .seg span { position:relative; flex:1; height:32px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 12px; font-weight:600; font-size:14px; color:var(--cream); border-left:1px solid var(--line); white-space:nowrap; }
+  .seg span:first-child { border-left:0; }
+  .seg span::after { content:""; position:absolute; left:0; right:0; top:-6px; bottom:-6px; }
+  .seg span small { font-size:12px; font-weight:500; color:var(--muted); }
+  .seg span.on { background:var(--gold); color:var(--ink); }
+  .seg span.on small { color:rgba(6,36,26,.7); }
+  .segwrap { margin-bottom:12px; }
+
+  /* OPTION 3: pills only, filter on the date line */
+  .dateline { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0 8px; }
+  .dateline .d { font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; font-size:15px; color:var(--sand); }
+  .seg.mini span { height:32px; padding:0 9px; font-size:13px; gap:4px; }
+
+  /* content */
+  .mcard { border:1px solid var(--line); border-left:4px solid var(--line); border-radius:4px; background:rgba(247,243,232,.07); padding:10px 12px; min-height:44px; }
+  .mcard b { font-size:15px; } .mcard div { font-size:12px; color:var(--muted); margin-top:3px; }
+  .mcard.won { border-left-color:var(--gold); }
+  .lbl { font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase; font-size:13px; color:var(--sand); margin:10px 0 6px; }
+  .stat { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .fig { border:1px solid var(--line); border-radius:4px; background:rgba(247,243,232,.07); padding:8px 10px; }
+  .fig b { display:block; font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; font-size:26px; font-weight:600; color:var(--cream); line-height:1.1; } .fig span { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+
+  /* desktop strip */
+  .wide { width:100%; max-width:1000px; margin:24px auto 0; border:6px solid #000; border-radius:10px; background:var(--ground); color:var(--cream); display:flex; overflow:hidden; min-height:200px; }
+  .wide .menu { width:170px; background:#0a2e1d; border-right:1px solid var(--line); padding:12px; font-size:13px; color:var(--muted); flex:none; line-height:2; }
+  .wide .menu b { color:var(--cream); font-weight:600; }
+  .wide .main { flex:1; padding:12px 20px; min-width:0; }
+  .wide .head { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .wide h3 { margin:0; font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; font-size:26px; font-weight:600; color:var(--sand); }
+  .wide .tabs { margin:6px 0 10px; padding:0; } .wide .tab { min-height:40px; }
+  .wide .pill { min-height:36px; } .wide .pills { padding:6px 0; }
+  .wide .rowline { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .wide .mcard { max-width:520px; }
+  .strapcap { text-align:center; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin-top:24px; }
+  ul.look { max-width:760px; margin:20px auto 0; font-size:13px; line-height:1.5; }
+</style>
+</head>
+<body>
+<h1>Hub Tabs And Filters (Round 1)</h1>
+<p class="note">Owner feedback, 2026-12-07: two stacked rows of rounded gold and outline pills look heavy and are hard to tell apart. Phone frames are 375 px wide in the Hub dark style. Demo data only (Hollis family, Demo Cricket Club).</p>
+<div class="reco"><b>Recommendation:</b> Option 1 is recommended: tabs navigate, the segmented bar filters, one shared component updates every Hub page.</div>
+
+<!-- ============ CURRENT ============ -->
+<h2>Current (For Reference)</h2>
+<p class="note">Level 1 and level 2 are both 44 px pills, so navigation and filtering look identical.</p>
+<div class="row"><figure><figcaption>Current: Matches</figcaption>
+<div class="phone"><div class="top"><span class="back">Back To Club</span><span class="avatar">SH</span></div>
+<div class="body"><h3>Matches</h3>
+  <div class="pills"><span class="pill on">Matches</span><span class="pill">Leagues</span><span class="pill">Calendar</span></div>
+  <div class="pills"><span class="pill">Live <span class="n">0</span></span><span class="pill on">Upcoming <span class="n">2</span></span><span class="pill">Recent <span class="n">1</span></span></div>
+  <div class="lbl">Thursday 10 December 2026</div>
+  <div class="mcard"><b>First XI v Riverside CC</b><div>14:00 · Demo Cricket Club Oval · Sam Hollis</div></div>
+</div></div></figure></div>
+
+<!-- ============ OPTION 1 ============ -->
+<h2>Option 1: Underlined Tabs + Segmented Filter</h2>
+<p class="note">Level 1 is plain text tabs (no pill, no border) with a gold underline on the active one. Level 2 is one connected segmented control, 32 px, counts in muted text, the active segment gold-filled. Tabs navigate; the segmented bar filters.</p>
+<div class="row">
+<figure><figcaption>Option 1: Matches</figcaption>
+<div class="phone"><div class="top"><span class="back">Back To Club</span><span class="avatar">SH</span></div>
+<div class="body"><h3>Matches</h3>
+  <div class="tabs"><span class="tab on">Matches</span><span class="tab">Leagues</span><span class="tab">Calendar</span></div>
+  <div class="segwrap"><div class="seg"><span>Live <small>0</small></span><span class="on">Upcoming <small>2</small></span><span>Recent <small>1</small></span></div></div>
+  <div class="lbl">Thursday 10 December 2026</div>
+  <div class="mcard"><b>First XI v Riverside CC</b><div>14:00 · Demo Cricket Club Oval · Sam Hollis</div></div>
+</div></div></figure>
+<figure><figcaption>Option 1: Results</figcaption>
+<div class="phone"><div class="top"><span class="back">Back To Club</span><span class="avatar">SH</span></div>
+<div class="body"><h3>Results</h3>
+  <div class="tabs"><span class="tab on">Results</span><span class="tab">Leaderboards</span></div>
+  <div class="segwrap"><div class="seg"><span class="on">All <small>6</small></span><span>Won <small>4</small></span><span>Lost <small>2</small></span></div></div>
+  <div class="lbl">Saturday 5 December 2026</div>
+  <div class="mcard won"><b>Demo Cricket Club v Hilltop CC</b><div>Won by 4 wickets · Emma Hollis 2 for 18</div></div>
+</div></div></figure>
+<figure><figcaption>Option 1: Stats</figcaption>
+<div class="phone"><div class="top"><span class="back">Back To Club</span><span class="avatar">SH</span></div>
+<div class="body"><h3>Stats</h3>
+  <div class="tabs"><span class="tab on">Batting</span><span class="tab">Bowling</span><span class="tab">Fielding</span></div>
+  <div class="segwrap"><div class="seg"><span class="on">2026/27</span><span>2025/26</span><span>All Seasons</span></div></div>
+  <div class="stat"><div class="fig"><b>312</b><span>Runs</span></div><div class="fig"><b>41.5</b><span>Average</span></div><div class="fig"><b>96</b><span>High Score</span></div><div class="fig"><b>3</b><span>Fifties</span></div></div>
+</div></div></figure>
+</div>
+<div class="strapcap">Option 1: Wide Menu Layout (Matches, Results, Stats)</div>
+<div class="wide"><div class="menu"><b>Matches</b><br>Results<br>Stats<br>Availability</div>
+<div class="main"><div class="head"><h3>Matches</h3></div>
+  <div class="tabs"><span class="tab on">Matches</span><span class="tab">Leagues</span><span class="tab">Calendar</span></div>
+  <div class="seg auto"><span class="on">Upcoming <small>2</small></span><span>Live <small>0</small></span><span>Recent <small>1</small></span></div>
+  <div class="lbl">Thursday 10 December 2026</div><div class="mcard"><b>First XI v Riverside CC</b><div>14:00 · Demo Cricket Club Oval</div></div>
+  <div class="lbl" style="margin-top:14px">Results and Stats use the same two controls: Results | Leaderboards with All | Won | Lost; Batting | Bowling | Fielding with a Season bar.</div>
+</div></div>
+
+<!-- ============ OPTION 3 ============ -->
+<h2>Option 3: One Pill Row + Compact Toggle On The Date Line</h2>
+<p class="note">Sections stay as pills, one row only. The filter becomes a smaller toggle (32 px) right-aligned on the date line inside the page content, with counts.</p>
+<div class="row">
+<figure><figcaption>Option 3: Matches</figcaption>
+<div class="phone"><div class="top"><span class="back">Back To Club</span><span class="avatar">SH</span></div>
+<div class="body"><h3>Matches</h3>
+  <div class="pills"><span class="pill on">Matches</span><span class="pill">Leagues</span><span class="pill">Calendar</span></div>
+  <div class="dateline"><span class="d">Thursday 10 December 2026</span><div class="seg mini auto"><span>Live 0</span><span class="on">Next 2</span><span>Past 1</span></div></div>
+  <div class="mcard"><b>First XI v Riverside CC</b><div>14:00 · Demo Cricket Club Oval · Sam Hollis</div></div>
+</div></div></figure>
+<figure><figcaption>Option 3: Results</figcaption>
+<div class="phone"><div class="top"><span class="back">Back To Club</span><span class="avatar">SH</span></div>
+<div class="body"><h3>Results</h3>
+  <div class="pills"><span class="pill on">Results</span><span class="pill">Leaderboards</span></div>
+  <div class="dateline"><span class="d">Saturday 5 December 2026</span><div class="seg mini auto"><span class="on">All 6</span><span>Won 4</span><span>Lost 2</span></div></div>
+  <div class="mcard won"><b>Demo Cricket Club v Hilltop CC</b><div>Won by 4 wickets · Emma Hollis 2 for 18</div></div>
+</div></div></figure>
+<figure><figcaption>Option 3: Stats</figcaption>
+<div class="phone"><div class="top"><span class="back">Back To Club</span><span class="avatar">SH</span></div>
+<div class="body"><h3>Stats</h3>
+  <div class="pills"><span class="pill on">Batting</span><span class="pill">Bowling</span><span class="pill">Fielding</span></div>
+  <div class="dateline"><span class="d">Season</span><div class="seg mini auto"><span class="on">2026/27</span><span>2025/26</span><span>All</span></div></div>
+  <div class="stat"><div class="fig"><b>312</b><span>Runs</span></div><div class="fig"><b>41.5</b><span>Average</span></div><div class="fig"><b>96</b><span>High Score</span></div><div class="fig"><b>3</b><span>Fifties</span></div></div>
+</div></div></figure>
+</div>
+<div class="strapcap">Option 3: Wide Menu Layout (Matches)</div>
+<div class="wide"><div class="menu"><b>Matches</b><br>Results<br>Stats<br>Availability</div>
+<div class="main"><div class="head"><h3>Matches</h3></div>
+  <div class="pills"><span class="pill on">Matches</span><span class="pill">Leagues</span><span class="pill">Calendar</span></div>
+  <div class="rowline"><div class="lbl">Thursday 10 December 2026</div><div class="seg mini auto"><span>Live 0</span><span class="on">Upcoming 2</span><span>Recent 1</span></div></div>
+  <div class="mcard"><b>First XI v Riverside CC</b><div>14:00 · Demo Cricket Club Oval</div></div>
+</div></div>
+
+<ul class="look">
+  <li>Phone: tabs are 44 px high; segments look 32 px but carry a 44 px touch area (invisible 6 px above and below).</li>
+  <li>Option 3 shortens the labels (Next, Past) to fit beside the date on 375 px; Option 1 keeps the full words.</li>
+  <li>Option 1 keeps the filter in one place on every page; Option 3 moves it with the date line, so it needs a line of its own on pages without dates (Stats shows "Season").</li>
+</ul>
+</body>
+</html>

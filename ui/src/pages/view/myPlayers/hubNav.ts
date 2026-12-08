@@ -1,6 +1,6 @@
 // docs/specs/121-player-hub-menu-and-fields.md: the one source for the Player Hub's menu, in the shape of
 // components/ManagerShell/managerNav.ts. The menu, the routes, the footer Back and the Escape key all read it, so a Hub
-// item is added in this list and nowhere else. At most eight top-level items and two levels (a unit test pins both).
+// item is added in this list and nowhere else. At most eight top-level items (nine while the conditional Following item shows) and two levels (a unit test pins both).
 // Ids, labels and order are binding on routes, tests and copy. Owner, 2026-11-29 (docs/specs/161): the top level is Polls, Schedule,
 // Results, Stats, Notifications, Club, Profile; docs/specs/162 (owner, 2026-11-29) puts Home first (a leaf, no pill, the default page), eight items, and adds the route-only `menu` (the phone's full menu screen); Polls holds Availability (more poll types later), Media is gone and its Gallery and
 // Social Media sit in Club after Club info, and Notifications is a group, Recent (with the unread pill) and History.
@@ -20,12 +20,15 @@ export interface HubPillCounts {
 
 // What `visibleWhen` can read. `clubSwitches` is keyed by switch id; empty for now (Decision 13).
 export interface HubNavContext {
-  player: { key: string; clubId?: string } | null
+  // docs/specs/171: the area switches of the held player. Absent means on (a context built without them shows every area).
+  player: { key: string; clubId?: string; canViewStatsResults?: boolean; canViewSchedule?: boolean; canAnswerAvailability?: boolean; canViewUpdates?: boolean; canEditProfile?: boolean; canManageAgents?: boolean } | null
   person: { name?: string } | null
   clubSwitches: Record<string, boolean>
   // Account rows that only some people have: a manager's way back to the club, and a second profile to switch to.
   hasClubHome?: boolean
   hasProfileSwitch?: boolean
+  // docs/specs/171: how many players this person follows (0 or absent: the Following sub item is hidden).
+  follows?: number
 }
 
 export interface HubNavItem {
@@ -45,18 +48,23 @@ export interface HubNavItem {
   visibleWhen?: (ctx: HubNavContext) => boolean
 }
 
+// docs/specs/171: a switched-off area is hidden, not locked. A route to a hidden id falls back to Home through resolveRoute.
+const areaOn = (flag: 'canViewStatsResults' | 'canViewSchedule' | 'canAnswerAvailability' | 'canViewUpdates') => (ctx: HubNavContext) => ctx.player?.[flag] !== false
+
 export const HUB_NAV: HubNavItem[] = [
   // docs/specs/162: Home is the Hub's default page; its cards carry the attention, so the row has no pill.
   { id: 'home', label: 'Home' },
   {
     id: 'polls',
     label: 'Polls',
+    visibleWhen: areaOn('canAnswerAvailability'),
     // The open-polls pill sits on the child and bubbles up to Polls (bubblePill). Room for more poll types later.
     children: [{ id: 'polls.availability', label: 'Availability', pill: 'openPolls' }],
   },
   {
     id: 'schedule',
     label: 'Schedule',
+    visibleWhen: areaOn('canViewSchedule'),
     children: [
       // docs/specs/135: live now (Live Now, Upcoming, Recent), no longer a Soon item.
       { id: 'schedule.matches', label: 'Matches' },
@@ -66,10 +74,11 @@ export const HUB_NAV: HubNavItem[] = [
     ],
   },
   // docs/specs/145: Results is a leaf. Owner, 2026-11-12: the order is chronological, Availability, Schedule, Results, Stats.
-  { id: 'results', label: 'Results' },
+  { id: 'results', label: 'Results', visibleWhen: areaOn('canViewStatsResults') },
   {
     id: 'stats',
     label: 'Stats',
+    visibleWhen: areaOn('canViewStatsResults'),
     children: [
       // docs/specs/147: My stats, Team stats and Leaderboards are live. Leaderboards is always visible (the owner's amendment: no club switch yet).
       { id: 'stats.mine', label: 'Player Stats' },
@@ -80,6 +89,7 @@ export const HUB_NAV: HubNavItem[] = [
   {
     id: 'notifications',
     label: 'Notifications',
+    visibleWhen: areaOn('canViewUpdates'),
     // docs/specs/161: Notifications is a group that opens on Recent. The unread pill sits on Recent and bubbles up to Notifications.
     children: [
       { id: 'notifications.recent', label: 'Recent', pill: 'unreadMessages' },
@@ -102,12 +112,23 @@ export const HUB_NAV: HubNavItem[] = [
     ],
   },
   {
+    id: 'following',
+    label: 'Following',
+    // docs/specs/171 (owner, 2026-12-07): Following is a main item with two sub items, each shown only when it applies; the parent hides when both are hidden.
+    children: [
+      // The players this person follows, as an in-Hub panel (FollowingList). Always shown (owner, 2026-12-07): with no follows it explains how to start.
+      { id: 'following.following', label: 'Following' },
+      // The people following THIS player, for the main contact and an adult player only (whoever may manage contacts).
+      { id: 'following.followers', label: 'Followers', visibleWhen: (ctx) => ctx.player?.canManageAgents === true },
+    ],
+  },
+  {
     id: 'profile',
     label: 'Profile',
     children: [
-      { id: 'profile.contact', label: 'Contact' },
-      { id: 'profile.cricket', label: 'Cricket' },
-      { id: 'profile.agents', label: 'Contacts' },
+      { id: 'profile.contact', label: 'Details' },
+      { id: 'profile.cricket', label: 'Cricket Skills' },
+      { id: 'profile.agents', label: 'Access' },
     ],
   },
   // docs/specs/162: the phone's full menu screen, /account/players/:key/menu (the bare address is Home now). Route-only: never a row of itself.
@@ -137,6 +158,9 @@ export const PROFILE_SUBVIEWS: Record<string, string> = {
 }
 export const PROFILE_EDIT_PAGES = ['contact', 'cricket']
 export const PROFILE_PAGES = [...PROFILE_EDIT_PAGES, 'agents']
+
+// docs/specs/171: the Followers page's own edit view (the invite sheet) is following/followers/edit.
+export const isFollowersEdit = (section: string | undefined, item: string | undefined, view: string | undefined): boolean => section === 'following' && item === 'followers' && view === 'edit'
 
 // True when `view` is a real Profile sub view of the page `item`.
 export function isProfileSubView(item: string | undefined, view: string | undefined): boolean {
@@ -321,6 +345,8 @@ export function hubBack(state: HubBackState): HubBackAction | null {
   if (route.section.id === 'notifications' && (item === 'recent' || item === 'history') && view) {
     return { label: item === 'history' ? 'Back to History' : 'Back to Recent', target: listPath(playerKey, item, listPage, item === 'history' ? listQ : undefined) }
   }
+  // docs/specs/171: the invite sheet goes back to the Followers page.
+  if (isFollowersEdit(section, item, view)) return { label: 'Back to Followers', target: hubPath(playerKey, 'following', 'followers') }
   if (route.section.id === 'profile' && isProfileSubView(item, view)) {
     return { label: 'Back to Profile', target: hubPath(playerKey, 'profile', item) }
   }

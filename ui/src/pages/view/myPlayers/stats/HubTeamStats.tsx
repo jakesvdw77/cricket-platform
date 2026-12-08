@@ -129,7 +129,7 @@ export function HubTeamStats({ playerKey }: { playerKey: string }) {
     )
 
   const renderGroupPicker = ({ label, items, selectedId, onSelect }: GroupPickerProps) => (
-    <HubPillStrip compact label={label} items={items} selectedId={selectedId} onSelect={(item) => onSelect(item.id)} />
+    <HubPillStrip compact variant="tabs" label={label} items={items} selectedId={selectedId} onSelect={(item) => onSelect(item.id)} />
   )
 
   let body

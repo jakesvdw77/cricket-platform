@@ -49,7 +49,7 @@ describe('HubAvailability', () => {
     renderAvailability({ 'GET /me/players/k1/polls/closed': closed([row()], 4), 'GET /me/players/k1/polls/responses': responses() })
 
     const nav = screen.getByRole('navigation', { name: 'Availability' })
-    expect(await within(nav).findByRole('button', { name: /Closed Polls/ })).toHaveTextContent('4')
+    expect(await within(nav).findByRole('button', { name: /Recently Closed Polls/ })).toHaveTextContent('4')
     expect(within(nav).getByRole('button', { name: /Open Polls/ })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('button', { name: /My Responses/ })).toHaveTextContent('5')
     expect(screen.getByText('No open availability polls for Sam right now.')).toBeInTheDocument()
@@ -59,7 +59,7 @@ describe('HubAvailability', () => {
   it('keeps the chosen pill in the URL with replace and clears the status when the pill changes', async () => {
     renderAvailability({ 'GET /me/players/k1/polls/closed': closed(), 'GET /me/players/k1/polls/responses': responses() }, '/availability?tab=responses&status=AVAILABLE')
 
-    await userEvent.click(screen.getByRole('button', { name: /Closed Polls/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Recently Closed Polls/ }))
 
     expect(screen.getByTestId('location')).toHaveTextContent('/availability?tab=closed')
     expect(screen.getByTestId('location')).not.toHaveTextContent('status=')
@@ -69,10 +69,10 @@ describe('HubAvailability', () => {
     renderAvailability({ 'GET /me/players/k1/polls/closed': closed(), 'GET /me/players/k1/polls/responses': responses() }, '/availability?tab=nonsense&status=BOGUS')
 
     expect(screen.getByRole('button', { name: /Open Polls/ })).toHaveAttribute('aria-current', 'page')
-    await screen.findByRole('button', { name: /Closed Polls/ })
+    await screen.findByRole('button', { name: /Recently Closed Polls/ })
   })
 
-  describe('Closed Polls', () => {
+  describe('Recently Closed Polls', () => {
     it('lists closed polls read only, with the 30 day request and no Selected chip before the club announces', async () => {
       renderAvailability({ 'GET /me/players/k1/polls/closed': closed([row({ closedAt: '2026-11-05T10:00:00Z' })]), 'GET /me/players/k1/polls/responses': responses() }, '/availability?tab=closed')
 
@@ -89,7 +89,7 @@ describe('HubAvailability', () => {
 
       expect(await screen.findByTestId('closed-none')).toHaveTextContent('None closed in the last 30 days')
       await userEvent.click(screen.getByRole('button', { name: 'Unavailable' }))
-      expect(await screen.findByText('No closed polls with this answer in the last 30 days')).toBeInTheDocument()
+      expect(await screen.findByText('No recently closed polls with this answer in the last 30 days')).toBeInTheDocument()
     })
 
     it('shows an error with Retry that reads again', async () => {

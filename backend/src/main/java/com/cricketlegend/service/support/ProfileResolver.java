@@ -3,6 +3,8 @@ package com.cricketlegend.service.support;
 import com.cricketlegend.config.AccessService;
 import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.Person;
+import com.cricketlegend.domain.PersonLinkLevel;
+import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.ProfileKind;
 import com.cricketlegend.domain.RoleAssignment;
 import com.cricketlegend.domain.RoleAssignmentRole;
@@ -72,7 +74,7 @@ public class ProfileResolver {
     public List<ProfileDto> resolve(Authentication authentication, Jwt jwt, Person person) {
         List<ProfileDto> profiles = new ArrayList<>();
         if (person != null) {
-            ProfileDto mine = myPlayers(authentication, jwt);
+            ProfileDto mine = myPlayers(authentication, jwt, person);
             if (mine != null) {
                 profiles.add(mine);
             }
@@ -94,14 +96,15 @@ public class ProfileResolver {
         return profiles;
     }
 
-    private ProfileDto myPlayers(Authentication authentication, Jwt jwt) {
+    private ProfileDto myPlayers(Authentication authentication, Jwt jwt, Person person) {
         List<HeldPlayer> held = myPlayerAccess.list(authentication);
         long invitations = 0;
         String email = verifiedEmail(jwt);
         if (email != null) {
             invitations = personLinkRepository.countOpenInvitationsForEmail(email, Instant.now());
         }
-        if (held.isEmpty() && invitations == 0) {
+        // docs/specs/171: a person who follows someone still lands on the Player Hub card (no extra card), even with no held player
+        if (held.isEmpty() && invitations == 0 && follows(person) == 0) {
             return null;
         }
         String subtitle = null;
@@ -109,6 +112,12 @@ public class ProfileResolver {
             subtitle = playerHubSubtitle(held);
         }
         return new ProfileDto(ProfileKind.MY_PLAYERS, "Player Hub", subtitle, null, null, null, "/account", (int) invitations);
+    }
+
+    /** How many players the person follows (ACTIVE follower links): the routing signal of docs/specs/171. */
+    public int follows(Person person) {
+        return person == null ? 0 : (int) personLinkRepository.countByAccountPersonIdAndLevelAndStatus(
+                person.getId(), PersonLinkLevel.FOLLOWER, PersonLinkStatus.ACTIVE);
     }
 
     /**

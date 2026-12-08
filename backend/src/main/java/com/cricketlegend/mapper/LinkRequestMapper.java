@@ -90,7 +90,8 @@ public class LinkRequestMapper {
                 link.isMain(),
                 link.getGrantedVia(),
                 link.getDecidedAt() != null ? link.getDecidedAt() : link.getCreatedAt(),
-                link.getStatus());
+                link.getStatus(),
+                link.getLevel());
     }
 
     public static String fullName(Person person) {

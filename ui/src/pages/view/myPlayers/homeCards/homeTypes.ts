@@ -7,7 +7,7 @@ import type { TickerTone } from '../tickerTypes'
 
 // docs/specs/162: the view-model of one Hub Home card. The builders are pure; a card is added with one builder and one entry in the registry
 // (buildHomeCards.ts).
-export type HomeCardKind = 'polls' | 'notifications' | 'invitations' | 'nextMatch' | 'selected' | 'latestResult' | 'teamManager' | 'scorer'
+export type HomeCardKind = 'polls' | 'notifications' | 'invitations' | 'nextMatch' | 'selected' | 'latestResult' | 'teamManager' | 'scorer' | 'following'
 // The kind label of each card (also on a card that is loading or failed).
 export const HOME_KICKERS: Record<HomeCardKind, string> = {
   polls: 'Polls',
@@ -18,6 +18,7 @@ export const HOME_KICKERS: Record<HomeCardKind, string> = {
   latestResult: 'Latest Result',
   teamManager: 'Team Manager',
   scorer: 'Match Scorer',
+  following: 'Following',
 }
 export type HomeCardTone = 'attention' | 'quiet'
 
@@ -78,6 +79,8 @@ export interface HomeInput {
   teamManager?: HomeSource<TeamManagerMatchSummaryDto[]>
   // docs/specs/165: the matches this person is Match Scorer of, the same rule.
   scorer?: HomeSource<ScorerMatchSummaryDto[]>
+  // docs/specs/171: how many players this person follows. Absent (or zero, or a pending or failed read): no card, no loading state.
+  follows?: HomeSource<number>
 }
 
 // A builder returns the card, or null when the card has nothing to say. It only runs on a ready source.

@@ -49,9 +49,11 @@ import com.cricketlegend.service.support.LeagueResultText;
 import com.cricketlegend.service.support.LeagueSide;
 import com.cricketlegend.service.support.LineupAlphabetical;
 import com.cricketlegend.service.support.LiveScoreResolver;
+import com.cricketlegend.service.support.MatchDayContacts;
 import com.cricketlegend.service.support.MyMatchContext;
 import com.cricketlegend.service.support.MySelectionRule;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.PlayerDisplayName;
 import com.cricketlegend.service.support.SeasonResolution;
 import com.cricketlegend.service.support.ServerClock;
@@ -106,6 +108,7 @@ class MyMatchServiceImpl implements MyMatchService {
     private final PersonRepository personRepository;
     private final ResultService resultService;
     private final MyFieldService fieldService;
+    private final MatchDayContacts matchDayContacts;
 
     MyMatchServiceImpl(
             MyPlayerAccess access,
@@ -121,7 +124,8 @@ class MyMatchServiceImpl implements MyMatchService {
             PlayerProfileRepository profileRepository,
             PersonRepository personRepository,
             ResultService resultService,
-            MyFieldService fieldService) {
+            MyFieldService fieldService,
+            MatchDayContacts matchDayContacts) {
         this.access = access;
         this.seasonRepository = seasonRepository;
         this.squadRepository = squadRepository;
@@ -136,12 +140,13 @@ class MyMatchServiceImpl implements MyMatchService {
         this.personRepository = personRepository;
         this.resultService = resultService;
         this.fieldService = fieldService;
+        this.matchDayContacts = matchDayContacts;
     }
 
     @Override
     @Transactional(readOnly = true)
     public MyMatchListDto list(Authentication authentication, String playerKey, Integer recentLimit) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.SCHEDULE);
         int limit = recentLimit == null ? RECENT_CAP : recentLimit;
         if (limit < 1 || limit > RECENT_MAX) {
             throw new ValidationException("recentLimit must be between 1 and " + RECENT_MAX + ".");
@@ -192,7 +197,7 @@ class MyMatchServiceImpl implements MyMatchService {
     @Override
     @Transactional(readOnly = true)
     public MyMatchDto get(Authentication authentication, String playerKey, UUID matchId) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        HeldPlayer held = access.resolve(authentication, playerKey, PlayerArea.SCHEDULE);
         UUID clubId = held.profile().getClubId();
         UUID profileId = held.profile().getId();
         Match m = matchRepository.findById(matchId).filter(x -> clubId.equals(x.getClubId())).orElse(null);
@@ -237,7 +242,8 @@ class MyMatchServiceImpl implements MyMatchService {
                 field == null ? null : field.accessNote(),
                 homeSide, awaySide, selection(m, myTeams, profileId, ctx),
                 availability(m, myTeams, profileId), liveScore, stream,
-                result == null ? null : resultDto(result, home.name(), away.name()));
+                result == null ? null : resultDto(result, home.name(), away.name()),
+                matchDayContacts.contacts(held, m, myTeams, ctx.sidesByMatch().getOrDefault(m.getId(), List.of()), ctx.playersBySide(), now));
     }
 
     // ---- list rows ----

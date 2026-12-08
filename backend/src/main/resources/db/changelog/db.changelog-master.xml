@@ -84,5 +84,6 @@
     <include file="db/changelog/v1/077-scorer-assignment.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/078-consent-acceptance.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/079-person-welcome-sent-at.sql" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/080-person-link-levels.sql" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

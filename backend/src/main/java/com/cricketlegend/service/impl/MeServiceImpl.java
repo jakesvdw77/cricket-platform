@@ -171,7 +171,8 @@ public class MeServiceImpl implements MeService {
                 profiles,
                 accessService.permissionsFor(authentication),
                 new MeTeamManagerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.TEAM_MANAGER)),
-                new MeScorerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.SCORER)));
+                new MeScorerDto(profiles.stream().anyMatch(p -> p.kind() == ProfileKind.SCORER)),
+                profileResolver.follows(person));
     }
 
     // Requires email_verified on the JWT before binding keycloakUserId to a Person by email —

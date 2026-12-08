@@ -167,3 +167,12 @@ describe('hubBack on Club > Club info', () => {
     for (const many of [true, false]) expect(hubBack(state({ many, ...info }))).toEqual({ label: 'Back to menu', target: `${BASE}/home` })
   })
 })
+
+// docs/specs/171: the Invite Followers sheet goes back to the Followers page, on a phone and wide.
+describe('hubBack on the Invite Followers sheet', () => {
+  it('is Back to Followers, going to the Followers page', () => {
+    for (const layout of ['phone', 'wide'] as const) {
+      expect(hubBack(state({ layout, section: 'following', item: 'followers', view: 'edit' }))).toEqual({ label: 'Back to Followers', target: `${BASE}/following/followers` })
+    }
+  })
+})

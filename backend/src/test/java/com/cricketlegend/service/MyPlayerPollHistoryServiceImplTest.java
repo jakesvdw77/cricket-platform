@@ -25,7 +25,7 @@ class MyPlayerPollHistoryServiceImplTest {
 
     @Test
     void anUnheldPlayerIsNotFoundBeforeAnythingIsValidated() {
-        when(access.resolve(any(), any())).thenThrow(new NotFoundException("Player not found"));
+        when(access.resolve(any(), any(), any())).thenThrow(new NotFoundException("Player not found"));
         assertThatThrownBy(() -> service.closed(auth, "k", 0, "bogus")).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.responses(auth, "k", null, "bogus")).isInstanceOf(NotFoundException.class);
     }
@@ -33,7 +33,7 @@ class MyPlayerPollHistoryServiceImplTest {
     @Test
     void sinceDaysOutsideOneToThreeSixtyFiveAndAnUnknownStatusAreRefused() {
         PlayerProfile profile = PlayerProfile.builder().id(UUID.randomUUID()).clubId(UUID.randomUUID()).build();
-        when(access.resolve(any(), any())).thenReturn(new HeldPlayer("k", null, null, profile, null));
+        when(access.resolve(any(), any(), any())).thenReturn(new HeldPlayer("k", null, null, profile, null));
         assertThatThrownBy(() -> service.closed(auth, "k", 0, null)).isInstanceOf(ValidationException.class);
         assertThatThrownBy(() -> service.closed(auth, "k", 366, null)).isInstanceOf(ValidationException.class);
         assertThatThrownBy(() -> service.closed(auth, "k", 30, "MAYBE")).isInstanceOf(ValidationException.class);

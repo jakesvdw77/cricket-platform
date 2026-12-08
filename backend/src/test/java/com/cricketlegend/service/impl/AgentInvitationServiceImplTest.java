@@ -65,6 +65,7 @@ class AgentInvitationServiceImplTest {
     @Mock private LinkInvitations linkInvitations;
     @Mock private LinkAttemptLimiter limiter;
     @Mock private AgentInvitationEmailService emailService;
+    @Mock private com.cricketlegend.repository.PlayerProfileRepository playerProfileRepository;
 
     private AgentInvitationServiceImpl service;
     private final TestingAuthenticationToken auth = new TestingAuthenticationToken(SUB, null, List.of());
@@ -76,14 +77,15 @@ class AgentInvitationServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new AgentInvitationServiceImpl(myPlayerAccess, personRepository, personLinkRepository, clubRepository,
-                linkInvitations, limiter, emailService);
+                linkInvitations, limiter, emailService,
+                new com.cricketlegend.service.support.FollowedClubs(playerProfileRepository, clubRepository));
         me = Person.builder().id(UUID.randomUUID()).firstName("Me").lastName("Mine").email(EMAIL)
                 .status(PersonStatus.ACTIVE).build();
         child = Person.builder().id(UUID.randomUUID()).firstName("Sam").lastName("Smith")
                 .dateOfBirth(LocalDate.of(2012, 6, 15)).build();
         profile = PlayerProfile.builder().id(UUID.randomUUID()).personId(child.getId()).clubId(clubId).active(true).build();
         when(personRepository.findByKeycloakUserId(SUB)).thenReturn(Optional.of(me));
-        when(linkInvitations.create(any(), any(), any(), anyBool(), any(), any(), any())).thenAnswer(i ->
+        when(linkInvitations.create(any(), any(), any(), anyBool(), any(), any(), any(), any(), any())).thenAnswer(i ->
                 PersonLink.builder().id(UUID.randomUUID()).status(PersonLinkStatus.INVITED).build());
     }
 
@@ -128,7 +130,7 @@ class AgentInvitationServiceImplTest {
         verify(limiter).countInvite(me.getId());
         InOrder order = inOrder(linkInvitations, emailService);
         order.verify(linkInvitations).create(child.getId(), clubId, "new@example.com", true, LinkGrantedVia.AGENT_INVITE,
-                me.getId(), EMAIL);
+                me.getId(), EMAIL, null, null);
         order.verify(emailService).sendAfterCommit(any());
     }
 
@@ -139,7 +141,7 @@ class AgentInvitationServiceImplTest {
         service.invite(auth, jwt(true), held.key(), new InviteAgentRequest("new@example.com", AgentInviteMode.ADD));
 
         verify(linkInvitations).create(child.getId(), clubId, "new@example.com", false, LinkGrantedVia.AGENT_INVITE,
-                me.getId(), EMAIL);
+                me.getId(), EMAIL, null, null);
     }
 
     @Test
@@ -163,7 +165,7 @@ class AgentInvitationServiceImplTest {
         HeldPlayer adultSelf = new HeldPlayer("self:2", me, adult, profile, null);
         when(myPlayerAccess.resolve(auth, "self:2")).thenReturn(adultSelf);
         service.invite(auth, jwt(true), "self:2", new InviteAgentRequest("new@example.com", AgentInviteMode.ADD));
-        verify(linkInvitations).create(eq(adult.getId()), any(), any(), anyBool(), any(), any(), any());
+        verify(linkInvitations).create(eq(adult.getId()), any(), any(), anyBool(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -173,7 +175,7 @@ class AgentInvitationServiceImplTest {
 
         assertThatThrownBy(() -> service.invite(auth, jwt(true), held.key(),
                 new InviteAgentRequest("new@example.com", AgentInviteMode.ADD))).isInstanceOf(LinkRateLimitedException.class);
-        verify(linkInvitations, never()).create(any(), any(), any(), anyBool(), any(), any(), any());
+        verify(linkInvitations, never()).create(any(), any(), any(), anyBool(), any(), any(), any(), any(), any());
         verify(emailService, never()).sendAfterCommit(any());
     }
 
@@ -341,5 +343,125 @@ class AgentInvitationServiceImplTest {
 
         assertThatThrownBy(() -> service.remove(auth, UUID.randomUUID())).isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> service.accept(auth, jwt(true), UUID.randomUUID())).isInstanceOf(AccessDeniedException.class);
+    }
+
+    // ---- docs/specs/171: levels ----
+
+    @Test
+    void theLevelAndPresetOfTheRequestReachTheInvitationFactory() {
+        HeldPlayer held = held(true);
+
+        service.invite(auth, jwt(true), held.key(), new InviteAgentRequest("kid@example.com", AgentInviteMode.ADD,
+                com.cricketlegend.domain.PersonLinkLevel.PLAYER, com.cricketlegend.domain.LinkPreset.PLAYER_JUNIOR));
+
+        verify(linkInvitations).create(child.getId(), clubId, "kid@example.com", false, LinkGrantedVia.AGENT_INVITE, me.getId(),
+                EMAIL, com.cricketlegend.domain.PersonLinkLevel.PLAYER, com.cricketlegend.domain.LinkPreset.PLAYER_JUNIOR);
+        verify(emailService).sendAfterCommit(any());
+    }
+
+    @Test
+    void aPlayersOwnLoginCannotInviteAnyoneEvenAnAdult() {
+        Person adult = Person.builder().id(UUID.randomUUID()).firstName("Al").dateOfBirth(LocalDate.of(1990, 1, 1)).build();
+        PersonLink playerLink = PersonLink.builder().id(UUID.randomUUID()).accountPersonId(me.getId()).subjectPersonId(adult.getId())
+                .clubId(clubId).status(PersonLinkStatus.ACTIVE).level(com.cricketlegend.domain.PersonLinkLevel.PLAYER).build();
+        HeldPlayer held = new HeldPlayer(playerLink.getId().toString(), me, adult, profile, playerLink);
+        when(myPlayerAccess.resolve(auth, held.key())).thenReturn(held);
+
+        assertThatThrownBy(() -> service.invite(auth, jwt(true), held.key(), new InviteAgentRequest("x@example.com", AgentInviteMode.ADD)))
+                .isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(limiter, linkInvitations, emailService);
+    }
+
+    @Test
+    void anInvitationListShowsTheLevelOfEachWaitingInvitation() {
+        PersonLink playerInvite = openInvitationForMe(false);
+        playerInvite.setLevel(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+        when(personRepository.findAllById(any())).thenReturn(List.of(child));
+        when(clubRepository.findAllById(any())).thenReturn(List.of());
+
+        var list = service.invitations(auth, jwt(true));
+
+        assertThat(list).hasSize(1);
+        assertThat(list.get(0).level()).isEqualTo(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+        assertThat(list.get(0).makeMain()).isFalse();
+    }
+
+    @Test
+    void acceptingAPlayerInvitationNeverMakesTheLoginMainEvenWithNoMainContact() {
+        PersonLink invitation = openInvitationForMe(false);
+        invitation.setLevel(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+        when(personLinkRepository.findActiveBySubjectAndClub(child.getId(), clubId)).thenReturn(List.of());
+
+        service.accept(auth, jwt(true), invitation.getId());
+
+        assertThat(invitation.getStatus()).isEqualTo(PersonLinkStatus.ACTIVE);
+        assertThat(invitation.isMain()).isFalse();
+        assertThat(invitation.getAccountPersonId()).isEqualTo(me.getId());
+    }
+
+    @Test
+    void acceptingAPlayerInvitationNeverStepsTheMainContactDown() {
+        PersonLink invitation = openInvitationForMe(true); // even a stray hand-over flag on a player login is ignored
+        invitation.setLevel(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+        PersonLink main = linkOf(Person.builder().id(UUID.randomUUID()).build(), PersonLinkStatus.ACTIVE, true);
+        when(personLinkRepository.findActiveBySubjectAndClub(child.getId(), clubId)).thenReturn(List.of(main));
+
+        service.accept(auth, jwt(true), invitation.getId());
+
+        assertThat(main.isMain()).isTrue();
+        assertThat(invitation.isMain()).isFalse();
+    }
+
+    @Test
+    void aMainContactWhoseOnlyOtherLinkIsAPlayersOwnLoginCanLeave() {
+        PersonLink mine = linkOf(me, PersonLinkStatus.ACTIVE, true);
+        PersonLink playerLogin = linkOf(Person.builder().id(UUID.randomUUID()).build(), PersonLinkStatus.ACTIVE, false);
+        playerLogin.setLevel(com.cricketlegend.domain.PersonLinkLevel.PLAYER);
+        when(personLinkRepository.findById(mine.getId())).thenReturn(Optional.of(mine));
+        when(personLinkRepository.findActiveBySubjectAndClub(child.getId(), clubId)).thenReturn(List.of(mine, playerLogin));
+
+        service.remove(auth, mine.getId());
+
+        assertThat(mine.getStatus()).isEqualTo(PersonLinkStatus.REVOKED);
+    }
+
+    @Test
+    void aFollowerLeavesTheirOwnFollowAndTheMainContactCancelsAnInvitationButAStrangerGetsNotFound() {
+        Person fan = Person.builder().id(UUID.randomUUID()).build();
+        PersonLink follow = PersonLink.builder().id(UUID.randomUUID()).accountPersonId(fan.getId()).subjectPersonId(child.getId())
+                .status(PersonLinkStatus.ACTIVE).level(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER).build();
+        when(personLinkRepository.findById(follow.getId())).thenReturn(Optional.of(follow));
+        when(myPlayerAccess.list(auth)).thenReturn(List.of());
+
+        // a stranger (neither the follower nor holding the player) is told it does not exist
+        assertThatThrownBy(() -> service.remove(auth, follow.getId())).isInstanceOf(NotFoundException.class);
+        assertThat(follow.getStatus()).isEqualTo(PersonLinkStatus.ACTIVE);
+
+        // the main contact removes it
+        HeldPlayer main = held(true);
+        when(myPlayerAccess.list(auth)).thenReturn(List.of(main));
+        service.remove(auth, follow.getId());
+        assertThat(follow.getStatus()).isEqualTo(PersonLinkStatus.REVOKED);
+        assertThat(follow.getRevokedByPersonId()).isEqualTo(me.getId());
+
+        // the follower leaves their own
+        PersonLink own = PersonLink.builder().id(UUID.randomUUID()).accountPersonId(me.getId()).subjectPersonId(child.getId())
+                .status(PersonLinkStatus.ACTIVE).level(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER).build();
+        when(personLinkRepository.findById(own.getId())).thenReturn(Optional.of(own));
+        when(myPlayerAccess.list(auth)).thenReturn(List.of());
+        service.remove(auth, own.getId());
+        assertThat(own.getStatus()).isEqualTo(PersonLinkStatus.REVOKED);
+    }
+
+    @Test
+    void aFollowerInvitationAcceptedFromTheInvitationsListGoesThroughTheFollowerActivation() {
+        PersonLink invitation = openInvitationForMe(false);
+        invitation.setLevel(com.cricketlegend.domain.PersonLinkLevel.FOLLOWER);
+        invitation.setClubId(null);
+
+        service.accept(auth, jwt(true), invitation.getId());
+
+        verify(linkInvitations).activateFollower(invitation, me);
+        verify(personLinkRepository, never()).saveAndFlush(any());
     }
 }

@@ -208,7 +208,7 @@ describe('MyPlayersPage', () => {
 
     expect(await screen.findByText('No players yet')).toBeInTheDocument()
     expect(screen.getByText('The club approves every link, and it can take a little while.')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'I Am A Parent Or Guardian' }))
+    await userEvent.click(screen.getByRole('button', { name: 'I Am A Parent, Guardian Or Cricket Agent' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/welcome?as=parent')
   })
 

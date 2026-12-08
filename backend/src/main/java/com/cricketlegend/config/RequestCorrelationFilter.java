@@ -33,6 +33,9 @@ public class RequestCorrelationFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RequestCorrelationFilter.class);
 
+    // docs/specs/171: a follow share link's token is a credential and travels in the path, so it is never written to a log line.
+    private static final Pattern FOLLOW_TOKEN_IN_PATH = Pattern.compile("(/follow-invites/)[^/]+");
+
     private static final String REQUEST_ID_HEADER = "X-Request-Id";
     private static final String MDC_REQUEST_ID = "requestId";
     private static final String MDC_USERNAME = "username";
@@ -66,10 +69,15 @@ public class RequestCorrelationFilter extends OncePerRequestFilter {
             // every log line for a request shares requestId/username/clubId, not just an
             // assertion about MDC state. Controller/service/repository log lines (once any exist)
             // inherit the same MDC context for free.
-            log.info("{} {}", request.getMethod(), request.getRequestURI());
+            log.info("{} {}", request.getMethod(), redact(request.getRequestURI()));
             chain.doFilter(request, response);
         } finally {
             MDC.clear();   // never leak MDC state across pooled server threads
         }
+    }
+
+    /** The request path as it may appear in a log line: a follow-invite token is replaced by a placeholder. */
+    static String redact(String path) {
+        return path == null ? null : FOLLOW_TOKEN_IN_PATH.matcher(path).replaceAll("$1<token>");
     }
 }

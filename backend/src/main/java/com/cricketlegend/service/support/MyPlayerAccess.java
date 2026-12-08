@@ -111,6 +111,19 @@ public class MyPlayerAccess {
                 .orElseThrow(MyPlayerAccess::notFound);
     }
 
+    /**
+     * As {@link #resolve(Authentication, String)}, and also refuses (403) when the caller's link has the area switched off
+     * (docs/specs/171). The key is checked first, so a key the caller does not hold is still a 404, never a 403.
+     */
+    public HeldPlayer resolve(Authentication authentication, String key, PlayerArea area) {
+        HeldPlayer held = resolve(authentication, key);
+        if (!held.can(area)) {
+            log.warn("Player hub area refused: account={} club={} area={}", held.caller().getId(), held.profile().getClubId(), area);
+            throw new AccessDeniedException("This area is switched off for this account.");
+        }
+        return held;
+    }
+
     private static NotFoundException notFound() {
         return new NotFoundException("Player not found");
     }

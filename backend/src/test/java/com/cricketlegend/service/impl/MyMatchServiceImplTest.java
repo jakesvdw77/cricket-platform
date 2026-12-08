@@ -72,6 +72,7 @@ class MyMatchServiceImplTest {
     private final PersonRepository personRepository = mock(PersonRepository.class);
     private final ResultService resultService = mock(ResultService.class);
     private final MyFieldService fieldService = mock(MyFieldService.class);
+    private final com.cricketlegend.service.support.MatchDayContacts matchDayContacts = mock(com.cricketlegend.service.support.MatchDayContacts.class);
     private final Authentication authentication = mock(Authentication.class);
 
     private MyMatchServiceImpl service;
@@ -82,10 +83,10 @@ class MyMatchServiceImplTest {
     void setUp() {
         service = new MyMatchServiceImpl(access, seasonRepository, squadRepository, matchRepository, teamRepository,
                 leagueRepository, sideRepository, sidePlayerRepository, pollRepository, availabilityRepository,
-                profileRepository, personRepository, resultService, fieldService);
+                profileRepository, personRepository, resultService, fieldService, matchDayContacts);
         PlayerProfile profile = PlayerProfile.builder().id(profileId).clubId(clubId).active(true).build();
         Person subject = Person.builder().dateOfBirth(LocalDate.of(1990, 1, 1)).build();
-        when(access.resolve(authentication, "key")).thenReturn(new HeldPlayer("key", null, subject, profile, null));
+        when(access.resolve(authentication, "key", com.cricketlegend.service.support.PlayerArea.SCHEDULE)).thenReturn(new HeldPlayer("key", null, subject, profile, null));
         when(squadRepository.findByPlayerProfileId(profileId)).thenReturn(List.of(
                 TeamSquadMember.builder().teamId(myTeamId).seasonId(seasonId).playerProfileId(profileId).build()));
         Team team = Team.builder().id(myTeamId).clubId(clubId).name("Colts").active(true).build();
@@ -365,5 +366,43 @@ class MyMatchServiceImplTest {
     private Match matchAt(Instant when) {
         return Match.builder().id(UUID.randomUUID()).clubId(clubId).homeTeamId(myTeamId).awayTeamName("V")
                 .seasonId(seasonId).matchDate(when).active(true).build();
+    }
+
+    // ---- docs/specs/172: the match-day contact names ----
+
+    @Test
+    void theMatchDetailCarriesTheNamesTheVisibilityRuleReturnsAndNothingElse() {
+        com.cricketlegend.dto.MatchDayContactDto mo = new com.cricketlegend.dto.MatchDayContactDto(UUID.randomUUID(), "Mo", "Team Manager");
+        when(matchDayContacts.contacts(any(), any(), any(), any(), any(), any())).thenReturn(List.of(mo));
+
+        MyMatchDto dto = service.get(authentication, "key", match.getId());
+
+        assertThat(dto.matchDayContacts()).containsExactly(mo);
+    }
+
+    @Test
+    void whenTheRuleOffersNoOneTheDetailHasAnEmptyListNotNull() {
+        when(matchDayContacts.contacts(any(), any(), any(), any(), any(), any())).thenReturn(List.of());
+
+        assertThat(service.get(authentication, "key", match.getId()).matchDayContacts()).isNotNull().isEmpty();
+    }
+
+    @Test
+    void noMatchDtoOrContactDtoFieldCanCarryANumber() {
+        assertThat(MyMatchDto.class.getRecordComponents()).extracting(c -> c.getName().toLowerCase())
+                .noneMatch(n -> n.contains("phone") || n.contains("number") || n.contains("tel"));
+        assertThat(com.cricketlegend.dto.MatchDayContactDto.class.getRecordComponents()).extracting(c -> c.getName())
+                .containsExactly("managerId", "firstName", "role");
+    }
+
+    @Test
+    void theMatchDetailIsRefusedWhenTheScheduleSwitchIsOff() {
+        when(access.resolve(authentication, "off", com.cricketlegend.service.support.PlayerArea.SCHEDULE))
+                .thenThrow(new org.springframework.security.access.AccessDeniedException("off"));
+
+        assertThatThrownBy(() -> service.get(authentication, "off", match.getId()))
+                .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+        assertThatThrownBy(() -> service.list(authentication, "off", null))
+                .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
     }
 }

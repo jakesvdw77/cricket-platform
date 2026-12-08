@@ -43,11 +43,11 @@ describe('HubTabBar', () => {
     expect(onChange).toHaveBeenLastCalledWith('two')
   })
 
-  it('shows a count badge only where a count is given, and keeps it out of the tab name', () => {
+  it('shows a count badge only where a count is given, and puts it in the tab name for screen readers', () => {
     render(<Harness counts={{ two: 5, three: 0 }} />)
 
     expect(screen.getByRole('tab', { name: 'One' })).toHaveTextContent(/^One$/)
-    expect(screen.getByRole('tab', { name: 'Two' })).toHaveTextContent('Two5')
-    expect(screen.getByRole('tab', { name: 'Three' })).toHaveTextContent('Three0')
+    expect(screen.getByRole('tab', { name: 'Two, 5' })).toHaveTextContent('Two5')
+    expect(screen.getByRole('tab', { name: 'Three, 0' })).toHaveTextContent('Three0')
   })
 })

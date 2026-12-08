@@ -22,6 +22,8 @@ import MyAccountPage from './pages/view/MyAccountPage'
 import MyPreferencesPage from './pages/view/MyPreferencesPage'
 import TeamManagerPage from './pages/view/teamManager/TeamManagerPage'
 import ScorerPage from './pages/view/scorer/ScorerPage'
+import FollowingPage from './pages/view/following/FollowingPage'
+import FollowInvitePage from './pages/view/following/FollowInvitePage'
 import MyPlayerPage, { LegacyDetailsRedirect } from './pages/view/MyPlayerPage'
 import AccessPage from './pages/manage/access/AccessPage'
 import PlayerAccountsTab from './pages/manage/access/PlayerAccountsTab'
@@ -174,6 +176,10 @@ function App() {
               <Route path="/account/team-manager/*" element={<TeamManagerPage />} />
               {/* docs/specs/165: the Match Scorer Hub view, also key-less. */}
               <Route path="/account/scorer/*" element={<ScorerPage />} />
+              {/* docs/specs/171: the Following area (players this person follows, Stats and Results only) is key-less too. */}
+              <Route path="/account/following/*" element={<FollowingPage />} />
+              {/* docs/specs/171: the page a follow share link opens. Inside the gate so a signed-in person sees the consent screen first; a signed-out visitor passes through. */}
+              <Route path="/follow/:token" element={<FollowInvitePage />} />
               <Route path="/account/players/:key" element={<MyPlayerPage />} />
               <Route path="/account/players/:key/details" element={<LegacyDetailsRedirect />} />
               <Route path="/account/players/:key/:section" element={<MyPlayerPage />} />

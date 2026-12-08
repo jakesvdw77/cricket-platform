@@ -98,6 +98,15 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
   const select = <T extends string>(set: (value: '' | T) => void) => (event: ChangeEvent<HTMLInputElement>) => set(event.target.value as '' | T)
   const errorText = isAxiosError(update.error) && update.error.response?.status === 403 ? 'You cannot change that detail for this player.' : 'We could not save the changes. Please try again.'
 
+  // docs/specs/171: with the Edit Profile switch off the details are read only (the page hides its Edit buttons; this covers a direct address).
+  if (!player.canEditProfile) {
+    return (
+      <Typography data-testid="edit-not-allowed" fontSize={15} sx={dark ? { color: HUB.muted } : undefined}>
+        {`The details for ${player.firstName} cannot be changed from this login.`}
+      </Typography>
+    )
+  }
+
   return (
     <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2, ...(dark ? darkSx : {}) }} data-testid="my-player-edit-form">
       {dark && <HubLeaveConfirm />}

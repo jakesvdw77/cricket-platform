@@ -44,12 +44,39 @@ public class PersonLink {
     @Column(name = "subject_person_id", nullable = false)
     private UUID subjectPersonId;
 
-    @Column(name = "club_id", nullable = false)
+    /** Null only for a FOLLOWER, who follows a player across clubs (docs/specs/171). */
+    @Column(name = "club_id")
     private UUID clubId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PersonLinkStatus status;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PersonLinkLevel level = PersonLinkLevel.CONTACT;
+
+    /** The five switches (docs/specs/171): ignored for the main contact, fixed for a follower, on by default. */
+    @Builder.Default
+    @Column(name = "can_stats_results", nullable = false)
+    private boolean canStatsResults = true;
+
+    @Builder.Default
+    @Column(name = "can_schedule", nullable = false)
+    private boolean canSchedule = true;
+
+    @Builder.Default
+    @Column(name = "can_availability", nullable = false)
+    private boolean canAvailability = true;
+
+    @Builder.Default
+    @Column(name = "can_updates", nullable = false)
+    private boolean canUpdates = true;
+
+    @Builder.Default
+    @Column(name = "can_edit_profile", nullable = false)
+    private boolean canEditProfile = true;
 
     @Column(name = "is_main", nullable = false)
     private boolean main;
@@ -78,6 +105,10 @@ public class PersonLink {
 
     @Column(name = "revoked_by_person_id")
     private UUID revokedByPersonId;
+
+    /** SHA-256 hex of a follower's share-link token (docs/specs/171); the token itself is never stored. Cleared once used. */
+    @Column(name = "invite_token_hash")
+    private String inviteTokenHash;
 
     @PrePersist
     void prePersist() {

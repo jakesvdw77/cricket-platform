@@ -201,6 +201,13 @@ Recorded here so no Hub page invents a one-off layout; the specs (`121`, `135`, 
 - **Watch Live** is a full-window theatre page (a portal), not a panel.
 - **Club info (spec 148):** framed icon buttons also carry Call, Email and Copy; the Hub contact directory is read-only and never exported; logos are shown on About itself (no pill); a missing value in a drawn column reads "Not shared".
 
+## 9b. Player Hub tabs, filters and answers (owner, 2026-12-07, spec 171 branch)
+
+- **Two levels, two looks.** Level 1 (the page's sub pages: Matches | Leagues | Calendar, Availability tabs, Stats groups, Details | Cricket Skills | Access) is **plain text tabs with a gold underline on the open one**, 44 px high, scrolling sideways on a phone (`HubPillStrip` variant `tabs`, `HubTabBar`). Level 2 (a filter inside a page: Live | Upcoming | Recent, the Availability status filter) is **one connected segmented control** with muted counts and a gold-filled active segment (`HubPillStrip` variant `segmented`). Tabs navigate, the bar filters. This supersedes the "one pill row" line in 9a. The Hub strips are links or buttons with `aria-current`, so they are an owner-approved exception to the `CompactToggleGroup` rule; a choice that sets a value on a form is still a `CompactToggleGroup`.
+- **No Home button on Home** (the phone top bar): it would do nothing. Menu stays.
+- **Polls answer on choosing.** There is no Save button on a Hub poll: the first answer saves at once with a short toast; changing a saved answer asks "Change Answer?" first. The tab is "Recently Closed Polls". Status badges sit top right of the card on the title row.
+- **Access and Followers.** The Profile menu is Details, Cricket Skills, Access (who may see or change this player, with switches that save at once and a Remove Access kebab); Followers live under the main menu item Following (Following, Followers), and a section with a single page draws no tab row.
+
 ## 10. Per-page review checklist
 Copy into the PR description for each page.
 - [ ] Top row: Back alone. Title row: one filled Manage <thing> menu button right-aligned (or Add X on a list page); no separate Actions menu.

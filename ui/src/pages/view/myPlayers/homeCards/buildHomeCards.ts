@@ -1,3 +1,4 @@
+import { followingCard } from './followingCard'
 import { invitationsCard } from './invitationsCard'
 import { latestResultCard } from './latestResultCard'
 import { nextMatchCard } from './nextMatchCard'
@@ -24,6 +25,7 @@ function entry<T>(id: HomeCardKind, tone: HomeCardTone, pick: (input: HomeInput)
 }
 
 const NO_MANAGED: HomeSource<TeamManagerMatchSummaryDto[]> = { state: 'ready', data: [] }
+const NO_FOLLOWS: HomeSource<number> = { state: 'ready', data: 0 }
 const NO_SCORED: HomeSource<ScorerMatchSummaryDto[]> = { state: 'ready', data: [] }
 
 export const HOME_REGISTRY: Entry[] = [
@@ -35,6 +37,7 @@ export const HOME_REGISTRY: Entry[] = [
   entry('teamManager', 'quiet', (input) => input.teamManager ?? NO_MANAGED, teamManagerCard),
   entry('scorer', 'quiet', (input) => input.scorer ?? NO_SCORED, scorerCard),
   entry('latestResult', 'quiet', (input) => input.results, latestResultCard),
+  entry('following', 'quiet', (input) => input.follows ?? NO_FOLLOWS, followingCard),
 ]
 
 export function buildHomeCards(input: HomeInput): HomeCards {

@@ -2,11 +2,12 @@ import { useMemo } from 'react'
 import { Alert, Box, Link, Skeleton, Typography } from '@mui/material'
 import { Button } from '../../../components/Button'
 import { BrandIcon } from '../../../components/BrandIcon'
-import { useMyPlayer } from '../../../api/myPlayersApi'
 import { useMyPlayerResults, useMyPlayerResultsFilters, useMyPlayerResultsSummary } from '../../../api/meResultsApi'
 import type { MyResultSummary } from '../../../api/meResultsApi'
 import { BRAND, RESULT_TONES, creamAlpha } from '../../../brandTokens'
 import { HubPageHeader } from './HubPageHeader'
+import { useSourcePlayer } from './useSourcePlayer'
+import { usePlayerSource } from '../../../api/playerSource'
 import { HubScopePanel, HubScopeSheet, useHubScope } from './HubScopeControls'
 import { HUB, hubOutlineButton } from './hubStyle'
 import { HubResultCard } from './HubResultCard'
@@ -59,10 +60,11 @@ function RecentForm({ rows }: { rows: MyResultSummary['lastFive'] }) {
 }
 
 export function HubResults({ playerKey }: { playerKey: string }) {
-  const player = useMyPlayer(playerKey).data
+  const source = usePlayerSource()
+  const player = useSourcePlayer(playerKey)
   const filtersQuery = useMyPlayerResultsFilters(playerKey)
   const filters = filtersQuery.data
-  const controls = useHubScope({ playerKey, storageKey: `hubResults:filters:${playerKey}`, filters })
+  const controls = useHubScope({ playerKey, storageKey: `hubResults:filters:${playerKey}${source.clubId ? `:${source.clubId}` : ''}`, filters })
   const { scope, narrowed, scopeText, query, clearFilters } = controls
 
   const ready = Boolean(filters)

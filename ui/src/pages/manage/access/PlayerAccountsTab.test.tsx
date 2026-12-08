@@ -358,3 +358,85 @@ describe('PlayerAccountsTab', () => {
     })
   })
 })
+
+// docs/specs/171: the approval dialog's Access Level (Contact by default; Player makes the requester the player's own login, never the main contact).
+describe('PlayerAccountsTab Access Level', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorage.clear()
+  })
+
+  it('defaults to Contact and sends no level, so an ordinary approval is unchanged', async () => {
+    const user = userEvent.setup()
+    routes([request()])
+    renderTab()
+
+    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
+    const group = within(dialog).getByRole('group', { name: 'Access Level' })
+    expect(within(group).getByRole('button', { name: 'Contact' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(group).getByRole('button', { name: 'Player' })).toHaveAttribute('aria-pressed', 'false')
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm and approve' }))
+
+    await waitFor(() => expect(calls(http.post, `${BASE}/link-requests/r1/approve`)).toHaveLength(1))
+    expect(calls(http.post, `${BASE}/link-requests/r1/approve`)[0][1]).not.toHaveProperty('level')
+  })
+
+  it('Player links the requester as the own login and sends level PLAYER with the main-contact question skipped', async () => {
+    const user = userEvent.setup()
+    const links: PlayerLink[] = [{ linkId: 'l1', agentName: 'Sam Old', maskedEmail: 's***@example.com', main: true, status: 'ACTIVE', grantedVia: 'EMAIL_MATCH', since: '2026-01-01' }]
+    routes(
+      [request({ suggestedPlayer: { playerId: 'p1', firstName: 'Aman', lastName: 'Naidoo', exactMatch: true, hasMainAgent: true, mainAgentName: 'Sam Old' } })],
+      { [`GET ${BASE}/players/p1/links`]: links },
+    )
+    renderTab()
+
+    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
+    expect(await within(dialog).findByText('Sam Old is already the main contact. What should happen?')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Next' })).toBeDisabled()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Player' }))
+    expect(within(dialog).queryByText('Sam Old is already the main contact. What should happen?')).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+    const confirm = within(dialog).getByRole('group', { name: 'Confirm approval' })
+    expect(confirm).toHaveTextContent("They become the player's own login, not a contact. The main contact decides what it can see and do.")
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm and approve' }))
+
+    await waitFor(() => expect(calls(http.post, `${BASE}/link-requests/r1/approve`)).toHaveLength(1))
+    expect(calls(http.post, `${BASE}/link-requests/r1/approve`)[0][1]).toEqual({ playerId: 'p1', mainAgentMode: 'MAKE_MAIN', confirm: true, level: 'PLAYER' })
+  })
+
+  it('New player and approve with Player sends level PLAYER and words the link as the own login', async () => {
+    const user = userEvent.setup()
+    routes([request({ suggestedPlayer: null })])
+    renderTab()
+
+    await user.click(await screen.findByRole('button', { name: 'New player and approve' }))
+    const dialog = await screen.findByRole('dialog', { name: 'New player and approve' })
+    await user.click(within(dialog).getByRole('button', { name: 'Player' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+    expect(within(dialog).getByRole('group', { name: 'Confirm approval' })).toHaveTextContent("Link Priya Naidoo (priya@example.com) as the player's own login.")
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm and approve' }))
+
+    await waitFor(() => expect(calls(http.post, `${BASE}/link-requests/r1/approve`)).toHaveLength(1))
+    expect(calls(http.post, `${BASE}/link-requests/r1/approve`)[0][1]).toMatchObject({ mainAgentMode: 'MAKE_MAIN', confirm: true, level: 'PLAYER' })
+  })
+
+  it('goes back to Contact each time the dialog opens for another request', async () => {
+    const user = userEvent.setup()
+    routes([request()])
+    renderTab()
+
+    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    let dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
+    await user.click(within(dialog).getByRole('button', { name: 'Player' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
+    expect(within(dialog).getByRole('button', { name: 'Contact' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})

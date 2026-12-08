@@ -40,6 +40,7 @@ import com.cricketlegend.service.support.LeagueResultText;
 import com.cricketlegend.service.support.LeagueSide;
 import com.cricketlegend.service.support.MyLeagueMembership;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.SeasonResolution;
 import com.cricketlegend.service.support.ServerClock;
@@ -119,7 +120,7 @@ class MyLeagueServiceImpl implements MyLeagueService {
     @Override
     @Transactional(readOnly = true)
     public MyLeaguesDto list(Authentication authentication, String playerKey, UUID requestedSeasonId) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.SCHEDULE);
         UUID clubId = held.profile().getClubId();
         List<Season> seasons = seasonRepository.findByClubId(clubId);
         UUID seasonId = SeasonResolution.resolve(seasons, requestedSeasonId);
@@ -168,7 +169,7 @@ class MyLeagueServiceImpl implements MyLeagueService {
     @Override
     @Transactional(readOnly = true)
     public MyLeagueDto get(Authentication authentication, String playerKey, UUID leagueId, UUID requestedSeasonId) {
-        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey);
+        HeldPlayer held = myPlayerAccess.resolve(authentication, playerKey, PlayerArea.SCHEDULE);
         UUID clubId = held.profile().getClubId();
         List<Season> seasons = seasonRepository.findByClubId(clubId);
         UUID seasonId = SeasonResolution.resolve(seasons, requestedSeasonId);

@@ -6,6 +6,7 @@ import com.cricketlegend.domain.LinkGrantedVia;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.domain.PersonLinkStatus;
 import com.cricketlegend.domain.PersonLink;
+import com.cricketlegend.domain.PersonLinkLevel;
 import com.cricketlegend.domain.PlayerProfile;
 import com.cricketlegend.dto.PlayerAccountDto;
 import com.cricketlegend.dto.PlayerLinkDto;
@@ -193,6 +194,9 @@ public class PlayerAccountServiceImpl implements PlayerAccountService {
         }
         if (link.isMain()) {
             throw new ConflictException("This contact is already the main contact.");
+        }
+        if (link.getLevel() != PersonLinkLevel.CONTACT) {
+            throw new ConflictException("Only a contact can be the main contact.");
         }
         try {
             // the old main steps down first so the one-main partial unique index is never violated

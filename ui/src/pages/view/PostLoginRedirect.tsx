@@ -8,6 +8,7 @@ import { activateSession, useMyInvitations, useMyLinkRequests } from '../../api/
 import { useMyPlayers } from '../../api/myPlayersApi'
 import { consentKeys, isConsentRequired, useConsent } from '../../api/consentApi'
 import { getRememberedProfileKey, openProfile, profileKey } from '../../utils/activeProfile'
+import { readPendingFollowToken } from '../../utils/pendingFollow'
 
 export default function PostLoginRedirect() {
   const navigate = useNavigate()
@@ -34,7 +35,9 @@ export default function PostLoginRedirect() {
   // docs/specs/169: only a person with nothing at all (no player, no pending request, no invitation) is sent to Find your players.
   // A team manager or scorer without a profile list keeps the old rule: players go to the Hub, otherwise /admin.
   const staffOnly = Boolean(data?.teamManager?.active || data?.scorer?.active)
-  const playersEmpty = noManagerAccess && !staffOnly && !players.isLoading && !players.isError && (players.data?.length ?? 0) === 0
+  // docs/specs/171: a person who follows players but holds none still has a Player Hub (the Following area), so is not sent to Find your players.
+  const follows = data?.follows ?? 0
+  const playersEmpty = noManagerAccess && !staffOnly && follows === 0 && !players.isLoading && !players.isError && (players.data?.length ?? 0) === 0
   const requests = useMyLinkRequests(playersEmpty)
   const invitations = useMyInvitations(playersEmpty)
   const checking = playersEmpty && (requests.isLoading || invitations.isLoading)
@@ -51,6 +54,12 @@ export default function PostLoginRedirect() {
     if (consentPending) return
     if (isConsentRequired(consent.data)) {
       navigate('/consent?returnTo=%2Fpost-login', { replace: true })
+      return
+    }
+    // docs/specs/171: a follow link opened while signed out brings the visitor back to it first (the token was kept for this tab).
+    const pendingFollow = readPendingFollowToken()
+    if (pendingFollow) {
+      navigate(`/follow/${encodeURIComponent(pendingFollow)}`, { replace: true })
       return
     }
     // docs/specs/119 slice 4: one profile card goes straight to its home; several go to the chooser unless a remembered
@@ -85,6 +94,8 @@ export default function PostLoginRedirect() {
       navigate('/account', { replace: true })
     } else if (staffOnly) {
       navigate('/admin', { replace: true })
+    } else if (follows > 0) {
+      navigate('/account', { replace: true })
     } else if (checking) {
       // Waiting for the requests and invitations check; this effect runs again when it settles.
     } else if (requests.isError || invitations.isError || hasPendingRequest || hasInvitation) {
@@ -93,7 +104,7 @@ export default function PostLoginRedirect() {
       // docs/specs/169: nothing linked, requested or invited, and no manager access: Find your players first.
       navigate('/welcome', { replace: true })
     }
-  }, [data, profiles, noManagerAccess, staffOnly, players.isError, requests.isError, invitations.isError, isError, error, navigate, players.isLoading, players.data, checking, hasPendingRequest, hasInvitation, consentPending, consent.data])
+  }, [data, profiles, noManagerAccess, staffOnly, follows, players.isError, requests.isError, invitations.isError, isError, error, navigate, players.isLoading, players.data, checking, hasPendingRequest, hasInvitation, consentPending, consent.data])
 
   if (isError && isAxiosError(error) && error.response?.status === 403) {
     return <StatusScreen kind="suspended" />

@@ -63,7 +63,7 @@ class MyMessageServiceImplTest {
 
         PlayerProfile profile = PlayerProfile.builder().id(playerId).clubId(clubId).personId(UUID.randomUUID()).active(true).build();
         Person person = Person.builder().id(profile.getPersonId()).firstName("Sam").lastName("Lee").build();
-        when(access.resolve(auth, "self:" + playerId)).thenReturn(new HeldPlayer("self:" + playerId, person, person, profile, null));
+        when(access.resolve(auth, "self:" + playerId, com.cricketlegend.service.support.PlayerArea.UPDATES)).thenReturn(new HeldPlayer("self:" + playerId, person, person, profile, null));
         when(clubs.findById(clubId)).thenReturn(Optional.of(Club.builder().id(clubId).name("Hillcrest CC").build()));
         when(recipients.findInbox(any(), anyBoolean(), any(), anyString(), any(Pageable.class))).thenReturn(Page.empty());
     }
@@ -146,7 +146,7 @@ class MyMessageServiceImplTest {
 
     @Test
     void aKeyTheCallerDoesNotHoldIsRefusedBeforeAnythingIsRead() {
-        when(access.resolve(auth, "someone-else")).thenThrow(new NotFoundException("Player not found"));
+        when(access.resolve(auth, "someone-else", com.cricketlegend.service.support.PlayerArea.UPDATES)).thenThrow(new NotFoundException("Player not found"));
 
         assertThatThrownBy(() -> service.list(auth, "someone-else", "recent", null, 0, 20)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.summary(auth, "someone-else")).isInstanceOf(NotFoundException.class);

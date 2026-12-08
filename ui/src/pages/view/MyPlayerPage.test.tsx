@@ -57,10 +57,11 @@ const findMenu = () => screen.findByRole('navigation', { name: 'Player sections'
 beforeEach(() => vi.clearAllMocks())
 afterEach(clearViewport)
 
-const ROOT_BARS = ['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Profile']
+// Following always shows (spec 171), before Profile.
+const ROOT_BARS = ['Home', 'Polls', 'Schedule', 'Results', 'Stats', 'Notifications', 'Club', 'Following', 'Profile']
 
 describe('MyPlayerPage on a desktop', () => {
-  it('opens on Home with the eight-item menu, the player card and the Polls pill', async () => {
+  it('opens on Home with the nine-item menu, the player card and the Polls pill', async () => {
     setup('/account/players/k1', { polls: [poll('a'), poll('b')] })
 
     expect(await screen.findByText('Aman Naidoo', { selector: 'p' })).toBeInTheDocument()
@@ -97,12 +98,12 @@ describe('MyPlayerPage on a desktop', () => {
 
     expect(await screen.findByTestId('hub-profile')).toBeInTheDocument()
     expect(screen.getByTestId('profile-card')).toBeInTheDocument()
-    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Contact', 'Cricket', 'Contacts'])
-    expect(within(menu()).getByRole('button', { name: 'Contact' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu()).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Details', 'Cricket Skills', 'Access'])
+    expect(within(menu()).getByRole('button', { name: 'Details' })).toHaveAttribute('aria-current', 'page')
 
-    await user.click(within(menu()).getByRole('button', { name: 'Cricket' }))
-    expect(within(menu()).getByRole('button', { name: 'Cricket' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('heading', { name: 'Cricket' })).toBeInTheDocument()
+    await user.click(within(menu()).getByRole('button', { name: 'Cricket Skills' }))
+    expect(within(menu()).getByRole('button', { name: 'Cricket Skills' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { name: 'Cricket Skills' })).toBeInTheDocument()
   })
 
   it('an unknown section means Home', async () => {
@@ -266,19 +267,19 @@ describe('MyPlayerPage on a desktop', () => {
       setup('/account/players/k1/profile/contact/edit')
 
       expect(await screen.findByTestId('my-player-edit-form')).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Edit contact' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Edit details' })).toBeInTheDocument()
       expect(screen.queryByRole('navigation', { name: 'Player sections' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Back to players' })).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Back to Profile' })).toBeInTheDocument()
     })
 
-    it('the Agents Edit opens the edit view, where the toggle switches to hand over, and Back to Profile returns', async () => {
+    it('Manage Access opens the edit view, where the toggle switches to hand over, and Back to Profile returns', async () => {
       const user = userEvent.setup()
       setup('/account/players/k1/profile/agents', { player: makeMyPlayer({ agents: [agent()], agentCount: 1 }) })
 
-      await user.click(await screen.findByRole('button', { name: 'Edit' }))
+      await user.click(await screen.findByRole('button', { name: 'Manage Access' }))
       expect(await screen.findByTestId('agent-change-view')).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Edit contacts' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Manage Access' })).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Hand over (change main contact)' }))
       expect(screen.getByRole('button', { name: 'Hand over (change main contact)' })).toHaveAttribute('aria-pressed', 'true')
 
@@ -325,7 +326,7 @@ describe('MyPlayerPage on a phone (menu first, then a page)', () => {
     expect(screen.queryByRole('button', { name: 'Back to menu' })).not.toBeInTheDocument()
   })
 
-  it('the menu screen (/menu) is the player card and the eight bars, with no page and no Back', async () => {
+  it('the menu screen (/menu) is the player card and the nine bars, with no page and no Back', async () => {
     setup('/account/players/k1/menu', { polls: [poll('a')] })
 
     await within(await findMenu()).findByRole('button', { name: /^Polls, 1 new/ })

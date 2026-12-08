@@ -1,6 +1,8 @@
 package com.cricketlegend.controller;
 
 import com.cricketlegend.dto.InviteAgentRequest;
+import com.cricketlegend.dto.LinkSwitchesDto;
+import com.cricketlegend.dto.MatchDayContactNumberDto;
 import com.cricketlegend.dto.MyFieldDto;
 import com.cricketlegend.dto.MyLeagueDto;
 import com.cricketlegend.dto.MyLeaguesDto;
@@ -16,7 +18,10 @@ import com.cricketlegend.dto.MyResultSummaryDto;
 import com.cricketlegend.dto.PublicAnswersDto;
 import com.cricketlegend.dto.PublicAnswersRequest;
 import com.cricketlegend.dto.UpdateMyPlayerRequest;
+import com.cricketlegend.dto.UpdateSwitchesRequest;
 import com.cricketlegend.service.AgentInvitationService;
+import com.cricketlegend.service.ContactSwitchesService;
+import com.cricketlegend.service.MatchDayContactService;
 import com.cricketlegend.service.MyFieldService;
 import com.cricketlegend.service.MyLeagueService;
 import com.cricketlegend.service.MyMatchService;
@@ -26,10 +31,12 @@ import com.cricketlegend.service.MyResultService;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -50,26 +57,32 @@ class MePlayersController {
     private final MyPlayerService myPlayerService;
     private final MyPlayerPollService myPlayerPollService;
     private final AgentInvitationService agentInvitationService;
+    private final ContactSwitchesService contactSwitchesService;
     private final MyFieldService myFieldService;
     private final MyLeagueService myLeagueService;
     private final MyMatchService myMatchService;
     private final MyResultService myResultService;
+    private final MatchDayContactService matchDayContactService;
 
     MePlayersController(
             MyPlayerService myPlayerService,
             MyPlayerPollService myPlayerPollService,
             AgentInvitationService agentInvitationService,
+            ContactSwitchesService contactSwitchesService,
             MyFieldService myFieldService,
             MyLeagueService myLeagueService,
             MyMatchService myMatchService,
-            MyResultService myResultService) {
+            MyResultService myResultService,
+            MatchDayContactService matchDayContactService) {
         this.myPlayerService = myPlayerService;
         this.myPlayerPollService = myPlayerPollService;
         this.agentInvitationService = agentInvitationService;
+        this.contactSwitchesService = contactSwitchesService;
         this.myFieldService = myFieldService;
         this.myLeagueService = myLeagueService;
         this.myMatchService = myMatchService;
         this.myResultService = myResultService;
+        this.matchDayContactService = matchDayContactService;
     }
 
     // Write endpoints below: MyPlayerAccess (inside the services) is the only authorisation gate, from the caller's own rows.
@@ -80,6 +93,23 @@ class MePlayersController {
             @PathVariable String playerKey,
             @Valid @RequestBody InviteAgentRequest request) {
         agentInvitationService.invite(authentication, jwt, playerKey, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** docs/specs/171: the main contact (or the adult player) sets what one other contact, or the player's own login, may do. */
+    @PutMapping("/{playerKey}/contacts/{linkId}/switches")
+    LinkSwitchesDto updateSwitches(
+            Authentication authentication,
+            @PathVariable String playerKey,
+            @PathVariable UUID linkId,
+            @Valid @RequestBody UpdateSwitchesRequest request) {
+        return contactSwitchesService.update(authentication, playerKey, linkId, request);
+    }
+
+    /** docs/specs/171: the main contact (or the adult player) removes another contact, or the player's own login, at once. */
+    @DeleteMapping("/{playerKey}/contacts/{linkId}")
+    ResponseEntity<Void> removeContact(Authentication authentication, @PathVariable String playerKey, @PathVariable UUID linkId) {
+        contactSwitchesService.remove(authentication, playerKey, linkId);
         return ResponseEntity.noContent().build();
     }
 
@@ -142,6 +172,21 @@ class MePlayersController {
     @GetMapping("/{playerKey}/matches/{matchId}")
     MyMatchDto match(Authentication authentication, @PathVariable String playerKey, @PathVariable UUID matchId) {
         return myMatchService.get(authentication, playerKey, matchId);
+    }
+
+    /**
+     * docs/specs/172: the phone of one team manager of the match, for a selected held player around the match only. One 404
+     * for everything outside the rule; never cached.
+     */
+    @GetMapping("/{playerKey}/matches/{matchId}/match-day-contact/{managerId}")
+    ResponseEntity<MatchDayContactNumberDto> matchDayContact(
+            Authentication authentication,
+            @PathVariable String playerKey,
+            @PathVariable UUID matchId,
+            @PathVariable UUID managerId) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore().cachePrivate())
+                .body(matchDayContactService.get(authentication, playerKey, matchId, managerId));
     }
 
     /**

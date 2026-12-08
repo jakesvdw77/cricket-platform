@@ -33,8 +33,8 @@ class AccountLinkRulesTest {
     private static final String LINK_OWNERS =
             "com\\.cricketlegend\\.service\\."
                     + "(impl\\.(LinkServiceImpl|MyLinkRequestServiceImpl|LinkRequestManagementServiceImpl|PlayerAccountServiceImpl"
-                    + "|MyPlayerServiceImpl|AgentInvitationServiceImpl|AgentInvitationEmailServiceImpl|LinkRequestOutcomeEmailServiceImpl)"
-                    + "|support\\.(LinkAttemptLimiter|LinkInvitations|MyPlayerAccess|ProfileResolver))(\\$.*)?";
+                    + "|MyPlayerServiceImpl|AgentInvitationServiceImpl|AgentInvitationEmailServiceImpl|LinkRequestOutcomeEmailServiceImpl|ContactSwitchesServiceImpl|WelcomeEmailServiceImpl|FollowInvitationServiceImpl|FollowingServiceImpl)"
+                    + "|support\\.(LinkAttemptLimiter|LinkInvitations|MyPlayerAccess|FollowerAccess|ProfileResolver))(\\$.*)?";
 
     @Test
     void theLinkRepositoriesAreTouchedOnlyByTheLinkServicesAndTheirSupportClasses() {
@@ -63,6 +63,11 @@ class AccountLinkRulesTest {
                 "com.cricketlegend.service.impl.AgentInvitationServiceImpl",
                 "com.cricketlegend.service.impl.AgentInvitationEmailServiceImpl",
                 "com.cricketlegend.service.impl.LinkRequestOutcomeEmailServiceImpl",
+                "com.cricketlegend.service.impl.ContactSwitchesServiceImpl",
+                "com.cricketlegend.service.impl.WelcomeEmailServiceImpl",
+                "com.cricketlegend.service.impl.FollowInvitationServiceImpl",
+                "com.cricketlegend.service.impl.FollowingServiceImpl",
+                "com.cricketlegend.service.support.FollowerAccess",
                 "com.cricketlegend.service.support.LinkAttemptLimiter",
                 "com.cricketlegend.service.support.LinkInvitations",
                 "com.cricketlegend.service.support.MyPlayerAccess",

@@ -59,6 +59,27 @@ describe('buildHomeCards', () => {
   })
 })
 
+// docs/specs/171: the quiet Following card, only for a person who follows someone.
+describe('Following card', () => {
+  it('is absent when the read is missing or zero', () => {
+    expect(ids(emptyInput())).toEqual([])
+    expect(ids(emptyInput({ follows: ready(0) }))).toEqual([])
+  })
+
+  it('says how many players are followed and opens the Following list inside the Hub, after Latest Result', () => {
+    const one = buildHomeCards(emptyInput({ follows: ready(1) })).slots[0].card
+    expect(one).toMatchObject({ id: 'following', kicker: 'Following', headline: 'Following 1 player', tone: 'quiet' })
+    expect(one?.to).toBe('/account/players/k1/following/following?from=home')
+    const many = buildHomeCards(fullInput({ follows: ready(3) })).slots
+    expect(many.at(-1)?.card?.headline).toBe('Following 3 players')
+    expect(many.map((slot) => slot.id).slice(-2)).toEqual(['latestResult', 'following'])
+  })
+
+  it('counts as quiet: a person who only follows is "caught up"', () => {
+    expect(buildHomeCards(emptyInput({ follows: ready(2) })).caughtUp).toBe(true)
+  })
+})
+
 describe('withFromHome', () => {
   it('appends ?from=home, or &from=home after an existing query, before any hash', () => {
     expect(withFromHome('/a/b')).toBe('/a/b?from=home')

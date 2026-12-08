@@ -20,6 +20,7 @@ import com.cricketlegend.service.support.HubRankingPolicy;
 import com.cricketlegend.service.support.LeaderboardPlayers;
 import com.cricketlegend.service.support.MyLeaderboardBuilder;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.MyStatsBuilder;
 import com.cricketlegend.service.support.MyStatsDrill;
 import com.cricketlegend.service.support.PlayerStatsCalculator;
@@ -90,7 +91,12 @@ class MyStatsServiceImpl implements MyStatsService {
             UUID leagueId,
             UUID teamId,
             String competition) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        return get(access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS), seasonId, leagueId, teamId, competition);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyStatsDto get(HeldPlayer held, UUID seasonId, UUID leagueId, UUID teamId, String competition) {
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         StatsScope.Competition comp = StatsScopeResolver.parseCompetition(competition);
@@ -186,7 +192,22 @@ class MyStatsServiceImpl implements MyStatsService {
             String competition,
             Integer page,
             Integer size) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        return innings(access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS), kind, filter, seasonId, leagueId,
+                teamId, competition, page, size);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyStatsInningsPageDto innings(
+            HeldPlayer held,
+            String kind,
+            String filter,
+            UUID seasonId,
+            UUID leagueId,
+            UUID teamId,
+            String competition,
+            Integer page,
+            Integer size) {
         StatsScope.Competition comp = StatsScopeResolver.parseCompetition(competition);
         StatsDrillFilter.Kind drillKind = StatsDrillFilter.parseKind(kind);
         StatsDrillFilter.Filter drillFilter = StatsDrillFilter.parseFilter(drillKind, filter);

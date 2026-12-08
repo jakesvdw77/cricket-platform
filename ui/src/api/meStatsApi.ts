@@ -1,6 +1,8 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import api from './axiosConfig'
 import { myPlayersKey } from './myPlayersApi'
+import { HELD_PLAYER_SOURCE, usePlayerSource } from './playerSource'
+import type { PlayerSourceValue } from './playerSource'
 import type { MyResultOutcome, MyResultScope } from './meResultsApi'
 import type { BattingStats, BowlingStats, FieldingStats, NotCapturedItem, PlayerAwardCounts, PlayerRecord, PlayerStats } from './playerStatsApi'
 import type { DashboardBattingSummary, DashboardEconomySummary, DashboardWicketTypes, DashboardWindow } from './playerDashboardApi'
@@ -834,18 +836,18 @@ const scopeParams = (scope: MyResultScope) => ({
 })
 
 // Everything is under ['me', 'players', key, ...], so unlinking a player or a key change refreshes it with the rest of the Hub.
-export const myStatsKey = (key: string | undefined) => [...myPlayersKey, key, 'stats'] as const
+export const myStatsKey = (key: string | undefined, root: readonly string[] = myPlayersKey) => [...root, key, 'stats'] as const
 export const myTeamStatsKey = (key: string | undefined) => [...myPlayersKey, key, 'team-stats'] as const
 export const myLeaderboardsKey = (key: string | undefined) => [...myPlayersKey, key, 'leaderboards'] as const
 
-export async function getMyStats(key: string, scope: MyResultScope): Promise<MyStatsDto> {
-  const { data } = await api.get<MyStatsDto>(`/me/players/${key}/stats`, { params: scopeParams(scope) })
+export async function getMyStats(key: string, scope: MyResultScope, source: PlayerSourceValue = HELD_PLAYER_SOURCE): Promise<MyStatsDto> {
+  const { data } = await api.get<MyStatsDto>(`${source.base(key)}/stats`, { params: { ...scopeParams(scope), ...source.params } })
   return data
 }
 
-export async function getMyStatsInnings(key: string, kind: MyStatsDrillKind, filter: string | null, scope: MyResultScope, page: number): Promise<MyStatsInningsPage> {
-  const { data } = await api.get<MyStatsInningsPage>(`/me/players/${key}/stats/innings`, {
-    params: { kind, ...(filter ? { filter } : {}), ...scopeParams(scope), page, size: MY_STATS_INNINGS_PAGE_SIZE },
+export async function getMyStatsInnings(key: string, kind: MyStatsDrillKind, filter: string | null, scope: MyResultScope, page: number, source: PlayerSourceValue = HELD_PLAYER_SOURCE): Promise<MyStatsInningsPage> {
+  const { data } = await api.get<MyStatsInningsPage>(`${source.base(key)}/stats/innings`, {
+    params: { kind, ...(filter ? { filter } : {}), ...scopeParams(scope), ...source.params, page, size: MY_STATS_INNINGS_PAGE_SIZE },
   })
   return data
 }
@@ -886,9 +888,10 @@ export async function getMyBoardsFilters(key: string): Promise<MyBoardsFilters> 
 
 // The My stats page's one payload; every card reads it. Kept while a filter change loads so the cards do not jump.
 export function useMyStats(key: string | undefined, scope: MyResultScope, enabled = true) {
+  const source = usePlayerSource()
   return useQuery({
-    queryKey: [...myStatsKey(key), scopeParams(scope)],
-    queryFn: () => getMyStats(key as string, scope),
+    queryKey: [...myStatsKey(key, source.keyRoot), scopeParams(scope)],
+    queryFn: () => getMyStats(key as string, scope, source),
     placeholderData: keepPreviousData,
     retry: false,
     enabled: Boolean(key) && enabled,
@@ -897,9 +900,10 @@ export function useMyStats(key: string | undefined, scope: MyResultScope, enable
 
 // The match drill behind a tile: more rows are asked of the server (never sliced in the browser) and flattened by the caller.
 export function useMyStatsInnings(key: string | undefined, kind: MyStatsDrillKind, filter: string | null, scope: MyResultScope, enabled = true) {
+  const source = usePlayerSource()
   return useInfiniteQuery({
-    queryKey: [...myStatsKey(key), 'innings', kind, filter, scopeParams(scope)],
-    queryFn: ({ pageParam }) => getMyStatsInnings(key as string, kind, filter, scope, pageParam),
+    queryKey: [...myStatsKey(key, source.keyRoot), 'innings', kind, filter, scopeParams(scope)],
+    queryFn: ({ pageParam }) => getMyStatsInnings(key as string, kind, filter, scope, pageParam, source),
     initialPageParam: 0,
     getNextPageParam: (last) => (last.page.hasMore ? last.page.number + 1 : undefined),
     placeholderData: keepPreviousData,

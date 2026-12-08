@@ -5,9 +5,12 @@ import { MyLinkRequests } from './MyLinkRequests'
 import { InvitationsList } from './MyInvitationsPage'
 import { useMyInvitations, useMyLinkRequests } from '../../api/meApi'
 import { useMyMessagesSummary } from '../../api/myMessageApi'
+import { useMyFollowing } from '../../api/followingApi'
+import { FollowingList } from './following/FollowingList'
 import { useMyPlayer, useMyPlayerMatch, useMyPlayerPolls, useMyPlayers } from '../../api/myPlayersApi'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
 import { EditAgentsView, RemoveLinkView } from './myPlayers/AgentViews'
+import { EditFollowersView } from './myPlayers/FollowerInvite'
 import { MyPlayerEditForm } from './myPlayers/MyPlayerEditForm'
 import type { EditSection } from './myPlayers/MyPlayerEditForm'
 import { HubProfile } from './myPlayers/HubProfile'
@@ -41,7 +44,7 @@ import { resultsQuery } from './myPlayers/resultsFormat'
 import { HubWatchLive } from './myPlayers/HubWatchLive'
 import { hubLeaguePath, parseLeagueTab } from './myPlayers/leagueFormat'
 import { HubPageHeader } from './myPlayers/HubPageHeader'
-import { HUB_NAV, LEGACY_PATH_MOVES, ownEntry, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
+import { HUB_NAV, LEGACY_PATH_MOVES, ownEntry, LEGACY_REDIRECTS, PROFILE_SUBVIEWS, defaultChild, hubBack, hubPath, isFollowersEdit, isLegacyAgentView, isParent, isProfileSubView, legacyProfileTarget, resolveRoute, segmentOf, visibleItems } from './myPlayers/hubNav'
 import type { HubLayout, HubNavContext, HubNavItem, HubPillCounts } from './myPlayers/hubNav'
 import { useProfileSwitch } from '../../hooks/useProfileSwitch'
 import { useClubHome } from './myPlayers/useClubHome'
@@ -75,6 +78,8 @@ export default function MyPlayerPage() {
   const many = (useMyPlayers().data?.length ?? 0) > 1
   const invitations = useMyInvitations()
   const requests = useMyLinkRequests()
+  // docs/specs/171: the Following sub item shows only for a person who follows anyone.
+  const follows = useMyFollowing().data?.length ?? 0
   const unreadMessages = useMyMessagesSummary(key)
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'), { noSsr: true })
@@ -85,8 +90,26 @@ export default function MyPlayerPage() {
   const clubHome = useClubHome()
   const hasProfileSwitch = Boolean(useProfileSwitch())
   const ctx = useMemo<HubNavContext>(
-    () => ({ player: player ? { key: player.key, clubId: player.clubId } : null, person: null, clubSwitches: {}, hasClubHome: Boolean(clubHome), hasProfileSwitch }),
-    [player, clubHome, hasProfileSwitch],
+    () => ({
+      player: player
+        ? {
+            key: player.key,
+            clubId: player.clubId,
+            canViewStatsResults: player.canViewStatsResults,
+            canViewSchedule: player.canViewSchedule,
+            canAnswerAvailability: player.canAnswerAvailability,
+            canViewUpdates: player.canViewUpdates,
+            canEditProfile: player.canEditProfile,
+            canManageAgents: player.canManageAgents,
+          }
+        : null,
+      person: null,
+      clubSwitches: {},
+      hasClubHome: Boolean(clubHome),
+      hasProfileSwitch,
+      follows,
+    }),
+    [player, clubHome, hasProfileSwitch, follows],
   )
   const tree = useMemo(() => visibleItems(ctx), [ctx])
   // docs/specs/145: Account is not in the menu (it moved to the header avatar) but its pages still resolve.
@@ -105,7 +128,7 @@ export default function MyPlayerPage() {
   const named = route.item && !route.item.action ? route.item : undefined
   // A parent opens on its first child that is a page and not Soon, on every layout (a phone shows the pill row above it).
   const pageItem: HubNavItem | undefined = parentOpen ? (named ?? defaultChild(section)) : undefined
-  const subView = section.id === 'profile' && isProfileSubView(sub, leaf)
+  const subView = (section.id === 'profile' && isProfileSubView(sub, leaf)) || isFollowersEdit(rawSection, sub, leaf)
   const phoneMenuScreen = phone && route.root
 
   // docs/specs/135: a match page (schedule/matches/:matchId[/watch]) goes back to where it was opened from; the league name is in the
@@ -144,6 +167,8 @@ export default function MyPlayerPage() {
 
   // The Player Card and Medical pages are gone (the card sits on every page, medical aid is on Contact): both go to Contact.
   if (rawSection === 'profile' && (sub === 'card' || sub === 'medical')) return <Navigate to={`/account/players/${key}/profile/contact${leaf ? `/${leaf}` : ''}`} replace />
+  // docs/specs/171: the Followers page moved from Profile to Following.
+  if (rawSection === 'profile' && sub === 'followers') return <Navigate to={`/account/players/${key}/following/followers${leaf === 'edit' ? '/edit' : ''}`} replace />
   // Old Profile links (/profile/edit, /profile/hand-over, /profile/agents/hand-over ...) land on the page that now owns them.
   const profileTarget = rawSection === 'profile' ? (!leaf ? legacyProfileTarget(sub) : isLegacyAgentView(sub, leaf) ? legacyProfileTarget(leaf) : undefined) : undefined
   if (profileTarget) return <Navigate to={`/account/players/${key}/${profileTarget}`} replace />
@@ -179,7 +204,7 @@ export default function MyPlayerPage() {
 
   // The page ----------------------------------------------------------------------------------------------------------
   const pageLabel = pageItem?.label ?? section.label
-  const needsPlayer = (!parentOpen && section.id !== 'home') || section.id === 'profile'
+  const needsPlayer = (!parentOpen && section.id !== 'home') || section.id === 'profile' || pageItem?.id === 'following.followers'
   let panel
   if (subView && leaf === 'leave') {
     panel = player && <RemoveLinkView player={player} kind="leave" linkId={player.myLinkId} onDone={() => navigate('/account')} />
@@ -191,6 +216,8 @@ export default function MyPlayerPage() {
         onModeChange={(next) => setSearch({ mode: next === 'HANDOVER' ? 'handover' : 'add' }, { replace: true })}
       />
     )
+  } else if (subView && leaf === 'edit' && sub === 'followers') {
+    panel = player && <EditFollowersView player={player} />
   } else if (subView) {
     const cardEdit = leaf === 'edit-card'
     panel = player && (
@@ -209,6 +236,11 @@ export default function MyPlayerPage() {
   } else if (pageItem?.id === 'notifications.recent' || pageItem?.id === 'notifications.history') {
     // docs/specs/161: a leaf under Recent or History is one message (its id), opened from the list.
     panel = leaf ? <HubNotification playerKey={key} messageId={leaf} /> : <HubNotifications playerKey={key} scope={pageItem.id === 'notifications.history' ? 'history' : 'recent'} />
+  } else if (pageItem?.id === 'following.following') {
+    // The list of followed players inside the Hub; opening one goes to the key-less page and carries this address as its way back.
+    panel = <FollowingList returnTo={hubPath(key, 'following', 'following')} />
+  } else if (pageItem?.id === 'following.followers') {
+    panel = player && <HubProfile player={player} page="followers" />
   } else if (section.id === 'profile' && pageItem) {
     panel = player && <HubProfile player={player} page={segmentOf(pageItem) as ProfilePage} />
   } else if (pageItem?.id === 'club.info') {
@@ -299,7 +331,7 @@ export default function MyPlayerPage() {
       fill
       dense={section.id === 'stats'}
       title={title}
-      stickyTop={phone && parentOpen && !subView ? <HubPillStrip label={`${section.label} pages`} items={section.children ?? []} selectedId={pageItem?.id} onSelect={select} /> : undefined}
+      stickyTop={phone && parentOpen && !subView && (section.children?.length ?? 0) > 1 ? <HubPillStrip label={`${section.label} pages`} items={section.children ?? []} selectedId={pageItem?.id} onSelect={select} /> : undefined}
       menu={menu}
       hideContent={phoneMenuScreen}
       footer={footer}

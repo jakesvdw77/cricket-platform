@@ -54,7 +54,7 @@ describe.each([
     ['a page', '/account/players/k1/availability', 'Availability'],
     ['a sub menu page', '/account/players/k1/club/fields', 'Field Directory'],
     ['a Soon page', '/account/players/k1/schedule/matches', 'Matches'],
-    ['a Profile page', '/account/players/k1/profile/contact', 'Contact'],
+    ['a Profile page', '/account/players/k1/profile/contact', 'Details'],
   ])('%s has exactly one Back control and it is the footer\'s (the shell\'s top bar on a phone)', async (_name, path, heading) => {
     setup(path)
     await screen.findAllByRole('heading', { name: heading })

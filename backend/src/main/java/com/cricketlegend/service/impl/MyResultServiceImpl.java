@@ -27,6 +27,7 @@ import com.cricketlegend.service.ScorecardService;
 import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.LeagueResultText;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.PlayerArea;
 import com.cricketlegend.service.support.MyResultScorecard;
 import com.cricketlegend.service.support.SeasonResolution;
 import com.cricketlegend.service.support.StatsScope;
@@ -91,7 +92,20 @@ class MyResultServiceImpl implements MyResultService {
             String competition,
             Integer page,
             Integer size) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        return list(access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS), seasonId, teamId, leagueId, competition,
+                page, size);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyResultListDto list(
+            HeldPlayer held,
+            UUID seasonId,
+            UUID teamId,
+            UUID leagueId,
+            String competition,
+            Integer page,
+            Integer size) {
         UUID clubId = held.profile().getClubId();
         StatsScope.Competition comp = StatsScopeResolver.parseCompetition(competition);
         PlayerMatchListDto list = matchListService.listForHeldPlayer(
@@ -108,7 +122,12 @@ class MyResultServiceImpl implements MyResultService {
             UUID teamId,
             UUID leagueId,
             String competition) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        return summary(access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS), seasonId, teamId, leagueId, competition);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyResultSummaryDto summary(HeldPlayer held, UUID seasonId, UUID teamId, UUID leagueId, String competition) {
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         StatsScope.Competition comp = StatsScopeResolver.parseCompetition(competition);
@@ -135,7 +154,12 @@ class MyResultServiceImpl implements MyResultService {
     @Override
     @Transactional(readOnly = true)
     public MyResultFiltersDto filters(Authentication authentication, String playerKey) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        return filters(access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyResultFiltersDto filters(HeldPlayer held) {
         UUID clubId = held.profile().getClubId();
         PlayerStatsFilterOptionsDto options = statsService.filterOptionsForHeldPlayer(clubId, held.profile().getId());
 
@@ -175,7 +199,12 @@ class MyResultServiceImpl implements MyResultService {
     @Override
     @Transactional(readOnly = true)
     public MyResultDto get(Authentication authentication, String playerKey, UUID matchId) {
-        HeldPlayer held = access.resolve(authentication, playerKey);
+        return get(access.resolve(authentication, playerKey, PlayerArea.STATS_RESULTS), matchId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyResultDto get(HeldPlayer held, UUID matchId) {
         UUID clubId = held.profile().getClubId();
         UUID playerId = held.profile().getId();
         // The held player's own card is the same row the list returns for this match; none means 404 (not counted, not
