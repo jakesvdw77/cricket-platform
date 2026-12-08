@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guides as courses: mockup</title>
+<style>
+:root{--bg:#f4f1e4;--ink:#1b2b22;--mut:#5f6a63;--g9:#0e3b24;--g7:#0e6b3e;--gold:#e3b341;--line:#ddd8c4;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 60px}
+.note{background:#fff8dc;border:1px dashed #c9a227;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+.switch{display:flex;gap:8px;margin-bottom:18px}.switch button{font:inherit;border:1px solid var(--g7);background:#fff;color:var(--g7);border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer}.switch button.on{background:var(--g7);color:#fff}
+h1{font-family:"Barlow Condensed",Impact,Arial;text-transform:uppercase;color:var(--g9);font-size:44px;line-height:1.05;margin:0 0 6px;letter-spacing:.03em}
+.sub{color:var(--mut);margin:0 0 22px}
+.btn{display:inline-block;border:1px solid var(--g7);color:var(--g7);background:#fff;border-radius:6px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}.btn.fill{background:var(--g7);color:#fff}
+.chip{display:inline-block;background:#eee;border-radius:10px;padding:2px 9px;font-size:12px;color:#333}
+/* landing */
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.course{background:var(--card);border-radius:10px;box-shadow:0 1px 5px #0003;overflow:hidden;display:flex;flex-direction:column}
+.cover{height:170px;position:relative;background:linear-gradient(135deg,#1d5a3b,#0e2a1d);color:#f3eddc;padding:18px;display:flex;flex-direction:column;justify-content:flex-end}
+.cover small{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:12px;font-weight:700}.cover b{font-family:"Barlow Condensed",Impact,Arial;font-size:34px;text-transform:uppercase;line-height:1}
+.cover .count{position:absolute;right:12px;top:12px;background:#0009;border-radius:12px;padding:3px 10px;font-size:12px}
+.cbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}.cbody p{margin:0;color:var(--mut);font-size:14px;line-height:1.4}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.prog{height:6px;background:#e6e1cc;border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold)}
+.course.soon{opacity:.6}.course.soon .cover{background:linear-gradient(135deg,#6b7a70,#3d4a42)}
+.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;background:#fff;border-radius:10px;box-shadow:0 1px 5px #0003;overflow:hidden;margin-bottom:24px}
+.intro .ph{background:center/cover;min-height:220px;position:relative}.intro .txt{padding:20px}
+.play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#0e6b3ecc;display:flex;align-items:center;justify-content:center}.play:after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+/* course page */
+.crumbs{font-size:13px;color:var(--mut);margin-bottom:8px}.crumbs a{color:var(--g7);cursor:pointer}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:22px;align-items:start}
+.player{background:#0b1f15;border-radius:10px;overflow:hidden;box-shadow:0 1px 6px #0004}
+.screen{aspect-ratio:16/9;position:relative;background:#0b1f15;display:flex;justify-content:center}
+.screen img{height:100%;object-fit:contain}.screen .play{background:#0e6b3ecc}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#10281b;color:#f3eddc;font-size:14px;flex-wrap:wrap}.bar .sp{flex:1}
+.tog{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}.tog i{width:34px;height:18px;border-radius:9px;background:#476;position:relative;transition:.2s}.tog i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}.tog.on i{background:var(--gold)}.tog.on i:after{left:18px}
+.nbtn{background:#1d4730;color:#f3eddc;border:0;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.upnext{position:absolute;inset:0;background:#0b1f15ee;color:#f3eddc;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}.upnext.show{display:flex}
+.ring{width:64px;height:64px;border-radius:50%;border:4px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:18px 0 12px}.tabs span{padding:8px 0;cursor:pointer;color:var(--mut);font-weight:600}.tabs span.on{color:var(--g9);border-bottom:3px solid var(--gold)}
+.panel{display:none;line-height:1.55;font-size:15px}.panel.on{display:block}.panel h3{margin:14px 0 4px;font-size:16px}.panel ul{margin:6px 0 0 18px;padding:0}
+.res{display:flex;align-items:center;gap:12px;background:#fff;border:1px dashed #b9b394;border-radius:8px;padding:10px 12px;margin-top:8px;color:var(--mut);font-size:14px}
+.list{background:#fff;border-radius:10px;box-shadow:0 1px 5px #0003;overflow:hidden;position:sticky;top:12px}
+.lhead{padding:14px 16px;border-bottom:1px solid var(--line)}.lhead b{font-size:17px}.lhead .prog{margin-top:8px}
+.sec{padding:8px 16px;background:#f1eedc;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--g9);display:flex;justify-content:space-between}
+.row{display:grid;grid-template-columns:22px 84px 1fr;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;cursor:pointer}.row:hover{background:#faf8ee}
+.row.cur{background:#fbf2cf;box-shadow:inset 4px 0 0 var(--gold)}.row img{width:84px;height:47px;object-fit:cover;border-radius:4px;background:#0e2a1d}
+.row .t{font-size:14px;font-weight:600;line-height:1.25}.row .d{font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+.ck{width:18px;height:18px;border-radius:50%;border:2px solid #b9b394}.ck.done{background:var(--g7);border-color:var(--g7);position:relative}.ck.done:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.alt{padding:6px 16px 0;font-size:12px;color:var(--mut)}.or{text-align:center;font-size:12px;color:var(--g7);font-weight:700;letter-spacing:.2em;padding:0 0 2px}
+.hide{display:none}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.intro{grid-template-columns:1fr}.list{position:static}h1{font-size:34px}}
+</style></head><body><div class="wrap">
+<div class="note">Mockup only (2026-12-08), nothing here is built. Click around: the course cards, the lessons, the Autoplay switch and "Simulate end of video".</div>
+<div class="switch"><button id="b1" class="on" onclick="show('landing')">1. Guides landing</button><button id="b2" onclick="show('course')">2. A course (Parent)</button></div>
+
+<section id="landing">
+  <h1>Guides</h1><p class="sub">Short video courses for everyone at the club. Choose yours, watch in order, or jump to what you need.</p>
+  <div class="courses">
+    <div class="course"><div class="cover"><span class="count">9 videos · 17 min</span><small>For parents and guardians</small><b>Parent course</b></div><div class="cbody"><p>From the first invitation to following every game: set up your child, plan the week, read the results, and decide who helps. Starts with a one minute welcome.</p><div class="meta"><span class="chip">Beginner</span><span>7 lessons + welcome + bonus</span></div><div class="prog"><i style="width:22%"></i></div><div class="meta"><span>2 of 9 watched</span></div><a class="btn fill" onclick="show('course')">Continue Course</a></div></div>
+    <div class="course"><div class="cover"><span class="count">1 video · 2 min</span><small>For team managers</small><b>Team manager course</b></div><div class="cbody"><p>Everything a parent or volunteer needs on the day: the invitation, the match page, the line-up and the scoring link.</p><div class="meta"><span class="chip">Beginner</span><span>1 lesson</span></div><div class="prog"><i style="width:0"></i></div><a class="btn fill">Start Course</a></div></div>
+    <div class="course"><div class="cover"><span class="count">1 video · 2 min</span><small>For club managers</small><b>Club manager course</b></div><div class="cbody"><p>Run the club: assign team managers and scorers, then more as it is recorded.</p><div class="meta"><span class="chip">Intermediate</span><span>1 lesson, more coming</span></div><div class="prog"><i style="width:0"></i></div><a class="btn fill">Start Course</a></div></div>
+    <div class="course soon"><div class="cover"><span class="count">Coming soon</span><small>For scorers</small><b>Scorer course</b></div><div class="cbody"><p>Capture a match ball by ball. Being recorded.</p><a class="btn">Notify Me</a></div></div>
+    <div class="course soon"><div class="cover"><span class="count">Coming soon</span><small>For players</small><b>Player course</b></div><div class="cbody"><p>For adult players and juniors with their own login.</p><a class="btn">Notify Me</a></div></div>
+  </div>
+</section>
+
+<section id="course" class="hide">
+  <div class="crumbs"><a onclick="show('landing')">Guides</a> / Parent course</div>
+  <h1>Parent course</h1><p class="sub">9 videos · about 17 minutes · for parents and guardians of junior players</p>
+  <div class="layout">
+    <div>
+      <div class="player"><div class="screen" id="screen"><img id="shot" src="guides-courses-assets/welcome-guide.jpg" alt=""><div class="play"></div>
+        <div class="upnext" id="upnext"><div style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)">Up next</div><div id="upt" style="font-size:20px;font-weight:700"></div><div class="ring" id="ring">5</div><div style="display:flex;gap:8px"><button class="nbtn" onclick="cancelNext()">Cancel</button><button class="nbtn" style="background:var(--gold);color:#1b2b22;font-weight:700" onclick="goNext()">Play Now</button></div></div></div>
+        <div class="bar"><b id="cur">Welcome: Start here</b><span class="sp"></span><span class="tog on" id="auto" onclick="this.classList.toggle('on')"><i></i>Autoplay next</span><button class="nbtn" onclick="step(-1)">Previous</button><button class="nbtn" onclick="step(1)">Next</button><button class="nbtn" onclick="endVideo()">Simulate end of video</button></div></div>
+      <div class="tabs"><span class="on" data-p="p1">Overview</span><span data-p="p2">Resources</span><span data-p="p3">Transcript</span></div>
+      <div class="panel on" id="p1"><b id="ltitle" style="font-size:20px">Welcome: Start here</b><p id="ldesc" style="margin:6px 0 0;color:var(--mut)">What Cricket Legend is, a quick look at the app and the five parent guides.</p>
+        <h3>About this course</h3><p>This course is for parents and guardians of junior players. By the end you will be able to join the club, set up your child's profile, answer polls, follow results and decide who else can help. Each video is two minutes or less and you can watch them in any order, but they are best in the order shown.</p>
+        <h3>What you will learn</h3><ul><li>Get in from a club invitation, or ask the club to add your child</li><li>Set up the profile and photo, and find your way around</li><li>Answer polls, find the match, know who to call on match day</li><li>Read results and stats, and decide who else can help</li></ul></div>
+      <div class="panel" id="p2"><p>Downloads and links for this course. Later, if we create them:</p><div class="res">PDF Quick card: "Match day checklist for parents" (coming later)</div><div class="res">PDF Printable: the club's contact and rules sheet (coming later)</div><div class="res">Link: Ask for help from your club</div></div>
+      <div class="panel" id="p3"><p>The captions of the video appear here, searchable, so a parent can read instead of listen. (The videos already have captions.)</p></div>
+    </div>
+    <aside class="list"><div class="lhead"><b>Course content</b><div class="meta" style="margin-top:4px"><span>2 of 9 watched · 17 min</span></div><div class="prog"><i style="width:22%"></i></div></div><div id="lessons"></div></aside>
+  </div>
+</section>
+</div>
+<script>
+const A='guides-courses-assets/';
+const L=[
+ {sec:'Start here'},
+ {id:0,t:'Welcome: Start here',d:'0:51',img:'welcome-guide.jpg',desc:'What Cricket Legend is, a quick look at the app and the five parent guides.',done:1},
+ {sec:'Step 1: Get in (choose the one that matches you)'},
+ {id:1,t:'1a. My club sent me an invitation',d:'1:29',img:'parent-getting-in.jpg',desc:'From the invitation email to the invitation waiting in your account.',done:1,alt:'or'},
+ {id:2,t:'1b. I am new to the club',d:'1:50',img:'parent-new-to-club.jpg',desc:'No invitation yet: create an account and ask the club to link your child.'},
+ {sec:'Step 2 to 5'},
+ {id:3,t:'2. Your child’s profile and home',d:'2:20',img:'parent-profile-and-home-guide.jpg',desc:'Accept the invitation, set up the profile and photo, know the home page and menu.'},
+ {id:4,t:'3. Every week',d:'1:58',img:'parent-every-week-guide.jpg',desc:'Answer polls, find the next match, and read the club’s messages.'},
+ {id:5,t:'4. After the game',d:'1:19',img:'parent-after-the-game-guide.jpg',desc:'Read the results, follow the stats and see where your child stands.'},
+ {id:6,t:'5. Who can help',d:'1:48',img:'parent-who-can-help-guide.jpg',desc:'Choose who else can help, what each person sees, and who follows.'},
+ {sec:'Bonus'},
+ {id:7,t:'A tour on the computer',d:'1:34',img:'bonus-desktop-tour.jpg',desc:'Find your way around on a computer: Account, the menu, stats and pinning the menu.'},
+];
+const V=L.filter(x=>x.id!==undefined);let cur=0,timer=null;
+function render(){document.getElementById('lessons').innerHTML=L.map(x=>x.sec?`<div class="sec"><span>${x.sec}</span></div>`:`${x.alt?'':''}<div class="row ${x.id===cur?'cur':''}" onclick="play(${x.id})"><i class="ck ${x.done?'done':''}"></i><img src="${A}${x.img}" alt=""><div class="t">${x.t}<div class="d">${x.d}</div></div></div>${x.alt?'<div class="or">OR</div>':''}`).join('')}
+function play(i){cancelNext();cur=i;const x=V[i];document.getElementById('shot').src=A+x.img;document.getElementById('cur').textContent=x.t;document.getElementById('ltitle').textContent=x.t;document.getElementById('ldesc').textContent=x.desc;render()}
+function step(n){play(Math.max(0,Math.min(V.length-1,cur+n)))}
+function endVideo(){if(!document.getElementById('auto').classList.contains('on')||cur>=V.length-1)return;const n=V[cur+1];document.getElementById('upt').textContent=n.t;document.getElementById('upnext').classList.add('show');let s=5;document.getElementById('ring').textContent=s;timer=setInterval(()=>{s--;document.getElementById('ring').textContent=s;if(s<=0)goNext()},1000)}
+function cancelNext(){clearInterval(timer);document.getElementById('upnext').classList.remove('show')}
+function goNext(){cancelNext();step(1)}
+document.querySelectorAll('.tabs span').forEach(s=>s.onclick=()=>{document.querySelectorAll('.tabs span').forEach(t=>t.classList.toggle('on',t===s));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===s.dataset.p))});
+function show(v){document.getElementById('landing').classList.toggle('hide',v!=='landing');document.getElementById('course').classList.toggle('hide',v!=='course');b1.classList.toggle('on',v==='landing');b2.classList.toggle('on',v==='course')}
+render();if(location.hash==='#course')show('course');
+</script></body></html>
