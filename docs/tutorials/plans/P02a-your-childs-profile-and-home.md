@@ -62,7 +62,16 @@
 
 ## Review log (changes made, with PR numbers)
 
-None yet.
+Owner review of the real screens, 2026-12-08, on the demo club (all on branch `feat/p02a-junior-details-labels`, not yet in a PR; tests, review and deployment held until the videos for this section are done):
+
+1. **Details for a junior** (spec 164 rule 8): Phone, Email and Alternative Contact are labelled "Parent or guardian phone", "Parent or guardian email" and "Second contact", with a note that the team manager calls these numbers on match day and the email is never shown to team managers. Adults unchanged.
+2. **Phone on the invitation card:** an optional "Your phone" field on an invitation to be a contact. It is saved on the parent's account and, when the parent becomes a junior's main contact, copied with their account email into the child's blank phone and email (once, never over existing values).
+3. **Soft nudge:** a junior's main contact who accepts with no number is asked once, "Without a number, the team manager cannot reach the family on match day. Accept without a number?" (Add Number, Accept Anyway). Not mandatory (owner undecided; revisit after the junior club has used it).
+4. **"Not added yet" hints:** a viewer who can edit sees each missing field with that text instead of a blank page; a junior's phone adds why it matters.
+5. **Cricket Skills:** Batting Position added with five groups (Opener, Top Order, Middle Order, Lower Middle Order, Lower Order) and a Part-Time Bowler tick; batting in the first row, bowling in the second (people read across, not down). Migration 081 widens the column.
+6. **Reset script:** `demo-reset-p02a-jordan.sql` also empties Riley's photo, contacts and Cricket Skills, and names Casey as the inviter.
+
+Open from this review: drag and drop on the shared photo upload (parked); a clearer message when a login no longer holds a player ("We could not load this player"); the shirt number stays with the club; prefill and a required phone are not planned.
 
 ## Freeze
 
