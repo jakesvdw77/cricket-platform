@@ -63,7 +63,7 @@ async function recordCard(i, file) {
   console.log(`card scene ${i} recorded`)
 }
 await recordCard(1, 'card-title-b01.html')
-await recordCard(8, 'card-closing-b01.html') // recorded up front, like the title card (recorded after the take it came out 1 second long)
+await recordCard(9, 'card-closing-b01.html') // recorded up front, like the title card (recorded after the take it came out 1 second long)
 
 const dir = path.join(here, 'raw-take'); fs.rmSync(dir, { recursive: true, force: true })
 const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, storageState: STATE, recordVideo: { dir, size: { width: 1280, height: 720 } } })
@@ -79,7 +79,7 @@ async function scene(i, run) {
   let t0 = Date.now(); starts[i] = (t0 - started) / 1000
   const at = async (ms) => { const w = t0 + ms - Date.now(); if (w > 0) await sleep(w) }
   const mark = () => { t0 = Date.now(); starts[i] = (t0 - started) / 1000 }
-  try { await run(at, T(i), mark) } catch (e) { console.log(`scene ${i} action failed: ${e.message.split('\n')[0]}`); process.exitCode = 1 }
+  try { await run(at, T(i), mark) } catch (e) { console.log(`scene ${i} action failed: ${e.message.split('\n').slice(0,3).join(' | ')}`); process.exitCode = 1 }
   const rest = t0 + T(i) - Date.now()
   if (rest > 0) await sleep(rest)
   console.log(`scene ${i}: ${Date.now() - t0} ms (target ${T(i)})`)
@@ -105,7 +105,7 @@ await scene(2, async (at, t, mark) => {
 })
 // 3. Open Riley: the menu on the left and Home.
 await scene(3, async (at, t) => {
-  await at(500); await go(SITE_ACCOUNT); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor()
+  await at(500); await tap(nav(/Back to players/i)); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor()
   await at(2500); await tap(nav(/^Riley Hollis/i))
   await nav(/^Polls/).waitFor()
   await at(6000); await spotlight(page.getByRole('button', { name: /^Polls/ }).first())
@@ -119,21 +119,31 @@ await scene(4, async (at, t) => {
     await tap(nav(name)); await sleep(1300); await backToMenu()
   }
 })
-// 5. Collapse, open and pin the menu.
+// 5. Stats: the expand button on a card (only on a computer).
 await scene(5, async (at, t) => {
-  await at(300); await page.goto(`${RILEY}/home`); await nav(/^Polls/).waitFor()
-  await at(1800); await tap(page.getByRole('button', { name: 'Collapse menu' }))
-  await at(Math.round(t * 0.45)); await tap(page.getByRole('button', { name: 'Open menu' }))
-  await at(Math.round(t * 0.75)); await tap(page.getByRole('button', { name: 'Keep menu open' }))
+  await at(500); await tap(nav(/^Stats/)); await page.getByRole('button', { name: 'Expand Matches Played' }).waitFor()
+  await at(4500); await tap(page.getByRole('button', { name: 'Expand Matches Played' }))
+  await sleep(1800)
+  await at(Math.round(t * 0.78))
+  const close = page.getByRole('button', { name: /^Close/i }).first()
+  if (await close.isVisible().catch(() => false)) await tap(close); else await page.keyboard.press('Escape')
 })
-// 6. The ticker.
+// 6. Collapse, open and pin the menu.
 await scene(6, async (at, t) => {
+  await at(300); await backToMenu(); await tap(nav(/^Home$/i)); await nav(/^Polls/).waitFor()
+  await at(2200); await tap(page.getByRole('button', { name: 'Collapse menu' }))
+  await sleep(700); await page.mouse.move(640, 420)
+  await at(Math.round(t * 0.5)); await tap(page.getByRole('button', { name: 'Open menu' }))
+  await sleep(1300); await tap(page.getByRole('button', { name: 'Keep menu open' }))
+})
+// 7. The ticker.
+await scene(7, async (at, t) => {
   await at(800); await spotlight(page.getByText(/^Next:/).first())
   await at(Math.round(t * 0.6)); await tap(page.getByRole('button', { name: 'Pause Ticker' }))
 })
-// 7. Back to players, then the closing line.
-await scene(7, async (at, t) => {
-  await at(700); await page.goto(`${RILEY}/home`); await nav(/Back to players/i).waitFor()
+// 8. Back to players.
+await scene(8, async (at, t) => {
+  await at(700); await tap(nav(/^Home$/i)); await nav(/Back to players/i).waitFor()
   await at(2500); await tap(nav(/Back to players/i))
 })
 
