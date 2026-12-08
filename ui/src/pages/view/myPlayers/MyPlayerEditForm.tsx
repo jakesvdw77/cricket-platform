@@ -188,19 +188,19 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
           <MenuItem value="RIGHT_ARM">Right-arm</MenuItem>
           <MenuItem value="LEFT_ARM">Left-arm</MenuItem>
         </Input>
-        <Input label="Bowling type" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={bowlingType} onChange={select<BowlingType>(setBowlingType)}>
-          <MenuItem value="">Not specified</MenuItem>
-          {BOWLING_TYPE_OPTIONS.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </Input>
         <Input label="Batting position" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={battingPosition} onChange={select<BattingPosition>(setBattingPosition)}>
           <MenuItem value="">Not specified</MenuItem>
           {BATTING_POSITION_ORDER.map((position) => (
             <MenuItem key={position} value={position}>
               {BATTING_POSITION_LABEL[position]}
+            </MenuItem>
+          ))}
+        </Input>
+        <Input label="Bowling type" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={bowlingType} onChange={select<BowlingType>(setBowlingType)}>
+          <MenuItem value="">Not specified</MenuItem>
+          {BOWLING_TYPE_OPTIONS.map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              {option.label}
             </MenuItem>
           ))}
         </Input>
