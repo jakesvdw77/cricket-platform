@@ -147,10 +147,6 @@ await scene(8, async (at, t) => {
   await at(3500); await spotlight(page.getByText('Alex Morgan', { exact: true }).first())
   await at(7500); await tap(page.getByRole('button', { name: /Open Alex Morgan/ }).or(page.getByRole('link', { name: /Open Alex Morgan/ })).first())
 })
-// 9. A closing line over the home page.
-await go(`${RILEY}/home`); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor(); await sleep(1000)
-await scene(9, async (at, t, mark) => { mark() })
-
 await sleep(3000)
 const video = page.video()
 await context.close()
