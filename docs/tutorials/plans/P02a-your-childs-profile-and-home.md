@@ -80,3 +80,25 @@ Open from this review: the Cricket logo overlaps the ball graphic and the copyri
 **Frozen 2026-12-08** by the owner after walking every screen on the demo club: the invitation card with the phone field and nudge, Link More Players (Morgan with no main contact, Avery with an existing main contact), the request card and approval dialog, the Home screen, Riley's menu, the photo upload, Details, Cricket Skills and the junior Profile line. Frozen at commit `b1c268fb` on branch `feat/p02a-junior-details-labels` (not yet in a PR or deployed; the video is recorded on the local demo club, and the branch must be merged and deployed before the video is published). The screens above do not change until the video is published; a later change means this plan is re-planned.
 
 Parked, not part of this video: the cosmetic footer overlap on Find Players, drag and drop on the photo upload, the clearer "We could not load this player" message, and the "No player found" heading for a parent who already has a player.
+
+## Narration (draft for approval, 2026-12-08; screens frozen at b1c268fb)
+
+Pace about 2.5 words a second, about 170 seconds in all (about 420 words). Recorded on a phone (390 x 844), demo club, made-up Hollis family (Jordan the parent; Riley, Morgan; Avery with another main contact). Date of birth, medical aid, phone numbers and last names are blurred. First names only, "main contact" wording, no "you" for anyone but the viewer.
+
+| # | Scene (what is on screen) | Narration | Status |
+|---|---|---|---|
+| 1 | Intro card: "Parent Guide, 2 of 5: Your child's profile and home". | Welcome back. This guide takes you from the invitation to your child's profile and home page, in about three minutes. | draft |
+| 2 | The Hub with the invitation card for Riley; the optional Your Phone field; Accept is tapped. | Your invitation is waiting on the home page. If you like, add your phone number, so the team manager can reach you on match day. Then choose Accept. You become Riley's main contact. | draft |
+| 3 | Riley's card appears at the top; the Home cards fill in. | Riley now appears at the top. The home page fills in with what is happening for Riley. | draft |
+| 4 | Home, card by card: Next Match, Selected, Latest Result, Polls, Notifications. | Next Match shows when and where Riley plays. Selected says if Riley is in the team. Latest Result shows the last score. Polls are the questions from the club, and Notifications are its messages. A card with nothing to show stays hidden. | draft |
+| 5 | The menu opens; the pills show open polls and unread messages. | The menu has everything else: polls, the schedule, results, stats, notifications, the club, Profile and Account. A number beside an entry means something is waiting for you. | draft |
+| 6 | Profile, Details: Photo upload, phone, second contact; the date of birth and medical aid blurred. | Open Profile, then Details. Add a photo of Riley, which only people signed in can see. Check the parent phone and email, and add a second contact. The team manager calls these numbers on match day, and the email is never shown to them. | draft |
+| 7 | Profile, Cricket Skills: batting stance and position, bowling arm and type, part-time bowler, Save. | Cricket Skills is next. Choose how Riley bats, where in the order, and how Riley bowls. The club can fill these in too. Choose Save. | draft |
+| 8 | The junior line on the Profile page. | Because Riley is a junior, the club looks after the date of birth. Ask the club if it needs to change. | draft |
+| 9 | Find Players: the message when a child already has a main contact, with masked details. | If another parent already looks after a child, the club asks that main contact first. Ask them to add you as a contact, or send the club a request. | draft |
+| 10 | Avatar menu, then Account, then Link More Players, then I am a parent, guardian or cricket agent; the child's details; the request sent. | To link another child, tap your picture, then Account, then Link More Players. Choose parent, guardian or cricket agent, and enter Morgan's details as the club has them. The club checks the request before anyone is linked. | draft |
+| 11 | The Hub with Riley and Morgan; the Next card for video 3. | Both children now appear on the Hub. Tap a name to switch. Next, see how every week works. | draft |
+
+Word count about 400. If it runs past 180 seconds, scene 4 drops to three cards and scene 9 to one sentence.
+
+Coverage: accepting with the phone field and main contact scene 2; the linked child scene 3; Home cards scene 4; the menu and pills scene 5; Details, photo, contact labels and what the team manager sees scene 6; Cricket Skills scene 7; junior differences scene 8; main contact already exists scene 9; Link More Players, phone route scene 10; hand-over to video 3 scene 11. Not shown, with reason: the Access Level choice (a club manager screen), the date of birth change confirmation for adults, the desktop route to Account (written steps only), the J5 "Is this you?" screen (written steps only).
