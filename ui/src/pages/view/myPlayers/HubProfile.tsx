@@ -1,3 +1,4 @@
+import { isUnder18 } from '../../../utils/ageEligibility'
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Alert, Avatar, Box, Chip, Snackbar, Typography } from '@mui/material'
@@ -221,7 +222,7 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
     body = player.canManageAgents ? <FollowerRows followers={player.agents.filter((agent) => agent.level === 'FOLLOWER')} playerFirstName={player.firstName} /> : <Empty />
   } else {
     const fields: Array<[string, FieldValue]> =
-      page === 'contact' ? [['Phone', player.phone], ['Email', player.email], ['Alternative contact', alt]] : [['Batting', batting], ['Bowling', bowling], ['Wicketkeeper', player.isWicketKeeper ? 'Yes' : null]]
+      page === 'contact' ? (isUnder18(player.dateOfBirth) ? [['Parent or guardian phone', player.phone], ['Parent or guardian email', player.email], ['Second contact', alt]] : [['Phone', player.phone], ['Email', player.email], ['Alternative contact', alt]]) : [['Batting', batting], ['Bowling', bowling], ['Wicketkeeper', player.isWicketKeeper ? 'Yes' : null]]
     const medical = page === 'contact' ? medicalFacts(player) : []
     const anyField = fields.some(([, value]) => has(value))
     const anyMedical = medical.some(([, value]) => has(value))

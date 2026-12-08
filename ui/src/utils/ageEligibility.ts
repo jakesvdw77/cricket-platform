@@ -24,6 +24,11 @@ export function ageOn(dateOfBirth: string, referenceDate: string): number {
   return ry - by - (rm < bm || (rm === bm && rd < bd) ? 1 : 0)
 }
 
+// Under 18 today (docs/specs/119 Decision 16, spec 164 rule 8): no date of birth counts as an adult. referenceDate is yyyy-MM-dd, today by default.
+export function isUnder18(dateOfBirth: string | null | undefined, referenceDate: string = new Date().toISOString().slice(0, 10)): boolean {
+  return Boolean(dateOfBirth) && ageOn(dateOfBirth as string, referenceDate) < 18
+}
+
 // Mirrors the server's SelectionEligibility.ageProblem: age below minAge is too young, above maxAge too old (both limits
 // inclusive); no date of birth cannot be judged and counts as a problem. Null when the player fits.
 export function ageProblemOf(dateOfBirth: string | null | undefined, limits: { minAge: number | null; maxAge: number | null }, referenceDate: string): AgeProblem | null {

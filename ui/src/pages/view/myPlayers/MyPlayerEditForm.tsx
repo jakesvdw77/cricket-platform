@@ -14,6 +14,7 @@ import { HubLeaveConfirm, useHubLeaveGuard } from './hubLeaveGuard'
 import { useUpdateMyPlayer } from '../../../api/myPlayersApi'
 import type { MyPlayer, UpdateMyPlayerRequest } from '../../../api/myPlayersApi'
 import { blackAlpha } from '../../../brandTokens'
+import { isUnder18 } from '../../../utils/ageEligibility'
 
 // docs/specs/119 3C: the whitelist an agent may change for a player (never name, date of birth, gender, sections,
 // jersey number or status). Contact and cricket fields are a full replace, so a blank clears. Medical aid is only
@@ -37,6 +38,8 @@ export interface MyPlayerEditFormProps {
 export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPlayerEditFormProps) {
   const update = useUpdateMyPlayer(player.key)
   const canEditEmail = player.self || player.main
+  // docs/specs/164 rule 8: for a junior the stored numbers are the parent or guardian's (the team manager calls them on match day), so the form says so.
+  const junior = isUnder18(player.dateOfBirth)
   const [photoUrl, setPhotoUrl] = useState<string | null>(player.photoUrl)
   const [phone, setPhone] = useState(player.phone ?? '')
   const [email, setEmail] = useState(player.email ?? '')
@@ -147,15 +150,20 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
         Contact
       </Typography>}
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' } }}>
-        <PhoneInput value={phone} onChange={setPhone} />
+        <PhoneInput label={junior ? 'Parent or guardian phone' : undefined} value={phone} onChange={setPhone} />
         {canEditEmail ? (
-          <EmailInput value={email} onChange={setEmail} error={emailError} />
+          <EmailInput label={junior ? 'Parent or guardian email' : undefined} value={email} onChange={setEmail} error={emailError} />
         ) : (
-          <Input label="Email" value={player.email ?? ''} disabled helperText="Only the main contact can change this" />
+          <Input label={junior ? 'Parent or guardian email' : 'Email'} value={player.email ?? ''} disabled helperText="Only the main contact can change this" />
         )}
-        <Input label="Alternative contact name" value={altContactName} onChange={(e) => setAltContactName(e.target.value)} />
-        <PhoneInput label="Alternative contact phone" value={altContactPhone} onChange={setAltContactPhone} />
+        <Input label={junior ? 'Second contact name' : 'Alternative contact name'} value={altContactName} onChange={(e) => setAltContactName(e.target.value)} />
+        <PhoneInput label={junior ? 'Second contact phone' : 'Alternative contact phone'} value={altContactPhone} onChange={setAltContactPhone} />
       </Box>
+      {junior && (
+        <Typography fontSize={13} data-testid="junior-contact-note" sx={dark ? { color: HUB.muted } : { color: 'text.secondary' }}>
+          The team manager calls these numbers on match day. The email is for club messages and is never shown to team managers.
+        </Typography>
+      )}
         </>
       )}
 
