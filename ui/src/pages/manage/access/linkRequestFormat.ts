@@ -26,6 +26,10 @@ export function dobDiffers(request: { typedDateOfBirth: string; suggestedPlayer?
   return request.suggestedPlayer?.exactMatch === false
 }
 
-export function dobDiffersText(typedDateOfBirth: string): string {
+// Owner, 2026-12-08: both dates side by side, so the manager does not compare two lines. With no stored date the old wording stays.
+export function dobDiffersText(typedDateOfBirth: string, clubDateOfBirth?: string | null): string {
+  if (clubDateOfBirth) {
+    return `The request says born ${formatDateOfBirth(typedDateOfBirth)}; the club has ${formatDateOfBirth(clubDateOfBirth)}. Check before linking.`
+  }
   return `Date of birth differs from the request (${formatDateOfBirth(typedDateOfBirth)}). Check before approving.`
 }
