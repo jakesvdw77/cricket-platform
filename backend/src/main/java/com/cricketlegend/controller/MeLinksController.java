@@ -1,5 +1,6 @@
 package com.cricketlegend.controller;
 
+import com.cricketlegend.dto.AcceptInvitationRequest;
 import com.cricketlegend.dto.ConfirmLinksRequest;
 import com.cricketlegend.dto.ConfirmLinksResultDto;
 import com.cricketlegend.dto.InvitationDto;
@@ -40,8 +41,10 @@ class MeLinksController {
     }
 
     @PostMapping("/links/{linkId}/accept")
-    ResponseEntity<Void> accept(Authentication authentication, @AuthenticationPrincipal Jwt jwt, @PathVariable UUID linkId) {
-        agentInvitationService.accept(authentication, jwt, linkId);
+    ResponseEntity<Void> accept(
+            Authentication authentication, @AuthenticationPrincipal Jwt jwt, @PathVariable UUID linkId,
+            @Valid @RequestBody(required = false) AcceptInvitationRequest request) {
+        agentInvitationService.accept(authentication, jwt, linkId, request == null ? null : request.phone());
         return ResponseEntity.noContent().build();
     }
 

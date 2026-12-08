@@ -223,6 +223,15 @@ export function HubProfile({ player, page }: { player: MyPlayer; page: ProfilePa
   } else {
     const fields: Array<[string, FieldValue]> =
       page === 'contact' ? (isUnder18(player.dateOfBirth) ? [['Parent or guardian phone', player.phone], ['Parent or guardian email', player.email], ['Second contact', alt]] : [['Phone', player.phone], ['Email', player.email], ['Alternative contact', alt]]) : [['Batting', batting], ['Bowling', bowling], ['Wicketkeeper', player.isWicketKeeper ? 'Yes' : null]]
+    // docs/specs/164 rule 8: a viewer who can edit sees what is still missing, with a hint, instead of a blank page; the junior's phone says why it matters.
+    // A viewer who cannot edit keeps the plain "Nothing added yet".
+    if (player.canEditProfile) {
+      const junior = isUnder18(player.dateOfBirth)
+      for (const field of fields) {
+        if (has(field[1]) || field[0] === 'Wicketkeeper') continue
+        field[1] = junior && page === 'contact' && field[0] === 'Parent or guardian phone' ? 'Not added yet. The team manager calls this on match day.' : 'Not added yet'
+      }
+    }
     const medical = page === 'contact' ? medicalFacts(player) : []
     const anyField = fields.some(([, value]) => has(value))
     const anyMedical = medical.some(([, value]) => has(value))

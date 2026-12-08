@@ -215,8 +215,12 @@ export function useMyInvitations(enabled = true) {
 export function useInvitationAction(action: 'accept' | 'decline') {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (linkId: string) => {
-      await api.post(`/me/links/${linkId}/${action}`)
+    // docs/specs/164 rule 8: accepting may carry the person's own phone (saved on their account and copied into a junior's blank phone).
+    mutationFn: async (arg: string | { linkId: string; phone?: string }) => {
+      const { linkId, phone } = typeof arg === 'string' ? { linkId: arg, phone: undefined } : arg
+      const url = `/me/links/${linkId}/${action}`
+      if (action === 'accept' && phone && phone.trim() !== '') await api.post(url, { phone: phone.trim() })
+      else await api.post(url)
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
   })

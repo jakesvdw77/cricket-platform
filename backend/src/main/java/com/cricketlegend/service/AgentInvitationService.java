@@ -29,7 +29,15 @@ public interface AgentInvitationService {
      * main and steps the previous main down to an ordinary agent in the same transaction; a clash on the one-main index is
      * a 409. 404 when the invitation is not the caller's, has expired or is no longer open.
      */
-    void accept(Authentication authentication, Jwt jwt, UUID linkId);
+    default void accept(Authentication authentication, Jwt jwt, UUID linkId) {
+        accept(authentication, jwt, linkId, null);
+    }
+
+    /**
+     * As above, with the accepting person's optional phone number (docs/specs/164 rule 8): saved on their account and, when they
+     * become a junior's main contact, copied with their account email into the junior's blank phone and email, once.
+     */
+    void accept(Authentication authentication, Jwt jwt, UUID linkId, String phone);
 
     /** Declines the invitation (404 as {@link #accept}). */
     void decline(Authentication authentication, Jwt jwt, UUID linkId);

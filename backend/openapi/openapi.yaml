@@ -4645,7 +4645,7 @@ paths:
     post:
       tags:
       - me-links-controller
-      description: "Binds the invitation to the caller. A hand-over (or an ADD to a player with no main agent) makes the caller main and steps the previous main down in the same transaction; 409 on a main-agent clash; 404 if not the caller's, expired or closed."
+      description: "Binds the invitation to the caller. A hand-over (or an ADD to a player with no main agent) makes the caller main and steps the previous main down in the same transaction; 409 on a main-agent clash; 404 if not the caller's, expired or closed. docs/specs/164 rule 8: the optional body carries the caller's own phone, saved on their account; when the caller becomes a junior's main contact, that phone and their account email are copied into the junior's blank phone and email, once."
       operationId: acceptInvitation
       parameters:
       - name: linkId
@@ -4654,6 +4654,12 @@ paths:
         schema:
           type: string
           format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationRequest"
+        required: false
       responses:
         "204":
           description: No Content
@@ -15927,6 +15933,12 @@ components:
       properties:
         active:
           type: boolean
+    AcceptInvitationRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 50
     FollowInviteRequest:
       type: object
       description: "docs/specs/171: email is optional. With it the invitation is emailed; without it a single-use share link is made."

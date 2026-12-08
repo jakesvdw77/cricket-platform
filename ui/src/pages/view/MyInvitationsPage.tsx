@@ -3,11 +3,12 @@ import { Alert, Box, Skeleton, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Button'
+import { PhoneInput } from '../../components/PhoneInput'
 import { useInvitationAction, useMyInvitations } from '../../api/meApi'
 import type { MyInvitation } from '../../api/meApi'
 import { formatDateTime } from '../../utils/publicAvailabilityFormat'
 import { HubFooterButton, HubFrame } from './myPlayers/HubFrame'
-import { HUB, hubGoldButton, hubOutlineButton, hubTouchMinHeight } from './myPlayers/hubStyle'
+import { HUB, darkFieldSx, hubGoldButton, hubOutlineButton, hubTouchMinHeight } from './myPlayers/hubStyle'
 import { creamAlpha, blackAlpha } from '../../brandTokens'
 
 // docs/specs/119 slice 4: invitations to manage a player, in the dark console. Accepting an invitation that makes you the
@@ -16,6 +17,8 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
   const accept = useInvitationAction('accept')
   const decline = useInvitationAction('decline')
   const [confirming, setConfirming] = useState(false)
+  // docs/specs/164 rule 8: a contact may give their phone now, so the junior's team manager can reach them on match day.
+  const [phone, setPhone] = useState('')
   const busy = accept.isPending || decline.isPending
   const failed = accept.isError || decline.isError
   // docs/specs/169: on the Hub's first screen the card is a sentence with 44 px buttons on a phone.
@@ -23,6 +26,8 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
   const ownLogin = invitation.level === 'PLAYER'
   // docs/specs/171: a follower sees statistics and results only.
   const follower = invitation.level === 'FOLLOWER'
+  const askPhone = invitation.level === 'CONTACT'
+  const acceptNow = () => accept.mutate({ linkId: invitation.linkId, phone })
   const buttonSx = prominent ? { ...hubTouchMinHeight(32), flex: { xs: 1, sm: 'none' } } : {}
 
   return (
@@ -65,13 +70,21 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
           </Typography>
         )}
       </Box>
+      {askPhone && !confirming && (
+        <Box data-testid="invitation-phone" sx={{ display: 'grid', gap: 0.5, ...darkFieldSx }}>
+          <PhoneInput label="Your phone (optional)" value={phone} onChange={setPhone} />
+          <Typography fontSize={13} sx={{ color: HUB.muted }}>
+            So the team manager can reach {invitation.playerName.split(' ')[0]}'s family on match day. It is never shown to other families.
+          </Typography>
+        </Box>
+      )}
       {confirming ? (
         <Box role="alert" sx={{ border: 1, borderColor: HUB.gold, borderRadius: '4px', p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1 }}>
           <Typography fontSize={14}>
             Accept and become the main contact for {invitation.playerName}?
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={() => accept.mutate(invitation.linkId)}>
+            <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={acceptNow}>
               {accept.isPending ? 'Accepting…' : 'Yes, accept'}
             </Button>
             <Button variant="secondary" size="compact" sx={{ ...hubOutlineButton, ...buttonSx }} disabled={busy} onClick={() => setConfirming(false)}>
@@ -81,7 +94,7 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
         </Box>
       ) : (
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={() => (invitation.makeMain ? setConfirming(true) : accept.mutate(invitation.linkId))}>
+          <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={() => (invitation.makeMain ? setConfirming(true) : acceptNow())}>
             Accept
           </Button>
           <Button variant="secondary" size="compact" sx={{ ...hubOutlineButton, ...buttonSx }} disabled={busy} onClick={() => decline.mutate(invitation.linkId)}>

@@ -25,6 +25,7 @@ import com.cricketlegend.service.support.HeldPlayer;
 import com.cricketlegend.service.support.LinkAttemptLimiter;
 import com.cricketlegend.service.support.LinkInvitations;
 import com.cricketlegend.service.support.MyPlayerAccess;
+import com.cricketlegend.service.support.ParentContactDefaults;
 import com.cricketlegend.service.support.VerifiedEmail;
 import java.time.Instant;
 import java.util.Comparator;
@@ -55,6 +56,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
     private final LinkAttemptLimiter limiter;
     private final AgentInvitationEmailService emailService;
     private final FollowedClubs followedClubs;
+    private final ParentContactDefaults parentContactDefaults;
 
     public AgentInvitationServiceImpl(
             MyPlayerAccess myPlayerAccess,
@@ -64,7 +66,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
             LinkInvitations linkInvitations,
             LinkAttemptLimiter limiter,
             AgentInvitationEmailService emailService,
-            FollowedClubs followedClubs) {
+            FollowedClubs followedClubs,
+            ParentContactDefaults parentContactDefaults) {
         this.myPlayerAccess = myPlayerAccess;
         this.personRepository = personRepository;
         this.personLinkRepository = personLinkRepository;
@@ -73,6 +76,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         this.limiter = limiter;
         this.emailService = emailService;
         this.followedClubs = followedClubs;
+        this.parentContactDefaults = parentContactDefaults;
     }
 
     @Override
@@ -146,7 +150,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
 
     @Override
     @Transactional
-    public void accept(Authentication authentication, Jwt jwt, UUID linkId) {
+    public void accept(Authentication authentication, Jwt jwt, UUID linkId, String phone) {
         Person caller = caller(authentication);
         PersonLink link = openInvitation(jwt, linkId);
         if (link.getLevel() == PersonLinkLevel.FOLLOWER) {
@@ -184,6 +188,9 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
             personLinkRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("The main contact changed while you were accepting. Reload and try again.");
+        }
+        if (becomesMain) {
+            parentContactDefaults.onBecomingMain(caller, link.getSubjectPersonId(), link.getClubId(), phone);
         }
         log.info("Invitation accepted: actor={} link={} subject={} club={} level={} main={} steppedDown={}",
                 caller.getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), link.getLevel(), becomesMain,
