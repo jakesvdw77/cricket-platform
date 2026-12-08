@@ -169,6 +169,8 @@ await scene(10, async (at, t, mark) => {
 await page.goto(`${RILEY}/home`); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor(); await settle(1000)
 await scene(11, async (at, t, mark) => { mark() })
 
+// The last scene is followed by a tail: closing the recording cuts the end of the take, which showed as a white frame and a clipped last sentence.
+await sleep(3000)
 const video = page.video()
 await context.close()
 const file = await video.path()

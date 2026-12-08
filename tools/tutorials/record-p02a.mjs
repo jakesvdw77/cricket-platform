@@ -179,6 +179,8 @@ await scene(11, async (at, t, mark) => {
   await at(1500); await spotlight(page.getByText(/Morgan/).first())
 })
 
+// The last scene is followed by a tail: closing the recording cuts the end of the take, which showed as a white frame and a clipped last sentence.
+await sleep(3000)
 const video = page.video()
 await context.close()
 const file = await video.path()
