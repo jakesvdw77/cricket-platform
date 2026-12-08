@@ -86,6 +86,7 @@ class LinkRequestManagementServiceImplTest {
     @Mock private LinkRequestSuggester suggester;
     @Mock private LinkRequestOutcomeEmailService outcomeEmailService;
     @Mock private AccessService accessService;
+    @Mock private com.cricketlegend.service.support.ParentContactDefaults parentContactDefaults;
 
     private LinkRequestManagementServiceImpl service;
     private final TestingAuthenticationToken auth = new TestingAuthenticationToken("manager-sub", null, List.of());
@@ -99,7 +100,7 @@ class LinkRequestManagementServiceImplTest {
     void setUp() {
         service = new LinkRequestManagementServiceImpl(linkRequestRepository, personRepository, playerProfileRepository,
                 personLinkRepository, sectionRepository, playerService, playerSectionService, playerSectionNames, suggester,
-                new LinkRequestMapper(), outcomeEmailService, accessService);
+                new LinkRequestMapper(), outcomeEmailService, accessService, parentContactDefaults);
         requester = person("Pat", "Parent");
         request = pending(requester);
         when(accessService.resolveCurrentPersonId(auth)).thenReturn(actorId);

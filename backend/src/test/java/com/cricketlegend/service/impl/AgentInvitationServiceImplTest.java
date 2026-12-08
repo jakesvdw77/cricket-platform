@@ -66,6 +66,7 @@ class AgentInvitationServiceImplTest {
     @Mock private LinkAttemptLimiter limiter;
     @Mock private AgentInvitationEmailService emailService;
     @Mock private com.cricketlegend.repository.PlayerProfileRepository playerProfileRepository;
+    @Mock private com.cricketlegend.service.support.ParentContactDefaults parentContactDefaults;
 
     private AgentInvitationServiceImpl service;
     private final TestingAuthenticationToken auth = new TestingAuthenticationToken(SUB, null, List.of());
@@ -78,7 +79,7 @@ class AgentInvitationServiceImplTest {
     void setUp() {
         service = new AgentInvitationServiceImpl(myPlayerAccess, personRepository, personLinkRepository, clubRepository,
                 linkInvitations, limiter, emailService,
-                new com.cricketlegend.service.support.FollowedClubs(playerProfileRepository, clubRepository));
+                new com.cricketlegend.service.support.FollowedClubs(playerProfileRepository, clubRepository), parentContactDefaults);
         me = Person.builder().id(UUID.randomUUID()).firstName("Me").lastName("Mine").email(EMAIL)
                 .status(PersonStatus.ACTIVE).build();
         child = Person.builder().id(UUID.randomUUID()).firstName("Sam").lastName("Smith")
