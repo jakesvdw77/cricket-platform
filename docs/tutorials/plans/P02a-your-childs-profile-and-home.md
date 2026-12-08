@@ -1,0 +1,66 @@
+# Plan: Parent video 2, Your child's profile and home
+
+**State:** Planned (waiting for the owner's review of the screens; see `docs/standards/tutorials.md` rule 1a)
+**Series and chapter:** Parent series (five videos, `docs/tutorials/roadmap.md` section 3.0), video 2 of 5. Folds in P02a (link your child), P12 (your profile), P03 (your home) and journeys J6 and J7. **Length target:** 150 to 180 seconds **Viewport:** phone 390 x 844
+**Audience and starting point:** a parent who has just finished video 1: signed in, with the club's invitation waiting on the Hub. Also the entry point for a parent who came through video 1b (the club has approved the request and the child appears).
+**End state:** the child is linked, the parent has set a photo and the contact and cricket details, knows what the Home cards and the menu are for, and knows how to link another child.
+
+## Storyboard
+
+| # | Screen or step | What the viewer sees | Function shown |
+|---|---|---|---|
+| 1 | Intro card | "Parent Guide, 2 of 5: Your child's profile and home", about 4 seconds, same style as video 1 | Series intro |
+| 2 | The invitation card | The Hub with the invitation for {Player}; Accept is tapped. The main contact choice is shown if it applies (a parent who accepts becomes the player's main contact; a second parent joins as a contact) | Accept an invitation (Invitations) |
+| 3 | The child appears | The player card at the top of the Hub with the child's first name; the Home cards fill in | Linked child on the Hub |
+| 4 | Home, card by card | A quick pass over the Home cards: Next Match, Selected, Latest Result, Polls, Notifications. One sentence each: what it shows and that a card with nothing to show is hidden | Home cards (P03) |
+| 5 | The menu | The menu opens: Polls, Schedule, Results, Stats, Notifications, Club, Following, Profile, Account; pills show open polls and unread messages. The narration names the groups, not every item | The Hub menu and pills |
+| 6 | Profile, Details | Profile, then Details: the **Photo** (upload from the phone, cropped to the card), phone, alternative contact name and phone; the email is shown but only the main contact can change it. Date of birth and medical aid fields are on this screen too and are **blurred** in the video | Details (contact fields, photo) |
+| 7 | Profile, Cricket Skills | Batting stance, bowling arm, bowling type, Wicketkeeper tick, Save. A short note that the club can also fill these in | Cricket Skills |
+| 8 | A child's profile differs | For a junior, the date of birth is the club's to change (the "I understand" confirmation appears only for an adult changing it); one line on the Profile page says what a junior's profile shows | Junior differences |
+| 9 | Chapter: someone else already looks after this child (J6) | The "contact the main contact" message from Find Your Players, with the main contact's masked details; the parent is told to ask them to add them as a contact | Link by request when a main contact exists |
+| 10 | Chapter: link another child (J7) | Account, Link More Players (or the dashed tile at the end of the player grid): Find Your Players, the child's details, the request sent, or the invitation accepted for a second child; then the player picker with two children | Link More Players, switching children |
+| 11 | Close | "Next: Every week" card | Hand-over to video 3 |
+
+## Review checklist for the owner (the real screens, on the demo club)
+
+| Screen | Where | Check |
+|---|---|---|
+| Invitation card and Accept | Hub Home as the demo parent (Jordan) | Is the invitation obvious? Is the main-contact wording clear to a parent? What happens after Accept (does the child appear at once)? |
+| Home cards | Hub Home | Is each card's title clear? Is a missing card (nothing to show) confusing? Does a first-time parent understand "Selected"? |
+| The menu | Hub menu button | Are the groups in the right order? Do pills read well? Is "Following" confusing for a parent who follows nobody? |
+| Details | Profile, Details | Photo upload on a phone (camera or library, crop, size limit). Is the **alternative contact** explained? Medical aid fields: shown to a parent? Wording of "Only the main contact can change this" on the email. |
+| Cricket Skills | Profile, Cricket Skills | Are the options understandable to a parent who does not play (stance, arm, type)? Is Wicketkeeper clear? |
+| Junior profile line | Profile (junior) | The short line for a junior: is the copy right (no "you" for others, first names)? |
+| Contact the main contact (J6) | Find Your Players for a child that already has a main contact | Masked details legible; is it clear what to do next? |
+| Link More Players | Account, and the dashed tile | Is the tile found without help? After a request, where does the parent wait, and what do they see? |
+| Player picker | Hub with two children | Switching between children; tabs only appear when there is more than one child. |
+
+## Demo data and accounts needed
+
+- **Jordan Hollis** (parent) and **Riley Hollis** (the junior), as in video 1, in the demo club, with the invitation already accepted from the start of the walk (or a fresh invitation for the first scene).
+- A **second child** for Jordan (a made-up junior, "Morgan Hollis"), on the club's books with no contact, so Link Another Child has something to find; and a **third junior who already has a main contact** (for J6).
+- A selected side, an open poll, a recent result and an unread club message, so every Home card has real content for scene 4.
+- A made-up photo for the upload (a cartoon or silhouette, never a real child).
+
+## Open questions and observations (from the planner)
+
+1. **Avatars.** The profile has a **Photo** upload (a picture the parent uploads) but no avatar picker. If "avatars" means choosing a cartoon avatar instead of a photo, that does not exist today. Decide: photo only for the video, or an avatar option as a later spec (a good idea for junior privacy: parents may not want a child's face on a screen).
+2. **Length.** Eleven scenes in about three minutes is tight. If the walk runs long, scenes 9 and 10 can be cut to one chapter each of about 20 seconds, or scene 4 can drop to three cards. Decide at narration time.
+3. **Wording.** The roadmap and older plans say "main agent". The product now says **main contact** everywhere; the narration uses "main contact".
+4. **Obscured screens (rule 3a).** Date of birth and medical aid fields blurred; the parent's phone number and the child's last name blurred where they show; masked details in J6 are shown as the product masks them.
+5. **J5.** A parent whose email the club already holds is asked "Is this you?" on sign-in. Add one sentence after scene 3 only if that screen can be recorded; otherwise it stays in the written steps.
+6. **Photo of a junior.** Confirm the rule: a junior's photo is shown only inside the logged-in Hub, never in shares or exports (consistent with the junior-names rule).
+
+## Obscured screens (docs/standards/tutorials.md rule 3a)
+
+- Date of birth, medical aid provider and member number: blurred.
+- Phone numbers and any last name of a real person: blurred or made-up.
+- Password fields: not shown in this video.
+
+## Review log (changes made, with PR numbers)
+
+None yet.
+
+## Freeze
+
+Not frozen.
