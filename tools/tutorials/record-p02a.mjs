@@ -42,6 +42,8 @@ const GLOW = '@keyframes tutglow{0%,100%{box-shadow:0 0 0 2px #e3b341,0 0 0 0 rg
 const spotlight = async (locator) => {
   await locator.evaluate((el, css) => {
     const doc = el.ownerDocument
+    // One glow at a time: the previous ones are switched off before the next is lit.
+    doc.querySelectorAll('[style*="tutglow"]').forEach((e) => { e.style.animation = '' })
     if (!doc.getElementById('tutglow')) { const s = doc.createElement('style'); s.id = 'tutglow'; s.textContent = css; doc.head.appendChild(s) }
     el.style.animation = 'tutglow 1.4s ease-in-out infinite'; el.style.borderRadius = '8px'
   }, GLOW, { timeout: 4000 }).catch(() => {})

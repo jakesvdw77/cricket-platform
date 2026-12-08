@@ -9,11 +9,11 @@
  },
  {
   "id": 3,
-  "text": "Open the poll for the next match. Choose Available, Maybe or Not available for Riley. That is all the team manager needs."
+  "text": "There may be more than one open poll, so check the number. Open the poll for the next match, and choose Available, Maybe or Not available for Riley. That is all the team manager needs."
  },
  {
   "id": 4,
-  "text": "My Responses lists every answer you have given. If plans change, open the poll again and change the answer, while it is still open."
+  "text": "The Responses tab lists every answer you have given. If plans change, open the poll again and change the answer, while it is still open."
  },
  {
   "id": 5,
@@ -25,22 +25,26 @@
  },
  {
   "id": 7,
-  "text": "Open a match to see where and when, and whether Riley is selected. When the team is announced, the line-up is listed below."
+  "text": "Open a match to see when and where, and whether Riley is selected. Get Directions opens the map, and the weather forecast for the match hours is just below."
  },
  {
   "id": 8,
-  "text": "On match day, a Match-Day Contact card appears with the team manager's name. Choose Show Number, then Call. It only appears around the match."
+  "text": "Once the team is announced, the full line-up is listed lower down, so you can see who is playing."
  },
  {
   "id": 9,
-  "text": "Notifications holds the club's messages. New ones are counted beside the menu entry, and History keeps the older ones."
+  "text": "On match day, a Match-Day Contact card appears at the top, with the team manager's name. Choose Show Number, then Call. It only appears around the match."
  },
  {
   "id": 10,
-  "text": "That is a normal week. Answer the poll, check the match, and call the team manager if you need to."
+  "text": "Notifications holds the club's messages. New ones are counted beside the menu entry, and History keeps the older ones."
  },
  {
   "id": 11,
+  "text": "That is a normal week. Answer the poll, check the match, and call the team manager if you need to."
+ },
+ {
+  "id": 12,
   "text": "In the next guide, After the game, we show how to read results, player stats and the leaderboards."
  }
 ]

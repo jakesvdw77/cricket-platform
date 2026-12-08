@@ -41,6 +41,8 @@ const GLOW = '@keyframes tutglow{0%,100%{box-shadow:0 0 0 2px #e3b341,0 0 0 0 rg
 const spotlight = async (locator) => {
   await locator.evaluate((el, css) => {
     const doc = el.ownerDocument
+    // One glow at a time: the previous ones are switched off before the next is lit.
+    doc.querySelectorAll('[style*="tutglow"]').forEach((e) => { e.style.animation = '' })
     if (!doc.getElementById('tutglow')) { const s = doc.createElement('style'); s.id = 'tutglow'; s.textContent = css; doc.head.appendChild(s) }
     el.style.animation = 'tutglow 1.4s ease-in-out infinite'; el.style.borderRadius = '8px'
   }, GLOW, { timeout: 4000 }).catch(() => {})
@@ -62,7 +64,7 @@ async function recordCard(i, file) {
   console.log(`card scene ${i} recorded`)
 }
 await recordCard(1, 'card-title-p03.html')
-await recordCard(11, 'card-closing-p03.html') // recorded up front, like the title card (recorded after the take it came out 1 second long)
+await recordCard(12, 'card-closing-p03.html') // recorded up front, like the title card (recorded after the take it came out 1 second long)
 
 const dir = path.join(here, 'raw-take'); fs.rmSync(dir, { recursive: true, force: true })
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, storageState: STATE, recordVideo: { dir, size: { width: 390, height: 844 } } })
@@ -90,6 +92,11 @@ const base = () => page.url().replace(/(\/account\/players\/[^/]+)\/.*/, '$1')
 const RILEY = 'http://demo.localhost:5173/account/players/83fe7d5a-5eae-4a10-ba32-c8b85fd68237'
 const menuTo = async (re) => { await tap(page.getByRole('button', { name: 'Menu', exact: true })); await sleep(900); await tap(page.getByRole('button', { name: re }).first()) }
 const settle = async (ms = 700) => sleep(ms)
+// The Hub scrolls inside a container, not the window: scroll the first scrollable element (top = 0 returns to the top).
+const scrollMain = (top, smooth = true) => page.evaluate(([to, behavior]) => {
+  const el = [...document.querySelectorAll('*')].find((e) => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 40 })
+  ;(el ?? window).scrollTo({ top: to, behavior })
+}, [top, smooth ? 'smooth' : 'auto'])
 
 // 2. Home: the Polls card; then the menu and the pill.
 await page.goto(`${RILEY}/home`); await page.getByText('Answer Now').first().waitFor(); await settle(900)
@@ -107,7 +114,7 @@ await scene(3, async (at, t) => {
 })
 // 4. My Responses.
 await scene(4, async (at, t) => {
-  await at(1500); await tap(page.getByRole('tab', { name: /My Responses/ }).or(page.getByText(/My Responses/)).first())
+  await at(1500); await tap(page.getByRole('tab', { name: /^Responses/ }).or(page.getByText(/^Responses/)).first())
   await at(8000); await spotlight(page.getByText(/Available/).first())
 })
 // 5. Schedule, Matches.
@@ -124,35 +131,42 @@ await scene(6, async (at, t) => {
   await at(2200); await spotlight(page.getByLabel(/8 December 2026, 1 match/))
   await at(3800); await spotlight(page.getByLabel(/12 December 2026, 1 match/))
 })
-// 7. A match: where, when, selected, the line-up.
+// 7. A match: when, where, selected, Get Directions, the weather.
 await scene(7, async (at, t) => {
   await at(300); await tap(page.getByRole('tab', { name: 'Matches' }).or(page.getByRole('button', { name: 'Matches' })).first())
-  await at(1600); await tap(page.getByRole('link', { name: /Riverside/ }).first())
+  await at(1500); await tap(page.getByRole('link', { name: /Riverside/ }).first())
   await page.getByText('Your status').first().waitFor()
-  await at(4500); await spotlight(page.getByText('Selected', { exact: true }).first())
-  await at(7500); await page.evaluate(() => window.scrollBy({ top: 420, behavior: 'smooth' }))
+  await at(3600); await spotlight(page.getByText('Where', { exact: true }).first())
+  await at(5400); await spotlight(page.getByText('Selected', { exact: true }).first())
+  await at(7600); await spotlight(page.getByRole('button', { name: 'Get Directions' }))
+  await at(t - 3000); await spotlight(page.locator('[data-testid="match-weather-panel"]'))
 })
-// 8. Match-Day Contact.
+// 8. The line-up.
 await scene(8, async (at, t) => {
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
+  await at(600); await scrollMain(520)
+  await at(2600); await spotlight(page.getByText('S. Taylor').first())
+})
+// 9. Match-Day Contact.
+await scene(9, async (at, t) => {
+  await scrollMain(0)
   await at(1200); await spotlight(page.locator('[data-testid="match-day-contact"]'))
-  await at(6000); await tap(page.getByRole('button', { name: /Show Number/ }))
+  await at(4600); await tap(page.getByRole('button', { name: /Show Number/ }))
   await page.getByText('Call Number').first().waitFor()
   await at(t - 2200); await spotlight(page.getByText('Call Number').first())
 })
-// 9. Notifications.
-await scene(9, async (at, t, mark) => {
+// 10. Notifications.
+await scene(10, async (at, t, mark) => {
   await page.getByRole('button', { name: 'Close' }).click().catch(() => {}); await sleep(700)
   mark()
   await at(500); await tap(page.getByRole('button', { name: 'Menu', exact: true })); await sleep(900)
   await tap(page.getByRole('button', { name: /^Notifications/ }).first())
   await page.getByText(/Nets this Thursday/i).first().waitFor()
   await at(4500); await spotlight(page.getByText(/Nets this Thursday/i).first())
-  await at(8200); await tap(page.getByRole('tab', { name: 'History' }).or(page.getByRole('button', { name: 'History' })).first())
+  await at(7400); await tap(page.getByRole('tab', { name: 'History' }).or(page.getByRole('button', { name: 'History' })).first())
 })
-// 10. A general closing line over the home page.
+// 11. A general closing line over the home page.
 await page.goto(`${RILEY}/home`); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor(); await settle(1000)
-await scene(10, async (at, t, mark) => { mark() })
+await scene(11, async (at, t, mark) => { mark() })
 
 const video = page.video()
 await context.close()
