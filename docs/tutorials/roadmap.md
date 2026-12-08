@@ -89,6 +89,8 @@ The story follows one family (a parent with a junior player) and one adult playe
 | 4 | **After the game** | 120 to 150 s | Results and scorecards (P08), Player Stats (P09), Team Stats and Leaderboards (P10) | Reads results and stats |
 | 5 | **Who can help** | 150 to 180 s | **Access** (P14, spec 171): other contacts and their switches, Remove Access, the child's own login, followers, what is never shared about children (names in shares and exports); the club pages and account tools (P11, P13) as a closing chapter | Parent in full control |
 
+**Welcome video (owner, 2026-12-08), recorded last.** One more video sits in front of the five: a short welcome for the parent that says what Cricket Legend is, gives a quick tour of the application, and names the videos that follow in the series. It is **recorded as the finale** once videos 1 to 5 exist, so the tour shows the finished product and names the real titles. After it is recorded, **the layout of the guides landing page is reviewed again** (the order of the videos, which one is "Start here", where the welcome video sits) before it is changed.
+
 Open: the new-family journey J3 (P01c, P02c: the club does not have the child yet) is not placed. Candidates: a second chapter of video 1, or a sixth video later. Decide before recording video 2. The player track (P01b onwards) is unchanged for now and will be reduced the same way after the parent track ships.
 
 ### Chapter 1: Getting in (about 5 minutes)
