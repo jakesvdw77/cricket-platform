@@ -111,7 +111,9 @@ const inboxFrameButton = () => page.frameLocator('iframe').locator('a').first()
 await page.goto(`${SITE}/account`); await page.waitForURL(/realms/); await page.getByRole('link', { name: 'Create an account' }).waitFor(); await sleep(500)
 await scene(2, async (at, t, mark) => {
   mark()
-  await at(t - 4200); await spotlight(page.getByRole('link', { name: 'Create an account' }))
+  const google = page.locator('a,button').filter({ hasText: 'Google' }).first()
+  await at(2600); await spotlight(google)
+  await at(t - 5200); await google.evaluate((el) => { el.style.animation = '' }); await spotlight(page.getByRole('link', { name: 'Create an account' }))
   await at(t - 1500); await page.getByRole('link', { name: 'Create an account' }).click()
 })
 // 3. The registration form.
