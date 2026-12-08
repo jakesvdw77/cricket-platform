@@ -3,9 +3,9 @@ import { formatDateOfBirth } from '../../../utils/playerFormat'
 // docs/specs/119 Part 3: wording helpers for the link request cards.
 export function waitingText(createdAt: string, now: Date = new Date()): string {
   const created = new Date(createdAt)
-  if (Number.isNaN(created.getTime())) return 'Not recorded'
+  if (Number.isNaN(created.getTime())) return 'not recorded'
   const minutes = Math.max(0, Math.floor((now.getTime() - created.getTime()) / 60000))
-  if (minutes < 60) return 'Less than an hour'
+  if (minutes < 60) return 'less than an hour'
   const hours = Math.floor(minutes / 60)
   if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'}`
   const days = Math.floor(hours / 24)
