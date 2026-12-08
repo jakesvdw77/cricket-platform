@@ -91,7 +91,18 @@ The story follows one family (a parent with a junior player) and one adult playe
 
 **Welcome video (owner, 2026-12-08), recorded last.** One more video sits in front of the five: a short welcome for the parent that says what Cricket Legend is, gives a quick tour of the application, and names the videos that follow in the series. It is **recorded as the finale** once videos 1 to 5 exist, so the tour shows the finished product and names the real titles. After it is recorded, **the layout of the guides landing page is reviewed again** (the order of the videos, which one is "Start here", where the welcome video sits) before it is changed.
 
-Open: the new-family journey J3 (P01c, P02c: the club does not have the child yet) is not placed. Candidates: a second chapter of video 1, or a sixth video later. Decide before recording video 2. The player track (P01b onwards) is unchanged for now and will be reduced the same way after the parent track ships.
+**Two entrances (owner, 2026-12-08).** The parent series has two starting points, both continuing into video 2:
+
+| Starting point | Who | Video | Landing page choice |
+|---|---|---|---|
+| **Invited by your club** | The club has the child on its books and sent an invitation (J1) | Video 1, Getting in (P01a, live) | "My club sent me an invitation" |
+| **New to the club** | No invitation, the club does not have the child yet (J3: P01c, P02c) | **Video 1b, New to the club** (about 100 to 120 s, optional side video, not a sixth step) | "I'm new to the club" |
+
+Video 1b covers: create an account, "no players found", send the club a request with the child's details, the waiting state, the club's reply and the child appearing (the club manager's view appears briefly, details obscured). It is recorded after videos 1 to 5 and before the welcome video, and is linked from the guides landing page, the welcome video and (when the landing layout is revisited) the club's sign-up page. A parent whose email the club already holds and who is asked "Is this you?" (J5) is a short note inside video 2, not a video.
+
+**Title fix:** video 1 is published as "Parent Guide, 1 of 15: Getting in". With five videos the "of 15" is wrong; the title and the guides index (`/srv/cricketlegend/app/tutorials/index.json`) are corrected when the landing page is revisited.
+
+The player track (P01b onwards) is unchanged for now and will be reduced the same way after the parent track ships.
 
 ### Chapter 1: Getting in (about 5 minutes)
 
