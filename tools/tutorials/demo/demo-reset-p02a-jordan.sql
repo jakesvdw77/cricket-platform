@@ -12,3 +12,13 @@ WHERE level='CONTACT' AND club_id=md5('demo-club')::uuid
 UPDATE player_profile SET photo_url=NULL, phone=NULL, email=NULL, alt_contact_name=NULL, alt_contact_phone=NULL,
   bowling_arm=NULL, bowling_type=NULL, is_wicket_keeper=false, batting_position=NULL, is_part_time_bowler=false
 WHERE id=md5('demo-profile-15')::uuid AND club_id=md5('demo-club')::uuid;
+
+-- Video 2 also shows two more families (see demo-seed-p02a.sql): Morgan is not yet linked to Jordan and has no request, Jordan's account has no
+-- phone (typed on the invitation card in scene 2), Avery is not linked to Jordan, and Avery's profile carries Jordan's email so that Find Players
+-- shows the "Ask the main contact" screen (scene 9). The recording script clears that email before scene 10, so the form for Morgan opens.
+UPDATE person SET phone=NULL WHERE email='jordan.hollis@example.test';
+DELETE FROM link_request WHERE account_person_id=(SELECT id FROM person WHERE email='jordan.hollis@example.test');
+DELETE FROM person_link WHERE subject_person_id IN (md5('demo-p02a-morgan')::uuid, md5('demo-p02a-avery')::uuid)
+  AND account_person_id=(SELECT id FROM person WHERE email='jordan.hollis@example.test');
+UPDATE player_profile SET phone=NULL, email=NULL WHERE id=md5('demo-p02a-morgan-profile')::uuid;
+UPDATE player_profile SET phone=NULL, email='jordan.hollis@example.test' WHERE id=md5('demo-p02a-avery-profile')::uuid;

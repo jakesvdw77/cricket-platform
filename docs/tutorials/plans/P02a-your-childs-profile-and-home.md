@@ -97,7 +97,8 @@ Pace about 2.5 words a second, about 170 seconds in all (about 420 words). Recor
 | 8 | The junior line on the Profile page. | Because Riley is a junior, the club looks after the date of birth. Ask the club if it needs to change. | approved 2026-12-08 |
 | 9 | Find Players, "Ask the main contact": the child's card (Avery L., club, section, born year), "Main contact: p***@example.invalid", the buttons Ask The Club To Help and My Requests. | Sometimes a child already has a main contact. You will see this message, with their email partly hidden to protect their privacy. Ask them to add you from their own Player Hub, or choose Ask The Club To Help. | approved 2026-12-08 |
 | 10 | Avatar menu, then Account, then Link More Players, then I am a parent, guardian or cricket agent; the child's details; the request sent. | To link another child, tap your picture, then Account, then Link More Players. Choose parent, guardian or cricket agent, and enter Morgan's details as the club has them. The club checks the request before anyone is linked. | approved 2026-12-08 |
-| 11 | The Hub with Riley and Morgan; the Next card for video 3. | Both children now appear on the Hub. Tap a name to switch. Next, see how every week works. | approved 2026-12-08 |
+| 11 | The Hub with Riley and Morgan. | Both children now appear on the Hub, and you can switch between them with a tap. That is everything you need to get started. | revised 2026-12-08, for approval |
+| 12 | Closing card: "Next: Parent Guide 3 of 5, Every week. Answer polls. Find the match. Know who to call on match day." (after a short pause). | In the next guide, Every week, we show how to answer a poll, find the next match, and see who to call on match day. | revised 2026-12-08, for approval |
 
 Word count about 400. If it runs past 180 seconds, scene 4 drops to three cards and scene 9 to one sentence.
 
