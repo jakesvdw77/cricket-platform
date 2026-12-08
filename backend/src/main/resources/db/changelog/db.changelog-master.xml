@@ -86,5 +86,6 @@
     <include file="db/changelog/v1/079-person-welcome-sent-at.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/080-person-link-levels.sql" relativeToChangelogFile="false"/>
     <include file="db/changelog/v1/081-batting-position-wider.sql" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/082-link-request-requester-role.sql" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

@@ -146,8 +146,15 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
           Player
         </ToggleButton>
       </CompactToggleGroup>
+      <Typography variant="caption" color="text.secondary" sx={{ flexBasis: '100%' }}>
+        {level === 'PLAYER'
+          ? "Player: the player's own login. It is never the main contact, and the main contact decides what it can see and do."
+          : 'Contact: a parent, guardian or cricket agent who manages the player.'}
+      </Typography>
     </Box>
   )
+  // Owner, 2026-12-08: the requester already said which button they pressed. A parent request is a Contact, so the choice is not asked.
+  const askAccessLevel = request?.requesterRole !== 'PARENT'
 
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="sm">
@@ -178,7 +185,7 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
                 Suggested by name and date of birth{suggested.sectionName ? `, ${suggested.sectionName}` : ''}.
               </Typography>
             )}
-            {accessLevel}
+            {askAccessLevel && accessLevel}
             {picked && hasMainAgent && !ownLogin && (
               <FormControl>
                 <FormLabel id="main-agent-mode-label">{mainAgentName ?? 'This player'} is already the main contact. What should happen?</FormLabel>
@@ -193,7 +200,7 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
 
         {step === 'choose' && !existing && (
           <>
-            {accessLevel}
+            {askAccessLevel && accessLevel}
             <Input label="First name" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="off" />
             <Input label="Last name" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="off" />
             <Input
@@ -215,7 +222,7 @@ export function ApproveLinkRequestDialog({ clubId, request, mode, onClose }: App
               </Typography>
             ))}
             {existing && request && picked?.id === suggested?.playerId && dobDiffers(request) && (
-              <Alert severity="warning">{dobDiffersText(request.typedDateOfBirth)}</Alert>
+              <Alert severity="warning">{dobDiffersText(request.typedDateOfBirth, suggested?.dateOfBirth)}</Alert>
             )}
             <Typography variant="body2" color="text.secondary">
               {ownLogin ? "They will use this player's own login, starting with the access set for the player's age. Please check you have verified the request." : 'They will be able to see this player and answer availability. Please check you have verified the request.'}

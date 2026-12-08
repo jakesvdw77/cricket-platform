@@ -130,6 +130,7 @@ public class MyLinkRequestServiceImpl implements MyLinkRequestService {
                 .sectionId(sectionId)
                 .message(message)
                 .contactNumber(request.contactNumber().trim())
+                .requesterRole(request.requesterRole())
                 .status(LinkRequestStatus.PENDING)
                 .build());
         log.info("Link request created: request={} account={} club={} withTarget={}",

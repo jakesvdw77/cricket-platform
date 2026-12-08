@@ -147,7 +147,7 @@ export default function FindYourPlayersPage() {
         <HubBackButton onClick={() => setView('main')} />
         <Heading>Ask the club to help</Heading>
         <Lead>Tell the club who you are and which player you manage. A club manager will check it before anyone is linked.</Lead>
-        <LinkRequestForm dark prefill={prefill} onSent={() => setView('sent')} />
+        <LinkRequestForm dark prefill={prefill} requesterRole={who === 'player' ? 'PLAYER' : who === 'parent' ? 'PARENT' : undefined} onSent={() => setView('sent')} />
       </>
     )
   } else if (view === 'sent') {
@@ -221,7 +221,7 @@ export default function FindYourPlayersPage() {
                   : 'Enter your child\'s details below, as the club has them. A club manager will check it before anyone is linked.'}{' '}
                 {CLUB_APPROVES_COPY}
               </Lead>
-              <LinkRequestForm dark onSent={() => setView('sent')} />
+              <LinkRequestForm dark requesterRole={who === 'player' ? 'PLAYER' : who === 'parent' ? 'PARENT' : undefined} onSent={() => setView('sent')} />
             </>
           ) : (
             free.length > 0 && <Lead>We found these on record for {email ?? 'your email address'}. Untick any that are not yours.</Lead>

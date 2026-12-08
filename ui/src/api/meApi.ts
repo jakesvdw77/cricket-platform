@@ -98,6 +98,8 @@ export interface LinkRequestInput {
   message?: string
   targetPlayerRef?: string
   sectionId?: string
+  // Which button was pressed ("I am a parent..." or "I am a player"), so the club is not asked what access level to give.
+  requesterRole?: 'PARENT' | 'PLAYER'
 }
 
 export type MyLinkRequestStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'CANCELLED'

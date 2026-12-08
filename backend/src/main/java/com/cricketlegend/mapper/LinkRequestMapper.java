@@ -49,7 +49,8 @@ public class LinkRequestMapper {
                 request.getTargetPlayerProfileId(),
                 suggestion,
                 request.getSectionId(),
-                sectionName);
+                sectionName,
+                request.getRequesterRole());
     }
 
     public SuggestedPlayerDto toSuggestedDto(

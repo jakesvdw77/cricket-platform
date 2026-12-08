@@ -24,13 +24,15 @@ export interface LinkRequestFormProps {
   onBack?: () => void
   // The hub's dark field look (inside the console panel).
   dark?: boolean
+  // Which button was pressed on the first step, recorded with the request.
+  requesterRole?: 'PARENT' | 'PLAYER'
 }
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
 
 // docs/specs/119 Part 3: "No player found" and "Ask the club to help". It always ends in the same confirmation whether
 // or not the club has such a player (the server answers identically), so the form never reveals who is on file.
-export function LinkRequestForm({ prefill, onSent, onBack, dark = false }: LinkRequestFormProps) {
+export function LinkRequestForm({ prefill, onSent, onBack, dark = false, requesterRole }: LinkRequestFormProps) {
   const clubs = useMyClubs()
   const create = useCreateLinkRequest()
   const [firstName, setFirstName] = useState(prefill?.firstName ?? '')
@@ -69,6 +71,7 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false }: LinkR
         lastName: lastName.trim(),
         dateOfBirth,
         contactNumber: contactNumber.trim(),
+        ...(requesterRole ? { requesterRole } : {}),
         ...(hasSections && sectionId ? { sectionId } : {}),
         ...(message.trim() ? { message: message.trim() } : {}),
         ...(prefill?.targetPlayerRef ? { targetPlayerRef: prefill.targetPlayerRef } : {}),

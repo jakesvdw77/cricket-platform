@@ -16122,6 +16122,12 @@ components:
         sectionId:
           type: string
           format: uuid
+        requesterRole:
+          type: string
+          description: "Which button the requester pressed: PARENT (I am a parent, guardian or cricket agent) or PLAYER (I am a player). Null on requests made before this; the approving manager is then asked for the access level."
+          enum:
+          - PARENT
+          - PLAYER
       required:
       - clubId
       - firstName
@@ -16236,6 +16242,13 @@ components:
           format: uuid
         sectionName:
           type: string
+        requesterRole:
+          type: string
+          description: "Which button the requester pressed: PARENT (I am a parent, guardian or cricket agent) or PLAYER (I am a player). Null on requests made before this; the approving manager is then asked for the access level."
+          enum:
+          - PARENT
+          - PLAYER
+
     LinkRequestSummaryDto:
       type: object
       properties:
