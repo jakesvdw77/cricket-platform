@@ -130,6 +130,7 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                 .filter(l -> l.getLevel() == PersonLinkLevel.FOLLOWER)
                 .map(PersonLink::getSubjectPersonId)
                 .collect(Collectors.toSet()));
+        Person callerPerson = personRepository.findByKeycloakUserId(authentication.getName()).orElse(null);
         return open.stream()
                 .map(l -> {
                     Person sender = l.getGrantedByPersonId() == null ? null : people.get(l.getGrantedByPersonId());
@@ -143,7 +144,8 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
                             sender == null ? clubName : LinkRequestMapper.fullName(sender),
                             l.isMakeMain(),
                             l.getExpiresAt(),
-                            l.getLevel());
+                            l.getLevel(),
+                            phoneWanted(l, callerPerson));
                 })
                 .toList();
     }
@@ -281,6 +283,18 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         followedClubs.forPlayers(subjectIds).forEach((personId, clubs) ->
                 joined.put(personId, clubs.stream().map(FollowingClubDto::name).collect(Collectors.joining(", "))));
         return joined;
+    }
+
+    /** docs/specs/164 rule 8: nudge for a phone only when this contact would become a junior's main contact and no number is held yet. */
+    private boolean phoneWanted(PersonLink link, Person callerPerson) {
+        if (link.getLevel() != PersonLinkLevel.CONTACT || link.getClubId() == null) {
+            return false;
+        }
+        boolean mainExists = personLinkRepository.findActiveBySubjectAndClub(link.getSubjectPersonId(), link.getClubId()).stream().anyMatch(PersonLink::isMain);
+        if (!link.isMakeMain() && mainExists) {
+            return false;
+        }
+        return parentContactDefaults.phoneWanted(callerPerson, link.getSubjectPersonId(), link.getClubId());
     }
 
     private Person caller(Authentication authentication) {

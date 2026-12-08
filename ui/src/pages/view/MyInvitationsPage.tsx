@@ -19,6 +19,8 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
   const [confirming, setConfirming] = useState(false)
   // docs/specs/164 rule 8: a contact may give their phone now, so the junior's team manager can reach them on match day.
   const [phone, setPhone] = useState('')
+  const [nudging, setNudging] = useState(false)
+  const [nudged, setNudged] = useState(false)
   const busy = accept.isPending || decline.isPending
   const failed = accept.isError || decline.isError
   // docs/specs/169: on the Hub's first screen the card is a sentence with 44 px buttons on a phone.
@@ -28,6 +30,24 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
   const follower = invitation.level === 'FOLLOWER'
   const askPhone = invitation.level === 'CONTACT'
   const acceptNow = () => accept.mutate({ linkId: invitation.linkId, phone })
+  // docs/specs/164 rule 8 (owner, 2026-12-08): a soft nudge, not a block. Accepting a junior's main-contact invitation with no phone asks once.
+  const proceed = () => (invitation.makeMain ? setConfirming(true) : acceptNow())
+  const onAccept = () => {
+    if (invitation.phoneWanted && phone.trim() === '' && !nudged) {
+      setNudging(true)
+      return
+    }
+    proceed()
+  }
+  const addNumber = () => {
+    setNudging(false)
+    setTimeout(() => document.querySelector<HTMLInputElement>('[data-testid="invitation-phone"] input')?.focus(), 0)
+  }
+  const acceptAnyway = () => {
+    setNudging(false)
+    setNudged(true)
+    proceed()
+  }
   const buttonSx = prominent ? { ...hubTouchMinHeight(32), flex: { xs: 1, sm: 'none' } } : {}
 
   return (
@@ -70,12 +90,27 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
           </Typography>
         )}
       </Box>
-      {askPhone && !confirming && (
+      {askPhone && !confirming && !nudging && (
         <Box data-testid="invitation-phone" sx={{ display: 'grid', gap: 0.5, maxWidth: 360, ...darkFieldSx }}>
           <PhoneInput label="Your phone (optional)" value={phone} onChange={setPhone} />
           <Typography fontSize={13} sx={{ color: HUB.muted }}>
             So the team manager can reach {invitation.playerName.split(' ')[0]}'s family on match day. It is never shown to other families.
           </Typography>
+        </Box>
+      )}
+      {nudging && (
+        <Box role="alert" data-testid="invitation-phone-nudge" sx={{ border: 1, borderColor: HUB.gold, borderRadius: '4px', p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1 }}>
+          <Typography fontSize={14}>
+            Without a number, the team manager cannot reach {invitation.playerName.split(' ')[0]}'s family on match day. Accept without a number?
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} onClick={addNumber}>
+              Add Number
+            </Button>
+            <Button variant="secondary" size="compact" sx={{ ...hubOutlineButton, ...buttonSx }} onClick={acceptAnyway}>
+              Accept Anyway
+            </Button>
+          </Box>
         </Box>
       )}
       {confirming ? (
@@ -92,9 +127,9 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
             </Button>
           </Box>
         </Box>
-      ) : (
+      ) : !nudging && (
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={() => (invitation.makeMain ? setConfirming(true) : acceptNow())}>
+          <Button size="compact" sx={{ ...hubGoldButton, ...buttonSx }} disabled={busy} onClick={onAccept}>
             Accept
           </Button>
           <Button variant="secondary" size="compact" sx={{ ...hubOutlineButton, ...buttonSx }} disabled={busy} onClick={() => decline.mutate(invitation.linkId)}>

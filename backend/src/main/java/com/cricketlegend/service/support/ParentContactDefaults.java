@@ -64,6 +64,23 @@ public class ParentContactDefaults {
         }
     }
 
+    /**
+     * True when the card should nudge for a phone: the child is a junior, their profile in this club has no phone yet and the caller has
+     * none on their account (the caller may be null before first sign-in). Only a main contact gets the nudge (the caller decides that).
+     */
+    public boolean phoneWanted(Person callerOrNull, UUID subjectPersonId, UUID clubId) {
+        if (callerOrNull != null && !isBlank(callerOrNull.getPhone())) {
+            return false;
+        }
+        Person subject = personRepository.findById(subjectPersonId).orElse(null);
+        if (subject == null || !isJunior(subject.getDateOfBirth())) {
+            return false;
+        }
+        return playerProfileRepository.findByPersonIdIn(List.of(subjectPersonId)).stream()
+                .filter(p -> clubId != null && clubId.equals(p.getClubId()))
+                .allMatch(p -> isBlank(p.getPhone()));
+    }
+
     private static boolean isJunior(LocalDate dateOfBirth) {
         return dateOfBirth != null && Period.between(dateOfBirth, LocalDate.now()).getYears() < ADULT_AGE;
     }

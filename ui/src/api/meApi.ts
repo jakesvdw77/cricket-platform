@@ -201,6 +201,8 @@ export interface MyInvitation {
   expiresAt: string
   // docs/specs/171: what the invitation is for (a contact, or the player's own login).
   level?: 'CONTACT' | 'PLAYER' | 'FOLLOWER'
+  // docs/specs/164 rule 8: the card nudges once for a phone when this is true (a junior's main contact with no number held yet).
+  phoneWanted?: boolean
 }
 
 export async function listMyInvitations(): Promise<MyInvitation[]> {

@@ -16460,6 +16460,9 @@ components:
           - CONTACT
           - PLAYER
           - FOLLOWER
+        phoneWanted:
+          description: "docs/specs/164 rule 8: true when the card should nudge for the invitee's phone (they would be a junior's main contact and no number is held yet)."
+          type: boolean
     ConfirmActionRequest:
       type: object
       properties:
