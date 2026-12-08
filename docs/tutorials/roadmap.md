@@ -77,6 +77,33 @@ Chapters follow the order a club works through a season. Each video lists what i
 
 The story follows one family (a parent with a junior player) and one adult player through the same season.
 
+### 3.0 The parent track: five videos (owner, 2026-12-08)
+
+**Decided 2026-12-08, replaces the parent column of the list below.** Fifteen or more short videos is too many for a parent to watch, and the junior club gets the parent track first. A parent track is **five videos of 2 to 3 minutes** (about 12 minutes), each one a story rather than a single task. The detailed P-numbers below stay as the coverage map (every function still appears in exactly one video) and as optional deep-dives later. Wording is **main contact**, never "main agent".
+
+| # | Video | Length | Covers (P-numbers folded in) | End state |
+|---|---|---|---|---|
+| 1 | **Getting in** (P01a) | 86 s | **Done and live.** Invitation email, create an account or Google, verify, the invitation waiting | Signed in, invitation waiting |
+| 2 | **Your child's profile and home** | 150 to 180 s | Accept the invitation (P02a), the child appears, **Details** and photo or avatar, **Cricket Skills** (P12), the Home cards and the menu (P03), the "contact the main contact" case (J6), and a closing chapter **Link another child** (J7, Link More Players) | Child linked, profile complete, knows the Hub |
+| 3 | **Every week** | 150 to 180 s | Polls and My Responses (P04), Matches and the calendar (P05), was my child picked, the line-up and shirt numbers (P06), the **Match-Day Contact** card (spec 172), notifications (P07) | Answers polls, knows when and where |
+| 4 | **After the game** | 120 to 150 s | Results and scorecards (P08), Player Stats (P09), Team Stats and Leaderboards (P10) | Reads results and stats |
+| 5 | **Who can help** | 150 to 180 s | **Access** (P14, spec 171): other contacts and their switches, Remove Access, the child's own login, followers, what is never shared about children (names in shares and exports); the club pages and account tools (P11, P13) as a closing chapter | Parent in full control |
+
+**Welcome video (owner, 2026-12-08), recorded last.** One more video sits in front of the five: a short welcome for the parent that says what Cricket Legend is, gives a quick tour of the application, and names the videos that follow in the series. It is **recorded as the finale** once videos 1 to 5 exist, so the tour shows the finished product and names the real titles. After it is recorded, **the layout of the guides landing page is reviewed again** (the order of the videos, which one is "Start here", where the welcome video sits) before it is changed.
+
+**Two entrances (owner, 2026-12-08).** The parent series has two starting points, both continuing into video 2:
+
+| Starting point | Who | Video | Landing page choice |
+|---|---|---|---|
+| **Invited by your club** | The club has the child on its books and sent an invitation (J1) | Video 1, Getting in (P01a, live) | "My club sent me an invitation" |
+| **New to the club** | No invitation, the club does not have the child yet (J3: P01c, P02c) | **Video 1b, New to the club** (about 100 to 120 s, optional side video, not a sixth step) | "I'm new to the club" |
+
+Video 1b covers: create an account, "no players found", send the club a request with the child's details, the waiting state, the club's reply and the child appearing (the club manager's view appears briefly, details obscured). It is recorded after videos 1 to 5 and before the welcome video, and is linked from the guides landing page, the welcome video and (when the landing layout is revisited) the club's sign-up page. A parent whose email the club already holds and who is asked "Is this you?" (J5) is a short note inside video 2, not a video.
+
+**Title fix:** video 1 is published as "Parent Guide, 1 of 15: Getting in". With five videos the "of 15" is wrong; the title and the guides index (`/srv/cricketlegend/app/tutorials/index.json`) are corrected when the landing page is revisited.
+
+The player track (P01b onwards) is unchanged for now and will be reduced the same way after the parent track ships.
+
 ### Chapter 1: Getting in (about 5 minutes)
 
 | ID | Title | Length | Covers | End state |
