@@ -1,0 +1,8 @@
+-- Run right before recording parent video 2 (and 1): puts Jordan Hollis back to "invitation waiting" for Riley, as at the end of video 1.
+-- It turns Jordan's link to Riley back into an open invitation to his address (no account on the link until he accepts). Riley's own login and
+-- Margaret's follow are untouched. Re-runnable. Made-up demo club only.
+UPDATE person_link SET status='INVITED', account_person_id=NULL, invited_email='jordan.hollis@example.test', is_main=false, make_main=true,
+  decided_at=NULL, revoked_at=NULL, revoked_by_person_id=NULL, expires_at=now()+interval '14 days'
+WHERE level='CONTACT' AND club_id=md5('demo-club')::uuid
+  AND subject_person_id=(SELECT person_id FROM player_profile WHERE id=md5('demo-profile-15')::uuid)
+  AND (account_person_id=(SELECT id FROM person WHERE email='jordan.hollis@example.test') OR invited_email='jordan.hollis@example.test');
