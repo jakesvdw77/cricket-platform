@@ -42,6 +42,8 @@
 - A selected side, an open poll, a recent result and an unread club message, so every Home card has real content for scene 4.
 - A made-up photo for the upload (a cartoon or silhouette, never a real child).
 
+**Set up on the local demo club (2026-12-08):** `tools/tutorials/demo/demo-seed-p02a.sql` (run, additive) adds Morgan Hollis (second child, no contact), Avery Lindqvist with her main contact Pat Lindqvist (no login), Riley selected in the announced side, an open poll for the second match, a published result for last fortnight's match and an unread club message. `demo-reset-p02a-jordan.sql` (not run yet) puts Jordan's link to Riley back to a waiting invitation; run it right before recording, because Jordan is currently the active main contact for the spec 171 hand check.
+
 ## Open questions and observations (from the planner)
 
 1. **Avatars.** The profile has a **Photo** upload (a picture the parent uploads) but no avatar picker. If "avatars" means choosing a cartoon avatar instead of a photo, that does not exist today. Decide: photo only for the video, or an avatar option as a later spec (a good idea for junior privacy: parents may not want a child's face on a screen).
