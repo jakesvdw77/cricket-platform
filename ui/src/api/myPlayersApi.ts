@@ -3,7 +3,7 @@ import api from './axiosConfig'
 import type { LeagueFormat } from './leagueApi'
 import type { LeaguePlayingConditions } from './leaguePlayingConditionsApi'
 import type { SocialLink } from '../components/marketing/SocialLinksRow'
-import type { BattingStance, BowlingArm, BowlingType } from './playerApi'
+import type { BattingPosition, BattingStance, BowlingArm, BowlingType } from './playerApi'
 import type { PublicAnswer, PublicAnswers } from './publicAvailabilityShared'
 import type { PublicRoundWindow } from './publicSectionAvailabilityApi'
 
@@ -75,6 +75,9 @@ export interface MyPlayer extends MyPlayerSummary {
   bowlingArm: BowlingArm | null
   bowlingType: BowlingType | null
   isWicketKeeper: boolean
+  // 2026-12-08: where the player usually bats, and the part-time bowler tick (the club's own fields, now on the Cricket Skills page).
+  battingPosition: BattingPosition | null
+  isPartTimeBowler: boolean
   medicalAidProvider: string | null
   medicalAidMemberNumber: string | null
   agentCount: number
@@ -105,6 +108,9 @@ export interface UpdateMyPlayerRequest {
   bowlingArm: BowlingArm | null
   bowlingType: BowlingType | null
   isWicketKeeper: boolean
+  // 2026-12-08: where the player usually bats, and the part-time bowler tick (the club's own fields, now on the Cricket Skills page).
+  battingPosition: BattingPosition | null
+  isPartTimeBowler: boolean
   medicalAidProvider: string | null
   medicalAidMemberNumber: string | null
 }

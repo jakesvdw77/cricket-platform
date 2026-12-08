@@ -64,6 +64,8 @@ public class MyPlayerMapper {
                 profile.getBowlingArm(),
                 profile.getBowlingType(),
                 profile.isWicketKeeper(),
+                profile.getBattingPosition(),
+                profile.isPartTimeBowler(),
                 profile.getMedicalAidProvider(),
                 profile.getMedicalAidMemberNumber(),
                 agentCount,

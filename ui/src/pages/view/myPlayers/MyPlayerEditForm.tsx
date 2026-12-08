@@ -8,7 +8,8 @@ import { EmailInput } from '../../../components/EmailInput'
 import { PhoneInput } from '../../../components/PhoneInput'
 import { MediaUpload } from '../../../components/MediaUpload'
 import { BOWLING_TYPE_OPTIONS } from '../../../components/PlayerForm/PlayerForm'
-import type { BattingStance, BowlingArm, BowlingType } from '../../../api/playerApi'
+import type { BattingPosition, BattingStance, BowlingArm, BowlingType } from '../../../api/playerApi'
+import { BATTING_POSITION_LABEL, BATTING_POSITION_ORDER } from '../../../utils/playerLabels'
 import { HUB, darkFieldSx as darkSx, darkMenuProps, hubGoldButton } from './hubStyle'
 import { HubLeaveConfirm, useHubLeaveGuard } from './hubLeaveGuard'
 import { useUpdateMyPlayer } from '../../../api/myPlayersApi'
@@ -49,13 +50,15 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
   const [bowlingArm, setBowlingArm] = useState<'' | BowlingArm>(player.bowlingArm ?? '')
   const [bowlingType, setBowlingType] = useState<'' | BowlingType>(player.bowlingType ?? '')
   const [isWicketKeeper, setIsWicketKeeper] = useState(player.isWicketKeeper)
+  const [battingPosition, setBattingPosition] = useState<'' | BattingPosition>(player.battingPosition ?? '')
+  const [isPartTimeBowler, setIsPartTimeBowler] = useState(player.isPartTimeBowler)
   const [medicalAidProvider, setMedicalAidProvider] = useState(player.medicalAidProvider ?? '')
   const [medicalAidMemberNumber, setMedicalAidMemberNumber] = useState(player.medicalAidMemberNumber ?? '')
   const [dateOfBirth, setDateOfBirth] = useState(player.dateOfBirth ?? '')
   const [understood, setUnderstood] = useState(false)
   const [dobError, setDobError] = useState<string | undefined>()
   const [emailError, setEmailError] = useState<string | undefined>()
-  const snapshot = JSON.stringify([dateOfBirth, photoUrl, phone, email, altContactName, altContactPhone, battingStance, bowlingArm, bowlingType, isWicketKeeper, medicalAidProvider, medicalAidMemberNumber])
+  const snapshot = JSON.stringify([dateOfBirth, photoUrl, phone, email, altContactName, altContactPhone, battingStance, bowlingArm, bowlingType, isWicketKeeper, battingPosition, isPartTimeBowler, medicalAidProvider, medicalAidMemberNumber])
   const [initialSnapshot] = useState(snapshot)
   const [saved, setSaved] = useState(false)
   useHubLeaveGuard(dark && snapshot !== initialSnapshot && !saved)
@@ -85,6 +88,8 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
       bowlingArm: bowlingArm === '' ? null : bowlingArm,
       bowlingType: bowlingType === '' ? null : bowlingType,
       isWicketKeeper,
+      battingPosition: battingPosition === '' ? null : battingPosition,
+      isPartTimeBowler,
       medicalAidProvider: player.canEditMedical ? blankToNull(medicalAidProvider) : player.medicalAidProvider,
       medicalAidMemberNumber: player.canEditMedical ? blankToNull(medicalAidMemberNumber) : player.medicalAidMemberNumber,
     }
@@ -191,7 +196,16 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
             </MenuItem>
           ))}
         </Input>
+        <Input label="Batting position" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={battingPosition} onChange={select<BattingPosition>(setBattingPosition)}>
+          <MenuItem value="">Not specified</MenuItem>
+          {BATTING_POSITION_ORDER.map((position) => (
+            <MenuItem key={position} value={position}>
+              {BATTING_POSITION_LABEL[position]}
+            </MenuItem>
+          ))}
+        </Input>
         <FormControlLabel control={<Checkbox checked={isWicketKeeper} onChange={(e) => setIsWicketKeeper(e.target.checked)} />} label="Wicketkeeper" />
+        <FormControlLabel control={<Checkbox checked={isPartTimeBowler} onChange={(e) => setIsPartTimeBowler(e.target.checked)} />} label="Part-time bowler" />
       </Box>
         </>
       )}

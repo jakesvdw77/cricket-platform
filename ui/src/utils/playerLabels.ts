@@ -36,7 +36,8 @@ export const BATTING_POSITION_LABEL: Record<BattingPosition, string> = {
   OPENER: 'Opener',
   TOP_ORDER: 'Top Order',
   MIDDLE_ORDER: 'Middle Order',
+  LOWER_MIDDLE_ORDER: 'Lower Middle Order',
   LOWER_ORDER: 'Lower Order',
 }
 
-export const BATTING_POSITION_ORDER: BattingPosition[] = ['OPENER', 'TOP_ORDER', 'MIDDLE_ORDER', 'LOWER_ORDER']
+export const BATTING_POSITION_ORDER: BattingPosition[] = ['OPENER', 'TOP_ORDER', 'MIDDLE_ORDER', 'LOWER_MIDDLE_ORDER', 'LOWER_ORDER']

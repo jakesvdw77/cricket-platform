@@ -12933,6 +12933,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -13388,6 +13389,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -13467,6 +13469,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -16662,6 +16665,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -24832,6 +24836,16 @@ components:
           - GOOGLY
         isWicketKeeper:
           type: boolean
+        battingPosition:
+          type: string
+          enum:
+          - OPENER
+          - TOP_ORDER
+          - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
+          - LOWER_ORDER
+        isPartTimeBowler:
+          type: boolean
         medicalAidProvider:
           type: [string, 'null']
         medicalAidMemberNumber:
@@ -24915,6 +24929,17 @@ components:
           type: [string, 'null']
           format: date
           description: "Null leaves it unchanged; a different value is 403 unless canEditDateOfBirth; 400 for a future date, before 1900 or over 100 years ago. Stored on the shared Person."
+        battingPosition:
+          type: string
+          enum:
+          - OPENER
+          - TOP_ORDER
+          - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
+          - LOWER_ORDER
+        isPartTimeBowler:
+          description: "null leaves the tick as it is."
+          type: boolean
       required:
       - isWicketKeeper
     FieldDto:

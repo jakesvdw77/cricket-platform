@@ -27,7 +27,7 @@ export function bowlerKind(player: Pick<AnalysisPlayer, 'bowlingType' | 'isPartT
   return player.bowlingType ? 'MAIN' : 'NONE'
 }
 
-export const BATTING_POSITIONS: BattingPosition[] = ['OPENER', 'TOP_ORDER', 'MIDDLE_ORDER', 'LOWER_ORDER']
+export const BATTING_POSITIONS: BattingPosition[] = ['OPENER', 'TOP_ORDER', 'MIDDLE_ORDER', 'LOWER_MIDDLE_ORDER', 'LOWER_ORDER']
 
 export interface Gap {
   id: string

@@ -134,6 +134,10 @@ public class MyPlayerServiceImpl implements MyPlayerService {
         set(changed, "bowlingArm", profile.getBowlingArm(), request.bowlingArm(), profile::setBowlingArm);
         set(changed, "bowlingType", profile.getBowlingType(), request.bowlingType(), profile::setBowlingType);
         set(changed, "isWicketKeeper", profile.isWicketKeeper(), request.isWicketKeeper(), profile::setWicketKeeper);
+        set(changed, "battingPosition", profile.getBattingPosition(), request.battingPosition(), profile::setBattingPosition);
+        if (request.isPartTimeBowler() != null) {
+            set(changed, "isPartTimeBowler", profile.isPartTimeBowler(), request.isPartTimeBowler(), profile::setPartTimeBowler);
+        }
 
         profile.setUpdatedBy(held.caller().getId());
         playerProfileRepository.save(profile);
