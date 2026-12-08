@@ -71,7 +71,7 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 await context.addInitScript(tapMarker)
 await context.addInitScript(blurDob)
 // No white flash while a page loads: the document is the app's dark green from the first paint.
-await context.addInitScript(() => { const paint = () => { document.documentElement.style.background = '#0b2d1d' }; paint(); new MutationObserver(paint).observe(document, { childList: true }) })
+await context.addInitScript(() => { const paint = () => { if (document.documentElement) document.documentElement.style.background = '#0b2d1d' }; paint(); new MutationObserver(paint).observe(document, { childList: true }) })
 const page = await context.newPage()
 const started = Date.now()
 const starts = {}
@@ -85,6 +85,8 @@ async function scene(i, run) {
   if (rest > 0) await sleep(rest)
   console.log(`scene ${i}: ${Date.now() - t0} ms (target ${T(i)})`)
 }
+// A short gap before each page load keeps the load out of the end of the previous scene's clip (the clip and the take drift by a fraction of a second).
+const go = async (url) => { await sleep(1000); await page.goto(url) }
 const tap = async (locator) => { await spotlight(locator); await sleep(350); await locator.click() }
 const base = () => page.url().replace(/(\/account\/players\/[^/]+)\/.*/, '$1')
 
@@ -166,7 +168,7 @@ await scene(10, async (at, t, mark) => {
   await at(7400); await tap(page.getByRole('tab', { name: 'History' }).or(page.getByRole('button', { name: 'History' })).first())
 })
 // 11. A general closing line over the home page.
-await page.goto(`${RILEY}/home`); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor(); await settle(1000)
+await go(`${RILEY}/home`); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor(); await settle(1000)
 await scene(11, async (at, t, mark) => { mark() })
 
 // The last scene is followed by a tail: closing the recording cuts the end of the take, which showed as a white frame and a clipped last sentence.

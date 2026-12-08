@@ -72,7 +72,7 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 await context.addInitScript(tapMarker)
 await context.addInitScript(blurDob)
 // No white flash while a page loads: the document is the app's dark green from the first paint.
-await context.addInitScript(() => { const paint = () => { document.documentElement.style.background = '#0b2d1d' }; paint(); new MutationObserver(paint).observe(document, { childList: true }) })
+await context.addInitScript(() => { const paint = () => { if (document.documentElement) document.documentElement.style.background = '#0b2d1d' }; paint(); new MutationObserver(paint).observe(document, { childList: true }) })
 const page = await context.newPage()
 const started = Date.now()
 const starts = {}
@@ -86,6 +86,8 @@ async function scene(i, run) {
   if (rest > 0) await sleep(rest)
   console.log(`scene ${i}: ${Date.now() - t0} ms (target ${T(i)})`)
 }
+// A short gap before each page load keeps the load out of the end of the previous scene's clip (the clip and the take drift by a fraction of a second).
+const go = async (url) => { await sleep(1000); await page.goto(url) }
 const tap = async (locator) => { await spotlight(locator); await sleep(350); await locator.click() }
 const base = () => page.url().replace(/(\/account\/players\/[^/]+)\/.*/, '$1')
 
@@ -108,7 +110,8 @@ await scene(4, async (at) => {
   const card = (re) => page.getByText(re).first()
   await at(1500); await spotlight(card(/NEXT MATCH/i))
   await at(5500); await spotlight(card(/^SELECTED$/i))
-  await at(10500); await spotlight(card(/^NOTIFICATIONS$/i))
+  await at(10000); await spotlight(card(/^POLLS$/i))
+  await at(13000); await spotlight(card(/^NOTIFICATIONS$/i))
 })
 // 5. The menu opens; the pills are circled.
 await scene(5, async (at, t) => {
@@ -131,7 +134,7 @@ await scene(6, async (at, t) => {
 })
 // 7. Cricket Skills.
 await scene(7, async (at, t, mark) => {
-  await page.goto(`${base()}/profile/cricket/edit`); await page.getByLabel('Batting position').waitFor(); await sleep(500)
+  await go(`${base()}/profile/cricket/edit`); await page.getByLabel('Batting position').waitFor(); await sleep(500)
   mark()
   const pick = async (label, option) => { await page.getByLabel(label, { exact: true }).first().click(); await page.getByRole('option', { name: option }).first().click() }
   await at(1800); await pick('Batting position', 'Top Order')
@@ -141,13 +144,13 @@ await scene(7, async (at, t, mark) => {
 })
 // 8. A junior: the date of birth belongs to the club (the pencil on the photo).
 await scene(8, async (at, t, mark) => {
-  await page.goto(`${base()}/profile`); await sleep(1500)
+  await go(`${base()}/profile`); await sleep(1500)
   mark()
   await at(1800); await spotlight(page.getByRole('button', { name: /edit photo/i }))
 })
 // 9. Someone else already looks after a child: the real Find Players screen (Avery's profile carries Jordan's email, see the reset script).
 await scene(9, async (at, t, mark) => {
-  await page.goto(`${SITE}/welcome?as=parent`); await page.getByText('Ask the main contact').first().waitFor({ timeout: 15000 }); await sleep(600)
+  await go(`${SITE}/welcome?as=parent`); await page.getByText('Ask the main contact').first().waitFor({ timeout: 15000 }); await sleep(600)
   mark()
   await at(3000); await spotlight(page.getByText(/Main contact: /))
   await at(9000); await spotlight(page.getByRole('button', { name: 'Ask the club to help' }))
@@ -156,7 +159,7 @@ await scene(9, async (at, t, mark) => {
 sql("UPDATE player_profile SET email=NULL WHERE id=md5('demo-p02a-avery-profile')::uuid")
 // 10. Link another child by the phone route: avatar, Account, Link More Players, parent, Morgan's details.
 await scene(10, async (at, t, mark) => {
-  await page.goto(`${base()}/profile`); await page.getByRole('button', { name: 'Account menu' }).waitFor(); await sleep(900)
+  await go(`${base()}/profile`); await page.getByRole('button', { name: 'Account menu' }).waitFor(); await sleep(900)
   mark()
   await at(800); await tap(page.getByRole('button', { name: 'Account menu' }))
   await at(2200); await tap(page.getByRole('menuitem', { name: 'Account' }).or(page.getByText('Account', { exact: true })).first())
@@ -174,7 +177,7 @@ sql("INSERT INTO person_link(account_person_id,subject_person_id,club_id,status,
 sql("UPDATE link_request SET status='APPROVED' WHERE status='PENDING' AND typed_first_name='Morgan'")
 // 11. Both children on the Hub.
 await scene(11, async (at, t, mark) => {
-  await page.goto(`${SITE}/account`); await page.getByText(/Morgan/).first().waitFor({ timeout: 15000 }); await sleep(600)
+  await go(`${SITE}/account`); await page.getByText(/Morgan/).first().waitFor({ timeout: 15000 }); await sleep(600)
   mark()
   await at(1500); await spotlight(page.getByText(/Morgan/).first())
 })
