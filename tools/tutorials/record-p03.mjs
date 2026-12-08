@@ -112,10 +112,11 @@ await scene(3, async (at, t) => {
   await page.getByRole('button', { name: 'Available', exact: true }).first().waitFor()
   await at(3800); await tap(page.getByRole('button', { name: 'Available', exact: true }).first())
 })
-// 4. My Responses.
+// 4. Recently Closed (missed a poll: contact the club manager), then Responses.
 await scene(4, async (at, t) => {
-  await at(1500); await tap(page.getByRole('tab', { name: /^Responses/ }).or(page.getByText(/^Responses/)).first())
-  await at(8000); await spotlight(page.getByText(/Available/).first())
+  await at(900); await tap(page.getByRole('tab', { name: /^Recently Closed/ }).or(page.getByText(/^Recently Closed/)).first())
+  await at(Math.round(t * 0.5)); await tap(page.getByRole('tab', { name: /^Responses/ }).or(page.getByText(/^Responses/)).first())
+  await at(Math.round(t * 0.78)); await spotlight(page.getByText(/Available/).first())
 })
 // 5. Schedule, Matches.
 await scene(5, async (at, t) => {
