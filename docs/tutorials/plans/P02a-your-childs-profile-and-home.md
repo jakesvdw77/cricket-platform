@@ -19,7 +19,7 @@
 | 7 | Profile, Cricket Skills | Batting stance, bowling arm, bowling type, Wicketkeeper tick, Save. A short note that the club can also fill these in | Cricket Skills |
 | 8 | A child's profile differs | For a junior, the date of birth is the club's to change (the "I understand" confirmation appears only for an adult changing it); one line on the Profile page says what a junior's profile shows | Junior differences |
 | 9 | Chapter: someone else already looks after this child (J6) | The "contact the main contact" message from Find Your Players, with the main contact's masked details; the parent is told to ask them to add them as a contact | Link by request when a main contact exists |
-| 10 | Chapter: link another child (J7) | Account, Link More Players (or the dashed tile at the end of the player grid): Find Your Players, the child's details, the request sent, or the invitation accepted for a second child; then the player picker with two children | Link More Players, switching children |
+| 10 | Chapter: link another child (J7) | **Phone route (recorded):** tap the round avatar at the top right, tap **Account**, tap **Link More Players** (or the dashed tile at the end of the player grid), then **I am a parent, guardian or cricket agent**; Find Your Players, the child's details, the request sent, or the invitation accepted for a second child; then the player picker with two children. The narration says "your account" without saying where the button sits; the written steps add: on a computer, Account is in the top bar (with a badge for pending invitations) | Link More Players, switching children |
 | 11 | Close | "Next: Every week" card | Hand-over to video 3 |
 
 ## Review checklist for the owner (the real screens, on the demo club)
@@ -71,7 +71,9 @@ Owner review of the real screens, 2026-12-08, on the demo club (all on branch `f
 5. **Cricket Skills:** Batting Position added with five groups (Opener, Top Order, Middle Order, Lower Middle Order, Lower Order) and a Part-Time Bowler tick; batting in the first row, bowling in the second (people read across, not down). Migration 081 widens the column.
 6. **Reset script:** `demo-reset-p02a-jordan.sql` also empties Riley's photo, contacts and Cricket Skills, and names Casey as the inviter.
 
-Open from this review: drag and drop on the shared photo upload (parked); a clearer message when a login no longer holds a player ("We could not load this player"); the shirt number stays with the club; prefill and a required phone are not planned.
+7. **Phone and desktop differ only in the control** (owner, 2026-12-08): desktop has an ACCOUNT link in the top bar, the phone has the avatar menu (Account, Sign out); the page behind it (Find Players: "Find yourself or your child") is the same with a different frame. The video records the phone route; no product change.
+
+Open from this review: the Cricket logo overlaps the ball graphic and the copyright wraps in the Find Players footer on a phone (cosmetic); drag and drop on the shared photo upload (parked); a clearer message when a login no longer holds a player ("We could not load this player"); the shirt number stays with the club; prefill and a required phone are not planned.
 
 ## Freeze
 
