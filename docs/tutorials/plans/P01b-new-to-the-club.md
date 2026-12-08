@@ -1,0 +1,6 @@
+# Plan: Parent video 1b, New to the club (parent series, optional entrance)
+
+**State:** Draft recorded 2026-12-08 (owner reviews the draft and comments). **Length:** about 79 seconds. **Viewport:** phone 390 x 844. It sits beside video 1 as "1a invited OR 1b new to the club" and continues into video 2 (the part about accepting an invitation is skipped).
+**Demo data:** `tools/tutorials/demo/demo-seed-p01b.sql` plus `demo-reset-p01b.sh` (deletes the parent's Keycloak login and rows, re-adds Quinn Brooks on the club's books with no contact). New parent Taylor Brooks registers on screen; the club's approval is done in the local demo database (what the club manager's Approve does).
+**Scenes:** title card; sign-in and Create an account; the registration form; the verification email; welcome and "I am a parent"; the request form for Quinn; thank you and My Requests (waiting); the Player Hub with Quinn after approval; closing card pointing to guide 2. Narration in `tools/tutorials/scenes/P01b-new-to-the-club.json`.
+**Observations:** the verification email is a white frame (as in video 1); the club manager's view of the request is not shown; guide 2 still opens with accepting an invitation, so the narration says to skip it.
