@@ -15,3 +15,8 @@ UPDATE message_recipient SET read_at=NULL WHERE player_profile_id=md5('demo-prof
 -- 4. Oakfield Park gets a position (central Johannesburg, a made-up club ground), so the match page shows the weather forecast and Get Directions.
 UPDATE playing_area SET latitude=-26.2041, longitude=28.0473 WHERE id='c4dc1ca8-e752-dacd-e5e8-312ca0e8eafc';
 UPDATE match SET playing_area_id='c4dc1ca8-e752-dacd-e5e8-312ca0e8eafc' WHERE id='f006ea8e-86ad-12ad-0fbf-7240bc5a637b' AND playing_area_id IS NULL;
+-- 5. A closed poll Riley did not answer (the 22 November match, closed on the morning of the game), so Recently Closed has a real "missed one" example.
+DELETE FROM player_availability WHERE poll_id=md5('demo-p03-closedpoll')::uuid;
+DELETE FROM match_availability_poll WHERE id=md5('demo-p03-closedpoll')::uuid;
+INSERT INTO match_availability_poll(id,match_id,team_id,open,auto_close,created_at,updated_at)
+  VALUES (md5('demo-p03-closedpoll')::uuid,'50f3fc0e-1331-3e07-45c8-9dfd2d3b28e6','358b414b-3e83-5f5e-90d2-46f80079616a',false,true, timestamptz '2026-11-18 08:00:00+00', timestamptz '2026-11-22 05:00:00+00');
