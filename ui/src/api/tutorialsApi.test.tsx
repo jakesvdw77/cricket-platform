@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { audienceFromParam, buildCourses, courseForGuide, formatGuideLength, nextStep, parseCourseDefinitions, parseTranscript, getGuides, groupGuides, guideAudienceLabel, guidesFor, guideUrl, paramForAudience, parseGuides, useGuides } from './tutorialsApi'
+import { audienceFromParam, buildCourses, courseForGuide, formatGuideLength, getTranscript, nextStep, parseCourseDefinitions, parseTranscript, getGuides, groupGuides, guideAudienceLabel, guidesFor, guideUrl, paramForAudience, parseGuides, useGuides } from './tutorialsApi'
 import type { Guide } from './tutorialsApi'
 
 const entry = (id: string, audience: string, extra: Record<string, unknown> = {}) => ({ id, title: `T ${id}`, audience, video: `${id}.mp4`, durationSeconds: 60, ...extra })
@@ -163,6 +163,13 @@ describe('tutorialsApi', () => {
     it('keeps the new guide fields and ignores bad resources', () => {
       const g = guide('a', 'PARENT', { course: 'parent', step: 3, bonus: true, transcript: 'a.txt', resources: [{ label: 'Sheet', href: '/x.pdf' }, { label: 'no link' }, 'bad'] })
       expect(g).toMatchObject({ course: 'parent', step: 3, bonus: true, transcript: 'a.txt', resources: [{ label: 'Sheet', href: '/x.pdf' }] })
+    })
+
+    it('getTranscript reads the file and gives an empty list when it cannot', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({ ok: true, text: async () => 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nHi.\n' }).mockResolvedValueOnce({ ok: false }).mockRejectedValueOnce(new Error('down')))
+      expect(await getTranscript('a.vtt')).toEqual(['Hi.'])
+      expect(await getTranscript('a.vtt')).toEqual([])
+      expect(await getTranscript('a.vtt')).toEqual([])
     })
 
     it('reads a transcript out of a WebVTT file', () => {

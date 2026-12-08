@@ -80,13 +80,8 @@ describe('CoursePage', () => {
     expect(window.localStorage.getItem('cl.guides.progress.v1')).toBe('{}')
   })
 
-  it('Back goes to a safe returnTo, else to Guides', async () => {
-    renderAt('/guides/course/parent?returnTo=%2Fmanage%2Ftutorials')
-    expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute('href', '/manage/tutorials')
-  })
-
-  it('ignores an outside returnTo', async () => {
-    renderAt('/guides/course/parent?returnTo=%2F%2Fevil.example')
+  it('Back goes to the guides page', async () => {
+    renderAt('/guides/course/parent')
     expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute('href', '/guides')
   })
 

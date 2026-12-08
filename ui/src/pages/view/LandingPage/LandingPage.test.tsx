@@ -171,7 +171,7 @@ describe('LandingPage Guides section', () => {
     expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '#guides')
     expect(await screen.findByTestId('course-card-team-manager')).toHaveTextContent('2 videos')
     expect(screen.getByTestId('course-card-club-manager')).toHaveTextContent('1 video')
-    expect(screen.getByRole('link', { name: 'Start the Team Manager course' })).toHaveAttribute('href', '/guides/course/team-manager?returnTo=%2F')
+    expect(screen.getByRole('link', { name: 'Start the Team Manager course' })).toHaveAttribute('href', '/guides/course/team-manager')
     // Between the offer and the lead capture.
     const ids = Array.from(document.querySelectorAll('section[id]')).map((node) => node.id)
     expect(ids.indexOf('guides')).toBeGreaterThan(ids.indexOf('offer'))

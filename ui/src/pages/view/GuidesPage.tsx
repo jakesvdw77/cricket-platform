@@ -34,7 +34,7 @@ export default function GuidesPage() {
         </Typography>
         {isLoading && <Typography color="text.secondary">Loading the guides</Typography>}
         {!isLoading && courses.length === 0 && <EmptyState title="No guides yet" description="Check back soon." />}
-        {courses.length > 0 && <GuideBrowser courses={courses} returnTo="/guides" />}
+        {courses.length > 0 && <GuideBrowser courses={courses} />}
       </Container>
     </Box>
   )

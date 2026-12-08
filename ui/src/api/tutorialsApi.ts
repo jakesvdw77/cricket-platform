@@ -268,6 +268,16 @@ export function nextStep(course: Course, guideId: string): CourseStep | null {
   return index >= 0 ? (course.steps[index + 1] ?? null) : null
 }
 
+// The text of a video's transcript (a .vtt or text file under /tutorials/); empty when it cannot be read, never an error.
+export async function getTranscript(file: string): Promise<string[]> {
+  try {
+    const response = await fetch(guideUrl(file), { credentials: 'omit' })
+    return response.ok ? parseTranscript(await response.text()) : []
+  } catch {
+    return []
+  }
+}
+
 export const courseHref = (course: Course): string => `/guides/course/${course.id}`
 
 // Plain text of a WebVTT or text transcript: the header, cue numbers and time lines dropped, one entry per cue.

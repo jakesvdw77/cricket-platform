@@ -330,7 +330,7 @@ export default function LandingPage() {
               {GUIDES.title}
             </Typography>
             <Typography sx={leadSx}>{GUIDES.lead}</Typography>
-            <GuideBrowser courses={courses} returnTo="/" />
+            <GuideBrowser courses={courses} />
           </Section>
         )}
 

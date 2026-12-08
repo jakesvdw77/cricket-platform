@@ -1,6 +1,8 @@
 import { Box, Typography } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import { Button } from '../Button'
+import { CardProgressBar } from '../CardProgressBar'
 import { courseHref } from '../../api/tutorialsApi'
 import type { Course } from '../../api/tutorialsApi'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
@@ -10,19 +12,16 @@ export interface CourseCardProps {
   // Steps watched on this device.
   done?: number
   started?: boolean
-  // Where Back on the course page returns to (docs/standards/page-anatomy.md return navigation).
-  returnTo?: string
 }
 
 const minutes = (seconds: number): string => `${Math.max(1, Math.round(seconds / 60))} min`
 
 // docs/specs/173-guides-as-courses.md rule 1: a course on the guides landing: cover, counts, a progress bar and one button.
-export function CourseCard({ course, done = 0, started = false, returnTo }: CourseCardProps) {
+export function CourseCard({ course, done = 0, started = false }: CourseCardProps) {
   const soon = course.status === 'soon'
   const total = course.steps.length
   const complete = total > 0 && done >= total
   const label = complete ? 'Watch Again' : started ? 'Continue' : 'Start'
-  const to = `${courseHref(course)}${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`
 
   return (
     <Box
@@ -39,10 +38,10 @@ export function CourseCard({ course, done = 0, started = false, returnTo }: Cour
           flexDirection: 'column',
           justifyContent: 'flex-end',
           color: BRAND.cream,
-          background: soon ? 'linear-gradient(135deg, #6b7a70, #3d4a42)' : `linear-gradient(135deg, ${BRAND.green700}, ${BRAND.menu})`,
+          background: soon ? `linear-gradient(135deg, ${BRAND.inkMuted}, ${BRAND.ink900})` : `linear-gradient(135deg, ${BRAND.green700}, ${BRAND.menu})`,
         }}
       >
-        <Box component="span" sx={{ position: 'absolute', top: 12, right: 12, px: 1.25, py: 0.25, borderRadius: '12px', bgcolor: 'rgba(0,0,0,0.55)', fontSize: 12 }}>
+        <Box component="span" sx={{ position: 'absolute', top: 12, right: 12, px: 1.25, py: 0.25, borderRadius: '12px', bgcolor: alpha(BRAND.ink, 0.6), fontSize: 12 }}>
           {soon ? 'Coming soon' : `${course.guides.length} ${course.guides.length === 1 ? 'video' : 'videos'} · ${minutes(course.durationSeconds)}`}
         </Box>
         {course.tagline && (
@@ -65,14 +64,14 @@ export function CourseCard({ course, done = 0, started = false, returnTo }: Cour
             <Typography variant="caption" color="text.secondary">
               {done} of {total} watched
             </Typography>
-            <Box role="progressbar" aria-label={`${course.title} progress`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} sx={{ height: 6, mt: 0.5, borderRadius: '3px', bgcolor: BRAND.cardLine, overflow: 'hidden' }}>
-              <Box sx={{ width: `${(done / total) * 100}%`, height: '100%', bgcolor: BRAND.gold }} />
+            <Box sx={{ mt: 0.5 }}>
+              <CardProgressBar value={done} max={total} ariaLabel={`${course.title} progress`} valueText={`${done} of ${total} watched`} />
             </Box>
           </Box>
         )}
         {!soon && (
           <Box>
-            <Button size="compact" component={RouterLink} to={to} aria-label={`${label} the ${course.title}`}>
+            <Button size="compact" component={RouterLink} to={courseHref(course)} aria-label={`${label} the ${course.title}`}>
               {label}
             </Button>
           </Box>

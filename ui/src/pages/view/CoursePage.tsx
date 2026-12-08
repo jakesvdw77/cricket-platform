@@ -6,7 +6,7 @@ import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { CoursePlayer } from '../../components/CoursePlayer'
 import { LessonList } from '../../components/LessonList'
-import { guideUrl, nextStep, parseTranscript, useCourses } from '../../api/tutorialsApi'
+import { getTranscript, nextStep, useCourses } from '../../api/tutorialsApi'
 import type { Course, Guide } from '../../api/tutorialsApi'
 import { isStepWatched, useAutoplayPreference, useGuideProgress } from '../../hooks/useGuideProgress'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
@@ -15,23 +15,13 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 // docs/specs/173-guides-as-courses.md rule 2: a course on its own public page: the player, the lessons in order, and the tabs.
 type TabName = 'overview' | 'resources' | 'transcript'
 
-// Only a path on this site is a valid place to go back to.
-const safeReturn = (value: string | null): string | null => (value && value.startsWith('/') && !value.startsWith('//') ? value : null)
-
 function Transcript({ guide }: { guide: Guide }) {
   const file = guide.transcript ?? guide.captions
   const { data, isLoading } = useQuery({
     queryKey: ['tutorials', 'transcript', file],
     enabled: Boolean(file),
     retry: false,
-    queryFn: async (): Promise<string[]> => {
-      try {
-        const response = await fetch(guideUrl(file as string), { credentials: 'omit' })
-        return response.ok ? parseTranscript(await response.text()) : []
-      } catch {
-        return []
-      }
-    },
+    queryFn: () => getTranscript(file as string),
   })
   if (!file) return <Typography color="text.secondary">No transcript for this video yet.</Typography>
   if (isLoading) return <Typography color="text.secondary">Loading the transcript</Typography>
@@ -60,7 +50,6 @@ function CourseView({ course }: { course: Course }) {
   const resume = course.steps.find((step) => !isStepWatched(step, progress)) ?? course.steps[0]
   const current = requested ?? resume?.guides.find((guide) => progress[guide.id]?.seconds) ?? resume?.guides[0]
   const next = current ? nextStep(course, current.id) : null
-  const returnTo = safeReturn(params.get('returnTo'))
 
   useDocumentTitle(`${course.title} | Cricket Legend`)
 
@@ -75,7 +64,7 @@ function CourseView({ course }: { course: Course }) {
   return (
     <>
       <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Button variant="secondary" size="compact" component="a" href={returnTo ?? '/guides'}>
+        <Button variant="secondary" size="compact" component="a" href="/guides">
           Back
         </Button>
         <Typography variant="body2" color="text.secondary">

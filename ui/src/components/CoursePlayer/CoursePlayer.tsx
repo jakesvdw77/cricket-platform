@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Box, FormControlLabel, Switch, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import { Button } from '../Button'
+import { CompactSwitch } from '../CompactSwitch'
 import { guideUrl } from '../../api/tutorialsApi'
 import type { Guide } from '../../api/tutorialsApi'
 import { BRAND } from '../../brandTokens'
@@ -69,7 +71,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
   }
 
   return (
-    <Box sx={{ bgcolor: '#0b1f15', borderRadius: '10px', overflow: 'hidden', boxShadow: 2 }}>
+    <Box sx={{ bgcolor: BRAND.menu, borderRadius: '10px', overflow: 'hidden', boxShadow: 2 }}>
       <Box sx={{ position: 'relative' }}>
         <Box
           component="video"
@@ -96,7 +98,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
           <Box
             role="alertdialog"
             aria-label={upNext ? 'Up next' : 'Course complete'}
-            sx={{ position: 'absolute', inset: 0, bgcolor: 'rgba(11,31,21,0.93)', color: BRAND.cream, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.25, p: 2, textAlign: 'center' }}
+            sx={{ position: 'absolute', inset: 0, bgcolor: alpha(BRAND.menu, 0.93), color: BRAND.cream, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.25, p: 2, textAlign: 'center' }}
           >
             {upNext && nextGuide ? (
               <>
@@ -125,12 +127,8 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
           </Box>
         )}
       </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', px: 1.75, py: 1, bgcolor: '#10281b', color: BRAND.cream }}>
-        <FormControlLabel
-          control={<Switch size="small" checked={autoplayNext} onChange={(event) => onAutoplayNextChange(event.target.checked)} />}
-          label="Autoplay next"
-          sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 14 } }}
-        />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', px: 1.75, py: 1, bgcolor: BRAND.green900, color: BRAND.cream }}>
+        <CompactSwitch checked={autoplayNext} onChange={onAutoplayNextChange} label="Autoplay next" />
         <Box sx={{ flex: 1 }} />
         {nextGuide && (
           <Button size="compact" variant="secondary" onClick={() => onPlayNext(nextGuide)} sx={{ bgcolor: 'background.paper' }}>

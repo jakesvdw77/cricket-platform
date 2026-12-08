@@ -26,10 +26,7 @@ describe('CourseCard', () => {
     expect(screen.getByRole('link', { name: 'Watch Again the Parent course' })).toBeInTheDocument()
   })
 
-  it('passes returnTo along, and a coming soon course has no button', () => {
-    const { unmount } = show(<CourseCard course={course} returnTo="/manage/tutorials" />)
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/guides/course/parent?returnTo=%2Fmanage%2Ftutorials')
-    unmount()
+  it('a coming soon course has no button', () => {
     show(<CourseCard course={{ ...course, status: 'soon', guides: [], steps: [] }} />)
     expect(screen.getByText('Coming soon')).toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
