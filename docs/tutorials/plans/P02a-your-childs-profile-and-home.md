@@ -1,6 +1,6 @@
 # Plan: Parent video 2, Your child's profile and home
 
-**State:** Planned (waiting for the owner's review of the screens; see `docs/standards/tutorials.md` rule 1a)
+**State:** Frozen 2026-12-08 (screens agreed by the owner; narration next, see `docs/standards/tutorials.md` rule 1a)
 **Series and chapter:** Parent series (five videos, `docs/tutorials/roadmap.md` section 3.0), video 2 of 5. Folds in P02a (link your child), P12 (your profile), P03 (your home) and journeys J6 and J7. **Length target:** 150 to 180 seconds **Viewport:** phone 390 x 844
 **Audience and starting point:** a parent who has just finished video 1: signed in, with the club's invitation waiting on the Hub. Also the entry point for a parent who came through video 1b (the club has approved the request and the child appears).
 **Journey:** J1, **the existing club member path** (entrance 1, "My club sent me an invitation"): the club already has the child on its books and has invited the parent. A new family (entrance 2, video 1b, journey J3) joins this video at scene 3, once the club has approved the request and the child appears; nothing before scene 3 applies to them, and the demo data for this video does not cover a child the club does not yet have.
@@ -77,4 +77,6 @@ Open from this review: the Cricket logo overlaps the ball graphic and the copyri
 
 ## Freeze
 
-Not frozen.
+**Frozen 2026-12-08** by the owner after walking every screen on the demo club: the invitation card with the phone field and nudge, Link More Players (Morgan with no main contact, Avery with an existing main contact), the request card and approval dialog, the Home screen, Riley's menu, the photo upload, Details, Cricket Skills and the junior Profile line. Frozen at commit `b1c268fb` on branch `feat/p02a-junior-details-labels` (not yet in a PR or deployed; the video is recorded on the local demo club, and the branch must be merged and deployed before the video is published). The screens above do not change until the video is published; a later change means this plan is re-planned.
+
+Parked, not part of this video: the cosmetic footer overlap on Find Players, drag and drop on the photo upload, the clearer "We could not load this player" message, and the "No player found" heading for a parent who already has a player.
