@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Box } from '@mui/material'
-import { MemoryRouter } from 'react-router-dom'
 import { CourseCard } from './CourseCard'
 import type { Course } from '../../api/tutorialsApi'
 
@@ -20,7 +19,7 @@ const course: Course = {
 const meta: Meta<typeof CourseCard> = {
   title: 'Components/CourseCard',
   component: CourseCard,
-  decorators: [(Story) => <MemoryRouter><Box sx={{ maxWidth: 360 }}><Story /></Box></MemoryRouter>],
+  decorators: [(Story) => <Box sx={{ maxWidth: 360 }}><Story /></Box>],
 }
 export default meta
 

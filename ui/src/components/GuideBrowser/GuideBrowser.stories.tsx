@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { MemoryRouter } from 'react-router-dom'
 import { GuideBrowser } from './GuideBrowser'
 import { buildCourses } from '../../api/tutorialsApi'
 import type { CourseDefinition, Guide } from '../../api/tutorialsApi'
@@ -32,7 +31,6 @@ const courses = buildCourses(
 const meta: Meta<typeof GuideBrowser> = {
   title: 'Components/GuideBrowser',
   component: GuideBrowser,
-  decorators: [(Story) => <MemoryRouter><Story /></MemoryRouter>],
 }
 export default meta
 

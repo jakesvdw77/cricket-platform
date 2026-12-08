@@ -26,6 +26,8 @@ export function makeMyPlayer(overrides: Partial<MyPlayer> = {}): MyPlayer {
     bowlingArm: 'RIGHT_ARM',
     bowlingType: null,
     isWicketKeeper: true,
+    battingPosition: null,
+    isPartTimeBowler: false,
     medicalAidProvider: 'Discovery',
     medicalAidMemberNumber: 'D-1234',
     agentCount: 1,

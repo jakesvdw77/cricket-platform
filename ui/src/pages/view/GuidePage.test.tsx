@@ -42,6 +42,12 @@ describe('GuidePage', () => {
     expect(screen.getByRole('link', { name: 'Back To Guides' })).toHaveAttribute('href', '/guides?for=team-manager')
   })
 
+  it('links to the course the guide belongs to', async () => {
+    stubList(true)
+    renderAt('/guides/team-manager')
+    expect(await screen.findByRole('link', { name: 'Team Manager course' })).toHaveAttribute('href', '/guides/course/team-manager?lesson=team-manager')
+  })
+
   it('lists the other guides under More guides, linking to their pages', async () => {
     stubList(true)
     renderAt('/guides/team-manager')
