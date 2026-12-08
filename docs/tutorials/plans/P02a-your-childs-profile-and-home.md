@@ -53,6 +53,8 @@
 4. **Obscured screens (rule 3a).** Date of birth and medical aid fields blurred; the parent's phone number and the child's last name blurred where they show; masked details in J6 are shown as the product masks them.
 5. **J5.** A parent whose email the club already holds is asked "Is this you?" on sign-in. Add one sentence after scene 3 only if that screen can be recorded; otherwise it stays in the written steps.
 6. **Photo of a junior.** Confirm the rule: a junior's photo is shown only inside the logged-in Hub, never in shares or exports (consistent with the junior-names rule).
+7. **Shirt number (owner, 2026-12-08).** The shirt number is shown read-only on the player card and is changed only by the club (Players). Parents cannot change it and the video does not say they can; juniors do not use shirt numbers at every tournament, so no request feature is planned.
+8. **Photo upload (owner, 2026-12-08).** The video uses the made-up sample image `docs/samples/Cricketer profile photo.png` (800 x 800, 129 KB). Drag and drop on desktop is a wanted small change to the shared upload control (parked; the phone video does not show it).
 
 ## Obscured screens (docs/standards/tutorials.md rule 3a)
 
