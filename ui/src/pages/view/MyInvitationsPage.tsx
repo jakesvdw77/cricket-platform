@@ -71,7 +71,7 @@ export function InvitationTile({ invitation, prominent = false }: { invitation: 
         )}
       </Box>
       {askPhone && !confirming && (
-        <Box data-testid="invitation-phone" sx={{ display: 'grid', gap: 0.5, ...darkFieldSx }}>
+        <Box data-testid="invitation-phone" sx={{ display: 'grid', gap: 0.5, maxWidth: 360, ...darkFieldSx }}>
           <PhoneInput label="Your phone (optional)" value={phone} onChange={setPhone} />
           <Typography fontSize={13} sx={{ color: HUB.muted }}>
             So the team manager can reach {invitation.playerName.split(' ')[0]}'s family on match day. It is never shown to other families.
