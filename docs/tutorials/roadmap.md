@@ -100,6 +100,8 @@ The story follows one family (a parent with a junior player) and one adult playe
 
 Video 1b covers: create an account, "no players found", send the club a request with the child's details, the waiting state, the club's reply and the child appearing (the club manager's view appears briefly, details obscured). It is recorded after videos 1 to 5 and before the welcome video, and is linked from the guides landing page, the welcome video and (when the landing layout is revisited) the club's sign-up page. A parent whose email the club already holds and who is asked "Is this you?" (J5) is a short note inside video 2, not a video.
 
+**Bonus video for desktop users (owner, 2026-12-08), after the welcome video.** A short overview of the whole Hub on a desktop browser (1280 x 720): where to find the account, how the menu maximises and minimises, how to pin it, and a quick pass through every area so a new user can navigate. It doubles as a promotional piece because the desktop layout looks good. It is referred to as the **bonus video** and does not renumber the five parent guides. Not recorded yet; needs a plan, narration and the review gate like the others. Hidden meanwhile: the Club menu's Bookings and Other Services (Coming soon) entries, which no video mentions.
+
 **Title fix:** video 1 is published as "Parent Guide, 1 of 15: Getting in". With five videos the "of 15" is wrong; the title and the guides index (`/srv/cricketlegend/app/tutorials/index.json`) are corrected when the landing page is revisited.
 
 The player track (P01b onwards) is unchanged for now and will be reduced the same way after the parent track ships.

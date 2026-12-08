@@ -107,8 +107,10 @@ export const HUB_NAV: HubNavItem[] = [
       { id: 'club.social', label: 'Social Media' },
       // Club info and Field Directory are live; Club opens on the first, Club info.
       { id: 'club.fields', label: 'Field Directory' },
-      { id: 'club.bookings', label: 'Bookings', soon: true, soonCopy: 'Nets and facility bookings.' },
-      { id: 'club.services', label: 'Other Services', soon: true, soonCopy: 'Other services the club offers, once the club adds them.' },
+      // Owner, 2026-12-08: the "Coming soon" entries are hidden until they are built (nothing in the menu, the guides or the videos refers to
+      // them). Remove `visibleWhen` to show them again.
+      { id: 'club.bookings', label: 'Bookings', soon: true, soonCopy: 'Nets and facility bookings.', visibleWhen: () => false },
+      { id: 'club.services', label: 'Other Services', soon: true, soonCopy: 'Other services the club offers, once the club adds them.', visibleWhen: () => false },
     ],
   },
   {
