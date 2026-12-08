@@ -12,6 +12,13 @@ export interface LessonListProps {
   onSelect: (guide: Guide) => void
 }
 
+// The number shown before a title: the guide's own step (so it matches "Guide 1: Getting in"), else its place in the list. A step of 0 or less
+// (the Welcome video) has none. An either-or pair is 1a and 1b.
+function lessonNumber(step: number | null | undefined, index: number, alternative: number | null): string {
+  const number = step ?? index + 1
+  return number > 0 ? `${number}${alternative === null ? '' : String.fromCharCode(97 + alternative)}.` : ''
+}
+
 function Row({ guide, number, current, watched, onSelect }: { guide: Guide; number: string; current: boolean; watched: boolean; onSelect: (guide: Guide) => void }) {
   return (
     <Box
@@ -80,7 +87,7 @@ export function LessonList({ course, currentId, progress, onSelect }: LessonList
               {position > 0 && (
                 <Typography sx={{ textAlign: 'center', fontSize: 12, fontWeight: 700, letterSpacing: '0.2em', color: BRAND.green700 }}>OR</Typography>
               )}
-              <Row guide={guide} number={`${index + 1}${step.guides.length > 1 ? String.fromCharCode(97 + position) : ''}.`} current={guide.id === currentId} watched={Boolean(progress[guide.id]?.watched)} onSelect={onSelect} />
+              <Row guide={guide} number={lessonNumber(step.guides[0].step, index, step.guides.length > 1 ? position : null)} current={guide.id === currentId} watched={Boolean(progress[guide.id]?.watched)} onSelect={onSelect} />
             </Box>
           ))}
         </Box>
