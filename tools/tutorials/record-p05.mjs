@@ -63,7 +63,7 @@ async function recordCard(i, file) {
   console.log(`card scene ${i} recorded`)
 }
 await recordCard(1, 'card-title-p05.html')
-await recordCard(7, 'card-closing-p05.html') // recorded up front, like the title card (recorded after the take it came out 1 second long)
+await recordCard(9, 'card-closing-p05.html') // recorded up front, like the title card (recorded after the take it came out 1 second long)
 
 const dir = path.join(here, 'raw-take'); fs.rmSync(dir, { recursive: true, force: true })
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, storageState: STATE, recordVideo: { dir, size: { width: 390, height: 844 } } })
@@ -130,9 +130,26 @@ await scene(5, async (at, t) => {
 await scene(6, async (at, t) => {
   await at(600); await tap(page.getByRole('button', { name: /Hand over/ }))
 })
-// 7. A closing line over the home page.
+// 7. Followers: menu, Following, Followers tab, Invite Followers.
+await scene(7, async (at, t) => {
+  await at(500); await tap(page.getByRole('button', { name: 'Menu', exact: true })); await sleep(900)
+  await tap(page.getByRole('button', { name: /^Following/ }).first())
+  await page.getByText('Followers', { exact: true }).first().waitFor()
+  await at(5200); await tap(tab('Followers'))
+  await page.getByRole('button', { name: /Invite Followers/ }).waitFor()
+  await at(10500); await tap(page.getByRole('button', { name: /Invite Followers/ }))
+  await page.getByText('Send By Email', { exact: false }).first().waitFor()
+  await at(Math.round(t * 0.8)); await tap(page.getByText('Send By Email', { exact: false }).first())
+})
+// 8. Following: the player followed, opened.
+await scene(8, async (at, t) => {
+  await at(500); await page.goto(`${RILEY}/following`); await page.getByRole('button', { name: /Open Alex Morgan/ }).or(page.getByRole('link', { name: /Open Alex Morgan/ })).first().waitFor()
+  await at(3500); await spotlight(page.getByText('Alex Morgan', { exact: true }).first())
+  await at(7500); await tap(page.getByRole('button', { name: /Open Alex Morgan/ }).or(page.getByRole('link', { name: /Open Alex Morgan/ })).first())
+})
+// 9. A closing line over the home page.
 await go(`${RILEY}/home`); await page.getByText('RILEY HOLLIS', { exact: false }).first().waitFor(); await sleep(1000)
-await scene(7, async (at, t, mark) => { mark() })
+await scene(9, async (at, t, mark) => { mark() })
 
 await sleep(3000)
 const video = page.video()
