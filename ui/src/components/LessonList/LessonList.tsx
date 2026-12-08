@@ -1,0 +1,98 @@
+import { Box, Typography } from '@mui/material'
+import { formatGuideLength, guideUrl } from '../../api/tutorialsApi'
+import type { Course, Guide } from '../../api/tutorialsApi'
+import { isStepWatched } from '../../hooks/useGuideProgress'
+import type { GuideProgress } from '../../hooks/useGuideProgress'
+import { BRAND } from '../../brandTokens'
+
+export interface LessonListProps {
+  course: Course
+  currentId: string
+  progress: GuideProgress
+  onSelect: (guide: Guide) => void
+}
+
+function Row({ guide, number, current, watched, onSelect }: { guide: Guide; number: string; current: boolean; watched: boolean; onSelect: (guide: Guide) => void }) {
+  return (
+    <Box
+      component="button"
+      type="button"
+      onClick={() => onSelect(guide)}
+      aria-current={current ? 'true' : undefined}
+      data-testid={`lesson-${guide.id}`}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: '22px 84px 1fr',
+        gap: 1.25,
+        alignItems: 'center',
+        width: '100%',
+        px: 2,
+        py: 1.25,
+        border: 0,
+        borderBottom: `1px solid ${BRAND.cardLine}`,
+        bgcolor: current ? '#fbf2cf' : 'transparent',
+        boxShadow: current ? `inset 4px 0 0 ${BRAND.gold}` : 'none',
+        font: 'inherit',
+        textAlign: 'left',
+        cursor: 'pointer',
+        '&:hover': { bgcolor: current ? '#fbf2cf' : '#faf8ee' },
+        '&:focus-visible': { outline: `2px solid ${BRAND.gold}`, outlineOffset: -2 },
+      }}
+    >
+      <Box component="span" aria-hidden sx={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid ${watched ? BRAND.green700 : '#b9b394'}`, bgcolor: watched ? BRAND.green700 : 'transparent', color: '#fff', fontSize: 11, lineHeight: '14px', textAlign: 'center' }}>
+        {watched ? '✓' : ''}
+      </Box>
+      <Box sx={{ width: 84, height: 47, borderRadius: '4px', bgcolor: BRAND.menu, overflow: 'hidden' }}>
+        {guide.poster && <Box component="img" src={guideUrl(guide.poster)} alt="" loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.25 }}>
+          {number} {guide.title}
+          {watched && <Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> (watched)</Box>}
+        </Typography>
+        <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}>{guide.durationSeconds > 0 ? formatGuideLength(guide.durationSeconds) : ''}</Typography>
+      </Box>
+    </Box>
+  )
+}
+
+// docs/specs/173-guides-as-courses.md rule 3: the steps in order (an either-or pair under one number with an "or" between), then Bonus.
+export function LessonList({ course, currentId, progress, onSelect }: LessonListProps) {
+  const numbered = course.steps.filter((step) => !step.bonus)
+  const bonus = course.steps.filter((step) => step.bonus)
+  const done = course.steps.filter((step) => isStepWatched(step, progress)).length
+
+  return (
+    <Box component="nav" aria-label={`${course.title} lessons`} sx={{ bgcolor: 'background.paper', borderRadius: '10px', boxShadow: 1, overflow: 'hidden' }}>
+      <Box sx={{ px: 2, py: 1.75, borderBottom: `1px solid ${BRAND.cardLine}` }}>
+        <Typography sx={{ fontWeight: 700, fontSize: 17 }}>{course.title}</Typography>
+        <Typography variant="caption" color="text.secondary">
+          {done} of {course.steps.length} watched
+        </Typography>
+        <Box sx={{ height: 6, mt: 0.75, borderRadius: '3px', bgcolor: BRAND.cardLine, overflow: 'hidden' }}>
+          <Box sx={{ width: course.steps.length ? `${(done / course.steps.length) * 100}%` : 0, height: '100%', bgcolor: BRAND.gold }} />
+        </Box>
+      </Box>
+      {numbered.map((step, index) => (
+        <Box key={step.key}>
+          {step.guides.map((guide, position) => (
+            <Box key={guide.id}>
+              {position > 0 && (
+                <Typography sx={{ textAlign: 'center', fontSize: 12, fontWeight: 700, letterSpacing: '0.2em', color: BRAND.green700 }}>OR</Typography>
+              )}
+              <Row guide={guide} number={`${index + 1}${step.guides.length > 1 ? String.fromCharCode(97 + position) : ''}.`} current={guide.id === currentId} watched={Boolean(progress[guide.id]?.watched)} onSelect={onSelect} />
+            </Box>
+          ))}
+        </Box>
+      ))}
+      {bonus.length > 0 && (
+        <>
+          <Typography sx={{ px: 2, py: 1, bgcolor: '#f1eedc', fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, color: BRAND.green900 }}>Bonus</Typography>
+          {bonus.map((step) => (
+            <Row key={step.key} guide={step.guides[0]} number="" current={step.guides[0].id === currentId} watched={Boolean(progress[step.guides[0].id]?.watched)} onSelect={onSelect} />
+          ))}
+        </>
+      )}
+    </Box>
+  )
+}

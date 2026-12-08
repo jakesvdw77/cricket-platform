@@ -1,16 +1,22 @@
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { Box, Container, Typography } from '@mui/material'
 import { Button } from '../../components/Button'
 import { GuideBrowser } from '../../components/GuideBrowser'
 import { EmptyState } from '../../components/EmptyState'
-import { useGuides } from '../../api/tutorialsApi'
+import { audienceFromParam, courseHref, useCourses } from '../../api/tutorialsApi'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
-// docs/specs/167-tutorial-guides.md "Role choices": the public listing of every guide at /guides (root domain and club addresses). The
-// role choice is in the address (?for=scorer), so a link can point at one role.
+// docs/specs/173-guides-as-courses.md rule 1: the public landing of course cards at /guides (root domain and club addresses). An old
+// ?for=parent link goes to that role's course.
 export default function GuidesPage() {
-  const { data: guides = [], isLoading } = useGuides()
+  const { data: courses = [], isLoading } = useCourses()
+  const [params] = useSearchParams()
   useDocumentTitle('Guides | Cricket Legend')
+
+  const audience = audienceFromParam(params.get('for'))
+  const target = audience ? courses.find((course) => course.audience === audience && course.status === 'live') : undefined
+  if (target) return <Navigate to={courseHref(target)} replace />
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: BRAND.groundMid, color: BRAND.ink900, py: { xs: 3, md: 5 } }}>
@@ -24,11 +30,11 @@ export default function GuidesPage() {
           Guides
         </Typography>
         <Typography color="text.secondary" sx={{ mb: 3 }}>
-          Short videos that show how it works. Pick the one for your role.
+          Short video courses for everyone at the club. Choose yours and watch in order, or jump to what you need.
         </Typography>
         {isLoading && <Typography color="text.secondary">Loading the guides</Typography>}
-        {!isLoading && guides.length === 0 && <EmptyState title="No guides yet" description="Check back soon." />}
-        {guides.length > 0 && <GuideBrowser guides={guides} />}
+        {!isLoading && courses.length === 0 && <EmptyState title="No guides yet" description="Check back soon." />}
+        {courses.length > 0 && <GuideBrowser courses={courses} returnTo="/guides" />}
       </Container>
     </Box>
   )

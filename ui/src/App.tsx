@@ -115,6 +115,7 @@ import EmailSettings from './pages/admin/EmailSettings'
 import { EmptyState } from './components/EmptyState'
 import GuidePage from './pages/view/GuidePage'
 import GuidesPage from './pages/view/GuidesPage'
+import CoursePage from './pages/view/CoursePage'
 import SectionAvailabilityRedirect from './pages/manage/SectionAvailabilityRedirect'
 import AvailabilityHubLayout from './pages/manage/availability/AvailabilityHubLayout'
 import AvailabilityCoveragePage from './pages/manage/availability/coverage/AvailabilityCoveragePage'
@@ -147,6 +148,7 @@ function App() {
                 as every club subdomain, without resolving any Club. */}
             {/* docs/specs/167: a tutorial guide on its own public page, on the root domain and every club address. */}
             <Route path="/guides" element={<GuidesPage />} />
+            <Route path="/guides/course/:course" element={<CoursePage />} />
             <Route path="/guides/:id" element={<GuidePage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
