@@ -1,6 +1,6 @@
 # Plan: Parent video 2, Your child's profile and home
 
-**State:** Frozen 2026-12-08 (screens agreed by the owner; narration next, see `docs/standards/tutorials.md` rule 1a)
+**State:** Draft recorded 2026-12-08 (screens frozen, narration approved, owner liked the draft; waiting for the owner's final comments before it is published)
 **Series and chapter:** Parent series (five videos, `docs/tutorials/roadmap.md` section 3.0), video 2 of 5. Folds in P02a (link your child), P12 (your profile), P03 (your home) and journeys J6 and J7. **Length target:** 150 to 180 seconds **Viewport:** phone 390 x 844
 **Audience and starting point:** a parent who has just finished video 1: signed in, with the club's invitation waiting on the Hub. Also the entry point for a parent who came through video 1b (the club has approved the request and the child appears).
 **Journey:** J1, **the existing club member path** (entrance 1, "My club sent me an invitation"): the club already has the child on its books and has invited the parent. A new family (entrance 2, video 1b, journey J3) joins this video at scene 3, once the club has approved the request and the child appears; nothing before scene 3 applies to them, and the demo data for this video does not cover a child the club does not yet have.
@@ -97,8 +97,8 @@ Pace about 2.5 words a second, about 170 seconds in all (about 420 words). Recor
 | 8 | The junior line on the Profile page. | Because Riley is a junior, the club looks after the date of birth. Ask the club if it needs to change. | approved 2026-12-08 |
 | 9 | Find Players, "Ask the main contact": the child's card (Avery L., club, section, born year), "Main contact: p***@example.invalid", the buttons Ask The Club To Help and My Requests. | Sometimes a child already has a main contact. You will see this message, with their email partly hidden to protect their privacy. Ask them to add you from their own Player Hub, or choose Ask The Club To Help. | approved 2026-12-08 |
 | 10 | Avatar menu, then Account, then Link More Players, then I am a parent, guardian or cricket agent; the child's details; the request sent. | To link another child, tap your picture, then Account, then Link More Players. Choose parent, guardian or cricket agent, and enter Morgan's details as the club has them. The club checks the request before anyone is linked. | approved 2026-12-08 |
-| 11 | The Hub with Riley and Morgan. | Both children now appear on the Hub, and you can switch between them with a tap. That is everything you need to get started. | revised 2026-12-08, for approval |
-| 12 | Closing card: "Next: Parent Guide 3 of 5, Every week. Answer polls. Find the match. Know who to call on match day." (after a short pause). | In the next guide, Every week, we show how to answer a poll, find the next match, and see who to call on match day. | revised 2026-12-08, for approval |
+| 11 | The Hub with Riley and Morgan. | Both children now appear on the Hub, and you can switch between them with a tap. That is everything you need to get started. | approved 2026-12-08 |
+| 12 | Closing card: "Next: Parent Guide 3 of 5, Every week. Answer polls. Find the match. Know who to call on match day." (after a short pause). | In the next guide, Every week, we show how to answer a poll, find the next match, and see who to call on match day. | approved 2026-12-08 |
 
 Word count about 400. If it runs past 180 seconds, scene 4 drops to three cards and scene 9 to one sentence.
 
