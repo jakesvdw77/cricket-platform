@@ -9,9 +9,10 @@ import { countdownLabel, dayLabel, elapsedLabel, selectionLabel } from './matchF
 
 // docs/specs/135 (Match page, figures): four static compact counters, no icons, never clickable. Same job as the manager page's
 // PageCounters, drawn in Hub tokens on the dark console.
-function Figure({ id, label, value, note, aside }: { id: string; label: string; value: string; note?: string; aside?: ReactNode }) {
+// `wide` (Where, which carries Get Directions): the card takes the whole row on a phone, so the ground name and the button sit on one line instead of the name breaking letter by letter.
+function Figure({ id, label, value, note, aside, wide }: { id: string; label: string; value: string; note?: string; aside?: ReactNode; wide?: boolean }) {
   return (
-    <Box data-testid={`match-figure-${id}`} sx={{ flex: '1 1 150px', minWidth: 0, minHeight: 46, border: 1, borderColor: HUB.line, borderRadius: '6px', px: 1.5, py: 0.75, bgcolor: creamAlpha(0.07), display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+    <Box data-testid={`match-figure-${id}`} sx={{ flex: wide ? { xs: '1 1 100%', sm: '1 1 150px' } : '1 1 150px', minWidth: 0, minHeight: 46, border: 1, borderColor: HUB.line, borderRadius: '6px', px: 1.5, py: 0.75, bgcolor: creamAlpha(0.07), display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'center', minWidth: 0 }}>
       <Typography component="span" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: HUB.muted }}>
         {label}
@@ -40,6 +41,7 @@ export function HubMatchFigures({ match, now }: { match: MyMatchDto; now: Date }
         id="where"
         label="Where"
         value={match.playingAreaName || match.venue || 'TBC'}
+        wide={Boolean(match.playingAreaName || match.venue) && match.phase !== 'RECENT'}
         aside={match.phase !== 'RECENT' ? <HubDirectionsButton row={match} venue={match.venue} /> : undefined}
       />
       <Figure id="league" label="League And Season" value={leagueSeason} />

@@ -12,3 +12,6 @@ UPDATE match SET match_date = date_trunc('day', now() AT TIME ZONE 'UTC') + inte
 -- 3. Riley has not answered the open poll yet (the parent answers it in the video), and the message is unread again.
 DELETE FROM player_availability WHERE player_profile_id=md5('demo-profile-15')::uuid AND poll_id='1fafa3cf-aa74-4e5b-8191-a1978fdb2d80';
 UPDATE message_recipient SET read_at=NULL WHERE player_profile_id=md5('demo-profile-15')::uuid AND message_id=md5('demo-p02a-msg')::uuid;
+-- 4. Oakfield Park gets a position (central Johannesburg, a made-up club ground), so the match page shows the weather forecast and Get Directions.
+UPDATE playing_area SET latitude=-26.2041, longitude=28.0473 WHERE id='c4dc1ca8-e752-dacd-e5e8-312ca0e8eafc';
+UPDATE match SET playing_area_id='c4dc1ca8-e752-dacd-e5e8-312ca0e8eafc' WHERE id='f006ea8e-86ad-12ad-0fbf-7240bc5a637b' AND playing_area_id IS NULL;
