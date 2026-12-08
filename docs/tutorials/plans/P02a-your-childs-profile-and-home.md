@@ -3,6 +3,7 @@
 **State:** Planned (waiting for the owner's review of the screens; see `docs/standards/tutorials.md` rule 1a)
 **Series and chapter:** Parent series (five videos, `docs/tutorials/roadmap.md` section 3.0), video 2 of 5. Folds in P02a (link your child), P12 (your profile), P03 (your home) and journeys J6 and J7. **Length target:** 150 to 180 seconds **Viewport:** phone 390 x 844
 **Audience and starting point:** a parent who has just finished video 1: signed in, with the club's invitation waiting on the Hub. Also the entry point for a parent who came through video 1b (the club has approved the request and the child appears).
+**Journey:** J1, **the existing club member path** (entrance 1, "My club sent me an invitation"): the club already has the child on its books and has invited the parent. A new family (entrance 2, video 1b, journey J3) joins this video at scene 3, once the club has approved the request and the child appears; nothing before scene 3 applies to them, and the demo data for this video does not cover a child the club does not yet have.
 **End state:** the child is linked, the parent has set a photo and the contact and cricket details, knows what the Home cards and the menu are for, and knows how to link another child.
 
 ## Storyboard
