@@ -1,0 +1,62 @@
+[
+ {
+  "id": 1,
+  "text": "This is a tour of your Player Hub, the place where a player sees everything the club has for them. We start on Home."
+ },
+ {
+  "id": 2,
+  "text": "Home shows what needs you today. Here there is a poll waiting for an answer, the next match, a note that you are in the team, the latest result and, along the bottom, a countdown to your next game. These cards change as things happen at the club."
+ },
+ {
+  "id": 3,
+  "text": "Tap Menu to see everything else. On a phone the menu is a full page. On a bigger screen it sits down the side."
+ },
+ {
+  "id": 4,
+  "text": "Polls is where you tell the club if you can play. Open the match, then choose Available, Maybe or Not available. You can change your answer until the poll closes."
+ },
+ {
+  "id": 5,
+  "text": "Schedule has three pages. Matches shows what is coming up, with the weather, whether you were selected, a button to answer availability and one for directions."
+ },
+ {
+  "id": 6,
+  "text": "Leagues shows the leagues your team plays in, and Calendar shows the whole month, with your games set apart from the club's other games."
+ },
+ {
+  "id": 7,
+  "text": "Results lists every finished match, and your recent form along the top. Under each result you can see how you did, for example how many runs you scored and off how many balls."
+ },
+ {
+  "id": 8,
+  "text": "Stats has three pages: Player Stats, Team Stats and Leaderboards. We only glance at them here, because the stats videos go through every card."
+ },
+ {
+  "id": 9,
+  "text": "Notifications is where messages from the club arrive. New ones are marked, and older ones move to History."
+ },
+ {
+  "id": 10,
+  "text": "Club holds the club's details, its gallery, its social media pages and the Field Directory, so you always know where the ground is."
+ },
+ {
+  "id": 11,
+  "text": "Following lets a relative or friend follow your stats and results. Following is by invitation only. Nobody can ask to follow you."
+ },
+ {
+  "id": 12,
+  "text": "Profile is your own record. Details shows your jersey number, date of birth, section and team. Press Edit to add your phone number and email, and your photo. Cricket Skills holds how you bat and bowl."
+ },
+ {
+  "id": 13,
+  "text": "Access shows who else can see and update your record. As an adult player, that is you. On a child's record, this is where parents are added and handed over."
+ },
+ {
+  "id": 14,
+  "text": "If you are a player and also a parent, you get a picker when you sign in, with your own tile first and your child's next. Each tile opens a separate Hub, so your own answers and your child's never mix. Switch profile takes you back to the picker."
+ },
+ {
+  "id": 15,
+  "text": "The round button in the corner opens your account, with invitations, linking more players and signing out. That is the Player Hub. The next videos take you through the stats, card by card."
+ }
+]
