@@ -45,6 +45,9 @@ function CourseView({ course }: { course: Course }) {
   const [confirmReset, setConfirmReset] = useState(false)
   // The page opens without playing (no sound before a tap); a tap on a lesson or an Up next starts the video.
   const [autoStart, setAutoStart] = useState(false)
+  // The lesson reached with Next Lesson, Play Now or the Up next countdown starts at the beginning; one picked from the list, or the lesson
+  // the page opens on, resumes where it was left (spec 173 rule 5).
+  const [fromStartId, setFromStartId] = useState<string | null>(null)
 
   const requested = course.guides.find((guide) => guide.id === params.get('lesson'))
   // Where the page opens (the first lesson not yet watched) is worked out ONCE. If it followed progress, marking a lesson watched at 90%
@@ -58,8 +61,9 @@ function CourseView({ course }: { course: Course }) {
 
   useDocumentTitle(`${course.title} | Cricket Legend`)
 
-  const select = (guide: Guide, play = true) => {
+  const select = (guide: Guide, play = true, fromStart = false) => {
     setAutoStart(play)
+    setFromStartId(fromStart ? guide.id : null)
     const nextParams = new URLSearchParams(params)
     nextParams.set('lesson', guide.id)
     setParams(nextParams, { replace: true, preventScrollReset: true })
@@ -98,13 +102,13 @@ function CourseView({ course }: { course: Course }) {
             <CoursePlayer
               guide={current}
               autoPlay={autoStart}
-              startAt={progress[current.id]?.watched ? 0 : (progress[current.id]?.seconds ?? 0)}
+              startAt={fromStartId === current.id || progress[current.id]?.watched ? 0 : (progress[current.id]?.seconds ?? 0)}
               nextGuide={next?.guides[0] ?? null}
               autoplayNext={autoplayNext}
               onAutoplayNextChange={setAutoplayNext}
               onProgress={(seconds) => saveSeconds(current.id, seconds)}
               onWatched={() => markWatched(current.id)}
-              onPlayNext={(guide) => select(guide)}
+              onPlayNext={(guide) => select(guide, true, true)}
             />
             <Typography component="h2" sx={{ mt: 2, fontWeight: 700, fontSize: 20 }}>
               {current.title}

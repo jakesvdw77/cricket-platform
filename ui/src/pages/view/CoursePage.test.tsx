@@ -63,6 +63,27 @@ describe('CoursePage', () => {
     expect(screen.getByTestId('guide-video')).toHaveAttribute('src', '/tutorials/t.mp4')
   })
 
+  it('Next Lesson starts the next lesson at the beginning even if it was part watched; picking it from the list resumes', async () => {
+    const user = userEvent.setup()
+    window.localStorage.setItem('cl.guides.progress.v1', JSON.stringify({ c: { watched: false, seconds: 40 } }))
+    renderAt('/guides/course/parent?lesson=a')
+    const video = (await screen.findByTestId('guide-video')) as HTMLVideoElement
+    const loaded = () => {
+      Object.defineProperty(video, 'duration', { value: 100, configurable: true })
+      Object.defineProperty(video, 'currentTime', { value: 0, writable: true, configurable: true })
+      fireEvent.loadedMetadata(video)
+      return video.currentTime
+    }
+    // From step 1 the next lesson is c (a and b are one either-or step); it was part watched but starts at the beginning.
+    await user.click(screen.getByRole('button', { name: 'Next Lesson' }))
+    expect(video).toHaveAttribute('src', '/tutorials/c.mp4')
+    expect(loaded()).toBe(0)
+    await user.click(screen.getByTestId('lesson-t'))
+    await user.click(screen.getByTestId('lesson-c'))
+    expect(video).toHaveAttribute('src', '/tutorials/c.mp4')
+    expect(loaded()).toBe(40)
+  })
+
   it('resumes at the first unwatched step', async () => {
     window.localStorage.setItem('cl.guides.progress.v1', JSON.stringify({ b: { watched: true, seconds: 0 } }))
     renderAt('/guides/course/parent')
