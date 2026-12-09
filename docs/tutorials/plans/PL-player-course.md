@@ -31,7 +31,7 @@
 | 10 | **S05s Leaderboards and awards** | new |
 | Bonus | The desktop tour | shared from the Parent course (`alsoIn`) |
 
-Not shared (owner, 2026-12-08): Who can help and Your child's profile and home. The stats videos are written neutrally with the player's first name, so the **Parent course can show them too** (a parent reads a child's stats): proposed `alsoIn` for the Parent course, owner to confirm (open question 1).
+Not shared (owner, 2026-12-08): Who can help and Your child's profile and home. **The stats videos are not added to the Parent course** (owner, 2026-12-09: no change to the Parent series). Instead the Parent course's summary, shown on its card and at the top of its page, points to the Player course: "For the stats in depth, see the Player course." (data only, in the server `index.json`). The videos are written neutrally with the player's first name, so a parent can still use them.
 
 ## The stats series (owner, 2026-12-09)
 
@@ -95,7 +95,7 @@ The consent screen (spec 168) ships off and is not in the video until the lawyer
 
 ## Open questions and observations (from the planner)
 
-1. **Do the stats videos also go into the Parent course?** Proposed yes (a parent reads their child's stats). Confirm, and say where they sit among its steps.
+1. **Stats in the Parent course: decided.** A pointer in the Parent course summary, no shared videos (see above).
 2. **Demo results data: done** (owner said seed it, 2026-12-09); see Demo data above.
 3. **How long may each stats video be?** The plan allows 3 to 5 minutes for a section with 20 to 30 cards. Longer, or split into more videos?
 4. **Invite player email (decision 5):** needs its own spec before it is built (next free number 174), including what the email says, the guide link and who may send it.
