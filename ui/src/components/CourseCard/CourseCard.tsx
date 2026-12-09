@@ -12,12 +12,14 @@ export interface CourseCardProps {
   // Steps watched on this device.
   done?: number
   started?: boolean
+  // Where the button goes; the manager Tutorials page adds a returnTo so Back returns there (spec 173 rule 7).
+  href?: string
 }
 
 const minutes = (seconds: number): string => `${Math.max(1, Math.round(seconds / 60))} min`
 
 // docs/specs/173-guides-as-courses.md rule 1: a course on the guides landing: cover, counts, a progress bar and one button.
-export function CourseCard({ course, done = 0, started = false }: CourseCardProps) {
+export function CourseCard({ course, done = 0, started = false, href }: CourseCardProps) {
   const soon = course.status === 'soon'
   const total = course.steps.length
   const complete = total > 0 && done >= total
@@ -71,7 +73,7 @@ export function CourseCard({ course, done = 0, started = false }: CourseCardProp
         )}
         {!soon && (
           <Box>
-            <Button size="compact" component={RouterLink} to={courseHref(course)} aria-label={`${label} the ${course.title}`}>
+            <Button size="compact" component={RouterLink} to={href ?? courseHref(course)} aria-label={`${label} the ${course.title}`}>
               {label}
             </Button>
           </Box>

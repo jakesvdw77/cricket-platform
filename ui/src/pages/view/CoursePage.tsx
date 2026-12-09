@@ -11,6 +11,7 @@ import type { Course, Guide } from '../../api/tutorialsApi'
 import { isStepWatched, useAutoplayPreference, useGuideProgress } from '../../hooks/useGuideProgress'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { safeReturnLabel, safeReturnTo, RETURN_LABEL_PARAM, RETURN_TO_PARAM } from '../../utils/returnTo'
 
 // docs/specs/173-guides-as-courses.md rule 2: a course on its own public page: the player, the lessons in order, and the tabs.
 type TabName = 'overview' | 'resources' | 'transcript'
@@ -53,6 +54,11 @@ function CourseView({ course }: { course: Course }) {
 
   useDocumentTitle(`${course.title} | Cricket Legend`)
 
+  // Opened from the manager Tutorials page: Back returns there. Public visits have no returnTo and Back is a plain link to /guides.
+  const returnTo = safeReturnTo(params.get(RETURN_TO_PARAM))
+  const returnLabel = returnTo ? (safeReturnLabel(params.get(RETURN_LABEL_PARAM)) ?? 'Tutorials') : 'Guides'
+  const backHref = returnTo ?? '/guides'
+
   const select = (guide: Guide, play = true) => {
     setAutoStart(play)
     const nextParams = new URLSearchParams(params)
@@ -64,12 +70,12 @@ function CourseView({ course }: { course: Course }) {
   return (
     <>
       <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Button variant="secondary" size="compact" component="a" href="/guides">
+        <Button variant="secondary" size="compact" component={RouterLink} to={backHref}>
           Back
         </Button>
         <Typography variant="body2" color="text.secondary">
-          <Link component={RouterLink} to="/guides" underline="hover">
-            Guides
+          <Link component={RouterLink} to={backHref} underline="hover">
+            {returnLabel}
           </Link>{' '}
           / {course.title}
         </Typography>

@@ -1,6 +1,6 @@
 # Plan: Player course (P01p Joining as a player, P02p Find yourself)
 
-**State:** P00p, P01p, P02p and P03p recorded and approved 2026-12-09 and in server-index (course live); the stats series S01s to S05s is next. Planned (2026-12-09). The owner answered the first round of questions the same day (decisions below). Next: walk the screens, then the owner says "frozen" per video (`docs/standards/tutorials.md` rule 1a).
+**State:** P00p, P01p, P02p and P03p recorded and approved 2026-12-09 and in server-index (course live); S02s approved 2026-12-09 and in server-index (S01s recorded); S03s to S05s next. Planned (2026-12-09). The owner answered the first round of questions the same day (decisions below). Next: walk the screens, then the owner says "frozen" per video (`docs/standards/tutorials.md` rule 1a).
 **Series and chapter:** the **Player** course (card 3 in the Guides area, spec 173). It replaces the older player-track plan `P01b-joining-as-a-player.md` (kept for its review checklist, now superseded) and the roadmap's P02b. Named **P01p** and **P02p** so they do not clash with the parent video "P01b New to the club".
 **Audience and starting point:** an adult who plays for the club and has no account, or a player whose email the club already holds. They were told "go to the club's address and sign up" (an adult gets no invitation email today).
 **End state:** signed in, linked to their own player record (or waiting for the club to approve), on their own Player Hub, ready for the shared videos.
