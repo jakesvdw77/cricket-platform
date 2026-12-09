@@ -18,6 +18,7 @@ A brand-new person who signs in lands on a Hub that says "No players yet. Once a
 5. **Wording** is for people who are not necessarily the player (the Hub copy rule), but this onboarding speaks to the signed-in person directly; UK spelling, no em dashes; Title Case on buttons and headings.
 6. **Staff who are not yet assigned** (decided 2026-12-09, found walking the scorer demo account). A scorer, team manager or club manager has no players and, until the club assigns them, no access, so they land on Find Yourself Or Your Child. Under the two choices a line says: here to score, manage a team or run a club? There is nothing to find here; the club gives you that access and it shows up once they have added you. A **Check Again** button beside it signs the person through the routing again (`/post-login`), which sends them to their scorer or manager home once assigned.
 7. **No new backend**: everything uses the existing endpoints (`GET /me/players`, `/me/link-requests`, `/me/invitations`, accept and decline). If an endpoint needed here is missing, say so before building it.
+8. **An adult linking their own record is told so** (decided 2026-12-09). After Confirm on Find Yourself, an adult is told "You are now linked as {Name}" with "In Player Hub you can see your details and answer availability."; a parent linking a child keeps "You now manage {Name}".
 
 ## UI Requirements
 

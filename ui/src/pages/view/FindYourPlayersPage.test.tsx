@@ -90,6 +90,16 @@ describe('FindYourPlayersPage', () => {
       expect(await screen.findByTestId('location')).toHaveTextContent('/account')
     })
 
+    it('tells an adult who confirms their own record that they are linked, not that they manage someone', async () => {
+      const user = userEvent.setup()
+      setup({ withoutMainAgent: [free({ adult: true, birthYear: 1990 })], withMainAgent: [] })
+
+      await user.click(await screen.findByRole('button', { name: 'Confirm' }))
+
+      expect(await screen.findByRole('heading', { name: 'You are now linked as Aman N.' })).toBeInTheDocument()
+      expect(screen.getByText('In Player Hub you can see your details and answer availability.')).toBeInTheDocument()
+    })
+
     it('disables Confirm when everyone is unticked', async () => {
       const user = userEvent.setup()
       setup({ withoutMainAgent: [free()], withMainAgent: [] })

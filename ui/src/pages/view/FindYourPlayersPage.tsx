@@ -78,6 +78,8 @@ export default function FindYourPlayersPage() {
   const clubHome = useClubHome()
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
   const [linkedNames, setLinkedNames] = useState<string[] | null>(null)
+  // docs/specs/169 rule 8: an adult who confirms their own record is told they are linked, not that they manage someone.
+  const [linkedSelf, setLinkedSelf] = useState(false)
   // docs/specs/119 Part 3 (3B): 'form' is "Ask the club to help" for one matched player, 'sent' the one confirmation shown
   // after every request, 'mine' the requester's own status list.
   // /welcome?view=requests opens straight on the requester's own list (the Account page's Link Requests card).
@@ -113,8 +115,8 @@ export default function FindYourPlayersPage() {
     body = (
       <>
         <CheckCircleOutlineIcon sx={{ fontSize: 40, color: HUB.gold }} />
-        <Heading>You now manage {linkedNames.join(', ')}</Heading>
-        <Lead>In Player Hub you can see their details and answer availability for them.</Lead>
+        <Heading>{linkedSelf ? `You are now linked as ${linkedNames.join(', ')}` : `You now manage ${linkedNames.join(', ')}`}</Heading>
+        <Lead>{linkedSelf ? 'In Player Hub you can see your details and answer availability.' : 'In Player Hub you can see their details and answer availability for them.'}</Lead>
         <Box>
           <Button onClick={() => navigate('/account')} sx={{ ...bigButton, ...hubGoldButton }}>
             Go to Player Hub
@@ -291,7 +293,12 @@ export default function FindYourPlayersPage() {
                   onClick={() =>
                     confirm.mutate(
                       selected.map((p) => p.ref),
-                      { onSuccess: () => setLinkedNames(selected.map(describe)) },
+                      {
+                        onSuccess: () => {
+                          setLinkedSelf(selected.every((p) => p.adult))
+                          setLinkedNames(selected.map(describe))
+                        },
+                      },
                     )
                   }
                 >

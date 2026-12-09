@@ -1,21 +1,51 @@
 # Plan: Player course (P01p Joining as a player, P02p Find yourself)
 
-**State:** Planned (2026-12-09), waiting for the owner's answers to the open questions and for the screens to be walked (`docs/standards/tutorials.md` rule 1a).
+**State:** Planned (2026-12-09). The owner answered the first round of questions the same day (decisions below). Next: walk the screens, then the owner says "frozen" per video (`docs/standards/tutorials.md` rule 1a).
 **Series and chapter:** the **Player** course (card 3 in the Guides area, spec 173). It replaces the older player-track plan `P01b-joining-as-a-player.md` (kept for its review checklist, now superseded) and the roadmap's P02b. Named **P01p** and **P02p** so they do not clash with the parent video "P01b New to the club".
 **Audience and starting point:** an adult who plays for the club and has no account, or a player whose email the club already holds. They were told "go to the club's address and sign up" (an adult gets no invitation email today).
 **End state:** signed in, linked to their own player record (or waiting for the club to approve), on their own Player Hub, ready for the shared videos.
+
+## Owner decisions (2026-12-09)
+
+1. **Children's own logins:** mention in passing (a young player has their own sign-in, set up by the parent; the same screens apply). Children may watch these videos too, so the wording stays plain. No deep dive.
+2. **A Welcome video for the Player card: yes** (P00p, a short player welcome, about 45 s).
+3. **An in-depth Hub tour: yes**, as its own video (P03p), not a few seconds inside P02p.
+4. **Copy fix: yes.** An adult confirming their own record is told "You are now linked as ..." (spec 169 rule 8, built in PR #210 with a test).
+5. **An "Invite player" email for adults: yes**, as a feature. It needs its own spec (not built, not part of this plan); until it ships the videos say "the club tells you to sign up".
+6. **Stats in depth:** a stats overview video, then videos that show **every card in each section** and what it means (for example batting trends, bowling), the same for the team stats and the leaderboards. Longer or separate videos are both fine, so they are separate videos (below).
 
 ## The course (what the Player card shows)
 
 | Step | Video | Source |
 |---|---|---|
+| 0 | **P00p Welcome, players** (about 45 s) | new |
 | 1 | **P01p Joining as a player** (about 90 s) | new |
 | 2 | **P02p Find yourself** (about 120 s) | new |
-| 3 | Every week | shared from the Parent course (`alsoIn`, step 3) |
-| 4 | After the game | shared from the Parent course (`alsoIn`, step 4) |
-| Bonus | The desktop tour | shared from the Parent course (`alsoIn`, bonus) |
+| 3 | **P03p Your Player Hub in depth** (about 150 s) | new |
+| 4 | Every week | shared from the Parent course (`alsoIn`) |
+| 5 | After the game (results and scorecards) | shared from the Parent course (`alsoIn`) |
+| 6 | **S01s Stats overview** | new, see the series below |
+| 7 | **S02s My Stats: Summary and Batting** | new |
+| 8 | **S03s My Stats: Bowling, Fielding and Teammate** | new |
+| 9 | **S04s Team Stats** (one or two videos, Summary, Batting, Bowling, Fielding, Squad) | new |
+| 10 | **S05s Leaderboards and awards** | new |
+| Bonus | The desktop tour | shared from the Parent course (`alsoIn`) |
 
-Not shared (owner, 2026-12-08): Who can help (a parent topic) and Your child's profile and home. A player's own profile and Hub tour is covered in P02p's last chapter; a longer Hub tour is a decision for the owner (open question 3).
+Not shared (owner, 2026-12-08): Who can help and Your child's profile and home. The stats videos are written neutrally with the player's first name, so the **Parent course can show them too** (a parent reads a child's stats): proposed `alsoIn` for the Parent course, owner to confirm (open question 1).
+
+## The stats series (owner, 2026-12-09)
+
+Each video shows **every card in its section**, one at a time, and says in plain words **what the card measures, how to read it and what to look for** (for example a batting trend: is the average rising, what a dot-ball percentage tells you). The cards come from the registry (`ui/src/pages/view/myPlayers/stats/statsCardRegistry.ts`), so the script's coverage table is generated from it: **every card on the screen has a row, and a card with no row fails the check** (rule 1, coverage).
+
+| Video | Screen | Sections and cards (from the code, 2026-12-09) |
+|---|---|---|
+| S01s Stats overview | Stats entry, the three screens | Player Stats, Team Stats, Leaderboards; the section pills on a phone, the filters (season, competition), how a card opens a drill-down |
+| S02s My Stats: Summary and Batting | Player Stats | **Summary** (matches, runs, wickets, balls, boundaries, overs, fielding, teams, leagues) and **Batting** (innings, bands, positions, dismissals, innings number, home and away, venues, milestones, form) |
+| S03s My Stats: Bowling, Fielding, Teammate | Player Stats | **Bowling** (overs, wickets how and by position, home and away, venues, discipline), **Fielding**, **Teammate** (availability, season by season) |
+| S04s Team Stats | Team Stats | **Summary**, **Batting** (batting first and chasing, totals by match, boundaries, runs from, venues), **Bowling** (conceded by match, extras, wickets from, venues), **Fielding** (catches by fielder, dismissals), **Squad**; toss and head to head, close games |
+| S05s Leaderboards and awards | Leaderboards | **Standing** and the awards, what each board ranks and why a player may be absent (ranking policy) |
+
+About 28 player cards and 28 team cards, so each of S02s to S04s is likely 3 to 5 minutes; the owner decides if one is split further after the draft. **Demo data needed first:** a season of results with batting, bowling and fielding detail for the demo players (Jamie Cole's cards must have real figures), otherwise the cards are empty. This is the biggest piece of prep in the plan.
 
 ## P01p storyboard: Joining as a player (phone 390 x 844)
 
@@ -53,22 +83,23 @@ The consent screen (spec 168) ships off and is not in the video until the lawyer
 | Find Yourself Or Your Child | after verifying | I Am A Player is clear; the line that the club approves; for a person who is only a scorer or manager the new Check Again note |
 | No player found (player wording) | I Am A Player | Wording for an adult ("your own details"); which fields are asked |
 | Request sent, My Requests | after sending | Waiting state is clear; what happens next |
-| "You now manage Jamie C." | after the email-match Confirm | **Copy problem to decide:** an adult linking themselves is told "You now manage ...". Should it say "You are now linked as ..." for a player? |
+| "You are now linked as Jamie C." | after the email-match Confirm | Fixed 2026-12-09 (spec 169 rule 8): an adult is told they are linked, a parent still sees "You now manage ..." |
 | The player's own Hub | after approval | Is it clear this is their own record, not a child's? Copy rule: first name only |
 
 ## Demo data and accounts needed
 
 - A **demo player account** on a plus-address you create and verify, for example `jakesvdw77+player-demo@gmail.com` (suggested name **Jamie Cole**, shirt 10, already on the demo club's books with no email and a date of birth). The video types those details in the request form, so the account must not be signed up beforehand.
 - For chapter 7, a second adult on the books **with the demo email on file** (suggested **Pat Rivers**, shirt 11), so the email match fires.
+- Season results with scorecards for the stats videos (see the stats series).
 - A reset script (like `demo-reset-p01b.sh`) that removes the demo player's login and link so the take can be repeated.
 
 ## Open questions and observations (from the planner)
 
-1. **Do juniors with their own login belong in this course?** A junior can have their own sign-in (access levels, spec 171; the demo has Riley's own login). This plan covers adults only. Say if the course should also say what a junior sees (for example one extra video or a chapter).
-2. **Is there a Welcome video for the Player course?** The Parent course opens with step 0 "Welcome". The plan above has none; the Player card would start at P01p. Do you want the same Welcome, or a short player-specific one?
-3. **Hub tour:** P02p chapter 6 is a few seconds. A fuller player Hub tour (Details, Cricket Skills, my stats) could be a third own video. The shared "Every week" and "After the game" already show polls, matches and results.
-4. **Copy:** "You now manage ..." is wrong for an adult linking themselves (checklist above). If you agree, it is a small fix (a `who` flag already exists on the page) to include in PR #210.
-5. **An adult has no invitation email.** The video says "the club tells you to sign up". A club manager "Invite player" email (like the parent one) would make this smoother; it is a feature for the owner to decide, not part of this plan.
+1. **Do the stats videos also go into the Parent course?** Proposed yes (a parent reads their child's stats). Confirm, and say where they sit among its steps.
+2. **Demo results data:** is a season of match results with full scorecards available on the demo club, or should one be seeded? Without it the stats cards are empty and cannot be recorded.
+3. **How long may each stats video be?** The plan allows 3 to 5 minutes for a section with 20 to 30 cards. Longer, or split into more videos?
+4. **Invite player email (decision 5):** needs its own spec before it is built (next free number 174), including what the email says, the guide link and who may send it.
+5. **P00p Welcome, players:** the Parent course has a long Welcome (step 0). Should the player one reuse its opening line and then speak to players only? The plan assumes a new, short one.
 
 ## Obscured screens (rule 3a)
 
