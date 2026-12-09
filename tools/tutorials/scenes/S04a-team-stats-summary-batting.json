@@ -1,0 +1,46 @@
+[
+ {
+  "id": 1,
+  "text": "In this guide we go through the Summary and Batting sections of Team Stats. These cards are about your team as a whole, not about you. Press Flip on any card to see the detail behind the figure."
+ },
+ {
+  "id": 2,
+  "text": "Summary starts with Matches Played, which shows your team's record with bars for won, lost and tied. Flip it for the full record as a table. Win Rate is the percentage of matches won, with chips for the last five results, and each chip opens that match. W is a win, L a loss, T a tie. Flip it for every result with both scores."
+ },
+ {
+  "id": 3,
+  "text": "Net Run Rate is how the league breaks ties between teams on the same points. It compares the runs per over your team scores with the runs per over it concedes. A positive number means you score faster than you give away, and the higher it is, the better. Flip it to see the rule it is worked out with."
+ },
+ {
+  "id": 4,
+  "text": "Runs Scored and Runs Conceded are the two totals for the season, each with its last three matches as bars. Wickets Taken and Wickets Lost do the same for wickets. Taken are the opposition wickets that fell, and lost are your own. Flip any of them for every match, with the result beside it, and tap a row to open that match."
+ },
+ {
+  "id": 5,
+  "text": "Highest Total shows your best score and your lowest as bars, with totals written as runs for wickets lost. Flip it to see the dates and opponents, and your highest successful chase. Extras Conceded counts the wides, no-balls, byes and leg byes your bowlers gave away. Flip it to see what your team received, so you can compare the two."
+ },
+ {
+  "id": 6,
+  "text": "Now Batting. Team Batting shows your runs with your run rate, your average, and your highest and lowest totals as tiles. The average here is runs per wicket lost. Flip it for every batting figure as a table. Totals By Match draws your last six scores as columns. Green is a win, coral a loss, and sand a tie. Tap a column to open that match."
+ },
+ {
+  "id": 7,
+  "text": "How Your Team Gets Out shows the ways your batters were dismissed, and how many finished not out. Look for the biggest slice. If a lot of wickets are run outs, that points to calling and running between the wickets, and lots of bowled or LBW points to batters missing the ball. Flip it for the table, with the share of each."
+ },
+ {
+  "id": 8,
+  "text": "Batting First Versus Chasing compares how often you win, and how many you score, when you bat first with when you chase. Flip it to see your highest successful chase against its target. It shows whether your team prefers to set a total or to chase one."
+ },
+ {
+  "id": 9,
+  "text": "Where The Runs Come From lists your top scorers, then others and extras, as bars. If one or two players score most of the runs, the team depends on them. Runs By Batting Position shows the share of runs at each position, with the openers together. Flip either one for the full table."
+ },
+ {
+  "id": 10,
+  "text": "Boundaries shows your fours and sixes, and the share of your runs that came in boundaries. Runs At Each Venue shows your runs on each ground, with your home ground marked. Flip it to see the matches, wins, losses and runs at each one, so you can tell which grounds suit the team."
+ },
+ {
+  "id": 11,
+  "text": "That is Summary and Batting. Next, Bowling, Fielding and Squad."
+ }
+]
