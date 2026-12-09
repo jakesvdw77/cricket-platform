@@ -68,7 +68,7 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false, request
   const allSections = sections.data ?? []
   const hasChildren = (section: { name: string; groupLabel?: string | null }) =>
     allSections.some((other) => other.groupLabel && (other.groupLabel === sectionPath(section) || other.groupLabel.startsWith(`${sectionPath(section)} › `)))
-  const sectionList = allSections.filter((section) => !hasChildren(section)).sort((a, b) => sectionPath(a).localeCompare(sectionPath(b), undefined, { sensitivity: 'base' }))
+  const sectionList = allSections.filter((section) => !hasChildren(section)).sort((a, b) => sectionPath(a).localeCompare(sectionPath(b), undefined, { sensitivity: 'base', numeric: true }))
   const hasSections = Boolean(clubId) && sectionList.length > 0
   // docs/specs/169 rule 10: the section is never required ("Not sure" sends none and the club places the player), so a person who does not
   // know the club's structure is not forced to guess.

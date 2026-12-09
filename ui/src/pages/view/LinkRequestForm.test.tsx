@@ -216,6 +216,7 @@ describe('LinkRequestForm', () => {
         { id: 'j', name: 'Juniors' },
         { id: 'b', name: 'Boys', groupLabel: 'Juniors' },
         { id: 'a', name: 'U15', groupLabel: 'Juniors › Boys' },
+        { id: 'a9', name: 'U9', groupLabel: 'Juniors › Boys' },
         { id: 'g', name: 'Girls', groupLabel: 'Juniors' },
         { id: 'o', name: 'Open Sides' },
         { id: 'm', name: 'Men', groupLabel: 'Open Sides' },
@@ -229,6 +230,7 @@ describe('LinkRequestForm', () => {
 
       expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual([
         'Not sure',
+        'Juniors › Boys › U9',
         'Juniors › Boys › U15',
         'Juniors › Girls',
         'Open Sides › Men',

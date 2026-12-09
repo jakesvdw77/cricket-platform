@@ -52,7 +52,8 @@ const spotlight = async (locator) => {
 
 
 
-const HUB = `${SITE}/account/players/2a7e0041-d9a3-407b-9924-e1b1d03baf3f`
+// Jamie's Hub address holds a key that changes when his link is re-created, so it is read from where /account lands.
+let HUB = `${SITE}/account/players/unknown`
 const browser = await chromium.launch({ headless: true })
 fs.mkdirSync(path.join(here, 'clips'), { recursive: true })
 async function recordCard(i, file) {
@@ -104,6 +105,7 @@ async function take(name, stateFile, run) {
 }
 
 await take('jamie', STATE, async ({ page, scene, tap, go }) => {
+  await page.goto(`${SITE}/account`); await page.waitForURL(/\/account\/players\//); HUB = page.url().replace(/(\/account\/players\/[^/]+)\/.*/, '$1')
   const text = (t) => page.getByText(t, { exact: false })
   // 2. Home: the cards.
   await go('home', text('JAMIE COLE').or(text('Jamie Cole')))
