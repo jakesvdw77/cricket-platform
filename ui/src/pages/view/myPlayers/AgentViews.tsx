@@ -141,6 +141,8 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
   // docs/specs/171: a hand over is always to a contact; adding offers a contact or the player's own login.
   const [addLevel, setAddLevel] = useState<AddChoice>('CONTACT')
   const handover = mode === 'HANDOVER'
+  // docs/specs/171 (owner, 2026-12-09): on the viewer's own record (level null) "the player's own login" makes no sense, so only a contact can be added and the choice is not shown.
+  const ownRecord = player.level === null
   const ownLogin = !handover && addLevel === 'PLAYER'
   const address = email.trim().toLowerCase()
   // Follower invitations are listed on the Followers page, not here.
@@ -173,7 +175,7 @@ export function EditAgentsView({ player, mode, onModeChange }: { player: MyPlaye
         <ToggleButton value="ADD">Add another contact</ToggleButton>
         <ToggleButton value="HANDOVER">Hand over (change main contact)</ToggleButton>
       </ToggleButtonGroup>
-      {!handover && step === 'email' && <AddChoices first={player.firstName} value={addLevel} onChange={setAddLevel} />}
+      {!handover && step === 'email' && !ownRecord && <AddChoices first={player.firstName} value={addLevel} onChange={setAddLevel} />}
       {step === 'email' && (
         <Box component="form" noValidate onSubmit={next} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, ...darkFieldSx }}>
           <Typography fontSize={14} sx={{ color: HUB.muted }}>

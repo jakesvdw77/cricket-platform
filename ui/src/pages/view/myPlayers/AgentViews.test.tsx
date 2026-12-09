@@ -148,7 +148,7 @@ describe('RemoveLinkView', () => {
 describe('AgentChangeView access levels', () => {
   it('offers Add A Contact (selected) and the own login; the own login sends level PLAYER and explains the starting access', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<AgentChangeView player={player} mode="ADD" />)
+    renderWithProviders(<AgentChangeView player={makeMyPlayer({ level: 'CONTACT' })} mode="ADD" />)
 
     const group = screen.getByRole('radiogroup', { name: 'Who to add' })
     expect(within(group).getByRole('radio', { name: /Add A Contact/ })).toHaveAttribute('aria-checked', 'true')
@@ -163,6 +163,13 @@ describe('AgentChangeView access levels', () => {
 
     await waitFor(() => expect(calls(http.post, AGENTS)).toHaveLength(1))
     expect(calls(http.post, AGENTS)[0][1]).toEqual({ email: 'aman@example.com', mode: 'ADD', level: 'PLAYER' })
+  })
+
+  it('on the viewer\'s own record there is no choice: the own login is not offered (owner, 2026-12-09)', () => {
+    renderWithProviders(<AgentChangeView player={makeMyPlayer({ level: null })} mode="ADD" />)
+
+    expect(screen.queryByRole('radiogroup', { name: 'Who to add' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Add The Player's Own Login/)).not.toBeInTheDocument()
   })
 
   it('a hand over has no level choice and never sends a level', async () => {
