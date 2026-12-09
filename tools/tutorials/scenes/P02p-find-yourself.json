@@ -1,0 +1,26 @@
+[
+ {
+  "id": 1,
+  "text": "This guide is for players. You are signed in, and now Cricket Legend needs to link your account to your own player record at the club."
+ },
+ {
+  "id": 2,
+  "text": "You chose I Am A Player, and no player was found for your email address. Your name is already filled in, and so is your club, taken from the address you used. Enter your date of birth the way the club has it, and a contact number."
+ },
+ {
+  "id": 3,
+  "text": "Then choose your section. The list shows the lowest level only, for example Juniors, Boys, U15, or Open Sides, Men. If you are not sure, choose Not sure, and the club will place you. Press Send Request."
+ },
+ {
+  "id": 4,
+  "text": "You will see a thank you. The club checks every request before anyone is linked, so your request waits under My Requests, and the club sends you an email once it has decided."
+ },
+ {
+  "id": 5,
+  "text": "When the club approves, you are linked. Open Cricket Legend, and it says You are now linked as your name, and takes you to your own Player Hub."
+ },
+ {
+  "id": 6,
+  "text": "This is your own record, with your details, your matches, and your polls. In the next guide, we take a tour of the Player Hub."
+ }
+]
