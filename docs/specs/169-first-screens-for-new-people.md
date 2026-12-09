@@ -16,7 +16,8 @@ A brand-new person who signs in lands on a Hub that says "No players yet. Once a
 3. **A pending invitation is the first thing on the Hub** (decided). The Hub's first screen shows each pending invitation as a card at the top: "**{Club manager} invited you to manage {Player} at {Club}**" (as the email says), with **Accept** and **Decline** (the existing invitation endpoints and the existing Invitations page logic, reused), the expiry date, and after accepting the player appears. Declining asks nothing further. The Account, Invitations page stays.
 4. **Routing:** a person with a pending invitation and nothing else goes to the Hub (to see the card), never to Find your players first.
 5. **Wording** is for people who are not necessarily the player (the Hub copy rule), but this onboarding speaks to the signed-in person directly; UK spelling, no em dashes; Title Case on buttons and headings.
-6. **No new backend**: everything uses the existing endpoints (`GET /me/players`, `/me/link-requests`, `/me/invitations`, accept and decline). If an endpoint needed here is missing, say so before building it.
+6. **Staff who are not yet assigned** (decided 2026-12-09, found walking the scorer demo account). A scorer, team manager or club manager has no players and, until the club assigns them, no access, so they land on Find Yourself Or Your Child. Under the two choices a line says: here to score, manage a team or run a club? There is nothing to find here; the club gives you that access and it shows up once they have added you. A **Check Again** button beside it signs the person through the routing again (`/post-login`), which sends them to their scorer or manager home once assigned.
+7. **No new backend**: everything uses the existing endpoints (`GET /me/players`, `/me/link-requests`, `/me/invitations`, accept and decline). If an endpoint needed here is missing, say so before building it.
 
 ## UI Requirements
 

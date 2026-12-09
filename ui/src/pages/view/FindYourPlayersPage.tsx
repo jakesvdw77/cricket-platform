@@ -194,6 +194,14 @@ export default function FindYourPlayersPage() {
               I Am A Parent, Guardian Or Cricket Agent
             </Button>
           </Box>
+          <Lead>
+            Here to score, manage a team or run a club? There is nothing to find here. Your club gives you that access, and it shows up once they have added you.
+          </Lead>
+          <Box>
+            <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => navigate('/post-login')}>
+              Check Again
+            </Button>
+          </Box>
         </>
       )
     } else {

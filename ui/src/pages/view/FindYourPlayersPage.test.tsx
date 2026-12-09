@@ -178,6 +178,13 @@ describe('FindYourPlayersPage', () => {
       expect(calls(http.get, '/me/invitations').length).toBeGreaterThan(0)
     })
 
+    it('tells a scorer or manager who is not assigned yet that nothing is needed here, and offers Check Again', async () => {
+      setup(none)
+
+      expect(await screen.findByText(/Here to score, manage a team or run a club/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Check Again' })).toBeInTheDocument()
+    })
+
     it('"I Am A Player" opens the form worded for your own details', async () => {
       setup(none)
 
