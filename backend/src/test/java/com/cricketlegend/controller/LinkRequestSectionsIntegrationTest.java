@@ -116,13 +116,12 @@ class LinkRequestSectionsIntegrationTest extends AbstractLinkIntegrationTest {
     // ---- creating a request ----
 
     @Test
-    void aTypedRequestToAClubWithSectionsStoresTheChosenSectionAndRefusesNoneOrAnotherClubs() throws Exception {
+    void aTypedRequestToAClubWithSectionsStoresTheChosenSectionAndRefusesAnotherClubs() throws Exception {
         Club club = club("Hillcrest");
         Section juniors = section(club, "Juniors");
         Section foreign = section(club("Beta"), "Juniors");
         Person parent = account("Pat", "Parent");
 
-        postRequest(parent, body(club, "NoSection", null), 400);
         postRequest(parent, body(club, "Foreign", foreign.getId().toString()), 400);
         postRequest(parent, body(club, "Unknown", UUID.randomUUID().toString()), 400);
         assertThat(linkRequestRepository.findByAccountPersonIdOrderByCreatedAtDesc(parent.getId())).isEmpty();
@@ -134,6 +133,19 @@ class LinkRequestSectionsIntegrationTest extends AbstractLinkIntegrationTest {
         assertThat(stored.get(0).getSectionId()).isEqualTo(juniors.getId());
         mockMvc.perform(get("/api/v1/me/link-requests").with(as(parent)))
                 .andExpect(jsonPath("$[0].sectionName").value("Juniors"));
+    }
+
+    @Test
+    void aTypedRequestMayLeaveTheSectionOutNotSureAndIsStoredWithNone() throws Exception {
+        Club club = club("Hillcrest");
+        section(club, "Juniors");
+        Person parent = account("Pat", "Parent");
+
+        postRequest(parent, body(club, "NotSure", null), 200);
+
+        List<LinkRequest> stored = linkRequestRepository.findByAccountPersonIdOrderByCreatedAtDesc(parent.getId());
+        assertThat(stored).hasSize(1);
+        assertThat(stored.get(0).getSectionId()).isNull();
     }
 
     @Test

@@ -100,7 +100,7 @@ public class MyLinkRequestServiceImpl implements MyLinkRequestService {
             targetProfileId = own.profileId();
         }
 
-        UUID sectionId = resolveSection(club.getId(), request.sectionId(), targetProfileId != null);
+        UUID sectionId = resolveSection(club.getId(), request.sectionId());
 
         limiter.countRequest(caller.getId()); // 10 a day (429)
 
@@ -139,19 +139,14 @@ public class MyLinkRequestServiceImpl implements MyLinkRequestService {
     }
 
     /**
-     * The section a request is stored with (spec 119 Decision 31). A club with no active sections stores none and ignores
-     * what was sent; otherwise a typed request (no target player) needs one, and any one sent must be of this club.
+     * The section a request is stored with (spec 119 Decision 31, relaxed by spec 169 rule 10). A club with no active sections stores none and
+     * ignores what was sent. Otherwise a person may leave the section out ("Not sure"), and then the request is stored with none and the club
+     * places the player when it approves; one that is sent must be of this club.
      */
-    private UUID resolveSection(UUID clubId, UUID sectionId, boolean hasTarget) {
+    private UUID resolveSection(UUID clubId, UUID sectionId) {
         List<Section> sections = activeSections(clubId);
-        if (sections.isEmpty()) {
+        if (sections.isEmpty() || sectionId == null) {
             return null;
-        }
-        if (sectionId == null) {
-            if (hasTarget) {
-                return null;
-            }
-            throw new ValidationException("Choose the section the player belongs to.");
         }
         return sections.stream()
                 .map(Section::getId)
@@ -173,15 +168,30 @@ public class MyLinkRequestServiceImpl implements MyLinkRequestService {
                 .filter(c -> c.getStatus() == ClubStatus.ACTIVE)
                 .orElseThrow(() -> new NotFoundException("Club not found: " + clubId));
         List<Section> all = sectionRepository.findByClubId(clubId);
-        Map<UUID, String> names = all.stream().collect(Collectors.toMap(Section::getId, Section::getName));
+        Map<UUID, Section> byId = all.stream().collect(Collectors.toMap(Section::getId, s -> s));
         return all.stream()
                 .filter(Section::isActive)
                 .sorted(Comparator.comparing(Section::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(s -> new SectionOptionDto(
-                        s.getId(),
-                        s.getName(),
-                        Optional.ofNullable(s.getParentSectionId()).map(names::get).orElse(null)))
+                .map(s -> new SectionOptionDto(s.getId(), s.getName(), ancestorPath(s, byId)))
                 .toList();
+    }
+
+    /**
+     * The names of a section's ancestors, top first, joined with " › " ("Juniors › Boys" for U15), or null for a top-level section
+     * (docs/specs/169 rule 10). The walk is bounded, so a damaged parent loop can never hang the request.
+     */
+    private static String ancestorPath(Section section, Map<UUID, Section> byId) {
+        java.util.LinkedList<String> names = new java.util.LinkedList<>();
+        UUID parentId = section.getParentSectionId();
+        for (int depth = 0; parentId != null && depth < 10; depth++) {
+            Section parent = byId.get(parentId);
+            if (parent == null) {
+                break;
+            }
+            names.addFirst(parent.getName());
+            parentId = parent.getParentSectionId();
+        }
+        return names.isEmpty() ? null : String.join(" › ", names);
     }
 
     @Override

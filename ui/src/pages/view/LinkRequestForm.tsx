@@ -31,6 +31,9 @@ export interface LinkRequestFormProps {
   requesterRole?: 'PARENT' | 'PLAYER'
 }
 
+// docs/specs/169 rule 10: a section is shown with its parent ("Juniors › U15"), so the structure of the club reads properly.
+const sectionPath = (section: { name: string; groupLabel?: string | null }) => (section.groupLabel ? `${section.groupLabel} › ${section.name}` : section.name)
+
 const todayIso = () => new Date().toISOString().slice(0, 10)
 
 // docs/specs/119 Part 3: "No player found" and "Ask the club to help". It always ends in the same confirmation whether
@@ -61,11 +64,15 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false, request
   }, [clubs.data, clubId, prefill?.clubName, prefill?.clubId])
 
   const sections = useClubSections(clubId || undefined)
-  const sectionList = sections.data ?? []
+  // Only the lowest level can be chosen (a person is in U15, not in Juniors): a section that has another section below it is left out.
+  const allSections = sections.data ?? []
+  const hasChildren = (section: { name: string; groupLabel?: string | null }) =>
+    allSections.some((other) => other.groupLabel && (other.groupLabel === sectionPath(section) || other.groupLabel.startsWith(`${sectionPath(section)} › `)))
+  const sectionList = allSections.filter((section) => !hasChildren(section)).sort((a, b) => sectionPath(a).localeCompare(sectionPath(b), undefined, { sensitivity: 'base' }))
   const hasSections = Boolean(clubId) && sectionList.length > 0
-  const asking = Boolean(prefill?.targetPlayerRef)
-  const sectionRequired = hasSections && !asking
-  const missing = (sectionRequired && !sectionId) || !firstName.trim() || !lastName.trim() || !dateOfBirth || !contactNumber.trim() || !clubId
+  // docs/specs/169 rule 10: the section is never required ("Not sure" sends none and the club places the player), so a person who does not
+  // know the club's structure is not forced to guess.
+  const missing = !firstName.trim() || !lastName.trim() || !dateOfBirth || !contactNumber.trim() || !clubId
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setTouched(true)
@@ -154,16 +161,16 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false, request
           <Input
             select
             SelectProps={dark ? { MenuProps: darkMenuProps } : undefined}
-            label={asking ? 'Section (optional)' : 'Section'}
+            label="Section"
             value={sectionId}
             disabled={!clubId}
             onChange={(event) => setSectionId(event.target.value)}
-            error={touched && sectionRequired && !sectionId}
-            helperText={!clubId ? 'Choose a club first' : touched && sectionRequired && !sectionId ? 'Choose the section' : undefined}
+            helperText={!clubId ? 'Choose a club first' : 'Not sure? Leave it and the club will place the player.'}
           >
+            <MenuItem value="">Not sure</MenuItem>
             {sectionList.map((section) => (
               <MenuItem key={section.id} value={section.id}>
-                {section.name}
+                {sectionPath(section)}
               </MenuItem>
             ))}
           </Input>
