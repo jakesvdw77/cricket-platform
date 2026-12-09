@@ -129,7 +129,7 @@ await take('jamie', STATE, async ({ page, scene, tap, go }) => {
   await scene(5, run([[0.04, () => tap(page.getByText(/^Sort by:/).first())], [0.2, () => page.getByRole('option').nth(1).click()], [0.45, () => tap(page.getByRole('button', { name: 'More Columns' }))], [0.65, () => spotlight(page.getByText(/Minimum (innings|overs)/).first())], [0.9, () => tap(page.getByRole('button', { name: 'More Columns' }))]]))
   // 6. Jump to Jamie, Show More.
   await scene(6, run([[0.1, () => tap(page.getByTestId('hub-boards-jump'))], [0.7, () => spotlight(page.getByRole('button', { name: /Show More/ }))]]))
-  // 7. Awards.
-  await scene(7, run([[0.03, () => tap(tabLike('Awards'))], [0.2, () => scroll(page.getByTestId(/hub-award-/).first())], [0.35, () => spotlight(page.getByTestId(/hub-award-/).first())], [0.65, () => spotlight(page.getByTestId(/hub-award-/).nth(1))]]))
+  // 7. Awards: mid-season the tab says awards are revealed when the season ends (the demo season is still running).
+  await scene(7, run([[0.03, () => tap(tabLike('Awards'))], [0.12, () => scroll(page.getByTestId('hub-boards-awards-held'))], [0.2, () => spotlight(page.getByTestId('hub-boards-awards-held'))]]))
 })
 await browser.close()
