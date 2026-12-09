@@ -1,6 +1,6 @@
 # Plan: S01 Scorer guide: from the invitation to Show Team
 
-**State:** In review (2026-12-09), screens walked as Hannah Ellis on the demo club; narration drafted in `tools/tutorials/scenes/S01-match-scorer.json`, approved by the owner 2026-12-09, audio made (112 s)
+**State:** In review (2026-12-09), screens walked as Hannah Ellis on the demo club; narration drafted in `tools/tutorials/scenes/S01-match-scorer.json`, approved by the owner 2026-12-09, audio made (112 s), draft recorded 2026-12-09 and awaiting the owner's review
 **Label (owner, 2026-12-08):** **Match Scorer** in the app and the video.
 **Series and chapter:** Team manager and scorer course (one course, owner 2026-12-08), step 2 after the Team Manager guide **Length target:** about 100 to 120 seconds **Viewport:** phone 390 x 844
 **Audience and starting point:** a parent or volunteer a club manager has made **Match Scorer** of one match (spec 165). They key the match into an external scoring application (CricClubs, Stumps) and need the teams, shirt numbers, captain, wicketkeeper and conditions. They have not watched the Team Manager guide and may not have an account.
