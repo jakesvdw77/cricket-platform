@@ -17,7 +17,8 @@ missing = [n for n in ['Sam Taylor', 'Jamie Cole', 'Riley Hollis'] if n not in r
 if missing: sys.exit(f'roster names not found: {missing}')
 ROSTER = ADULTS + (['Riley Hollis'] if 'Riley Hollis' in roster else [])
 JAMIE = 'Jamie Cole'
-rng = random.Random(7)
+import os
+rng = random.Random(int(os.environ.get('SEED', '12')))  # the seed was picked so Jamie's season reads well on screen (see PL-stats-series.md)
 
 AREAS = {'oak': "c4dc1ca8-e752-dacd-e5e8-312ca0e8eafc", 'hill': "md5('demo-area-hillcrest')::uuid", 'river': "md5('demo-area-riverbend')::uuid"}
 FIX = [  # date, opponent, ground key, ground name, our toss, Jamie's batting position (0 = absent), Jamie form, opposition strength
@@ -134,6 +135,8 @@ w(f"DELETE FROM bowling_entry WHERE match_innings_id IN (SELECT i.id FROM match_
 w(f"DELETE FROM match_innings WHERE match_result_id IN (SELECT id FROM match_result WHERE match_id IN ({idl}));")
 w(f"DELETE FROM result_player WHERE match_result_id IN (SELECT id FROM match_result WHERE match_id IN ({idl}));")
 w(f"DELETE FROM match_result WHERE match_id IN ({idl});")
+w(f"DELETE FROM player_availability WHERE poll_id IN (SELECT id FROM match_availability_poll WHERE match_id IN ({idl}));")  # demo-seed-polls.sql adds these; run it again after this file
+w(f"DELETE FROM match_availability_poll WHERE match_id IN ({idl});")
 w(f"DELETE FROM match WHERE id IN ({idl});")
 for key, name in (('hill', 'Hillcrest Ground'), ('river', 'Riverbend Oval')):
     w(f"INSERT INTO playing_area(id,area_type,name,category,owner_type,owner_name,verification_status,created_by_club_id,created_at,updated_at) SELECT {AREAS[key]},area_type,'{name}',category,owner_type,'{name}',verification_status,created_by_club_id,now(),now() FROM playing_area WHERE name='Oakfield Park' ON CONFLICT (id) DO NOTHING;")
