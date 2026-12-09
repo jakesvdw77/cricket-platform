@@ -307,7 +307,7 @@ describe('FindYourPlayersPage', () => {
       expect(await screen.findByRole('heading', { name: 'Thanks, the club will review this' })).toBeInTheDocument()
     })
 
-    it('every state after it has a Back: the sent confirmation and My requests return to the form state', async () => {
+    it('after a request is sent, Back from My requests goes to the Player Hub, not to the empty form (docs/specs/169 rule 11)', async () => {
       const user = userEvent.setup()
       setup({ withoutMainAgent: [], withMainAgent: [] })
 
@@ -319,8 +319,8 @@ describe('FindYourPlayersPage', () => {
       await screen.findByRole('heading', { name: 'Thanks, the club will review this' })
       await user.click(screen.getByRole('button', { name: 'See my requests' }))
       expect(await screen.findByRole('heading', { name: 'My requests' })).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Back' }))
-      expect(await screen.findByRole('heading', { name: 'No player found' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Back to Player Hub' }))
+      expect(await screen.findByTestId('location')).toHaveTextContent('/account')
     })
 
     it('Send another request goes back to the start', async () => {

@@ -19,6 +19,7 @@ import { CLUB_APPROVES_COPY, HUB, hubGoldButton, hubHeading, hubOutlineButton, h
 import { useClubHome } from './myPlayers/useClubHome'
 import { creamAlpha, GOLD_DISC_GRADIENT } from '../../brandTokens'
 
+// docs/specs/169 rule 11: once a request is sent, Back from the confirmation or My requests goes to the Player Hub (where the waiting request is shown), never to the empty form again.
 // docs/specs/119 Part 3: "Find your players", in the dark console frame. Register is idempotent; matches are minimised
 // (first name + surname initial, birth year only, masked email for players that have a main agent). Every sub-state has a
 // Back, and the footer's Back slot returns to Player Hub (or the club for a manager), so there is never a dead end.
@@ -162,7 +163,7 @@ export default function FindYourPlayersPage() {
   } else if (view === 'sent') {
     body = (
       <>
-        {!hasPlayers && <HubBackButton onClick={toMain}>Back</HubBackButton>}
+        {!hasPlayers && <HubBackButton onClick={() => navigate('/account')}>Back to Player Hub</HubBackButton>}
         <CheckCircleOutlineIcon sx={{ fontSize: 40, color: HUB.gold }} />
         <Heading>Thanks, the club will review this</Heading>
         <Lead>We will show the outcome here, and email you when the club has decided.</Lead>
@@ -179,7 +180,7 @@ export default function FindYourPlayersPage() {
   } else if (view === 'mine') {
     body = (
       <>
-        {!hasPlayers && <HubBackButton onClick={toMain}>Back</HubBackButton>}
+        {!hasPlayers && <HubBackButton onClick={() => navigate('/account')}>Back to Player Hub</HubBackButton>}
         <Heading>My requests</Heading>
         <MyLinkRequests dark />
       </>

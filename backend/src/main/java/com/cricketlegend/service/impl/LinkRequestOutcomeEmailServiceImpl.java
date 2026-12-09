@@ -3,6 +3,7 @@ package com.cricketlegend.service.impl;
 import com.cricketlegend.domain.Club;
 import com.cricketlegend.domain.LinkRequest;
 import com.cricketlegend.domain.LinkRequestStatus;
+import com.cricketlegend.domain.LinkRequesterRole;
 import com.cricketlegend.domain.Person;
 import com.cricketlegend.repository.ClubRepository;
 import com.cricketlegend.repository.LinkRequestRepository;
@@ -86,6 +87,8 @@ public class LinkRequestOutcomeEmailServiceImpl implements LinkRequestOutcomeEma
             context.setVariable("clubName", club.getName());
             context.setVariable("playerName", request.getTypedFirstName() + " " + request.getTypedLastName());
             context.setVariable("accepted", accepted);
+            // docs/specs/169 rule 8: a person who chose "I Am A Player" is linked to their own record, so the email does not say "manage this player".
+            context.setVariable("ownRecord", request.getRequesterRole() == LinkRequesterRole.PLAYER);
             context.setVariable("note", request.getDecisionNote());
             context.setVariable("accountUrl", accountUrl(club.getSlug()));
             context.setVariable("supportAddress", supportAddress);

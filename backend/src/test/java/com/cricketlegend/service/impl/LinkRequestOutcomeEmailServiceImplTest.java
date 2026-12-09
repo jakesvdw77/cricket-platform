@@ -124,6 +124,28 @@ class LinkRequestOutcomeEmailServiceImplTest {
     }
 
     @Test
+    void aPersonWhoChoseIAmAPlayerIsToldTheyAreLinkedToTheirOwnRecord() {
+        request.setRequesterRole(com.cricketlegend.domain.LinkRequesterRole.PLAYER);
+
+        service.sendAfterCommit(request.getId());
+
+        org.mockito.ArgumentCaptor<IContext> context = org.mockito.ArgumentCaptor.forClass(IContext.class);
+        verify(templateEngine).process(eq("email/link-request-outcome"), context.capture());
+        assertThat(((org.thymeleaf.context.Context) context.getValue()).getVariable("ownRecord")).isEqualTo(true);
+    }
+
+    @Test
+    void aParentOrAnOldRequestWithNoRoleKeepsTheManageThisPlayerWording() {
+        request.setRequesterRole(com.cricketlegend.domain.LinkRequesterRole.PARENT);
+
+        service.sendAfterCommit(request.getId());
+
+        org.mockito.ArgumentCaptor<IContext> context = org.mockito.ArgumentCaptor.forClass(IContext.class);
+        verify(templateEngine).process(eq("email/link-request-outcome"), context.capture());
+        assertThat(((org.thymeleaf.context.Context) context.getValue()).getVariable("ownRecord")).isEqualTo(false);
+    }
+
+    @Test
     void aDeclinedRequestSaysDeclined() {
         request.setStatus(LinkRequestStatus.DECLINED);
 

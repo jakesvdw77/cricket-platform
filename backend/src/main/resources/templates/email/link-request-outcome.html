@@ -8,7 +8,12 @@
     </p>
 
     <th:block th:if="${accepted}">
-        <p style="margin:0 0 20px;">
+        <p th:if="${ownRecord}" style="margin:0 0 20px;">
+            Good news: <strong th:text="${clubName}">Riverside CC</strong> has linked you to your own player record,
+            <strong th:text="${playerName}">Sam Smith</strong>. You can now see your details and answer availability in the
+            Player Hub.
+        </p>
+        <p th:unless="${ownRecord}" style="margin:0 0 20px;">
             Good news: <strong th:text="${clubName}">Riverside CC</strong> has linked you to
             <strong th:text="${playerName}">Sam Smith</strong>. You can now see and manage this player
             in the Player Hub.
