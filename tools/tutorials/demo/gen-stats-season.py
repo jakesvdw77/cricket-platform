@@ -144,7 +144,8 @@ for n, (date, opp, gk, gname, toss, jpos, jform, ostr) in enumerate(FIX, 1):
     # our XI: Jamie at his batting position, the rest shuffled from the roster (Riley now and then)
     pool = [x for x in ROSTER if x != JAMIE]
     rng.shuffle(pool)
-    if n in (3, 7, 9) and 'Riley Hollis' in pool: pool.remove('Riley Hollis'); pool.insert(0, 'Riley Hollis')
+    # Riley (a junior) plays now and then but never opens: she is moved to the middle of the pool, so an adult leads the batting tables (owner, 2026-12-09)
+    if n in (3, 7, 9) and 'Riley Hollis' in pool: pool.remove('Riley Hollis'); pool.insert(6, 'Riley Hollis')
     xi = pool[:10] if jpos == 0 else pool[:10]
     order = xi[:]
     if jpos: order.insert(jpos - 1, JAMIE)
@@ -153,6 +154,7 @@ for n, (date, opp, gk, gname, toss, jpos, jform, ostr) in enumerate(FIX, 1):
     ours = [P(f'h{i}', nm, roster[nm]) for i, nm in enumerate(order)]
     theirs = [P(f'a{i}', f'{opp.split()[0]} player {i + 1}', None, True) for i in range(11)]
     form = {nm: rng.uniform(0.7, 1.3) for nm in order}; form[JAMIE] = jform
+    if 'Riley Hollis' in form: form['Riley Hollis'] = 0.6
     oform = {t.name: ostr * rng.uniform(0.7, 1.2) for t in theirs}
     first_home = (toss[0] == 'HOME') == (toss[1] == 'BAT')
     A, B = (ours, theirs) if first_home else (theirs, ours)

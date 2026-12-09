@@ -128,7 +128,9 @@ Every card has a front (the figure, with its one-sentence summary for a screen r
 | S04s Team Stats | Team Stats, five sections | 28 | 6 to 7 min, or two videos (Summary + Batting, Bowling + Fielding + Squad) |
 | S05s Leaderboards and awards | Where Jamie stands, the table, ranking rules, Awards | 1 + table | 3 min |
 
-## Issues found (decisions needed)
+## Issues found (all four decided 2026-12-09: yes to all)
+
+Status: 1 fixed (`milestone.tsx`, with a test). 2 fixed (`demo/demo-seed-polls.sql`: closed polls with answers for the finished First XI matches). 3 fixed (`gen-stats-season.py`: Riley no longer opens; Pat Rivers now leads the batting tables, Jamie fourth). 4 decided: **S04s is two videos** (S04a Summary and Batting, S04b Bowling, Fielding and Squad). Card counts and figures above are from before the data change and are re-read when the narration is written.
 
 1. **Copy bug: "1 more wickets to reach 5"** (Next Milestone, `card-mine.milestone`): the singular is not handled ("1 more wicket"). A real product fix, small.
 2. **Demo data: "Always there" says "Polls answered 0 of 1. Selected 1 time, played 11"** and the team's Squad Depth says "0.0 average available, Some data missing". The seeded season has no closed polls with answers. Suggest seeding a closed poll with answers for each past match so these cards have real figures.
