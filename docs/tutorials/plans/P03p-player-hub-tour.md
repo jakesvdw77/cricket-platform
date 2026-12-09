@@ -1,6 +1,6 @@
 # P03p: A tour of your Player Hub (draft for approval)
 
-State: **draft, walked on screen 2026-12-09 as Jamie Cole (adult player, Demo Cricket Club, Men, First XI), phone 390 x 844.** Narration not written yet.
+State: **APPROVED 2026-12-09, recorded and in server-index (course player, step 3); script `tools/tutorials/record-p03p.mjs`, narration `scenes/P03p-player-hub-tour.json`.** Walked on screen 2026-12-09 as Jamie Cole (adult player, Demo Cricket Club, Men, First XI), phone 390 x 844.** Narration not written yet.
 
 Audience: a player (adult, or a junior's parent using the same Hub). Length target 4 to 5 minutes. Stats are only pointed at here; the stats series (S01s to S05s) covers every card.
 
