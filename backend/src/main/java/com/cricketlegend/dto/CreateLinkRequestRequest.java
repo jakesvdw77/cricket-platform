@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import com.cricketlegend.domain.LinkRequesterRole;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -21,4 +22,12 @@ public record CreateLinkRequestRequest(
                 String contactNumber,
         @Size(max = 500) String message,
         String targetPlayerRef,
-        UUID sectionId) {}
+        UUID sectionId,
+        LinkRequesterRole requesterRole) {
+
+    /** The shape before the requester role was recorded (null role keeps the old question for the manager). */
+    public CreateLinkRequestRequest(UUID clubId, String firstName, String lastName, LocalDate dateOfBirth, String contactNumber,
+            String message, String targetPlayerRef, UUID sectionId) {
+        this(clubId, firstName, lastName, dateOfBirth, contactNumber, message, targetPlayerRef, sectionId, null);
+    }
+}

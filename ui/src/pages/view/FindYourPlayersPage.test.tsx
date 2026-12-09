@@ -90,6 +90,16 @@ describe('FindYourPlayersPage', () => {
       expect(await screen.findByTestId('location')).toHaveTextContent('/account')
     })
 
+    it('tells an adult who confirms their own record that they are linked, not that they manage someone', async () => {
+      const user = userEvent.setup()
+      setup({ withoutMainAgent: [free({ adult: true, birthYear: 1990 })], withMainAgent: [] })
+
+      await user.click(await screen.findByRole('button', { name: 'Confirm' }))
+
+      expect(await screen.findByRole('heading', { name: 'You are now linked as Aman N.' })).toBeInTheDocument()
+      expect(screen.getByText('In Player Hub you can see your details and answer availability.')).toBeInTheDocument()
+    })
+
     it('disables Confirm when everyone is unticked', async () => {
       const user = userEvent.setup()
       setup({ withoutMainAgent: [free()], withMainAgent: [] })
@@ -178,6 +188,13 @@ describe('FindYourPlayersPage', () => {
       expect(calls(http.get, '/me/invitations').length).toBeGreaterThan(0)
     })
 
+    it('tells a scorer or manager who is not assigned yet that nothing is needed here, and offers Check Again', async () => {
+      setup(none)
+
+      expect(await screen.findByText(/Here to score, manage a team or run a club/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Check Again' })).toBeInTheDocument()
+    })
+
     it('"I Am A Player" opens the form worded for your own details', async () => {
       setup(none)
 
@@ -188,6 +205,24 @@ describe('FindYourPlayersPage', () => {
       expect(screen.queryByText(/your child's details/)).not.toBeInTheDocument()
       expect(screen.getByText(/The club approves every link/)).toBeInTheDocument()
       expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
+    })
+
+    it('"I Am A Player" fills in the name from the account, and the parent form leaves it empty', async () => {
+      setup(none)
+
+      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Player' }))
+
+      expect(await screen.findByLabelText('First name')).toHaveValue('Priya')
+      expect(screen.getByLabelText('Surname')).toHaveValue('Naidoo')
+    })
+
+    it('the parent form does not fill in the account name, because it asks for the child', async () => {
+      setup(none)
+
+      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Parent, Guardian Or Cricket Agent' }))
+
+      expect(await screen.findByLabelText('First name')).toHaveValue('')
+      expect(screen.getByLabelText('Surname')).toHaveValue('')
     })
 
     it('"I Am A Parent, Guardian Or Cricket Agent" opens the form worded for your child\'s details', async () => {
@@ -267,11 +302,12 @@ describe('FindYourPlayersPage', () => {
         lastName: 'Naidoo',
         dateOfBirth: '2012-03-04',
         contactNumber: '082 555 0100',
+        requesterRole: 'PARENT',
       })
       expect(await screen.findByRole('heading', { name: 'Thanks, the club will review this' })).toBeInTheDocument()
     })
 
-    it('every state after it has a Back: the sent confirmation and My requests return to the form state', async () => {
+    it('after a request is sent, Back from My requests goes to the Player Hub, not to the empty form (docs/specs/169 rule 11)', async () => {
       const user = userEvent.setup()
       setup({ withoutMainAgent: [], withMainAgent: [] })
 
@@ -283,8 +319,8 @@ describe('FindYourPlayersPage', () => {
       await screen.findByRole('heading', { name: 'Thanks, the club will review this' })
       await user.click(screen.getByRole('button', { name: 'See my requests' }))
       expect(await screen.findByRole('heading', { name: 'My requests' })).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Back' }))
-      expect(await screen.findByRole('heading', { name: 'No player found' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Back to Player Hub' }))
+      expect(await screen.findByTestId('location')).toHaveTextContent('/account')
     })
 
     it('Send another request goes back to the start', async () => {

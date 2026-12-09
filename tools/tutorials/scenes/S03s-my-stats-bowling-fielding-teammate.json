@@ -1,0 +1,42 @@
+[
+ {
+  "id": 1,
+  "text": "In this guide we go through the Bowling, Fielding and Teammate sections of Player Stats. As before, we look at what each card measures and how to read it, and you can press Flip on any card for the detail behind the figure. Everything on this page follows the season and the filters at the top, so change them to see another league or team."
+ },
+ {
+  "id": 2,
+  "text": "Bowling starts with the Bowling Card. It shows your wickets and your best figures, which are the wickets you took and the runs you gave away in your best spell. Below that is your economy, which is the runs you concede per over, your bowling average, which is runs conceded per wicket, and your dot ball percentage, which is the share of deliveries that went for no runs. For economy and average, lower is better. Flip it to see every innings, with the overs, runs, wickets and economy of each spell."
+ },
+ {
+  "id": 3,
+  "text": "How You Take Wickets splits your wickets into bowled, caught, caught and bowled, LBW, stumped and hit wicket. Tap a slice to see those wickets. Flip it for the same split as a table, with the share of each. If a slice says not itemised, the scorer recorded the wicket but not how it fell."
+ },
+ {
+  "id": 4,
+  "text": "Bowling Discipline counts your wides and no-balls, and shows how many you bowl per over. Every wide and no-ball is a free run, so you want these low. Flip it to see which spells they came in. A dash means that spell did not record them, which is not the same as a zero."
+ },
+ {
+  "id": 5,
+  "text": "Bowling Home And Away compares your wickets and economy on the club's own grounds with your wickets and economy away from home. Bowling At Each Venue shows your wickets on every ground, with the economy under each name, and home marked. Together they show where you bowl best. If the card says no venue is recorded, the club has not yet linked those matches to a ground."
+ },
+ {
+  "id": 6,
+  "text": "Who You Dismiss groups the batters you got out into openers, the middle order and the tail. It also shows which of your team mates caught them for you. Flip it for the full tables. Wickets of the top order are worth more, so look at how many of yours come early."
+ },
+ {
+  "id": 7,
+  "text": "Now Fielding. In The Field shows your catches, run outs and stumpings, and your dismissals per match. Tap a count to see those matches. Flip it to compare your figures with your whole team's, and to see where you rank for catches. Dropped catches and direct hits are not recorded, so this card only counts what went on the scorecard."
+ },
+ {
+  "id": 8,
+  "text": "The last section is Teammate, and it is about being there. Always There shows how many availability polls you answered, how many times you were selected, and how many matches you played. Flip it to see how many of your answers said available. Players who answer every poll are easy for a captain to pick."
+ },
+ {
+  "id": 9,
+  "text": "Season By Season adds up your career with the club. Use the switch at the top to choose runs or wickets, and the card shows the total for each season. Flip it for a table with matches, innings, runs, average and wickets in every season. It becomes more interesting the longer you play."
+ },
+ {
+  "id": 10,
+  "text": "That is the end of Player Stats. Next, Team Stats."
+ }
+]

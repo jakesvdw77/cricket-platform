@@ -38,6 +38,7 @@ import com.cricketlegend.service.PlayerService;
 import com.cricketlegend.service.support.LinkPresets;
 import com.cricketlegend.service.support.LinkRequestSuggester;
 import com.cricketlegend.service.support.LinkRequestSuggester.Suggestion;
+import com.cricketlegend.service.support.ParentContactDefaults;
 import com.cricketlegend.service.support.PlayerSectionNames;
 import com.cricketlegend.service.support.VisibleLinkRequests;
 import java.time.Instant;
@@ -74,6 +75,7 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
     private final LinkRequestMapper mapper;
     private final LinkRequestOutcomeEmailService outcomeEmailService;
     private final AccessService accessService;
+    private final ParentContactDefaults parentContactDefaults;
 
     public LinkRequestManagementServiceImpl(
             LinkRequestRepository linkRequestRepository,
@@ -87,7 +89,8 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
             LinkRequestSuggester suggester,
             LinkRequestMapper mapper,
             LinkRequestOutcomeEmailService outcomeEmailService,
-            AccessService accessService) {
+            AccessService accessService,
+            ParentContactDefaults parentContactDefaults) {
         this.linkRequestRepository = linkRequestRepository;
         this.personRepository = personRepository;
         this.playerProfileRepository = playerProfileRepository;
@@ -100,6 +103,7 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
         this.mapper = mapper;
         this.outcomeEmailService = outcomeEmailService;
         this.accessService = accessService;
+        this.parentContactDefaults = parentContactDefaults;
     }
 
     @Override
@@ -165,6 +169,13 @@ public class LinkRequestManagementServiceImpl implements LinkRequestManagementSe
         boolean subjectAdult = LinkPresets.adult(personRepository.findById(subjectPersonId).map(Person::getDateOfBirth).orElse(null));
         boolean main = grantLink(requesterId, subjectPersonId, clubId, body.mainAgentMode(), actorId, now,
                 level, LinkPresets.resolve(level, body.preset(), subjectAdult));
+        if (main && level == PersonLinkLevel.CONTACT) {
+            // docs/specs/164 rule 8: a junior's blank phone and email take the new main contact's, once. The number typed on the request is
+            // only used when the requester has none on their account yet.
+            personRepository.findById(requesterId).ifPresent(requester -> parentContactDefaults.onBecomingMain(
+                    requester, subjectPersonId, clubId,
+                    requester.getPhone() == null || requester.getPhone().isBlank() ? request.getContactNumber() : null));
+        }
 
         request.setStatus(LinkRequestStatus.APPROVED);
         request.setResolvedSubjectPersonId(subjectPersonId);

@@ -24,6 +24,29 @@ export interface Guide {
   topic: string | null
   // Other audiences the guide is also listed under (its primary audience is `audience`); empty when it is for one audience only.
   alsoFor?: GuideAudience[]
+  // docs/specs/173-guides-as-courses.md: which course the guide belongs to and where. All optional; a guide without them falls back
+  // to the course for its audience.
+  course?: string | null
+  step?: number | null
+  // Another guide that shares this guide's step as an either-or choice ("1a OR 1b").
+  alternativeTo?: string | null
+  bonus?: boolean
+  // A text or .vtt file, relative to /tutorials/; absent means the Transcript tab reads the captions file.
+  transcript?: string | null
+  resources?: GuideResource[]
+  // Other courses that also show this guide, each with its own place there (a video shared between the Parent and Player courses).
+  alsoIn?: GuideAlsoIn[]
+}
+
+export interface GuideAlsoIn {
+  course: string
+  step: number | null
+  bonus: boolean
+}
+
+export interface GuideResource {
+  label: string
+  href: string
 }
 
 export interface GuideGroup {
@@ -68,6 +91,30 @@ function parseGuide(raw: unknown): Guide | null {
       if (match && match.audience !== audience && !alsoFor.includes(match.audience)) alsoFor.push(match.audience)
     }
   }
+  const resources: GuideResource[] = []
+  if (Array.isArray(entry.resources)) {
+    for (const value of entry.resources) {
+      if (!value || typeof value !== 'object') continue
+      const item = value as Record<string, unknown>
+      const label = text(item.label)
+      const href = text(item.href)
+      if (label && href) resources.push({ label, href })
+    }
+  }
+  const alsoIn: GuideAlsoIn[] = []
+  if (Array.isArray(entry.alsoIn)) {
+    for (const value of entry.alsoIn) {
+      if (!value || typeof value !== 'object') continue
+      const item = value as Record<string, unknown>
+      const courseId = text(item.course)
+      if (courseId && !alsoIn.some((other) => other.course === courseId)) {
+        alsoIn.push({ course: courseId, step: typeof item.step === 'number' && Number.isFinite(item.step) ? item.step : null, bonus: item.bonus === true })
+      }
+    }
+  }
+  const course = text(entry.course)
+  const alternativeTo = text(entry.alternativeTo)
+  const transcript = text(entry.transcript)
   return {
     id,
     title,
@@ -81,6 +128,13 @@ function parseGuide(raw: unknown): Guide | null {
     order: typeof entry.order === 'number' && Number.isFinite(entry.order) ? entry.order : null,
     topic: text(entry.topic),
     ...(alsoFor.length > 0 ? { alsoFor } : {}),
+    ...(course ? { course } : {}),
+    ...(typeof entry.step === 'number' && Number.isFinite(entry.step) ? { step: entry.step } : {}),
+    ...(alternativeTo ? { alternativeTo } : {}),
+    ...(entry.bonus === true ? { bonus: true } : {}),
+    ...(transcript ? { transcript } : {}),
+    ...(resources.length > 0 ? { resources } : {}),
+    ...(alsoIn.length > 0 ? { alsoIn } : {}),
   }
 }
 
@@ -100,15 +154,175 @@ export function parseGuides(json: unknown): Guide[] {
   return guides
 }
 
+export interface GuideIndex {
+  guides: Guide[]
+  courses: CourseDefinition[]
+}
+
 // A missing, unreachable or invalid list is an empty list, never an error (spec rule 2).
-export async function getGuides(): Promise<Guide[]> {
+export async function getGuideIndex(): Promise<GuideIndex> {
   try {
     const response = await fetch(GUIDES_INDEX_URL, { credentials: 'omit', headers: { Accept: 'application/json' } })
-    if (!response.ok) return []
-    return parseGuides(await response.json())
+    if (!response.ok) return { guides: [], courses: [] }
+    const json: unknown = await response.json()
+    return { guides: parseGuides(json), courses: parseCourseDefinitions(json) }
+  } catch {
+    return { guides: [], courses: [] }
+  }
+}
+
+export async function getGuides(): Promise<Guide[]> {
+  return (await getGuideIndex()).guides
+}
+
+// ---- Courses (docs/specs/173-guides-as-courses.md) ----
+
+export type CourseStatus = 'live' | 'soon'
+
+export interface CourseDefinition {
+  id: string
+  title: string
+  audience: GuideAudience
+  // The small line above the title on the card ("For parents and guardians").
+  tagline: string | null
+  summary: string
+  order: number | null
+  status: CourseStatus
+  // Other audiences whose guides belong here (the Team manager and scorer course lists SCORER), so a link for that role finds it.
+  alsoAudiences: GuideAudience[]
+}
+
+// One position in a course: one guide, or two that are an either-or choice (1a OR 1b). A bonus step is one guide after the numbered ones.
+export interface CourseStep {
+  key: string
+  guides: Guide[]
+  bonus: boolean
+}
+
+export interface Course extends CourseDefinition {
+  steps: CourseStep[]
+  guides: Guide[]
+  // Seconds of video to watch to finish the course (one of an either-or pair).
+  durationSeconds: number
+}
+
+export function parseCourseDefinitions(json: unknown): CourseDefinition[] {
+  const list = json && typeof json === 'object' ? (json as { courses?: unknown }).courses : null
+  if (!Array.isArray(list)) return []
+  const seen = new Set<string>()
+  const courses: CourseDefinition[] = []
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object') continue
+    const entry = raw as Record<string, unknown>
+    const id = text(entry.id)
+    const title = text(entry.title)
+    if (!id || !title || seen.has(id)) continue
+    seen.add(id)
+    courses.push({
+      id,
+      title,
+      audience: GUIDE_AUDIENCES.some((item) => item.audience === entry.audience) ? (entry.audience as GuideAudience) : 'GENERAL',
+      tagline: text(entry.tagline),
+      summary: text(entry.summary) ?? '',
+      order: typeof entry.order === 'number' && Number.isFinite(entry.order) ? entry.order : null,
+      status: entry.status === 'soon' ? 'soon' : 'live',
+      alsoAudiences: Array.isArray(entry.alsoAudiences) ? GUIDE_AUDIENCES.map((item) => item.audience).filter((audience) => audience !== entry.audience && (entry.alsoAudiences as unknown[]).includes(audience)) : [],
+    })
+  }
+  return courses
+}
+
+// With no courses list, every audience that has guides is a course of its own.
+function defaultDefinitions(guides: Guide[]): CourseDefinition[] {
+  return GUIDE_AUDIENCES.filter(({ audience }) => guidesByPrimary(guides, audience).length > 0).map(({ audience, label }, index) => ({
+    id: paramForAudience(audience) ?? audience.toLowerCase(),
+    title: `${label} course`,
+    audience,
+    tagline: `For ${label.toLowerCase()}`,
+    summary: '',
+    order: index + 1,
+    status: 'live',
+    alsoAudiences: [],
+  }))
+}
+
+const orderOf = (value: number | null | undefined): number => value ?? Number.POSITIVE_INFINITY
+
+function compareLessons(a: Guide, b: Guide): number {
+  const left = orderOf(a.step)
+  const right = orderOf(b.step)
+  if (left !== right) return left < right ? -1 : 1
+  return compareGuides(a, b)
+}
+
+export function buildCourses(guides: Guide[], definitions: CourseDefinition[]): Course[] {
+  const defs = [...(definitions.length > 0 ? definitions : defaultDefinitions(guides))].sort((a, b) => {
+    const left = orderOf(a.order)
+    const right = orderOf(b.order)
+    return left !== right ? (left < right ? -1 : 1) : a.title.localeCompare(b.title)
+  })
+  const ids = new Set(defs.map((def) => def.id))
+  // A guide names its course; without a (known) one it joins the first course for its audience.
+  const ownerOf = (guide: Guide): string | undefined =>
+    guide.course && ids.has(guide.course) ? guide.course : defs.find((def) => def.audience === guide.audience || def.alsoAudiences.includes(guide.audience))?.id
+
+  return defs.map((def) => {
+    // The guides that belong here, plus those another course shares in through alsoIn (with this course's own step and Bonus).
+    const own: Guide[] = guides.flatMap((guide) => {
+      if (ownerOf(guide) === def.id) return [guide]
+      const shared = guide.alsoIn?.find((entry) => entry.course === def.id)
+      return shared ? [{ ...guide, course: def.id, step: shared.step, bonus: shared.bonus, alternativeTo: null }] : []
+    })
+    const steps: CourseStep[] = []
+    for (const guide of own.filter((entry) => !entry.bonus).sort(compareLessons)) {
+      const partner = steps.find((step) => step.guides.some((other) => other.id === guide.alternativeTo || other.alternativeTo === guide.id))
+      if (partner) partner.guides.push(guide)
+      else steps.push({ key: guide.id, guides: [guide], bonus: false })
+    }
+    for (const guide of own.filter((entry) => entry.bonus).sort(compareLessons)) steps.push({ key: guide.id, guides: [guide], bonus: true })
+    return {
+      ...def,
+      status: def.status === 'soon' || own.length === 0 ? 'soon' : 'live',
+      steps,
+      guides: steps.flatMap((step) => step.guides),
+      durationSeconds: steps.reduce((total, step) => total + (step.guides[0]?.durationSeconds ?? 0), 0),
+    }
+  })
+}
+
+export const courseForGuide = (courses: Course[], guideId: string): Course | undefined => courses.find((course) => course.guides.some((guide) => guide.id === guideId))
+
+// The step after the one holding this guide; null on the last (an either-or pair counts as one step).
+export function nextStep(course: Course, guideId: string): CourseStep | null {
+  const index = course.steps.findIndex((step) => step.guides.some((guide) => guide.id === guideId))
+  return index >= 0 ? (course.steps[index + 1] ?? null) : null
+}
+
+// The text of a video's transcript (a .vtt or text file under /tutorials/); empty when it cannot be read, never an error.
+export async function getTranscript(file: string): Promise<string[]> {
+  try {
+    const response = await fetch(guideUrl(file), { credentials: 'omit' })
+    return response.ok ? parseTranscript(await response.text()) : []
   } catch {
     return []
   }
+}
+
+// The course a role's link should open: the one for that audience, or one that lists it in alsoAudiences. A coming soon course is skipped.
+export const courseForAudience = (courses: Course[], audience: GuideAudience): Course | undefined =>
+  courses.find((course) => course.status === 'live' && (course.audience === audience || course.alsoAudiences.includes(audience)))
+
+export const courseHref = (course: Course): string => `/guides/course/${course.id}`
+
+// Plain text of a WebVTT or text transcript: the header, cue numbers and time lines dropped, one entry per cue.
+export function parseTranscript(raw: string): string[] {
+  const lines: string[] = []
+  for (const line of raw.replace(/\r/g, '').split('\n')) {
+    const trimmed = line.trim()
+    if (!trimmed || trimmed.startsWith('WEBVTT') || trimmed.includes('-->') || /^\d+$/.test(trimmed) || trimmed.startsWith('NOTE')) continue
+    lines.push(trimmed)
+  }
+  return lines
 }
 
 // Lowest order first (a guide with no order last), then title.
@@ -158,6 +372,13 @@ export function formatGuideLength(seconds: number): string {
 
 export const guidesKey = ['tutorials', 'guides'] as const
 
+const selectGuides = (index: GuideIndex): Guide[] => index.guides
+const selectCourses = (index: GuideIndex): Course[] => buildCourses(index.guides, index.courses)
+
 export function useGuides() {
-  return useQuery({ queryKey: guidesKey, queryFn: getGuides, retry: false, staleTime: 5 * 60 * 1000 })
+  return useQuery({ queryKey: guidesKey, queryFn: getGuideIndex, select: selectGuides, retry: false, staleTime: 5 * 60 * 1000 })
+}
+
+export function useCourses() {
+  return useQuery({ queryKey: guidesKey, queryFn: getGuideIndex, select: selectCourses, retry: false, staleTime: 5 * 60 * 1000 })
 }

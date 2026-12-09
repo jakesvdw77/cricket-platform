@@ -171,9 +171,9 @@ export function HubAvailability({ playerKey, playerName }: { playerKey: string; 
   const responses = status ? responsesList : responsesAll
 
   const pills: HubPillItem[] = [
-    { id: 'open', label: 'Open Polls', count: open.data?.length ?? 0 },
-    { id: 'closed', label: 'Recently Closed Polls', count: closedAll.data?.total ?? 0 },
-    { id: 'responses', label: 'My Responses', count: responsesAll.data?.summary.polls ?? 0 },
+    { id: 'open', label: 'Open', count: open.data?.length ?? 0 },
+    { id: 'closed', label: 'Recently Closed', count: closedAll.data?.total ?? 0 },
+    { id: 'responses', label: 'Responses', count: responsesAll.data?.summary.polls ?? 0 },
   ]
 
   const update = (changes: Record<string, string | null>) => {

@@ -22,7 +22,7 @@ export type BowlingType =
   | 'GOOGLY'
 
 // docs/specs/151: where a player usually bats, as a group.
-export type BattingPosition = 'OPENER' | 'TOP_ORDER' | 'MIDDLE_ORDER' | 'LOWER_ORDER'
+export type BattingPosition = 'OPENER' | 'TOP_ORDER' | 'MIDDLE_ORDER' | 'LOWER_MIDDLE_ORDER' | 'LOWER_ORDER'
 
 export interface Player {
   id: string

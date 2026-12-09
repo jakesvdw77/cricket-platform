@@ -1,0 +1,46 @@
+[
+ {
+  "id": 1,
+  "text": "In this guide we go through the Summary and Batting sections of Player Stats, card by card. For each card, we look at what it measures, how to read it, and what to look for. Press Flip on any card to see the detail behind the figure. Everything on this page follows the season and the filters at the top, so change them to see another league or team."
+ },
+ {
+  "id": 2,
+  "text": "Summary starts with three cards that count where you have played. Leagues Played, Teams Represented, and Matches Played. Each shows one number, and the back splits it by league, by team, or by season. They are most useful once you play in more than one league or team."
+ },
+ {
+  "id": 3,
+  "text": "Runs Scored is your total in the season. Flip it for runs, innings and your average, which is your runs divided by the number of times you were out. Balls Faced counts the deliveries you have faced, and its back shows your strike rate, which is runs per hundred balls. The line at the bottom may say some data is missing. That means not every scorecard recorded balls faced, so this card is built from fewer results."
+ },
+ {
+  "id": 4,
+  "text": "Boundaries Hit counts your fours and sixes. Flip it to see what share of your runs came in boundaries, and how many balls you face for each one. A high share means you score mostly in fours and sixes, and a low share means you run more singles."
+ },
+ {
+  "id": 5,
+  "text": "The last Summary cards are about the other two parts of the game. Overs Bowled shows your total overs, and the back lists the overs in each match. Wickets Taken shows how many wickets you took, and how they came, bowled, caught or LBW. Fielding Dismissals counts your catches, stumpings and run outs."
+ },
+ {
+  "id": 6,
+  "text": "Now Batting. Season In A Card is your whole season at a glance: runs, innings, not outs, your average, strike rate and highest score. It splits your runs between home and away, and shows your last five scores, where a star means you were not out. Flip it to see whether your recent form is above or below the rest of your season."
+ },
+ {
+  "id": 7,
+  "text": "Innings By Innings draws every score as a bar, with a blue line for your running average. Look for the shape. Bars that grow over the season mean you are improving. The back shows the same figures as a table, with your average after each innings."
+ },
+ {
+  "id": 8,
+  "text": "How You Get Out shows the ways you were dismissed, and not out is counted too. Tap a slice to see those innings. Flip it to see which bowlers got you out. If you see the words some data missing, it means the bowler was not recorded for every dismissal. Where The Batter Bats shows your runs at each batting position, and the back adds innings, not outs and averages, so you can see where you score best."
+ },
+ {
+  "id": 9,
+  "text": "Scores In Bands groups your innings into starts and finishes: nought to nine, ten to twenty nine, thirty to forty nine, and fifty or more. Red means a low score, amber a middle one, and green a big one. Aim to turn the low bars into the green ones. First Or Chasing compares your runs when your team bats first with your runs when it chases, and the back lists your scores against each opposition."
+ },
+ {
+  "id": 10,
+  "text": "Next Milestone shows how far you are from the next round number of runs and wickets. Flip it for your personal bests: your highest score, best bowling, most catches and best strike rate. Runs At Each Venue shows your runs on each ground, with home marked, so you can see which grounds suit you."
+ },
+ {
+  "id": 11,
+  "text": "That is Summary and Batting. Next, Bowling, Fielding and Teammate."
+ }
+]

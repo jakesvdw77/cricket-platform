@@ -1,0 +1,34 @@
+[
+ {
+  "id": 1,
+  "text": "This is a short tour of the stats in your Player Hub. Afterwards there is one guide for each section, and we go through the cards one by one."
+ },
+ {
+  "id": 2,
+  "text": "Open the menu and choose Stats. There are three pages. Player Stats is about you. Team Stats is about your team. And Leaderboards shows where you stand among your teammates."
+ },
+ {
+  "id": 3,
+  "text": "At the top, choose the season. Then press Filters to narrow things down by league and by team. The button at the bottom shows how many results you will see. Reset puts everything back."
+ },
+ {
+  "id": 4,
+  "text": "On Player Stats, the pills under the tabs split the cards into sections: Summary, Batting, Bowling, Fielding, and Teammate. Swipe or tap to move between them."
+ },
+ {
+  "id": 5,
+  "text": "Each card shows one figure, big and clear, with a short line about it. Press Flip, and the back of the card shows the detail behind it, usually as a table. Flip again to go back."
+ },
+ {
+  "id": 6,
+  "text": "At the bottom of each card, a line says how many results it is based on, for example, based on eleven of eleven results. A card may use fewer results than you have played, when the club has not recorded the detail it needs."
+ },
+ {
+  "id": 7,
+  "text": "Colour means something only where better or worse is clear. Green is good, amber is middling, and grey is neutral. Gold marks the main figure, and the thing you selected."
+ },
+ {
+  "id": 8,
+  "text": "That is the tour. Next, My Stats: the summary and batting cards, one at a time."
+ }
+]

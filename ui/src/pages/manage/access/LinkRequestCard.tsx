@@ -33,10 +33,10 @@ export function LinkRequestCard({ request, onApprove, onDecline, onNewPlayer }: 
             Decline
           </Button>
           <Button variant="secondary" size="compact" startIcon={<PersonAddAltOutlinedIcon />} onClick={() => onNewPlayer(request)}>
-            New player and approve
+            {s ? `Not ${s.firstName}? Create New Player` : 'Create New Player'}
           </Button>
           <Button size="compact" startIcon={<CheckOutlinedIcon />} onClick={() => onApprove(request)}>
-            Approve
+            {s ? `Link To ${s.firstName} ${s.lastName}` : 'Approve'}
           </Button>
         </>
       }
@@ -76,16 +76,18 @@ export function LinkRequestCard({ request, onApprove, onDecline, onNewPlayer }: 
             </Typography>
             {dobDiffers(request) && (
               <Alert severity="warning" sx={{ py: 0 }}>
-                {dobDiffersText(request.typedDateOfBirth)}
+                {dobDiffersText(request.typedDateOfBirth, s.dateOfBirth)}
               </Alert>
             )}
             <Typography variant="body2" color="text.secondary">
-              {s.hasMainAgent ? `Already has a main contact${s.mainAgentName ? ` (${s.mainAgentName})` : ''}` : 'No main contact yet'}
+              {s.hasMainAgent
+                ? `Already has a main contact${s.mainAgentName ? ` (${s.mainAgentName})` : ''}`
+                : `${request.requesterName.split(' ')[0]} would become the main contact`}
             </Typography>
           </>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            No matching player at your club. Use New player and approve to add them.
+            No matching player at your club. Use Create New Player to add them.
           </Typography>
         )}
       </Stack>

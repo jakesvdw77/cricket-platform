@@ -16,6 +16,8 @@ import { CardProgressBar } from '../../components/CardProgressBar'
 import { badgeSx } from '../../components/RecordCard'
 import { keycloak } from '../../auth/keycloak'
 import { getManagerOverview } from '../../api/overviewApi'
+import { useLinkRequests } from '../../api/playerAccountsApi'
+import { waitingText } from './access/linkRequestFormat'
 import type { OverviewMatch, OverviewPoll, OverviewResult } from '../../api/overviewApi'
 import { groupPollResponsesPath, squadPollResponsesPath } from '../../utils/pollRoutes'
 
@@ -231,6 +233,7 @@ export default function ManagerOverviewPage() {
     queryFn: () => getManagerOverview(clubId as string),
     enabled: Boolean(clubId),
   })
+  const linkRequests = useLinkRequests(clubId).data ?? []
 
   if (!clubId) {
     return <Alert severity="warning">No club is associated with your account.</Alert>
@@ -329,6 +332,29 @@ export default function ManagerOverviewPage() {
             )}
           </OverviewCard>
         </Box>
+
+        {/* Owner, 2026-12-08: a request to link a player must not wait unseen. The card is absent when nothing is waiting (or the list cannot be read). */}
+        {linkRequests.length > 0 && (
+          <OverviewCard icon="nav/cricket-players" title="Waiting for approval" linkTo="/manage/permissions/player-accounts" linkLabel="Link Requests">
+            <Stack spacing={1} data-testid="overview-link-requests">
+              {linkRequests.slice(0, 3).map((request) => (
+                <Box key={request.id}>
+                  <Typography variant="body2" fontWeight={600}>
+                    {request.typedFirstName} {request.typedLastName}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Asked by {request.requesterName}, waiting {waitingText(request.createdAt)}
+                  </Typography>
+                </Box>
+              ))}
+              {linkRequests.length > 3 && (
+                <Typography variant="body2" color="text.secondary">
+                  and {linkRequests.length - 3} more
+                </Typography>
+              )}
+            </Stack>
+          </OverviewCard>
+        )}
 
         <OverviewCard icon="nav/availability-polls" title="Needs an answer" linkTo="/manage/availability" linkLabel="Polls">
           {data.openPolls.length === 0 ? (

@@ -1,5 +1,6 @@
 package com.cricketlegend.dto;
 
+import com.cricketlegend.domain.LinkRequesterRole;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -23,4 +24,14 @@ public record LinkRequestDto(
         UUID targetPlayerId,
         SuggestedPlayerDto suggestedPlayer,
         UUID sectionId,
-        String sectionName) {}
+        String sectionName,
+        LinkRequesterRole requesterRole) {
+
+    /** The shape before the requester role was recorded. */
+    public LinkRequestDto(UUID id, String requesterName, String requesterEmail, String typedFirstName, String typedLastName,
+            LocalDate typedDateOfBirth, Integer typedAge, String message, String contactNumber, Instant createdAt,
+            UUID targetPlayerId, SuggestedPlayerDto suggestedPlayer, UUID sectionId, String sectionName) {
+        this(id, requesterName, requesterEmail, typedFirstName, typedLastName, typedDateOfBirth, typedAge, message, contactNumber,
+                createdAt, targetPlayerId, suggestedPlayer, sectionId, sectionName, null);
+    }
+}

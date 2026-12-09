@@ -1,6 +1,6 @@
 # Plan: P01b Joining as a player (your account)
 
-**State:** Planned (waiting for the owner's review of the screens; see `docs/standards/tutorials.md` rule 1a)
+**State:** Superseded by `PL-player-course.md` (2026-12-09), kept for its review checklist
 **Series and chapter:** Parent and player, chapter 1 "Getting in", **player track** (the parent track is P01a) **Length target:** about 90 seconds **Viewport:** phone 390 x 844
 **Audience and starting point:** an adult who plays for the club. The club has them on its books (a player record with their name and date of birth) but no account for them yet. They have been told "go to the club's address and sign up" (no invitation email).
 **End state:** signed in, email verified, in the "Find your players" step with nothing linked yet (finding and linking themselves is P02b).

@@ -109,7 +109,7 @@ describe('PlayerAccountsTab', () => {
       const suggestion = within(screen.getByTestId('link-request-suggestion'))
       expect(suggestion.getByText('Suggested match')).toBeInTheDocument()
       expect(suggestion.getByText('Aman Naidoo, Under 14')).toBeInTheDocument()
-      expect(suggestion.getByText('No main contact yet')).toBeInTheDocument()
+      expect(suggestion.getByText('Priya would become the main contact')).toBeInTheDocument()
       expect(suggestion.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.getByText('He plays for the Under 14s')).toBeInTheDocument()
     })
@@ -124,7 +124,7 @@ describe('PlayerAccountsTab', () => {
 
       const suggestion = within(await screen.findByTestId('link-request-suggestion'))
       expect(suggestion.getByText(/Possible match: Aman Naidoo, Under 14, born/)).toBeInTheDocument()
-      expect(suggestion.getByRole('alert')).toHaveTextContent('Date of birth differs from the request')
+      expect(suggestion.getByRole('alert')).toHaveTextContent(/The request says born .*the club has .*Check before linking/)
       expect(suggestion.getByText('Already has a main contact (Someone Else)')).toBeInTheDocument()
     })
 
@@ -149,7 +149,7 @@ describe('PlayerAccountsTab', () => {
       routes([request()])
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'Approve' }))
+      await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
       const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
       expect(within(dialog).getByRole('combobox', { name: 'Player' })).toHaveValue('Aman Naidoo')
       expect(calls(http.post, `${BASE}/link-requests/r1/approve`)).toHaveLength(0)
@@ -176,7 +176,7 @@ describe('PlayerAccountsTab', () => {
       )
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'Approve' }))
+      await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
       const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
       expect(await within(dialog).findByText('Sam Old is already the main contact. What should happen?')).toBeInTheDocument()
       expect(within(dialog).getByRole('button', { name: 'Next' })).toBeDisabled()
@@ -195,11 +195,11 @@ describe('PlayerAccountsTab', () => {
       routes([request({ suggestedPlayer: { playerId: 'p1', firstName: 'Aman', lastName: 'Naidoo', dateOfBirth: '2011-03-04', exactMatch: false, hasMainAgent: false } })])
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'Approve' }))
+      await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
       const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
       await user.click(within(dialog).getByRole('button', { name: 'Next' }))
 
-      expect(within(dialog).getByRole('alert')).toHaveTextContent('Date of birth differs from the request')
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(/born .*the club has|differs from the request/)
     })
 
     it('Back from the confirm step and Cancel send nothing', async () => {
@@ -207,7 +207,7 @@ describe('PlayerAccountsTab', () => {
       routes([request()])
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'Approve' }))
+      await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
       const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
       await user.click(within(dialog).getByRole('button', { name: 'Next' }))
       await user.click(within(dialog).getByRole('button', { name: 'Back' }))
@@ -223,7 +223,7 @@ describe('PlayerAccountsTab', () => {
       routes([request({ suggestedPlayer: null })])
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'New player and approve' }))
+      await user.click(await screen.findByRole('button', { name: /Create New Player/ }))
       const dialog = await screen.findByRole('dialog', { name: 'New player and approve' })
       const first = within(dialog).getByLabelText('First name')
       expect(first).toHaveValue('Aman')
@@ -248,7 +248,7 @@ describe('PlayerAccountsTab', () => {
       routes([request({ suggestedPlayer: null, sectionId: 's1', sectionName: 'Under 14' })], { [`GET ${BASE}/sections`]: [section] })
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'New player and approve' }))
+      await user.click(await screen.findByRole('button', { name: /Create New Player/ }))
       const dialog = await screen.findByRole('dialog', { name: 'New player and approve' })
       await waitFor(() => expect(within(dialog).getByLabelText('Section (optional)')).toHaveValue('Under 14'))
       await user.click(within(dialog).getByRole('button', { name: 'Next' }))
@@ -267,7 +267,7 @@ describe('PlayerAccountsTab', () => {
       routes([request()], { [`POST ${BASE}/link-requests/r1/approve`]: new Error('409') })
       renderTab()
 
-      await user.click(await screen.findByRole('button', { name: 'Approve' }))
+      await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
       const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
       await user.click(within(dialog).getByRole('button', { name: 'Next' }))
       await user.click(within(dialog).getByRole('button', { name: 'Confirm and approve' }))
@@ -371,7 +371,7 @@ describe('PlayerAccountsTab Access Level', () => {
     routes([request()])
     renderTab()
 
-    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
     const group = within(dialog).getByRole('group', { name: 'Access Level' })
     expect(within(group).getByRole('button', { name: 'Contact' })).toHaveAttribute('aria-pressed', 'true')
@@ -392,7 +392,7 @@ describe('PlayerAccountsTab Access Level', () => {
     )
     renderTab()
 
-    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
     expect(await within(dialog).findByText('Sam Old is already the main contact. What should happen?')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Next' })).toBeDisabled()
@@ -413,7 +413,7 @@ describe('PlayerAccountsTab Access Level', () => {
     routes([request({ suggestedPlayer: null })])
     renderTab()
 
-    await user.click(await screen.findByRole('button', { name: 'New player and approve' }))
+    await user.click(await screen.findByRole('button', { name: /Create New Player/ }))
     const dialog = await screen.findByRole('dialog', { name: 'New player and approve' })
     await user.click(within(dialog).getByRole('button', { name: 'Player' }))
     await user.click(within(dialog).getByRole('button', { name: 'Next' }))
@@ -429,13 +429,13 @@ describe('PlayerAccountsTab Access Level', () => {
     routes([request()])
     renderTab()
 
-    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
     let dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
     await user.click(within(dialog).getByRole('button', { name: 'Player' }))
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
-    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    await user.click(await screen.findByRole('button', { name: /^(Approve|Link To .+)$/ }))
     dialog = await screen.findByRole('dialog', { name: 'Approve link request' })
     expect(within(dialog).getByRole('button', { name: 'Contact' })).toHaveAttribute('aria-pressed', 'true')
   })

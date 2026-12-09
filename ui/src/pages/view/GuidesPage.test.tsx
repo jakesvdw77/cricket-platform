@@ -1,69 +1,59 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import GuidesPage from './GuidesPage'
 
-const g = (id: string, title: string, audience: string, order: number | null) => ({ id, title, summary: 's', audience, durationSeconds: 60, video: `${id}.mp4`, poster: null, captions: null, lastChecked: null, order })
-const list = { guides: [g('tm2', 'Second', 'TEAM_MANAGER', 2), g('tm1', 'First', 'TEAM_MANAGER', 1), g('cm', 'Club Guide', 'CLUB_MANAGER', 1)] }
+const g = (id: string, title: string, audience: string, extra: Record<string, unknown> = {}) => ({ id, title, summary: 's', audience, durationSeconds: 60, video: `${id}.mp4`, poster: null, captions: null, lastChecked: null, ...extra })
+const list = {
+  courses: [
+    { id: 'club', title: 'Club course', audience: 'CLUB_MANAGER', order: 1 },
+    { id: 'parent', title: 'Parent course', audience: 'PARENT', order: 2 },
+    { id: 'match-day', title: 'Match day course', audience: 'TEAM_MANAGER', alsoAudiences: ['SCORER'], order: 3 },
+    { id: 'player', title: 'Player course', audience: 'PLAYER', order: 4, status: 'soon' },
+  ],
+  guides: [g('cm', 'Club Guide', 'CLUB_MANAGER'), g('p1', 'First', 'PARENT', { step: 1 }), g('tm', 'Team Guide', 'TEAM_MANAGER')],
+}
 
 function renderAt(path: string, body: unknown = list) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => body }))
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={[path]}>
-        <GuidesPage />
+        <Routes>
+          <Route path="/guides" element={<GuidesPage />} />
+          <Route path="/guides/course/:course" element={<div data-testid="course-page" />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
 }
 
+beforeEach(() => window.localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
 
 describe('GuidesPage', () => {
-  it('lists every guide with role choices and counts, and a Coming soon choice with no guides is disabled', async () => {
+  it('lists the courses with Scorer coming soon', async () => {
     renderAt('/guides')
     expect(await screen.findByRole('heading', { level: 1, name: 'Guides' })).toBeInTheDocument()
-    expect(await screen.findByTestId('guide-card-tm1')).toBeInTheDocument()
-    expect(screen.getByTestId('guide-card-cm')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'All (3)' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Team Manager, 2' })).toBeEnabled()
-    const scorer = screen.getByRole('button', { name: 'Scorer, Coming soon' })
-    expect(scorer).toBeDisabled()
-    expect(scorer).toHaveTextContent('Coming soon')
-    expect(screen.getByRole('button', { name: 'Parent, Coming soon' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Player, Coming soon' })).toBeDisabled()
-    expect(screen.queryByText('Start here')).not.toBeInTheDocument()
+    expect(await screen.findByTestId('course-card-parent')).toBeInTheDocument()
+    expect(screen.getByTestId('course-card-club')).toBeInTheDocument()
+    expect(screen.getByTestId('course-card-player')).toHaveTextContent('Coming soon')
   })
 
-  it('preselects the role from ?for= and badges the lowest order guide Start here', async () => {
-    renderAt('/guides?for=team-manager')
-    expect(await screen.findByTestId('guide-card-tm1')).toBeInTheDocument()
-    expect(screen.queryByTestId('guide-card-cm')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Team Manager, 2' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getAllByText('Start here')).toHaveLength(1)
-    const cards = screen.getAllByRole('article')
-    expect(cards[0]).toHaveTextContent('First')
-    expect(cards[0]).toHaveTextContent('Start here')
-    expect(cards[1]).toHaveTextContent('Second')
+  it('an old ?for=parent link goes to the Parent course', async () => {
+    renderAt('/guides?for=parent')
+    expect(await screen.findByTestId('course-page')).toBeInTheDocument()
   })
 
-  it('filters when a role is chosen and returns to all', async () => {
-    const user = userEvent.setup()
-    renderAt('/guides')
-    await screen.findByTestId('guide-card-cm')
-    await user.click(screen.getByRole('button', { name: 'Club Manager, 1' }))
-    expect(screen.queryByTestId('guide-card-tm1')).not.toBeInTheDocument()
-    expect(screen.getByTestId('guide-card-cm')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'All (3)' }))
-    expect(screen.getByTestId('guide-card-tm1')).toBeInTheDocument()
-  })
-
-  it('treats a role with no guides in ?for= as All', async () => {
+  it('an old ?for=scorer link goes to the course that holds the scorer videos', async () => {
     renderAt('/guides?for=scorer')
-    expect(await screen.findByTestId('guide-card-tm1')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'All (3)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByTestId('course-page')).toBeInTheDocument()
+  })
+
+  it('?for= a coming soon role stays on the guides page', async () => {
+    renderAt('/guides?for=player')
+    expect(await screen.findByTestId('course-card-parent')).toBeInTheDocument()
   })
 
   it('shows an empty message when the list is empty', async () => {

@@ -869,3 +869,9 @@ ul#kc-totp-supported-apps { margin: 8px 0; padding-left: 20px; }
   .card-pf button:focus-visible,
   .card-pf input:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
 }
+
+/* Owner, 2026-12-09: a long e-mail address in a heading or an info message wraps inside the card instead of running out of it. */
+h1#kc-page-title, #kc-info-message .instruction { overflow-wrap: anywhere; word-break: break-word; }
+#kc-info-message .instruction { font-size: 1rem; }
+/* Info pages: a heading that carries an address (or any long text) stays smaller than a normal title and inside the card. */
+.card-pf:has(#kc-info-message) h1#kc-page-title { font-size: clamp(20px, 4.5vw, 24px); }

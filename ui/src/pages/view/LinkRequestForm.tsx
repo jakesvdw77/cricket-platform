@@ -5,10 +5,13 @@ import { Alert, Box, MenuItem, Skeleton, Typography } from '@mui/material'
 import { Button } from '../../components/Button'
 import { Input } from '../../components/Input'
 import { useClubSections, useCreateLinkRequest, useMyClubs } from '../../api/meApi'
+import { currentClubSlug } from '../../utils/activeProfile'
 import { HUB, darkFieldSx, darkMenuProps, hubGoldButton } from './myPlayers/hubStyle'
 
 export interface LinkRequestPrefill {
   firstName?: string
+  // Only set for "I Am A Player": the surname of the signed-in account (docs/specs/169 rule 9).
+  lastName?: string
   // Only the first letter is known for a player found by the match; shown as a hint, never pre-filled.
   surnameInitial?: string
   clubId?: string
@@ -24,17 +27,22 @@ export interface LinkRequestFormProps {
   onBack?: () => void
   // The hub's dark field look (inside the console panel).
   dark?: boolean
+  // Which button was pressed on the first step, recorded with the request.
+  requesterRole?: 'PARENT' | 'PLAYER'
 }
+
+// docs/specs/169 rule 10: a section is shown with its parent ("Juniors › U15"), so the structure of the club reads properly.
+const sectionPath = (section: { name: string; groupLabel?: string | null }) => (section.groupLabel ? `${section.groupLabel} › ${section.name}` : section.name)
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
 
 // docs/specs/119 Part 3: "No player found" and "Ask the club to help". It always ends in the same confirmation whether
 // or not the club has such a player (the server answers identically), so the form never reveals who is on file.
-export function LinkRequestForm({ prefill, onSent, onBack, dark = false }: LinkRequestFormProps) {
+export function LinkRequestForm({ prefill, onSent, onBack, dark = false, requesterRole }: LinkRequestFormProps) {
   const clubs = useMyClubs()
   const create = useCreateLinkRequest()
   const [firstName, setFirstName] = useState(prefill?.firstName ?? '')
-  const [lastName, setLastName] = useState('')
+  const [lastName, setLastName] = useState(prefill?.lastName ?? '')
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [clubId, setClubId] = useState('')
   const [contactNumber, setContactNumber] = useState('')
@@ -48,16 +56,23 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false }: LinkR
     const byId = prefill?.clubId ? clubs.data.find((club) => club.id === prefill.clubId) : undefined
     const byName = prefill?.clubName ? clubs.data.find((club) => club.name === prefill.clubName) : undefined
     const only = clubs.data.length === 1 ? clubs.data[0] : undefined
-    const chosen = byId ?? byName ?? only
+    // The club of the address the person came from (irene.cricketlegend.co.za), so they never have to pick it (docs/specs/169 rule 9).
+    const slug = currentClubSlug()
+    const byAddress = slug ? clubs.data.find((club) => club.slug === slug) : undefined
+    const chosen = byId ?? byName ?? byAddress ?? only
     if (chosen) setClubId(chosen.id)
   }, [clubs.data, clubId, prefill?.clubName, prefill?.clubId])
 
   const sections = useClubSections(clubId || undefined)
-  const sectionList = sections.data ?? []
+  // Only the lowest level can be chosen (a person is in U15, not in Juniors): a section that has another section below it is left out.
+  const allSections = sections.data ?? []
+  const hasChildren = (section: { name: string; groupLabel?: string | null }) =>
+    allSections.some((other) => other.groupLabel && (other.groupLabel === sectionPath(section) || other.groupLabel.startsWith(`${sectionPath(section)} › `)))
+  const sectionList = allSections.filter((section) => !hasChildren(section)).sort((a, b) => sectionPath(a).localeCompare(sectionPath(b), undefined, { sensitivity: 'base', numeric: true }))
   const hasSections = Boolean(clubId) && sectionList.length > 0
-  const asking = Boolean(prefill?.targetPlayerRef)
-  const sectionRequired = hasSections && !asking
-  const missing = (sectionRequired && !sectionId) || !firstName.trim() || !lastName.trim() || !dateOfBirth || !contactNumber.trim() || !clubId
+  // docs/specs/169 rule 10: the section is never required ("Not sure" sends none and the club places the player), so a person who does not
+  // know the club's structure is not forced to guess.
+  const missing = !firstName.trim() || !lastName.trim() || !dateOfBirth || !contactNumber.trim() || !clubId
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setTouched(true)
@@ -69,6 +84,7 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false }: LinkR
         lastName: lastName.trim(),
         dateOfBirth,
         contactNumber: contactNumber.trim(),
+        ...(requesterRole ? { requesterRole } : {}),
         ...(hasSections && sectionId ? { sectionId } : {}),
         ...(message.trim() ? { message: message.trim() } : {}),
         ...(prefill?.targetPlayerRef ? { targetPlayerRef: prefill.targetPlayerRef } : {}),
@@ -145,16 +161,16 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false }: LinkR
           <Input
             select
             SelectProps={dark ? { MenuProps: darkMenuProps } : undefined}
-            label={asking ? 'Section (optional)' : 'Section'}
+            label="Section"
             value={sectionId}
             disabled={!clubId}
             onChange={(event) => setSectionId(event.target.value)}
-            error={touched && sectionRequired && !sectionId}
-            helperText={!clubId ? 'Choose a club first' : touched && sectionRequired && !sectionId ? 'Choose the section' : undefined}
+            helperText={!clubId ? 'Choose a club first' : 'Not sure? Leave it and the club will place the player.'}
           >
+            <MenuItem value="">Not sure</MenuItem>
             {sectionList.map((section) => (
               <MenuItem key={section.id} value={section.id}>
-                {section.name}
+                {sectionPath(section)}
               </MenuItem>
             ))}
           </Input>

@@ -30,6 +30,8 @@ export interface LinkRequest {
   sectionId?: string | null
   sectionName?: string | null
   suggestedPlayer?: SuggestedPlayer | null
+  // Which button the requester pressed; null on requests made before it was recorded (the manager is then asked).
+  requesterRole?: 'PARENT' | 'PLAYER' | null
 }
 
 export type MainAgentMode = 'MAKE_MAIN' | 'ADD'

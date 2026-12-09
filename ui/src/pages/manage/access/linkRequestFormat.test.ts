@@ -5,7 +5,7 @@ const NOW = new Date('2026-10-23T12:00:00Z')
 
 describe('waitingText', () => {
   it.each([
-    ['2026-10-23T11:30:00Z', 'Less than an hour'],
+    ['2026-10-23T11:30:00Z', 'less than an hour'],
     ['2026-10-23T11:00:00Z', '1 hour'],
     ['2026-10-23T05:00:00Z', '7 hours'],
     ['2026-10-22T12:00:00Z', '1 day'],
@@ -15,8 +15,8 @@ describe('waitingText', () => {
   })
 
   it('never goes negative for a clock-skewed future date, and shows a dash for a bad one', () => {
-    expect(waitingText('2026-10-24T12:00:00Z', NOW)).toBe('Less than an hour')
-    expect(waitingText('not a date', NOW)).toBe('Not recorded')
+    expect(waitingText('2026-10-24T12:00:00Z', NOW)).toBe('less than an hour')
+    expect(waitingText('not a date', NOW)).toBe('not recorded')
   })
 })
 

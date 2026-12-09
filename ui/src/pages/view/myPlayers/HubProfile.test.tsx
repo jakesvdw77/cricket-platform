@@ -34,8 +34,8 @@ describe('HubProfile', () => {
     expect(screen.getByTestId('profile-card')).toBeInTheDocument()
     expect(within(tile('Date of birth')).getByText(/4 Mar 2012 \(age \d+\)/)).toBeInTheDocument()
     expect(within(screen.getByTestId('jersey-tile')).getByText('7')).toBeInTheDocument()
-    expect(within(tile('Phone')).getByText('082 555 0100')).toBeInTheDocument()
-    expect(within(tile('Alternative contact')).getByText('Priya Naidoo, 082 555 0200')).toBeInTheDocument()
+    expect(within(tile('Parent or guardian phone')).getByText('082 555 0100')).toBeInTheDocument()
+    expect(within(tile('Second contact')).getByText('Priya Naidoo, 082 555 0200')).toBeInTheDocument()
     expect(within(tile('Provider')).getByText('Discovery')).toBeInTheDocument()
     expect(screen.queryByText('Batting', { selector: 'small' })).not.toBeInTheDocument()
     first.unmount()
@@ -45,13 +45,13 @@ describe('HubProfile', () => {
     expect(within(tile('Batting')).getByText('Right-handed')).toBeInTheDocument()
     expect(within(tile('Bowling')).getByText('Right-arm')).toBeInTheDocument()
     expect(within(tile('Wicketkeeper')).getByText('Yes')).toBeInTheDocument()
-    expect(screen.queryByText('Phone', { selector: 'small' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Parent or guardian phone', { selector: 'small' })).not.toBeInTheDocument()
   })
 
   it('hides every field with no value, and the groups that end up empty', () => {
-    renderProfile(makeMyPlayer({ ...emptyDetails, phone: '082 555 0100', sectionNames: ['Under 14'] }))
+    renderProfile(makeMyPlayer({ ...emptyDetails, phone: '082 555 0100', sectionNames: ['Under 14'], canEditProfile: false }))
 
-        expect(screen.queryByText('Email', { selector: 'small' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Parent or guardian email', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByText('Jersey number', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByText('Wicketkeeper', { selector: 'small' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Cricket Skills' })).not.toBeInTheDocument()
@@ -60,9 +60,18 @@ describe('HubProfile', () => {
   })
 
   it('says Nothing added yet on a page with no details', () => {
-    renderProfile(makeMyPlayer({ ...emptyDetails }), 'cricket')
+    renderProfile(makeMyPlayer({ ...emptyDetails, canEditProfile: false }), 'cricket')
 
     expect(screen.getByTestId('profile-empty')).toHaveTextContent('Nothing added yet')
+  })
+
+  // docs/specs/164 rule 8: someone who can edit sees what is missing, and a junior's phone says why it matters.
+  it('shows what is still missing to someone who can edit, with a reason for a junior\'s phone', () => {
+    renderProfile(makeMyPlayer({ ...emptyDetails, dateOfBirth: '2012-03-04', canEditProfile: true }))
+
+    expect(screen.queryByTestId('profile-empty')).not.toBeInTheDocument()
+    expect(within(tile('Parent or guardian phone')).getByText('Not added yet. The team manager calls this on match day.')).toBeInTheDocument()
+    expect(within(tile('Parent or guardian email')).getByText('Not added yet')).toBeInTheDocument()
   })
 
   it('the one Edit opens that page\'s edit view, and the card pencil opens the photo and date of birth view', async () => {

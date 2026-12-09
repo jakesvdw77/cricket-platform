@@ -1,0 +1,34 @@
+[
+ {
+  "id": 1,
+  "text": "In this last stats guide we look at Leaderboards. This is where you see how you compare with the other players in your club, and who is leading each award. Everything here follows the season and the filters at the top, so change them to see another league or team."
+ },
+ {
+  "id": 2,
+  "text": "At the top is a card called Where You Stand. It shows your place among the players in each figure: runs, average, strike rate, wickets, economy, catches and player of the match awards. Each tile gives your rank and the number of players, such as third of fifteen. Flip it for the figures behind each rank."
+ },
+ {
+  "id": 3,
+  "text": "Some tiles say below minimum, or not ranked. A rate, like your average or your economy, needs a minimum number of innings or overs before it counts, so one lucky innings cannot top the table. A figure can also be missing if the scorers did not record it. The card explains this at the bottom."
+ },
+ {
+  "id": 4,
+  "text": "Below the card are three tables, Batting, Bowling and Fielding. Each lists every player with their figures, and your own row is highlighted in gold. On a phone the table scrolls sideways, and the rank and player name stay in place."
+ },
+ {
+  "id": 5,
+  "text": "To change the order, use Sort by, or tap a column heading. Tap it again to reverse the order. Press More Columns to show the extra figures. When you sort by a rate, such as average or economy, a minimum box appears. Leave it empty to list everyone, or type a number to hide players with too few innings or overs. Players below the minimum are listed after the ranked ones."
+ },
+ {
+  "id": 6,
+  "text": "On a long table, press Jump to your name to bring your own row into view. Show More loads the next players."
+ },
+ {
+  "id": 7,
+  "text": "The last tab is Awards. During the season it says that awards are revealed when the season ends, and shows the end date, so there is nothing to see yet. Once the season is over, each award shows who led that category, with the figure behind it. If two players are level, you will see joint leaders, and your own name is marked with a gold bar. A small sample note means the leader has only a few innings or overs behind the figure."
+ },
+ {
+  "id": 8,
+  "text": "That is the end of the stats guides. You can open any of them again from the guides page, and watch them in any order."
+ }
+]

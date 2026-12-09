@@ -4,7 +4,11 @@
      cricketlegend, Settings, Home URL: set it to the app's /post-login), then the theme property appUrl. With none of them set there is no link. -->
 <@layout.registrationLayout displayMessage=false; section>
     <#if section = "header">
-        <#if messageHeader??>
+        <#-- Owner, 2026-12-09: the email confirmation page repeated the whole sentence, address included, as the heading (huge and
+             overflowing). When the header only repeats the message, or the message carries an e-mail address (the confirm page has no header of its own), a short title is shown and the sentence stays in the body. -->
+        <#if (messageHeader?? && messageHeader == message.summary) || (!messageHeader?? && message.summary?contains("@"))>
+            ${msg("infoRepeatedHeader")}
+        <#elseif messageHeader??>
             ${messageHeader}
         <#else>
             ${message.summary}

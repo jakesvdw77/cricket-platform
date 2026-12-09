@@ -107,6 +107,14 @@ describe('My stats cards', () => {
       expect(textColour('2 to go')).toBe(probe(STATS_COLOUR.good))
     })
 
+    it('says "1 more wicket" and "1 more run" in the singular (owner, 2026-12-09)', () => {
+      const card = allCards().find((c) => c.id === 'mine.milestone') as StatsCardDef<unknown>
+      const one = makeMyStats({ milestones: milestones(249, 9) })
+      expect(card.summary(one, ctxOf())).toContain('1 more run to reach 250 and 1 more wicket to reach 10')
+      const many = makeMyStats({ milestones: milestones(200, 7) })
+      expect(card.summary(many, ctxOf())).toContain('50 more runs to reach 250 and 3 more wickets to reach 10')
+    })
+
     it('shows a reached milestone as Done in gold', () => {
       faces('mine.milestone', makeMyStats({ milestones: milestones(250, 3) }))
       expect(front().getByText('Done')).toBeInTheDocument()

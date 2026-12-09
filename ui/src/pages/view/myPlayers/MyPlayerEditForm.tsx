@@ -8,12 +8,14 @@ import { EmailInput } from '../../../components/EmailInput'
 import { PhoneInput } from '../../../components/PhoneInput'
 import { MediaUpload } from '../../../components/MediaUpload'
 import { BOWLING_TYPE_OPTIONS } from '../../../components/PlayerForm/PlayerForm'
-import type { BattingStance, BowlingArm, BowlingType } from '../../../api/playerApi'
+import type { BattingPosition, BattingStance, BowlingArm, BowlingType } from '../../../api/playerApi'
+import { BATTING_POSITION_LABEL, BATTING_POSITION_ORDER } from '../../../utils/playerLabels'
 import { HUB, darkFieldSx as darkSx, darkMenuProps, hubGoldButton } from './hubStyle'
 import { HubLeaveConfirm, useHubLeaveGuard } from './hubLeaveGuard'
 import { useUpdateMyPlayer } from '../../../api/myPlayersApi'
 import type { MyPlayer, UpdateMyPlayerRequest } from '../../../api/myPlayersApi'
 import { blackAlpha } from '../../../brandTokens'
+import { isUnder18 } from '../../../utils/ageEligibility'
 
 // docs/specs/119 3C: the whitelist an agent may change for a player (never name, date of birth, gender, sections,
 // jersey number or status). Contact and cricket fields are a full replace, so a blank clears. Medical aid is only
@@ -37,6 +39,8 @@ export interface MyPlayerEditFormProps {
 export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPlayerEditFormProps) {
   const update = useUpdateMyPlayer(player.key)
   const canEditEmail = player.self || player.main
+  // docs/specs/164 rule 8: for a junior the stored numbers are the parent or guardian's (the team manager calls them on match day), so the form says so.
+  const junior = isUnder18(player.dateOfBirth)
   const [photoUrl, setPhotoUrl] = useState<string | null>(player.photoUrl)
   const [phone, setPhone] = useState(player.phone ?? '')
   const [email, setEmail] = useState(player.email ?? '')
@@ -46,13 +50,15 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
   const [bowlingArm, setBowlingArm] = useState<'' | BowlingArm>(player.bowlingArm ?? '')
   const [bowlingType, setBowlingType] = useState<'' | BowlingType>(player.bowlingType ?? '')
   const [isWicketKeeper, setIsWicketKeeper] = useState(player.isWicketKeeper)
+  const [battingPosition, setBattingPosition] = useState<'' | BattingPosition>(player.battingPosition ?? '')
+  const [isPartTimeBowler, setIsPartTimeBowler] = useState(player.isPartTimeBowler)
   const [medicalAidProvider, setMedicalAidProvider] = useState(player.medicalAidProvider ?? '')
   const [medicalAidMemberNumber, setMedicalAidMemberNumber] = useState(player.medicalAidMemberNumber ?? '')
   const [dateOfBirth, setDateOfBirth] = useState(player.dateOfBirth ?? '')
   const [understood, setUnderstood] = useState(false)
   const [dobError, setDobError] = useState<string | undefined>()
   const [emailError, setEmailError] = useState<string | undefined>()
-  const snapshot = JSON.stringify([dateOfBirth, photoUrl, phone, email, altContactName, altContactPhone, battingStance, bowlingArm, bowlingType, isWicketKeeper, medicalAidProvider, medicalAidMemberNumber])
+  const snapshot = JSON.stringify([dateOfBirth, photoUrl, phone, email, altContactName, altContactPhone, battingStance, bowlingArm, bowlingType, isWicketKeeper, battingPosition, isPartTimeBowler, medicalAidProvider, medicalAidMemberNumber])
   const [initialSnapshot] = useState(snapshot)
   const [saved, setSaved] = useState(false)
   useHubLeaveGuard(dark && snapshot !== initialSnapshot && !saved)
@@ -82,6 +88,8 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
       bowlingArm: bowlingArm === '' ? null : bowlingArm,
       bowlingType: bowlingType === '' ? null : bowlingType,
       isWicketKeeper,
+      battingPosition: battingPosition === '' ? null : battingPosition,
+      isPartTimeBowler,
       medicalAidProvider: player.canEditMedical ? blankToNull(medicalAidProvider) : player.medicalAidProvider,
       medicalAidMemberNumber: player.canEditMedical ? blankToNull(medicalAidMemberNumber) : player.medicalAidMemberNumber,
     }
@@ -147,15 +155,20 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
         Contact
       </Typography>}
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' } }}>
-        <PhoneInput value={phone} onChange={setPhone} />
+        <PhoneInput label={junior ? 'Parent or guardian phone' : undefined} value={phone} onChange={setPhone} />
         {canEditEmail ? (
-          <EmailInput value={email} onChange={setEmail} error={emailError} />
+          <EmailInput label={junior ? 'Parent or guardian email' : undefined} value={email} onChange={setEmail} error={emailError} />
         ) : (
-          <Input label="Email" value={player.email ?? ''} disabled helperText="Only the main contact can change this" />
+          <Input label={junior ? 'Parent or guardian email' : 'Email'} value={player.email ?? ''} disabled helperText="Only the main contact can change this" />
         )}
-        <Input label="Alternative contact name" value={altContactName} onChange={(e) => setAltContactName(e.target.value)} />
-        <PhoneInput label="Alternative contact phone" value={altContactPhone} onChange={setAltContactPhone} />
+        <Input label={junior ? 'Second contact name' : 'Alternative contact name'} value={altContactName} onChange={(e) => setAltContactName(e.target.value)} />
+        <PhoneInput label={junior ? 'Second contact phone' : 'Alternative contact phone'} value={altContactPhone} onChange={setAltContactPhone} />
       </Box>
+      {junior && (
+        <Typography fontSize={13} data-testid="junior-contact-note" sx={dark ? { color: HUB.muted } : { color: 'text.secondary' }}>
+          The team manager calls these numbers on match day. The email is for club messages and is never shown to team managers.
+        </Typography>
+      )}
         </>
       )}
 
@@ -164,12 +177,21 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
       {!section && <Typography variant="subtitle2" component="h2" fontWeight={700}>
         Cricket
       </Typography>}
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' } }}>
         <Input label="Batting stance" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={battingStance} onChange={select<BattingStance>(setBattingStance)}>
           <MenuItem value="">Not specified</MenuItem>
           <MenuItem value="RIGHT_HANDED">Right-handed</MenuItem>
           <MenuItem value="LEFT_HANDED">Left-handed</MenuItem>
         </Input>
+        <Input label="Batting position" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={battingPosition} onChange={select<BattingPosition>(setBattingPosition)}>
+          <MenuItem value="">Not specified</MenuItem>
+          {BATTING_POSITION_ORDER.map((position) => (
+            <MenuItem key={position} value={position}>
+              {BATTING_POSITION_LABEL[position]}
+            </MenuItem>
+          ))}
+        </Input>
+        <FormControlLabel control={<Checkbox checked={isWicketKeeper} onChange={(e) => setIsWicketKeeper(e.target.checked)} />} label="Wicketkeeper" />
         <Input label="Bowling arm" SelectProps={dark ? { MenuProps: darkMenuProps } : undefined} select value={bowlingArm} onChange={select<BowlingArm>(setBowlingArm)}>
           <MenuItem value="">Not specified</MenuItem>
           <MenuItem value="RIGHT_ARM">Right-arm</MenuItem>
@@ -183,7 +205,7 @@ export function MyPlayerEditForm({ player, onDone, dark = false, section }: MyPl
             </MenuItem>
           ))}
         </Input>
-        <FormControlLabel control={<Checkbox checked={isWicketKeeper} onChange={(e) => setIsWicketKeeper(e.target.checked)} />} label="Wicketkeeper" />
+        <FormControlLabel control={<Checkbox checked={isPartTimeBowler} onChange={(e) => setIsPartTimeBowler(e.target.checked)} />} label="Part-time bowler" />
       </Box>
         </>
       )}

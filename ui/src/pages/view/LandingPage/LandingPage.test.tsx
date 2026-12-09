@@ -163,44 +163,27 @@ describe('LandingPage Guides section', () => {
   }
   afterEach(() => vi.unstubAllGlobals())
 
-  it('shows a Guides section and nav link with a playable card when the list has guides', async () => {
+  it('shows a Guides section and nav link with a course card per role that has guides', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => list }))
     renderLandingPage()
     expect(await screen.findByRole('heading', { name: 'Guides' })).toBeInTheDocument()
     expect(document.getElementById('guides')).not.toBeNull()
     expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '#guides')
-    expect(screen.getByRole('heading', { name: 'Team Manager Guide' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Open the Team Manager Guide page/ })).toHaveAttribute('href', '/guides/team-manager')
+    expect(await screen.findByTestId('course-card-team-manager')).toHaveTextContent('2 videos')
+    expect(screen.getByTestId('course-card-club-manager')).toHaveTextContent('1 video')
+    expect(screen.getByRole('link', { name: 'Start the Team Manager course' })).toHaveAttribute('href', '/guides/course/team-manager')
     // Between the offer and the lead capture.
     const ids = Array.from(document.querySelectorAll('section[id]')).map((node) => node.id)
     expect(ids.indexOf('guides')).toBeGreaterThan(ids.indexOf('offer'))
     expect(ids.indexOf('guides')).toBeLessThan(ids.indexOf('lead-capture'))
   })
 
-  it('shows role choices with counts above the cards, Coming soon for a role with none, and filters when one is chosen', async () => {
-    const user = userEvent.setup()
+  it('has no role tabs any more, only course cards', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => list }))
     renderLandingPage()
-    await screen.findByTestId('guide-card-team-manager')
-    expect(screen.getByRole('button', { name: 'All (3)' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Team Manager, 2' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Club Manager, 1' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Scorer, Coming soon' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Parent, Coming soon' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Player, Coming soon' })).toBeDisabled()
-    expect(screen.queryByText('Start here')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Club Manager, 1' }))
-    expect(screen.queryByTestId('guide-card-team-manager')).not.toBeInTheDocument()
-    expect(screen.getByTestId('guide-card-club')).toHaveTextContent('Start here')
-  })
-
-  it('preselects the role from ?for= and badges only the lowest order guide Start here', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => list }))
-    renderLandingPage('/?for=team-manager')
-    await screen.findByTestId('guide-card-team-manager')
-    expect(screen.queryByTestId('guide-card-club')).not.toBeInTheDocument()
-    expect(screen.getByTestId('guide-card-team-manager')).toHaveTextContent('Start here')
-    expect(screen.getByTestId('guide-card-tm-2')).not.toHaveTextContent('Start here')
+    await screen.findByTestId('course-card-team-manager')
+    expect(screen.queryByRole('button', { name: /Coming soon/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^All \(/ })).not.toBeInTheDocument()
   })
 
   it('hides the section and the nav link entirely when there are no guides', async () => {

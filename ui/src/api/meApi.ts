@@ -98,6 +98,8 @@ export interface LinkRequestInput {
   message?: string
   targetPlayerRef?: string
   sectionId?: string
+  // Which button was pressed ("I am a parent..." or "I am a player"), so the club is not asked what access level to give.
+  requesterRole?: 'PARENT' | 'PLAYER'
 }
 
 export type MyLinkRequestStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'CANCELLED'
@@ -116,6 +118,8 @@ export interface MyLinkRequest {
 export interface MyClub {
   id: string
   name: string
+  // The club's address name (irene in irene.cricketlegend.co.za); lets the link request form preselect the club of the address.
+  slug?: string | null
 }
 
 export async function createLinkRequest(input: LinkRequestInput): Promise<{ message: string }> {
@@ -201,6 +205,8 @@ export interface MyInvitation {
   expiresAt: string
   // docs/specs/171: what the invitation is for (a contact, or the player's own login).
   level?: 'CONTACT' | 'PLAYER' | 'FOLLOWER'
+  // docs/specs/164 rule 8: the card nudges once for a phone when this is true (a junior's main contact with no number held yet).
+  phoneWanted?: boolean
 }
 
 export async function listMyInvitations(): Promise<MyInvitation[]> {
@@ -215,8 +221,12 @@ export function useMyInvitations(enabled = true) {
 export function useInvitationAction(action: 'accept' | 'decline') {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (linkId: string) => {
-      await api.post(`/me/links/${linkId}/${action}`)
+    // docs/specs/164 rule 8: accepting may carry the person's own phone (saved on their account and copied into a junior's blank phone).
+    mutationFn: async (arg: string | { linkId: string; phone?: string }) => {
+      const { linkId, phone } = typeof arg === 'string' ? { linkId: arg, phone: undefined } : arg
+      const url = `/me/links/${linkId}/${action}`
+      if (action === 'accept' && phone && phone.trim() !== '') await api.post(url, { phone: phone.trim() })
+      else await api.post(url)
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
   })

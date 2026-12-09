@@ -255,13 +255,12 @@ class MyLinkRequestServiceImplTest {
     }
 
     @Test
-    void aTypedRequestToAClubWithSectionsNeedsOne() {
+    void aTypedRequestToAClubWithSectionsMayLeaveTheSectionOutAndIsStoredWithNone() {
         when(sectionRepository.findByClubId(club.getId())).thenReturn(List.of(section("Juniors", true, null)));
 
-        assertThatThrownBy(() -> service.create(auth, jwt(true), bodyWithSection(null, null)))
-                .isInstanceOf(ValidationException.class);
-        verify(linkRequestRepository, never()).save(any());
-        verifyNoInteractions(limiter);
+        service.create(auth, jwt(true), bodyWithSection(null, null));
+
+        assertThat(savedRequest().getSectionId()).isNull();
     }
 
     @Test
@@ -304,7 +303,7 @@ class MyLinkRequestServiceImplTest {
     }
 
     @Test
-    void sectionOptionsAreTheActiveSectionsByNameWithTheParentNameAsGroupLabel() {
+    void sectionOptionsAreTheActiveSectionsByNameWithTheAncestorPathAsGroupLabel() {
         Section senior = section("Senior", true, null);
         Section firsts = section("1st XI", true, senior.getId());
         Section colts = section("colts", true, null);
@@ -316,6 +315,21 @@ class MyLinkRequestServiceImplTest {
         assertThat(options).extracting(SectionOptionDto::name).containsExactly("1st XI", "colts", "Senior");
         assertThat(options.get(0).groupLabel()).isEqualTo("Senior");
         assertThat(options.get(1).groupLabel()).isNull();
+    }
+
+    @Test
+    void theGroupLabelIsTheWholePathOfAncestorsTopFirst() {
+        Section juniors = section("Juniors", true, null);
+        Section boys = section("Boys", true, juniors.getId());
+        Section u15 = section("U15", true, boys.getId());
+        when(sectionRepository.findByClubId(club.getId())).thenReturn(List.of(u15, boys, juniors));
+
+        List<SectionOptionDto> options = service.sectionOptions(jwt(true), club.getId());
+
+        assertThat(options).extracting(SectionOptionDto::name).containsExactly("Boys", "Juniors", "U15");
+        assertThat(options.get(0).groupLabel()).isEqualTo("Juniors");
+        assertThat(options.get(1).groupLabel()).isNull();
+        assertThat(options.get(2).groupLabel()).isEqualTo("Juniors › Boys");
     }
 
     @Test

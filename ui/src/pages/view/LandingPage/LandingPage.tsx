@@ -9,7 +9,7 @@ import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import LeadCaptureForm from './LeadCaptureForm'
 import FindYourClubLogin from './FindYourClubLogin'
 import { GuideBrowser } from '../../../components/GuideBrowser'
-import { useGuides } from '../../../api/tutorialsApi'
+import { useCourses, useGuides } from '../../../api/tutorialsApi'
 import { BAND, DOCUMENT_TITLE, GUIDES, HERO, META_DESCRIPTION, OFFER, START } from './landingContent'
 
 // docs/specs/004-landing-page.md: the public landing page in the manager look (dark green header and hero with a cricket
@@ -131,6 +131,7 @@ export default function LandingPage() {
   useSmoothAnchorScroll()
   // docs/specs/167: the Guides section and its nav link exist only when the server's list names at least one guide.
   const { data: guides = [] } = useGuides()
+  const { data: courses = [] } = useCourses()
   const navLinks = [
     { label: 'What you get', href: '#offer' },
     ...(guides.length > 0 ? [{ label: 'Guides', href: '#guides' }] : []),
@@ -329,7 +330,7 @@ export default function LandingPage() {
               {GUIDES.title}
             </Typography>
             <Typography sx={leadSx}>{GUIDES.lead}</Typography>
-            <GuideBrowser guides={guides} />
+            <GuideBrowser courses={courses} />
           </Section>
         )}
 

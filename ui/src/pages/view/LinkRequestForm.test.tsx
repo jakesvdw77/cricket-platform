@@ -7,11 +7,13 @@ import type { LinkRequestFormProps } from './LinkRequestForm'
 import { calls, httpError, renderWithProviders, routeApi } from '../../test/accountTestUtils'
 import type { ApiMock } from '../../test/accountTestUtils'
 
+const address = vi.hoisted(() => ({ slug: null as string | null }))
+vi.mock('../../utils/activeProfile', async (orig) => ({ ...(await orig<typeof import('../../utils/activeProfile')>()), currentClubSlug: () => address.slug }))
 vi.mock('../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 
 // docs/specs/119 Part 3 (3B): the typed request always carries a contact number and the full date of birth.
 const http = api as unknown as ApiMock
-const CLUBS = [{ id: 'c1', name: 'Riverside CC' }, { id: 'c2', name: 'Hillcrest CC' }]
+const CLUBS = [{ id: 'c1', name: 'Riverside CC', slug: 'riverside' }, { id: 'c2', name: 'Hillcrest CC', slug: 'hillcrest' }]
 
 const SECTIONS = [{ id: 's1', name: 'Under 14' }, { id: 's2', name: 'Under 16' }]
 
@@ -83,6 +85,22 @@ describe('LinkRequestForm', () => {
       contactNumber: '082 555 0100',
       message: 'Under 14 coach is Mr Smith',
     })
+  })
+
+  it('preselects the club of the address the person came from when there are several', async () => {
+    address.slug = 'hillcrest'
+    renderForm()
+
+    expect(await screen.findByRole('combobox', { name: 'Club' })).toHaveTextContent('Hillcrest CC')
+    address.slug = null
+  })
+
+  it('leaves the club empty when the address matches none and there are several', async () => {
+    address.slug = 'elsewhere'
+    renderForm()
+
+    expect(await screen.findByRole('combobox', { name: 'Club' })).not.toHaveTextContent('CC')
+    address.slug = null
   })
 
   it('preselects the only club', async () => {
@@ -158,7 +176,7 @@ describe('LinkRequestForm', () => {
       await chooseClub(user, 'Riverside CC')
       await waitFor(() => expect(sectionBox()).not.toHaveAttribute('aria-disabled', 'true'))
       await user.click(sectionBox())
-      expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual(['Under 14', 'Under 16'])
+      expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual(['Not sure', 'Under 14', 'Under 16'])
       expect(screen.queryByText('Choose a club first')).not.toBeInTheDocument()
     })
 
@@ -178,18 +196,47 @@ describe('LinkRequestForm', () => {
       await waitFor(() => expect(calls(http.get, '/me/clubs/c2/sections')).toHaveLength(1))
     })
 
-    it('is required with "Choose the section" when the club has sections, and sends nothing without it', async () => {
+    it('is never required: "Not sure" sends the request without a section (docs/specs/169 rule 10)', async () => {
       const user = userEvent.setup()
-      renderForm({}, [CLUBS[0]], undefined, sectionsFor())
+      const onSent = renderForm({}, [CLUBS[0]], undefined, sectionsFor())
       await fillRequired(user)
       await waitFor(() => expect(sectionBox()).not.toHaveAttribute('aria-disabled', 'true'))
+      expect(screen.getByText('Not sure? Leave it and the club will place the player.')).toBeInTheDocument()
 
       await user.click(screen.getByRole('button', { name: 'Send request' }))
 
-      expect(screen.getByText('Choose the section')).toBeInTheDocument()
-      expect(sectionBox()).toBeInTheDocument()
-      expect(screen.getByRole('combobox', { name: 'Section' })).toBeInTheDocument()
-      expect(calls(http.post, '/me/link-requests')).toHaveLength(0)
+      await waitFor(() => expect(onSent).toHaveBeenCalledOnce())
+      expect(screen.queryByText('Choose the section')).not.toBeInTheDocument()
+      expect(calls(http.post, '/me/link-requests')[0][1]).not.toHaveProperty('sectionId')
+    })
+
+    it('shows only the lowest sections, each with its whole path, in order (docs/specs/169 rule 10)', async () => {
+      const user = userEvent.setup()
+      renderForm({}, [CLUBS[0]], undefined, sectionsFor([
+        { id: 'j', name: 'Juniors' },
+        { id: 'b', name: 'Boys', groupLabel: 'Juniors' },
+        { id: 'a', name: 'U15', groupLabel: 'Juniors › Boys' },
+        { id: 'a9', name: 'U9', groupLabel: 'Juniors › Boys' },
+        { id: 'g', name: 'Girls', groupLabel: 'Juniors' },
+        { id: 'o', name: 'Open Sides' },
+        { id: 'm', name: 'Men', groupLabel: 'Open Sides' },
+        { id: 'w', name: 'Women', groupLabel: 'Open Sides' },
+        { id: 'v', name: 'Vets' },
+        { id: 'v40', name: 'Over 40', groupLabel: 'Vets' },
+      ]))
+      await waitFor(() => expect(sectionBox()).not.toHaveAttribute('aria-disabled', 'true'))
+
+      await user.click(sectionBox())
+
+      expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual([
+        'Not sure',
+        'Juniors › Boys › U9',
+        'Juniors › Boys › U15',
+        'Juniors › Girls',
+        'Open Sides › Men',
+        'Open Sides › Women',
+        'Vets › Over 40',
+      ])
     })
 
     it('sends sectionId in the payload once chosen', async () => {
@@ -206,13 +253,13 @@ describe('LinkRequestForm', () => {
       expect(calls(http.post, '/me/link-requests')[0][1]).toMatchObject({ clubId: 'c1', sectionId: 's2' })
     })
 
-    it('is optional, labelled so, when asking about a matched player, and a request without it is sent', async () => {
+    it('a request about a matched player is sent without a section', async () => {
       const user = userEvent.setup()
       const onSent = renderForm({ prefill: { firstName: 'Zane', clubId: 'c1', targetPlayerRef: 'ref-9' } }, CLUBS, undefined, sectionsFor())
       await user.type(screen.getByLabelText('Surname'), 'Botha')
       fireEvent.change(screen.getByLabelText('Date of birth'), { target: { value: '2010-05-06' } })
       await user.type(screen.getByLabelText('Contact number'), '0825550100')
-      expect(await screen.findByRole('combobox', { name: 'Section (optional)' })).toBeInTheDocument()
+      expect(await screen.findByRole('combobox', { name: 'Section' })).toBeInTheDocument()
 
       await user.click(screen.getByRole('button', { name: 'Send request' }))
 

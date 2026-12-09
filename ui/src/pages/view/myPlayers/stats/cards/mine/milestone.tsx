@@ -33,7 +33,7 @@ export const mineMilestone: StatsCardDef<MyStatsDto> = {
   emptyText: 'No runs or wickets yet.',
   basis: (p) => ({ counted: p.basis.resultsCounted, total: p.basis.resultsCounted }),
   state: (p) => (p.milestones.runs.current === 0 && p.milestones.wickets.current === 0 ? 'empty' : 'ready'),
-  summary: (p, ctx) => `${ctx.firstName} needs ${p.milestones.runs.toGo} more runs to reach ${p.milestones.runs.target} and ${p.milestones.wickets.toGo} more wickets to reach ${p.milestones.wickets.target}.`,
+  summary: (p, ctx) => `${ctx.firstName} needs ${p.milestones.runs.toGo} more ${p.milestones.runs.toGo === 1 ? 'run' : 'runs'} to reach ${p.milestones.runs.target} and ${p.milestones.wickets.toGo} more ${p.milestones.wickets.toGo === 1 ? 'wicket' : 'wickets'} to reach ${p.milestones.wickets.target}.`,
   Front: ({ payload: p }) => {
     const { runs, wickets } = p.milestones
     return (

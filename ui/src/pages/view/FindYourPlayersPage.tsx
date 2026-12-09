@@ -19,6 +19,7 @@ import { CLUB_APPROVES_COPY, HUB, hubGoldButton, hubHeading, hubOutlineButton, h
 import { useClubHome } from './myPlayers/useClubHome'
 import { creamAlpha, GOLD_DISC_GRADIENT } from '../../brandTokens'
 
+// docs/specs/169 rule 11: once a request is sent, Back from the confirmation or My requests goes to the Player Hub (where the waiting request is shown), never to the empty form again.
 // docs/specs/119 Part 3: "Find your players", in the dark console frame. Register is idempotent; matches are minimised
 // (first name + surname initial, birth year only, masked email for players that have a main agent). Every sub-state has a
 // Back, and the footer's Back slot returns to Player Hub (or the club for a manager), so there is never a dead end.
@@ -78,6 +79,8 @@ export default function FindYourPlayersPage() {
   const clubHome = useClubHome()
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
   const [linkedNames, setLinkedNames] = useState<string[] | null>(null)
+  // docs/specs/169 rule 8: an adult who confirms their own record is told they are linked, not that they manage someone.
+  const [linkedSelf, setLinkedSelf] = useState(false)
   // docs/specs/119 Part 3 (3B): 'form' is "Ask the club to help" for one matched player, 'sent' the one confirmation shown
   // after every request, 'mine' the requester's own status list.
   // /welcome?view=requests opens straight on the requester's own list (the Account page's Link Requests card).
@@ -90,7 +93,14 @@ export default function FindYourPlayersPage() {
     setPrefill({ firstName: p.firstName, surnameInitial: p.surnameInitial, clubId: p.clubId, clubName: p.clubName, targetPlayerRef: p.ref })
     setView('form')
   }
-  const email = (keycloak.tokenParsed as { email?: string } | undefined)?.email
+  const token = keycloak.tokenParsed as { email?: string; name?: string; given_name?: string; family_name?: string } | undefined
+  const email = token?.email
+  // docs/specs/169 rule 9: a player's own name is already known from the account, so it is filled in (still editable, the club may know them by another name).
+  const [fullFirst = '', ...fullRest] = (token?.name ?? '').trim().split(/\s+/)
+  const ownName: LinkRequestPrefill | undefined =
+    who === 'player' && (token?.given_name || token?.family_name || token?.name)
+      ? { firstName: token.given_name ?? fullFirst, lastName: token.family_name ?? fullRest.join(' ') }
+      : undefined
 
   useEffect(() => {
     registerMutate()
@@ -113,8 +123,8 @@ export default function FindYourPlayersPage() {
     body = (
       <>
         <CheckCircleOutlineIcon sx={{ fontSize: 40, color: HUB.gold }} />
-        <Heading>You now manage {linkedNames.join(', ')}</Heading>
-        <Lead>In Player Hub you can see their details and answer availability for them.</Lead>
+        <Heading>{linkedSelf ? `You are now linked as ${linkedNames.join(', ')}` : `You now manage ${linkedNames.join(', ')}`}</Heading>
+        <Lead>{linkedSelf ? 'In Player Hub you can see your details and answer availability.' : 'In Player Hub you can see their details and answer availability for them.'}</Lead>
         <Box>
           <Button onClick={() => navigate('/account')} sx={{ ...bigButton, ...hubGoldButton }}>
             Go to Player Hub
@@ -147,13 +157,13 @@ export default function FindYourPlayersPage() {
         <HubBackButton onClick={() => setView('main')} />
         <Heading>Ask the club to help</Heading>
         <Lead>Tell the club who you are and which player you manage. A club manager will check it before anyone is linked.</Lead>
-        <LinkRequestForm dark prefill={prefill} onSent={() => setView('sent')} />
+        <LinkRequestForm dark prefill={prefill} requesterRole={who === 'player' ? 'PLAYER' : who === 'parent' ? 'PARENT' : undefined} onSent={() => setView('sent')} />
       </>
     )
   } else if (view === 'sent') {
     body = (
       <>
-        {!hasPlayers && <HubBackButton onClick={toMain}>Back</HubBackButton>}
+        {!hasPlayers && <HubBackButton onClick={() => navigate('/account')}>Back to Player Hub</HubBackButton>}
         <CheckCircleOutlineIcon sx={{ fontSize: 40, color: HUB.gold }} />
         <Heading>Thanks, the club will review this</Heading>
         <Lead>We will show the outcome here, and email you when the club has decided.</Lead>
@@ -170,7 +180,7 @@ export default function FindYourPlayersPage() {
   } else if (view === 'mine') {
     body = (
       <>
-        {!hasPlayers && <HubBackButton onClick={toMain}>Back</HubBackButton>}
+        {!hasPlayers && <HubBackButton onClick={() => navigate('/account')}>Back to Player Hub</HubBackButton>}
         <Heading>My requests</Heading>
         <MyLinkRequests dark />
       </>
@@ -192,6 +202,14 @@ export default function FindYourPlayersPage() {
             </Button>
             <Button sx={{ ...bigButton, ...hubGoldButton }} onClick={() => setWho('parent')}>
               I Am A Parent, Guardian Or Cricket Agent
+            </Button>
+          </Box>
+          <Lead>
+            Here to score, manage a team or run a club? There is nothing to find here. Your club gives you that access, and it shows up once they have added you.
+          </Lead>
+          <Box>
+            <Button variant="secondary" size="compact" sx={hubOutlineButton} onClick={() => navigate('/post-login')}>
+              Check Again
             </Button>
           </Box>
         </>
@@ -221,7 +239,7 @@ export default function FindYourPlayersPage() {
                   : 'Enter your child\'s details below, as the club has them. A club manager will check it before anyone is linked.'}{' '}
                 {CLUB_APPROVES_COPY}
               </Lead>
-              <LinkRequestForm dark onSent={() => setView('sent')} />
+              <LinkRequestForm dark prefill={ownName} requesterRole={who === 'player' ? 'PLAYER' : who === 'parent' ? 'PARENT' : undefined} onSent={() => setView('sent')} />
             </>
           ) : (
             free.length > 0 && <Lead>We found these on record for {email ?? 'your email address'}. Untick any that are not yours.</Lead>
@@ -283,7 +301,12 @@ export default function FindYourPlayersPage() {
                   onClick={() =>
                     confirm.mutate(
                       selected.map((p) => p.ref),
-                      { onSuccess: () => setLinkedNames(selected.map(describe)) },
+                      {
+                        onSuccess: () => {
+                          setLinkedSelf(selected.every((p) => p.adult))
+                          setLinkedNames(selected.map(describe))
+                        },
+                      },
                     )
                   }
                 >

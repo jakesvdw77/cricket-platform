@@ -4645,7 +4645,7 @@ paths:
     post:
       tags:
       - me-links-controller
-      description: "Binds the invitation to the caller. A hand-over (or an ADD to a player with no main agent) makes the caller main and steps the previous main down in the same transaction; 409 on a main-agent clash; 404 if not the caller's, expired or closed."
+      description: "Binds the invitation to the caller. A hand-over (or an ADD to a player with no main agent) makes the caller main and steps the previous main down in the same transaction; 409 on a main-agent clash; 404 if not the caller's, expired or closed. docs/specs/164 rule 8: the optional body carries the caller's own phone, saved on their account; when the caller becomes a junior's main contact, that phone and their account email are copied into the junior's blank phone and email, once."
       operationId: acceptInvitation
       parameters:
       - name: linkId
@@ -4654,6 +4654,12 @@ paths:
         schema:
           type: string
           format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationRequest"
+        required: false
       responses:
         "204":
           description: No Content
@@ -12927,6 +12933,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -13382,6 +13389,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -13461,6 +13469,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -15927,6 +15936,12 @@ components:
       properties:
         active:
           type: boolean
+    AcceptInvitationRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 50
     FollowInviteRequest:
       type: object
       description: "docs/specs/171: email is optional. With it the invitation is emailed; without it a single-use share link is made."
@@ -16107,6 +16122,12 @@ components:
         sectionId:
           type: string
           format: uuid
+        requesterRole:
+          type: string
+          description: "Which button the requester pressed: PARENT (I am a parent, guardian or cricket agent) or PLAYER (I am a player). Null on requests made before this; the approving manager is then asked for the access level."
+          enum:
+          - PARENT
+          - PLAYER
       required:
       - clubId
       - firstName
@@ -16152,6 +16173,8 @@ components:
           type: string
           format: uuid
         name:
+          type: string
+        slug:
           type: string
     SectionOptionDto:
       type: object
@@ -16221,6 +16244,13 @@ components:
           format: uuid
         sectionName:
           type: string
+        requesterRole:
+          type: string
+          description: "Which button the requester pressed: PARENT (I am a parent, guardian or cricket agent) or PLAYER (I am a player). Null on requests made before this; the approving manager is then asked for the access level."
+          enum:
+          - PARENT
+          - PLAYER
+
     LinkRequestSummaryDto:
       type: object
       properties:
@@ -16448,6 +16478,9 @@ components:
           - CONTACT
           - PLAYER
           - FOLLOWER
+        phoneWanted:
+          description: "docs/specs/164 rule 8: true when the card should nudge for the invitee's phone (they would be a junior's main contact and no number is held yet)."
+          type: boolean
     ConfirmActionRequest:
       type: object
       properties:
@@ -16647,6 +16680,7 @@ components:
           - OPENER
           - TOP_ORDER
           - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
           - LOWER_ORDER
         isPartTimeBowler:
           type: boolean
@@ -24817,6 +24851,16 @@ components:
           - GOOGLY
         isWicketKeeper:
           type: boolean
+        battingPosition:
+          type: string
+          enum:
+          - OPENER
+          - TOP_ORDER
+          - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
+          - LOWER_ORDER
+        isPartTimeBowler:
+          type: boolean
         medicalAidProvider:
           type: [string, 'null']
         medicalAidMemberNumber:
@@ -24900,6 +24944,17 @@ components:
           type: [string, 'null']
           format: date
           description: "Null leaves it unchanged; a different value is 403 unless canEditDateOfBirth; 400 for a future date, before 1900 or over 100 years ago. Stored on the shared Person."
+        battingPosition:
+          type: string
+          enum:
+          - OPENER
+          - TOP_ORDER
+          - MIDDLE_ORDER
+          - LOWER_MIDDLE_ORDER
+          - LOWER_ORDER
+        isPartTimeBowler:
+          description: "null leaves the tick as it is."
+          type: boolean
       required:
       - isWicketKeeper
     FieldDto:

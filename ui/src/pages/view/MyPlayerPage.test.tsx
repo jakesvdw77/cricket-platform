@@ -113,15 +113,13 @@ describe('MyPlayerPage on a desktop', () => {
     expect(within(menu()).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it.each([
-    ['club/bookings', 'Bookings', /Nets and facility bookings/],
-  ])('%s opens a locked panel that says Coming soon', async (path, label, text) => {
-    setup(`/account/players/k1/${path}`)
+  // 2026-12-08: the Coming soon entries (Bookings, Other Services) are hidden from the menu until the club offers them (hubNav visibleWhen).
+  it('does not list the Coming soon Bookings and Other Services entries', async () => {
+    setup('/account/players/k1')
 
-    expect(await screen.findByRole('heading', { name: label })).toBeInTheDocument()
-    expect(screen.getByText('Coming soon')).toBeInTheDocument()
-    expect(screen.getByText(text)).toBeInTheDocument()
-    expect(within(menu()).getByRole('button', { name: new RegExp(`^${label}`) })).toHaveAttribute('aria-current', 'page')
+    await screen.findByRole('heading', { name: 'Home' })
+    expect(within(menu()).queryByRole('button', { name: /^Bookings/ })).not.toBeInTheDocument()
+    expect(within(menu()).queryByRole('button', { name: /^Other Services/ })).not.toBeInTheDocument()
   })
 
   // docs/specs/148: Club opens on Club info, a live page (not a Coming soon panel).
@@ -353,13 +351,6 @@ describe('MyPlayerPage on a phone (menu first, then a page)', () => {
     await user.click(screen.getByRole('button', { name: 'Back to menu' }))
     expect(await within(await findMenu()).findByRole('button', { name: /^Profile/ })).toBeInTheDocument()
     expect(screen.queryByTestId('hub-profile')).not.toBeInTheDocument()
-  })
-
-  it('a locked section is a full screen too', async () => {
-    setup('/account/players/k1/club/bookings')
-
-    expect(await screen.findByText('Coming soon')).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Back to menu' })).toBeInTheDocument()
   })
 
   it('a sub-view has no Back to menu, only Back to Profile', async () => {

@@ -100,7 +100,7 @@ describe('the dirty leave guard on a Profile edit view', () => {
   async function dirtyEdit(user: ReturnType<typeof userEvent.setup>, path = '/account/players/k1/profile/contact/edit') {
     setup(path)
     await screen.findByTestId('my-player-edit-form')
-    await user.type(screen.getByLabelText('Alternative contact name'), 'x')
+    await user.type(screen.getByLabelText('Second contact name'), 'x')
   }
 
   it('the footer Back on a clean form leaves at once', async () => {
@@ -125,7 +125,7 @@ describe('the dirty leave guard on a Profile edit view', () => {
 
     await user.click(within(confirm).getByRole('button', { name: 'Keep editing' }))
     expect(screen.queryByTestId('hub-leave-confirm')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Alternative contact name')).toHaveValue('Priya Naidoox')
+    expect(screen.getByLabelText('Second contact name')).toHaveValue('Priya Naidoox')
 
     await user.click(screen.getByRole('button', { name: 'Back to Profile' }))
     await user.click(within(await screen.findByTestId('hub-leave-confirm')).getByRole('button', { name: 'Discard' }))
@@ -159,14 +159,14 @@ describe('the dirty leave guard on a Profile edit view', () => {
 
     expect(screen.queryByTestId('hub-leave-confirm')).not.toBeInTheDocument()
     expect(screen.getByTestId('my-player-edit-form')).toBeInTheDocument()
-    expect(screen.getByLabelText('Alternative contact name')).toHaveFocus()
+    expect(screen.getByLabelText('Second contact name')).toHaveFocus()
   })
 
   it('Escape inside an input also does nothing on a clean form', async () => {
     const user = userEvent.setup()
     setup('/account/players/k1/profile/contact/edit')
     await screen.findByTestId('my-player-edit-form')
-    await user.click(screen.getByLabelText('Alternative contact name'))
+    await user.click(screen.getByLabelText('Second contact name'))
 
     await user.keyboard('{Escape}')
 

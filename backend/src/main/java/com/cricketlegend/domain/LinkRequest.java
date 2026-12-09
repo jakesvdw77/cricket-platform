@@ -61,6 +61,11 @@ public class LinkRequest {
     @Column(name = "contact_number", length = 30)
     private String contactNumber;
 
+    /** Which button the requester pressed (parent or player); null on rows created before migration 082. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "requester_role", length = 16)
+    private LinkRequesterRole requesterRole;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private LinkRequestStatus status;

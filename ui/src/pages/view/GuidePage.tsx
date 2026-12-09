@@ -2,7 +2,7 @@ import { Link as RouterLink, useParams } from 'react-router-dom'
 import { Box, Container, Link, Typography } from '@mui/material'
 import { Button } from '../../components/Button'
 import { GuideVideo } from '../../components/GuideCard'
-import { formatGuideLength, guideAudienceLabel, paramForAudience, useGuides } from '../../api/tutorialsApi'
+import { courseForGuide, courseHref, formatGuideLength, guideAudienceLabel, paramForAudience, useCourses, useGuides } from '../../api/tutorialsApi'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
@@ -17,7 +17,9 @@ function formatChecked(value: string | null): string | null {
 export default function GuidePage() {
   const { id } = useParams<{ id: string }>()
   const { data: guides, isLoading } = useGuides()
+  const { data: courses = [] } = useCourses()
   const guide = guides?.find((entry) => entry.id === id)
+  const course = guide ? courseForGuide(courses, guide.id) : undefined
   const others = (guides ?? []).filter((entry) => entry.id !== id)
   useDocumentTitle(guide ? `${guide.title} | Cricket Legend` : 'Guide | Cricket Legend')
 
@@ -62,6 +64,14 @@ export default function GuidePage() {
             </Typography>
             <GuideVideo guide={guide} />
             {guide.summary && <Typography sx={{ mt: 2, fontSize: 17, lineHeight: 1.5 }}>{guide.summary}</Typography>}
+            {course && (
+              <Typography sx={{ mt: 2 }}>
+                Part of the{' '}
+                <Link component={RouterLink} to={`${courseHref(course)}?lesson=${guide.id}`} underline="always" sx={{ fontWeight: 600 }}>
+                  {course.title}
+                </Link>
+              </Typography>
+            )}
           </>
         )}
 

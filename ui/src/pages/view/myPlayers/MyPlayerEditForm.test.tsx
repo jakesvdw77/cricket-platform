@@ -94,7 +94,7 @@ describe('MyPlayerEditForm for an agent who is not the main agent (Decision 20)'
   it('shows email and medical aid as read only', () => {
     renderForm(other())
 
-    expect(screen.getByLabelText('Email')).toBeDisabled()
+    expect(screen.getByLabelText('Parent or guardian email')).toBeDisabled()
     expect(screen.getByText('Only the main contact can change this')).toBeInTheDocument()
     expect(screen.getByLabelText('Medical aid provider')).toBeDisabled()
     expect(screen.getByLabelText('Medical aid member number')).toBeDisabled()
@@ -105,7 +105,7 @@ describe('MyPlayerEditForm for an agent who is not the main agent (Decision 20)'
     const user = userEvent.setup()
     renderForm(other())
 
-    const alt = screen.getByLabelText('Alternative contact name')
+    const alt = screen.getByLabelText('Second contact name')
     await user.clear(alt)
     await user.type(alt, 'New Contact')
     await user.click(save())
@@ -128,7 +128,7 @@ describe('MyPlayerEditForm for an agent who is not the main agent (Decision 20)'
 
     await waitFor(() => expect(calls(http.put, PUT)).toHaveLength(1))
     expect(calls(http.put, PUT)[0][1]).toMatchObject({ medicalAidProvider: null, medicalAidMemberNumber: 'D-1234' })
-    expect(screen.getByLabelText('Email')).toBeEnabled()
+    expect(screen.getByLabelText('Parent or guardian email')).toBeEnabled()
   })
 })
 
@@ -137,7 +137,7 @@ describe('MyPlayerEditForm saving and leaving', () => {
     const user = userEvent.setup()
     renderForm(makeMyPlayer())
 
-    const email = screen.getByLabelText('Email')
+    const email = screen.getByLabelText('Parent or guardian email')
     await user.clear(email)
     await user.type(email, 'not-an-email')
     await user.click(save())
@@ -177,7 +177,7 @@ describe('MyPlayerEditForm saving and leaving', () => {
     act(() => attempt(go))
     expect(go).toHaveBeenCalledTimes(1)
 
-    await user.type(screen.getByLabelText('Alternative contact name'), 'x')
+    await user.type(screen.getByLabelText('Second contact name'), 'x')
     act(() => attempt(go))
     expect(screen.getByRole('alert')).toHaveTextContent('Discard your changes?')
     expect(go).toHaveBeenCalledTimes(1)
