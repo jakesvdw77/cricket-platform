@@ -19,7 +19,7 @@ vi.mock('../../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.f
 const http = api as unknown as ApiMock
 const ALL_ON = { statsResults: true, schedule: true, availability: true, updates: true, editProfile: true }
 const AGENT_WORD = /\bagents?\b(?<!cricket agents?)/i
-const EditAgentsView = () => <AgentsView player={makeMyPlayer()} mode="ADD" />
+const EditAgentsView = () => <AgentsView player={makeMyPlayer({ level: 'CONTACT' })} mode="ADD" />
 const textOf = (container: HTMLElement) => container.textContent ?? ''
 const cricketAgentsRemoved = (text: string) => text.replace(/cricket agents?/gi, '')
 
