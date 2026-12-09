@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -20,7 +21,7 @@ const guide: Guide = {
 
 describe('GuideCard', () => {
   it('shows the poster, title, audience, length and summary without loading the video', () => {
-    render(<GuideCard guide={guide} />)
+    render(<MemoryRouter><GuideCard guide={guide} /></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Team Manager Guide' })).toBeInTheDocument()
     expect(screen.getByText('Team Manager')).toBeInTheDocument()
     expect(screen.getAllByText('2:18').length).toBeGreaterThan(0)
@@ -31,7 +32,7 @@ describe('GuideCard', () => {
   })
 
   it('plays the video in place on click, with the poster and an English captions track', async () => {
-    render(<GuideCard guide={guide} />)
+    render(<MemoryRouter><GuideCard guide={guide} /></MemoryRouter>)
     await userEvent.click(screen.getByRole('button', { name: 'Play Team Manager Guide' }))
     const video = screen.getByTestId('guide-video')
     expect(video).toHaveAttribute('src', '/tutorials/team-manager-guide.mp4')
@@ -48,16 +49,16 @@ describe('GuideCard', () => {
   })
 
   it('has no captions track when the guide has no captions', async () => {
-    render(<GuideCard guide={{ ...guide, captions: null, poster: null }} />)
+    render(<MemoryRouter><GuideCard guide={{ ...guide, captions: null, poster: null }} /></MemoryRouter>)
     await userEvent.click(screen.getByRole('button', { name: 'Play Team Manager Guide' }))
     expect(screen.getByTestId('guide-video').querySelector('track')).toBeNull()
     expect(document.querySelector('img')).toBeNull()
   })
 
   it('offers a link to the guide page only when pageHref is given', () => {
-    const { rerender } = render(<GuideCard guide={guide} />)
+    const { rerender } = render(<MemoryRouter><GuideCard guide={guide} /></MemoryRouter>)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    rerender(<GuideCard guide={guide} pageHref="/guides/team-manager" />)
+    rerender(<MemoryRouter><GuideCard guide={guide} pageHref="/guides/team-manager" /></MemoryRouter>)
     expect(screen.getByRole('link', { name: /Open the Team Manager Guide page/ })).toHaveAttribute('href', '/guides/team-manager')
   })
 })

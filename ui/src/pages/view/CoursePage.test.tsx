@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,12 +43,45 @@ describe('CoursePage', () => {
     expect(screen.getByText('0 of 3 watched')).toBeInTheDocument()
   })
 
+  it('stays on the lesson being watched when it is marked watched at 90% (it does not jump to the next one)', async () => {
+    renderAt('/guides/course/parent')
+    const video = (await screen.findByTestId('guide-video')) as HTMLVideoElement
+    expect(video).toHaveAttribute('src', '/tutorials/a.mp4')
+    Object.defineProperty(video, 'duration', { value: 100, configurable: true })
+    Object.defineProperty(video, 'currentTime', { value: 95, writable: true, configurable: true })
+    fireEvent.timeUpdate(video)
+    expect(await screen.findByText('1 of 3 watched')).toBeInTheDocument()
+    expect(screen.getByTestId('guide-video')).toHaveAttribute('src', '/tutorials/a.mp4')
+    expect(screen.getByRole('heading', { level: 2, name: 'Title a' })).toBeInTheDocument()
+  })
+
   it('picks the lesson from ?lesson= and switches when a lesson is chosen', async () => {
     const user = userEvent.setup()
     renderAt('/guides/course/parent?lesson=c')
     expect(await screen.findByTestId('guide-video')).toHaveAttribute('src', '/tutorials/c.mp4')
     await user.click(screen.getByTestId('lesson-t'))
     expect(screen.getByTestId('guide-video')).toHaveAttribute('src', '/tutorials/t.mp4')
+  })
+
+  it('Next Lesson starts the next lesson at the beginning even if it was part watched; picking it from the list resumes', async () => {
+    const user = userEvent.setup()
+    window.localStorage.setItem('cl.guides.progress.v1', JSON.stringify({ c: { watched: false, seconds: 40 } }))
+    renderAt('/guides/course/parent?lesson=a')
+    const video = (await screen.findByTestId('guide-video')) as HTMLVideoElement
+    const loaded = () => {
+      Object.defineProperty(video, 'duration', { value: 100, configurable: true })
+      Object.defineProperty(video, 'currentTime', { value: 0, writable: true, configurable: true })
+      fireEvent.loadedMetadata(video)
+      return video.currentTime
+    }
+    // From step 1 the next lesson is c (a and b are one either-or step); it was part watched but starts at the beginning.
+    await user.click(screen.getByRole('button', { name: 'Next Lesson' }))
+    expect(video).toHaveAttribute('src', '/tutorials/c.mp4')
+    expect(loaded()).toBe(0)
+    await user.click(screen.getByTestId('lesson-t'))
+    await user.click(screen.getByTestId('lesson-c'))
+    expect(video).toHaveAttribute('src', '/tutorials/c.mp4')
+    expect(loaded()).toBe(40)
   })
 
   it('resumes at the first unwatched step', async () => {

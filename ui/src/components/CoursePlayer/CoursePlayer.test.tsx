@@ -49,6 +49,34 @@ describe('CoursePlayer', () => {
     expect(props.onPlayNext).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }))
   })
 
+  it('keeps the same video element when the lesson changes, so a phone lets the next one start by itself', () => {
+    const props: CoursePlayerProps = { guide: guide('a'), autoPlay: true, startAt: 0, nextGuide: guide('b'), autoplayNext: true, onAutoplayNextChange: vi.fn(), onProgress: vi.fn(), onWatched: vi.fn(), onPlayNext: vi.fn() }
+    const { rerender } = render(<MemoryRouter><CoursePlayer {...props} /></MemoryRouter>)
+    const first = screen.getByTestId('guide-video')
+    fireEvent.ended(first)
+    expect(screen.getByRole('alertdialog', { name: 'Up next' })).toBeInTheDocument()
+    rerender(<MemoryRouter><CoursePlayer {...props} guide={guide('b')} nextGuide={guide('c')} /></MemoryRouter>)
+    const second = screen.getByTestId('guide-video')
+    expect(second).toBe(first)
+    expect(second).toHaveAttribute('src', '/tutorials/b.mp4')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
+  it('Full Screen asks the frame to go full screen, and falls back to the video where only that is allowed (iPhone)', () => {
+    setup()
+    const video = screen.getByTestId('guide-video') as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+    const frame = video.parentElement as HTMLElement
+    const frameFull = vi.fn().mockResolvedValue(undefined)
+    frame.requestFullscreen = frameFull
+    fireEvent.click(screen.getByRole('button', { name: 'Full Screen' }))
+    expect(frameFull).toHaveBeenCalledTimes(1)
+    // iPhone: no element full screen, only the video's own player.
+    ;(frame as { requestFullscreen?: unknown }).requestFullscreen = undefined
+    video.webkitEnterFullscreen = vi.fn()
+    fireEvent.click(screen.getByRole('button', { name: 'Full Screen' }))
+    expect(video.webkitEnterFullscreen).toHaveBeenCalledTimes(1)
+  })
+
   it('Cancel stops the countdown, and Play Now goes straight to the next lesson', () => {
     const props = setup()
     fireEvent.ended(screen.getByTestId('guide-video'))

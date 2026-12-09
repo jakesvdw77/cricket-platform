@@ -45,16 +45,25 @@ function CourseView({ course }: { course: Course }) {
   const [confirmReset, setConfirmReset] = useState(false)
   // The page opens without playing (no sound before a tap); a tap on a lesson or an Up next starts the video.
   const [autoStart, setAutoStart] = useState(false)
+  // The lesson reached with Next Lesson, Play Now or the Up next countdown starts at the beginning; one picked from the list, or the lesson
+  // the page opens on, resumes where it was left (spec 173 rule 5).
+  const [fromStartId, setFromStartId] = useState<string | null>(null)
 
   const requested = course.guides.find((guide) => guide.id === params.get('lesson'))
-  const resume = course.steps.find((step) => !isStepWatched(step, progress)) ?? course.steps[0]
-  const current = requested ?? resume?.guides.find((guide) => progress[guide.id]?.seconds) ?? resume?.guides[0]
+  // Where the page opens (the first lesson not yet watched) is worked out ONCE. If it followed progress, marking a lesson watched at 90%
+  // would move the page on to the next lesson in the middle of the video; from then on the lesson is the one chosen in ?lesson=.
+  const [openingId] = useState(() => {
+    const resume = course.steps.find((step) => !isStepWatched(step, progress)) ?? course.steps[0]
+    return (resume?.guides.find((guide) => progress[guide.id]?.seconds) ?? resume?.guides[0])?.id
+  })
+  const current = requested ?? course.guides.find((guide) => guide.id === openingId)
   const next = current ? nextStep(course, current.id) : null
 
   useDocumentTitle(`${course.title} | Cricket Legend`)
 
-  const select = (guide: Guide, play = true) => {
+  const select = (guide: Guide, play = true, fromStart = false) => {
     setAutoStart(play)
+    setFromStartId(fromStart ? guide.id : null)
     const nextParams = new URLSearchParams(params)
     nextParams.set('lesson', guide.id)
     setParams(nextParams, { replace: true, preventScrollReset: true })
@@ -64,7 +73,7 @@ function CourseView({ course }: { course: Course }) {
   return (
     <>
       <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Button variant="secondary" size="compact" component="a" href="/guides">
+        <Button variant="secondary" size="compact" component={RouterLink} to="/guides">
           Back
         </Button>
         <Typography variant="body2" color="text.secondary">
@@ -91,16 +100,15 @@ function CourseView({ course }: { course: Course }) {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.7fr) minmax(300px, 1fr)' }, gap: 3, alignItems: 'start' }}>
           <Box sx={{ minWidth: 0 }}>
             <CoursePlayer
-              key={current.id}
               guide={current}
               autoPlay={autoStart}
-              startAt={progress[current.id]?.watched ? 0 : (progress[current.id]?.seconds ?? 0)}
+              startAt={fromStartId === current.id || progress[current.id]?.watched ? 0 : (progress[current.id]?.seconds ?? 0)}
               nextGuide={next?.guides[0] ?? null}
               autoplayNext={autoplayNext}
               onAutoplayNextChange={setAutoplayNext}
               onProgress={(seconds) => saveSeconds(current.id, seconds)}
               onWatched={() => markWatched(current.id)}
-              onPlayNext={(guide) => select(guide)}
+              onPlayNext={(guide) => select(guide, true, true)}
             />
             <Typography component="h2" sx={{ mt: 2, fontWeight: 700, fontSize: 20 }}>
               {current.title}
@@ -164,7 +172,7 @@ export default function CoursePage() {
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               It may not be ready yet. All our guides are on one page.
             </Typography>
-            <Button size="compact" component="a" href="/guides">
+            <Button size="compact" component={RouterLink} to="/guides">
               See All Guides
             </Button>
           </Box>

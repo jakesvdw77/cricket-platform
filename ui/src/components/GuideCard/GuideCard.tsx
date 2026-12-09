@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link as RouterLink } from 'react-router-dom'
 import { Box, Chip, Typography } from '@mui/material'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { Button } from '../Button'
@@ -81,7 +82,7 @@ export function GuideCard({ guide, pageHref, startHere = false }: GuideCardProps
         )}
         {pageHref && (
           <Box sx={{ mt: 'auto', pt: 0.5 }}>
-            <Button variant="secondary" size="compact" component="a" href={pageHref} aria-label={`Open the ${guide.title} page`}>
+            <Button variant="secondary" size="compact" component={RouterLink} to={pageHref} aria-label={`Open the ${guide.title} page`}>
               Open Guide Page
             </Button>
           </Box>

@@ -26,15 +26,28 @@ const UP_NEXT_SECONDS = 5
 const SAVE_EVERY_SECONDS = 5
 const WATCHED_AT = 0.9
 
-// docs/specs/173-guides-as-courses.md rules 4 and 5: the video, the Autoplay next switch and the 5 second Up next overlay. Mounted once
-// per lesson (the page keys it by guide id), so its state starts fresh for each video.
+// docs/specs/173-guides-as-courses.md rules 4 and 5: the video, the Autoplay next switch and the 5 second Up next overlay. The SAME
+// <video> element plays every lesson (only its source changes): a phone browser lets an element the person started with a tap carry on
+// with the next source, but blocks a brand-new element that starts by itself. The per-lesson state below is keyed by the guide id.
 export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext, onAutoplayNextChange, onProgress, onWatched, onPlayNext }: CoursePlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const lastSaved = useRef(startAt)
+  const startAtRef = useRef(startAt)
+  startAtRef.current = startAt
   const watchedSent = useRef(false)
-  const [ended, setEnded] = useState(false)
-  const [cancelled, setCancelled] = useState(false)
+  const [endedId, setEndedId] = useState<string | null>(null)
+  const [cancelledId, setCancelledId] = useState<string | null>(null)
   const [count, setCount] = useState(UP_NEXT_SECONDS)
+  const ended = endedId === guide.id
+  const cancelled = cancelledId === guide.id
+
+  // A new lesson starts with a fresh count and a fresh watched mark.
+  useEffect(() => {
+    setCount(UP_NEXT_SECONDS)
+    watchedSent.current = false
+    lastSaved.current = startAtRef.current
+  }, [guide.id])
 
   const upNext = ended && !cancelled && autoplayNext && nextGuide !== null
   const complete = ended && nextGuide === null
@@ -65,6 +78,19 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
     }
   }
 
+  // Full Screen: the frame (so the Up next overlay shows too) where the browser allows it; an iPhone only allows its own video player,
+  // so it falls back to the video element.
+  const goFullScreen = () => {
+    const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
+    const enterVideo = () => {
+      if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen()
+      else void video?.requestFullscreen?.()
+    }
+    const frame = frameRef.current
+    if (frame?.requestFullscreen) void frame.requestFullscreen().catch(enterVideo)
+    else enterVideo()
+  }
+
   const handleLoadedMetadata = () => {
     const video = videoRef.current
     if (video && startAt > 0 && startAt < video.duration - 3) video.currentTime = startAt
@@ -72,7 +98,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
 
   return (
     <Box sx={{ bgcolor: BRAND.menu, borderRadius: '10px', overflow: 'hidden', boxShadow: 2 }}>
-      <Box sx={{ position: 'relative' }}>
+      <Box ref={frameRef} sx={{ position: 'relative', '&:fullscreen': { bgcolor: 'common.black', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '&:fullscreen video': { maxHeight: '100vh', height: '100%' } }}>
         <Box
           component="video"
           ref={videoRef}
@@ -88,7 +114,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={() => {
             markWatched()
-            setEnded(true)
+            setEndedId(guide.id)
           }}
           sx={{ display: 'block', width: '100%', maxHeight: '72vh', aspectRatio: '16 / 9', objectFit: 'contain', bgcolor: 'common.black' }}
         >
@@ -111,7 +137,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
                   <Button size="compact" onClick={() => onPlayNext(nextGuide)}>
                     Play Now
                   </Button>
-                  <Button size="compact" variant="secondary" autoFocus onClick={() => setCancelled(true)} sx={{ bgcolor: 'background.paper' }}>
+                  <Button size="compact" variant="secondary" autoFocus onClick={() => setCancelledId(guide.id)} sx={{ bgcolor: 'background.paper' }}>
                     Cancel
                   </Button>
                 </Box>
@@ -130,6 +156,9 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', px: 1.75, py: 1, bgcolor: BRAND.green900, color: BRAND.cream }}>
         <CompactSwitch checked={autoplayNext} onChange={onAutoplayNextChange} label="Autoplay next" />
         <Box sx={{ flex: 1 }} />
+        <Button size="compact" variant="secondary" onClick={goFullScreen} sx={{ bgcolor: 'background.paper' }}>
+          Full Screen
+        </Button>
         {nextGuide && (
           <Button size="compact" variant="secondary" onClick={() => onPlayNext(nextGuide)} sx={{ bgcolor: 'background.paper' }}>
             Next Lesson

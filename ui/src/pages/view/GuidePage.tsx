@@ -31,7 +31,7 @@ export default function GuidePage() {
     <Box sx={{ minHeight: '100vh', bgcolor: BRAND.groundMid, color: BRAND.ink900, py: { xs: 3, md: 5 } }}>
       <Container maxWidth={false} sx={{ maxWidth: 840 }}>
         <Box sx={{ mb: 2 }}>
-          <Button variant="secondary" size="compact" component="a" href={backHref}>
+          <Button variant="secondary" size="compact" component={RouterLink} to={backHref}>
             Back To Guides
           </Button>
         </Box>
@@ -46,7 +46,7 @@ export default function GuidePage() {
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               It may have been moved or renamed. All our guides are on one page.
             </Typography>
-            <Button size="compact" component="a" href={backHref}>
+            <Button size="compact" component={RouterLink} to={backHref}>
               See All Guides
             </Button>
           </Box>
