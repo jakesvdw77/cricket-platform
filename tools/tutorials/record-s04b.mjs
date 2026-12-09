@@ -109,8 +109,8 @@ await take('jamie', STATE, async ({ page, scene, tap, go }) => {
   const card = (id) => page.getByTestId(`card-team.${id}`)
   const flipBtn = (id) => page.getByTestId(`card-team.${id}-flip-card-flip`)
   const show = async (id) => { await card(id).evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' })); await sleep(900); await spotlight(card(id)) }
-  // The flip button covers the whole card, and on some cards (Overs Bowled) match links sit on top of its middle, so the click goes to its top-left corner.
-  const flip = async (id) => { await spotlight(card(id)); await sleep(350); await flipBtn(id).click({ force: true, position: { x: 6, y: 6 } }) }
+  // The flip button covers the whole card, and on some cards (Overs Bowled) match links sit on top of its middle, so the click goes to its bottom-right corner, where the FLIP label is (the top-left of a tall card can sit behind the sticky page header).
+  const flip = async (id) => { await spotlight(card(id)); await sleep(350); const box = await flipBtn(id).boundingBox(); await flipBtn(id).click({ force: true, position: { x: box.width - 14, y: box.height - 10 } }) }
   // Timings are fractions of the scene (narration plus pause), so they follow the real audio lengths in durations.json.
   // A scene is a list of steps: [fraction, action]. Each runs at its fraction of the scene.
   const run = (steps) => async (at, t, mark) => { mark(); for (const [f, act] of steps) { await at(Math.round(f * (t - PAD))); await act() } }
