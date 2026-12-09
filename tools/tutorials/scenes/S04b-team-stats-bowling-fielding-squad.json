@@ -1,0 +1,42 @@
+[
+ {
+  "id": 1,
+  "text": "In this guide we finish Team Stats with the Bowling, Fielding and Squad sections. As before, press Flip on any card to see the detail behind the figure."
+ },
+ {
+  "id": 2,
+  "text": "Team Bowling shows the wickets your team took, with the runs conceded, the economy, the bowling average and the dot ball percentage as tiles. Economy is runs conceded per over, the average is runs conceded per wicket, and dot balls are deliveries that went for no runs. Lower is better for economy and average, and higher is better for dots. Flip it for every figure, and the dot ball percentage in each match."
+ },
+ {
+  "id": 3,
+  "text": "Runs Conceded By Match draws the runs your team gave away in each of its last six matches as columns. Green is a win, coral a loss, and sand a tie. Tap a column to open that match. Flip it for the table, with the wickets your bowlers took in each match."
+ },
+ {
+  "id": 4,
+  "text": "How Your Team Takes Wickets shows the ways your bowlers got batters out, such as bowled, caught and LBW. Flip it for the table, with the share of each. Where The Wickets Come From lists your bowlers by wickets taken, as bars. Flip it for every bowler, with the share of the team's wickets."
+ },
+ {
+  "id": 5,
+  "text": "Extras Given shows the extras your team gave away and received, and the share of runs conceded that came from extras. The bars break them into wides, no-balls, byes and leg byes. Flip it to see the extras in each match. Fewer extras given away is a quiet way to win close games. Wickets At Each Venue shows your wickets on each ground, with your home ground marked. Flip it to see the matches and runs conceded at each one."
+ },
+ {
+  "id": 6,
+  "text": "Now Fielding. Fielding Dismissals shows how many dismissals your fielders made, split into catches, stumpings and run outs, and the number per match. Flip it for the table. Catches By Fielder shows which players took the catches, for the top five and everyone else together. Flip it for every fielder, with their catches, stumpings and run outs. Full names are shown here, because this is inside your club's Hub."
+ },
+ {
+  "id": 7,
+  "text": "The last section is Squad. Squad Depth shows how many players your team used in the season, and how many were available on average when the availability polls closed. A bigger squad gives you more choice, and a low average availability means selection gets harder."
+ },
+ {
+  "id": 8,
+  "text": "Close Games And Margins shows how many of your close games you won. A close game is one decided by only a few runs or a few wickets, and the card says exactly how few. Flip it to see your biggest wins and your highest successful chase."
+ },
+ {
+  "id": 9,
+  "text": "Toss And Head To Head shows how many tosses your team won and how it did against the opponents you play most. Flip it for every opponent, with the results in date order, where W is a win, L a loss and T a tie. The toss is not always recorded, so this card may be based on fewer matches than the others."
+ },
+ {
+  "id": 10,
+  "text": "That is the end of Team Stats. Next, Leaderboards and awards."
+ }
+]
