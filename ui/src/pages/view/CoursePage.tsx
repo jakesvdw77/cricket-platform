@@ -69,7 +69,7 @@ function CourseView({ course }: { course: Course }) {
   return (
     <>
       <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Button variant="secondary" size="compact" component="a" href="/guides">
+        <Button variant="secondary" size="compact" component={RouterLink} to="/guides">
           Back
         </Button>
         <Typography variant="body2" color="text.secondary">
@@ -168,7 +168,7 @@ export default function CoursePage() {
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               It may not be ready yet. All our guides are on one page.
             </Typography>
-            <Button size="compact" component="a" href="/guides">
+            <Button size="compact" component={RouterLink} to="/guides">
               See All Guides
             </Button>
           </Box>

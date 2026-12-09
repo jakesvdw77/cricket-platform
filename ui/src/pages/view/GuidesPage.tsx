@@ -1,4 +1,4 @@
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, Navigate, useSearchParams } from 'react-router-dom'
 import { Box, Container, Typography } from '@mui/material'
 import { Button } from '../../components/Button'
 import { GuideBrowser } from '../../components/GuideBrowser'
@@ -22,7 +22,7 @@ export default function GuidesPage() {
     <Box sx={{ minHeight: '100vh', bgcolor: BRAND.groundMid, color: BRAND.ink900, py: { xs: 3, md: 5 } }}>
       <Container maxWidth={false} sx={{ maxWidth: 1120 }}>
         <Box sx={{ mb: 2 }}>
-          <Button variant="secondary" size="compact" component="a" href="/">
+          <Button variant="secondary" size="compact" component={RouterLink} to="/">
             Back
           </Button>
         </Box>
