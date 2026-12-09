@@ -1,0 +1,50 @@
+[
+ {
+  "id": 1,
+  "text": "This is the Match Scorer guide. Cricket Legend does not have its own scoring application yet. This guide is only about getting your club's teams to you in advance, so you can key the match into the scoring application your club uses."
+ },
+ {
+  "id": 2,
+  "text": "A club manager makes you Match Scorer for one match. An email tells you who asked, which match it is, and when your access ends. Choose Open."
+ },
+ {
+  "id": 3,
+  "text": "Sign in, or create an account with the same email address the invitation was sent to. If you are also the team manager and have watched that guide, you already know the match page, so skip ahead to Show Team."
+ },
+ {
+  "id": 4,
+  "text": "If you are only a Match Scorer, you go straight to your matches."
+ },
+ {
+  "id": 5,
+  "text": "If you are also a parent or a player, Cricket Legend asks how you want to use it. Choose Match Scorer. You can tick the box to remember your choice on this device."
+ },
+ {
+  "id": 6,
+  "text": "My Matches lists the matches you have been given, with the time your access ends. Open the match."
+ },
+ {
+  "id": 7,
+  "text": "The match page shows the date, the time and the ground, with Get Directions, the weather forecast and the playing conditions."
+ },
+ {
+  "id": 8,
+  "text": "Under Teams, your club's side is in batting order, with shirt numbers, the captain and the wicketkeeper. If the team is not announced yet, the page says so, and the line-up appears once it is. The other club may not use Cricket Legend, so ask them for their own team sheet."
+ },
+ {
+  "id": 9,
+  "text": "If the match has a scoring page or a live stream, paste the links here and choose Save Links. Clear a box and save to remove it."
+ },
+ {
+  "id": 10,
+  "text": "Show Team displays each side in large type, easy to read at a glance. Choose Back when you are done."
+ },
+ {
+  "id": 11,
+  "text": "You will not see phone numbers, bowling plans or club notes. Those stay with the team manager and the club."
+ },
+ {
+  "id": 12,
+  "text": "Your access ends by itself after the match, so there is nothing to switch off. If you need help, write to the address on screen."
+ }
+]
