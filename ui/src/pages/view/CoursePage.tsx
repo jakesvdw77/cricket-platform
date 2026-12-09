@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom'
 import { Box, Container, Link, Tab, Tabs, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
@@ -60,6 +60,8 @@ function CourseView({ course }: { course: Course }) {
   const next = current ? nextStep(course, current.id) : null
 
   useDocumentTitle(`${course.title} | Cricket Legend`)
+  // Opening a course starts at the top, so the video is in view (the page otherwise keeps the scroll position of the page it came from).
+  useEffect(() => { window.scrollTo?.({ top: 0 }) }, [course.id])
 
   const select = (guide: Guide, play = true, fromStart = false) => {
     setAutoStart(play)
