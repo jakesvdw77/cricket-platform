@@ -62,6 +62,21 @@ describe('CoursePlayer', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
+  it('Full Screen asks the frame to go full screen, and falls back to the video where only that is allowed (iPhone)', () => {
+    setup()
+    const video = screen.getByTestId('guide-video') as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+    const frame = video.parentElement as HTMLElement
+    const frameFull = vi.fn().mockResolvedValue(undefined)
+    frame.requestFullscreen = frameFull
+    fireEvent.click(screen.getByRole('button', { name: 'Full Screen' }))
+    expect(frameFull).toHaveBeenCalledTimes(1)
+    // iPhone: no element full screen, only the video's own player.
+    ;(frame as { requestFullscreen?: unknown }).requestFullscreen = undefined
+    video.webkitEnterFullscreen = vi.fn()
+    fireEvent.click(screen.getByRole('button', { name: 'Full Screen' }))
+    expect(video.webkitEnterFullscreen).toHaveBeenCalledTimes(1)
+  })
+
   it('Cancel stops the countdown, and Play Now goes straight to the next lesson', () => {
     const props = setup()
     fireEvent.ended(screen.getByTestId('guide-video'))

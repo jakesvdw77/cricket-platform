@@ -31,6 +31,7 @@ const WATCHED_AT = 0.9
 // with the next source, but blocks a brand-new element that starts by itself. The per-lesson state below is keyed by the guide id.
 export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext, onAutoplayNextChange, onProgress, onWatched, onPlayNext }: CoursePlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const lastSaved = useRef(startAt)
   const startAtRef = useRef(startAt)
   startAtRef.current = startAt
@@ -77,6 +78,19 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
     }
   }
 
+  // Full Screen: the frame (so the Up next overlay shows too) where the browser allows it; an iPhone only allows its own video player,
+  // so it falls back to the video element.
+  const goFullScreen = () => {
+    const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
+    const enterVideo = () => {
+      if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen()
+      else void video?.requestFullscreen?.()
+    }
+    const frame = frameRef.current
+    if (frame?.requestFullscreen) void frame.requestFullscreen().catch(enterVideo)
+    else enterVideo()
+  }
+
   const handleLoadedMetadata = () => {
     const video = videoRef.current
     if (video && startAt > 0 && startAt < video.duration - 3) video.currentTime = startAt
@@ -84,7 +98,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
 
   return (
     <Box sx={{ bgcolor: BRAND.menu, borderRadius: '10px', overflow: 'hidden', boxShadow: 2 }}>
-      <Box sx={{ position: 'relative' }}>
+      <Box ref={frameRef} sx={{ position: 'relative', '&:fullscreen': { bgcolor: 'common.black', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '&:fullscreen video': { maxHeight: '100vh', height: '100%' } }}>
         <Box
           component="video"
           ref={videoRef}
@@ -142,6 +156,9 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', px: 1.75, py: 1, bgcolor: BRAND.green900, color: BRAND.cream }}>
         <CompactSwitch checked={autoplayNext} onChange={onAutoplayNextChange} label="Autoplay next" />
         <Box sx={{ flex: 1 }} />
+        <Button size="compact" variant="secondary" onClick={goFullScreen} sx={{ bgcolor: 'background.paper' }}>
+          Full Screen
+        </Button>
         {nextGuide && (
           <Button size="compact" variant="secondary" onClick={() => onPlayNext(nextGuide)} sx={{ bgcolor: 'background.paper' }}>
             Next Lesson
