@@ -1,7 +1,7 @@
 # 173: Guides as courses (landing of course cards, course page with autoplay)
 
 **Depends on:** `167-tutorial-guides.md` (the static `index.json`, `/tutorials/*`, `GuideCard`, `GuideBrowser`, `/guides`, `/guides/:id`, `/manage/tutorials`), `docs/standards/page-anatomy.md`, `docs/standards/design-system.md`.
-**Status:** approved (layout approved by the owner 2026-12-08; slices 1 to 3 built, tests pending). Layout approved by the owner 2026-12-08 against `docs/mockups/guides-courses-mockup.html`. The mockup is the visual reference; this spec is the contract.
+**Status:** approved (layout approved by the owner 2026-12-08; slices 1 and 2 built, slice 3 pending). Layout approved by the owner 2026-12-08 against `docs/mockups/guides-courses-mockup.html`. The mockup is the visual reference; this spec is the contract.
 
 ## Problem & Goals
 
@@ -66,7 +66,7 @@ No backend endpoint. Static files as in 167 (`GET /tutorials/index.json` with `n
 4. **Autoplay next:** a switch under the player, **on by default**, stored on the device. When a video ends and a next lesson exists, a 5 second **Up next** overlay (ring countdown, Play Now, Cancel) starts it; Cancel or the switch off stops auto advance. The last lesson shows "Course complete" and a link back to Guides. An `alternativeTo` pair counts as one step: after finishing 1a the next lesson is step 2, not 1b. Respect `prefers-reduced-motion` (no ring animation) and never autoplay with sound before the person has interacted (the first video starts on tap).
 5. **Watched ticks:** a video is marked watched at 90% of its length or at its end; resume position is saved every 5 seconds and the course card button says Continue when something is partly watched. A "Reset Progress" menu item on the course page clears it (confirm dialog, `components/ConfirmDialog`).
 6. **Old links:** `/guides/:id` (video page from 167, used in emails) still opens that single video, with a "Part of the Parent course" link to its course page and no other change.
-7. **Club manager Tutorials page** (`/manage/tutorials`): keeps the **For You** section and then lists courses as the same cards (page-anatomy skeleton unchanged); opening a course goes to the course page with Back returning to Tutorials through the shared `utils/returnTo` helper of spec 127 (only `/manage/` paths; the public `/guides` pages have no `returnTo`, Back is a plain link to `/guides`). **Slice 3, built.**
+7. **Club manager Tutorials page** (`/manage/tutorials`): keeps the **For You** section and then lists courses as the same cards (page-anatomy skeleton unchanged); opening a course goes to the course page with Back returning to Tutorials through the shared `utils/returnTo` helper of spec 127 (only `/manage/` paths; the public `/guides` pages have no `returnTo`, Back is a plain link to `/guides`). **Slice 3, not built yet.**
 8. **Accessibility:** captions track on every video, controls reachable by keyboard, the Up next overlay is focus-trapped with Cancel focused, tick state also stated in text for screen readers, switch has a visible label.
 9. **Compliance:** only the shared compact `Button` and `CompactToggleGroup`; Barlow fonts and theme tokens from `ui/src/theme.ts` (the mockup colours are a reference, take the literal values from the theme); mobile first at 375 px, list under the player; no raw MUI `Button`.
 

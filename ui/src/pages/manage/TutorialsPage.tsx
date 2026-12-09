@@ -1,21 +1,41 @@
-import { useLocation } from 'react-router-dom'
 import { Box, CircularProgress, Typography } from '@mui/material'
-import { CourseCard } from '../../components/CourseCard'
 import { EmptyState } from '../../components/EmptyState'
 import { GuideCard } from '../../components/GuideCard'
 import { ManageScreenHeader } from '../../components/ManageScreenHeader'
-import { courseHref, guidesByPrimary, useCourses, useGuides } from '../../api/tutorialsApi'
-import { courseProgress, useGuideProgress } from '../../hooks/useGuideProgress'
-import { currentOrigin, withReturnTo } from '../../utils/returnTo'
+import { compareGuides, groupGuides, guidesByPrimary, useGuides } from '../../api/tutorialsApi'
 import type { Guide } from '../../api/tutorialsApi'
 
 // docs/specs/167-tutorial-guides.md rule 5: the club manager's Tutorials page (Help menu). "For You" is what a club manager needs first:
-// the club manager guides, then the team manager and scorer guides they hand to the people they assign. "Courses" lists the course cards (spec 173 rule 7); opening one carries a returnTo so Back returns here.
+// the club manager guides, then the team manager and scorer guides they hand to the people they assign. "All Guides" is every guide,
+// grouped by topic when the list names topics, else by audience.
 
 const gridSx = { display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 2 } as const
 
+const OTHER_TOPIC = 'Other'
+
+export interface GuideSection {
+  key: string
+  title: string
+  guides: Guide[]
+}
+
 export function forYouGuides(guides: Guide[]): Guide[] {
   return [...guidesByPrimary(guides, 'CLUB_MANAGER'), ...guidesByPrimary(guides, 'TEAM_MANAGER'), ...guidesByPrimary(guides, 'SCORER')]
+}
+
+export function allGuideSections(guides: Guide[]): GuideSection[] {
+  if (guides.some((guide) => guide.topic)) {
+    const topics = new Map<string, Guide[]>()
+    for (const guide of [...guides].sort(compareGuides)) {
+      const topic = guide.topic ?? OTHER_TOPIC
+      topics.set(topic, [...(topics.get(topic) ?? []), guide])
+    }
+    // Named topics in the order of their first guide; the guides without a topic last.
+    return [...topics.entries()]
+      .sort(([a], [b]) => (a === OTHER_TOPIC ? 1 : b === OTHER_TOPIC ? -1 : 0))
+      .map(([topic, list]) => ({ key: `topic-${topic}`, title: topic, guides: list }))
+  }
+  return groupGuides(guides).map((group) => ({ key: `audience-${group.audience}`, title: group.label, guides: group.guides }))
 }
 
 function Cards({ guides }: { guides: Guide[] }) {
@@ -30,9 +50,6 @@ function Cards({ guides }: { guides: Guide[] }) {
 
 export default function TutorialsPage() {
   const { data: guides = [], isLoading } = useGuides()
-  const { data: courses = [] } = useCourses()
-  const { progress } = useGuideProgress()
-  const location = useLocation()
   const forYou = forYouGuides(guides)
 
   return (
@@ -56,17 +73,19 @@ export default function TutorialsPage() {
         </Box>
       )}
 
-      {courses.length > 0 && (
-        <Box component="section" aria-labelledby="tutorials-courses" data-testid="tutorials-courses">
-          <Typography id="tutorials-courses" component="h2" variant="h6" sx={{ mb: 1.5 }}>
-            Courses
+      {guides.length > 0 && (
+        <Box component="section" aria-labelledby="tutorials-all" data-testid="tutorials-all">
+          <Typography id="tutorials-all" component="h2" variant="h6" sx={{ mb: 1.5 }}>
+            All Guides
           </Typography>
-          <Box sx={gridSx}>
-            {courses.map((course) => {
-              const { done, started } = courseProgress(course, progress)
-              return <CourseCard key={course.id} course={course} done={done} started={started} href={withReturnTo(courseHref(course), currentOrigin(location), 'Tutorials')} />
-            })}
-          </Box>
+          {allGuideSections(guides).map((section) => (
+            <Box key={section.key} data-testid={section.key} sx={{ '& + &': { mt: 3 } }}>
+              <Typography component="h3" variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
+                {section.title}
+              </Typography>
+              <Cards guides={section.guides} />
+            </Box>
+          ))}
         </Box>
       )}
     </Box>
