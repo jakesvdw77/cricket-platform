@@ -49,6 +49,19 @@ describe('CoursePlayer', () => {
     expect(props.onPlayNext).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }))
   })
 
+  it('keeps the same video element when the lesson changes, so a phone lets the next one start by itself', () => {
+    const props: CoursePlayerProps = { guide: guide('a'), autoPlay: true, startAt: 0, nextGuide: guide('b'), autoplayNext: true, onAutoplayNextChange: vi.fn(), onProgress: vi.fn(), onWatched: vi.fn(), onPlayNext: vi.fn() }
+    const { rerender } = render(<MemoryRouter><CoursePlayer {...props} /></MemoryRouter>)
+    const first = screen.getByTestId('guide-video')
+    fireEvent.ended(first)
+    expect(screen.getByRole('alertdialog', { name: 'Up next' })).toBeInTheDocument()
+    rerender(<MemoryRouter><CoursePlayer {...props} guide={guide('b')} nextGuide={guide('c')} /></MemoryRouter>)
+    const second = screen.getByTestId('guide-video')
+    expect(second).toBe(first)
+    expect(second).toHaveAttribute('src', '/tutorials/b.mp4')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
   it('Cancel stops the countdown, and Play Now goes straight to the next lesson', () => {
     const props = setup()
     fireEvent.ended(screen.getByTestId('guide-video'))

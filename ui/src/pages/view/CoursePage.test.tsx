@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -41,6 +41,18 @@ describe('CoursePage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Title a' })).toBeInTheDocument()
     expect(screen.getByText('Bonus')).toBeInTheDocument()
     expect(screen.getByText('0 of 3 watched')).toBeInTheDocument()
+  })
+
+  it('stays on the lesson being watched when it is marked watched at 90% (it does not jump to the next one)', async () => {
+    renderAt('/guides/course/parent')
+    const video = (await screen.findByTestId('guide-video')) as HTMLVideoElement
+    expect(video).toHaveAttribute('src', '/tutorials/a.mp4')
+    Object.defineProperty(video, 'duration', { value: 100, configurable: true })
+    Object.defineProperty(video, 'currentTime', { value: 95, writable: true, configurable: true })
+    fireEvent.timeUpdate(video)
+    expect(await screen.findByText('1 of 3 watched')).toBeInTheDocument()
+    expect(screen.getByTestId('guide-video')).toHaveAttribute('src', '/tutorials/a.mp4')
+    expect(screen.getByRole('heading', { level: 2, name: 'Title a' })).toBeInTheDocument()
   })
 
   it('picks the lesson from ?lesson= and switches when a lesson is chosen', async () => {

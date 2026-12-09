@@ -47,8 +47,13 @@ function CourseView({ course }: { course: Course }) {
   const [autoStart, setAutoStart] = useState(false)
 
   const requested = course.guides.find((guide) => guide.id === params.get('lesson'))
-  const resume = course.steps.find((step) => !isStepWatched(step, progress)) ?? course.steps[0]
-  const current = requested ?? resume?.guides.find((guide) => progress[guide.id]?.seconds) ?? resume?.guides[0]
+  // Where the page opens (the first lesson not yet watched) is worked out ONCE. If it followed progress, marking a lesson watched at 90%
+  // would move the page on to the next lesson in the middle of the video; from then on the lesson is the one chosen in ?lesson=.
+  const [openingId] = useState(() => {
+    const resume = course.steps.find((step) => !isStepWatched(step, progress)) ?? course.steps[0]
+    return (resume?.guides.find((guide) => progress[guide.id]?.seconds) ?? resume?.guides[0])?.id
+  })
+  const current = requested ?? course.guides.find((guide) => guide.id === openingId)
   const next = current ? nextStep(course, current.id) : null
 
   useDocumentTitle(`${course.title} | Cricket Legend`)
@@ -91,7 +96,6 @@ function CourseView({ course }: { course: Course }) {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.7fr) minmax(300px, 1fr)' }, gap: 3, alignItems: 'start' }}>
           <Box sx={{ minWidth: 0 }}>
             <CoursePlayer
-              key={current.id}
               guide={current}
               autoPlay={autoStart}
               startAt={progress[current.id]?.watched ? 0 : (progress[current.id]?.seconds ?? 0)}
