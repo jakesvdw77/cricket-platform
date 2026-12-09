@@ -207,6 +207,24 @@ describe('FindYourPlayersPage', () => {
       expect(screen.queryByRole('heading', { name: 'Find Yourself Or Your Child' })).not.toBeInTheDocument()
     })
 
+    it('"I Am A Player" fills in the name from the account, and the parent form leaves it empty', async () => {
+      setup(none)
+
+      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Player' }))
+
+      expect(await screen.findByLabelText('First name')).toHaveValue('Priya')
+      expect(screen.getByLabelText('Surname')).toHaveValue('Naidoo')
+    })
+
+    it('the parent form does not fill in the account name, because it asks for the child', async () => {
+      setup(none)
+
+      await userEvent.click(await screen.findByRole('button', { name: 'I Am A Parent, Guardian Or Cricket Agent' }))
+
+      expect(await screen.findByLabelText('First name')).toHaveValue('')
+      expect(screen.getByLabelText('Surname')).toHaveValue('')
+    })
+
     it('"I Am A Parent, Guardian Or Cricket Agent" opens the form worded for your child\'s details', async () => {
       setup(none)
 

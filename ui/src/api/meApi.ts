@@ -118,6 +118,8 @@ export interface MyLinkRequest {
 export interface MyClub {
   id: string
   name: string
+  // The club's address name (irene in irene.cricketlegend.co.za); lets the link request form preselect the club of the address.
+  slug?: string | null
 }
 
 export async function createLinkRequest(input: LinkRequestInput): Promise<{ message: string }> {

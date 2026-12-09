@@ -16174,6 +16174,8 @@ components:
           format: uuid
         name:
           type: string
+        slug:
+          type: string
     SectionOptionDto:
       type: object
       properties:

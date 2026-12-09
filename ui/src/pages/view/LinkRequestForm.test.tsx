@@ -7,11 +7,13 @@ import type { LinkRequestFormProps } from './LinkRequestForm'
 import { calls, httpError, renderWithProviders, routeApi } from '../../test/accountTestUtils'
 import type { ApiMock } from '../../test/accountTestUtils'
 
+const address = vi.hoisted(() => ({ slug: null as string | null }))
+vi.mock('../../utils/activeProfile', async (orig) => ({ ...(await orig<typeof import('../../utils/activeProfile')>()), currentClubSlug: () => address.slug }))
 vi.mock('../../api/axiosConfig', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 
 // docs/specs/119 Part 3 (3B): the typed request always carries a contact number and the full date of birth.
 const http = api as unknown as ApiMock
-const CLUBS = [{ id: 'c1', name: 'Riverside CC' }, { id: 'c2', name: 'Hillcrest CC' }]
+const CLUBS = [{ id: 'c1', name: 'Riverside CC', slug: 'riverside' }, { id: 'c2', name: 'Hillcrest CC', slug: 'hillcrest' }]
 
 const SECTIONS = [{ id: 's1', name: 'Under 14' }, { id: 's2', name: 'Under 16' }]
 
@@ -83,6 +85,22 @@ describe('LinkRequestForm', () => {
       contactNumber: '082 555 0100',
       message: 'Under 14 coach is Mr Smith',
     })
+  })
+
+  it('preselects the club of the address the person came from when there are several', async () => {
+    address.slug = 'hillcrest'
+    renderForm()
+
+    expect(await screen.findByRole('combobox', { name: 'Club' })).toHaveTextContent('Hillcrest CC')
+    address.slug = null
+  })
+
+  it('leaves the club empty when the address matches none and there are several', async () => {
+    address.slug = 'elsewhere'
+    renderForm()
+
+    expect(await screen.findByRole('combobox', { name: 'Club' })).not.toHaveTextContent('CC')
+    address.slug = null
   })
 
   it('preselects the only club', async () => {

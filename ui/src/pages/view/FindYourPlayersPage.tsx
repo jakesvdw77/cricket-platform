@@ -92,7 +92,14 @@ export default function FindYourPlayersPage() {
     setPrefill({ firstName: p.firstName, surnameInitial: p.surnameInitial, clubId: p.clubId, clubName: p.clubName, targetPlayerRef: p.ref })
     setView('form')
   }
-  const email = (keycloak.tokenParsed as { email?: string } | undefined)?.email
+  const token = keycloak.tokenParsed as { email?: string; name?: string; given_name?: string; family_name?: string } | undefined
+  const email = token?.email
+  // docs/specs/169 rule 9: a player's own name is already known from the account, so it is filled in (still editable, the club may know them by another name).
+  const [fullFirst = '', ...fullRest] = (token?.name ?? '').trim().split(/\s+/)
+  const ownName: LinkRequestPrefill | undefined =
+    who === 'player' && (token?.given_name || token?.family_name || token?.name)
+      ? { firstName: token.given_name ?? fullFirst, lastName: token.family_name ?? fullRest.join(' ') }
+      : undefined
 
   useEffect(() => {
     registerMutate()
@@ -231,7 +238,7 @@ export default function FindYourPlayersPage() {
                   : 'Enter your child\'s details below, as the club has them. A club manager will check it before anyone is linked.'}{' '}
                 {CLUB_APPROVES_COPY}
               </Lead>
-              <LinkRequestForm dark requesterRole={who === 'player' ? 'PLAYER' : who === 'parent' ? 'PARENT' : undefined} onSent={() => setView('sent')} />
+              <LinkRequestForm dark prefill={ownName} requesterRole={who === 'player' ? 'PLAYER' : who === 'parent' ? 'PARENT' : undefined} onSent={() => setView('sent')} />
             </>
           ) : (
             free.length > 0 && <Lead>We found these on record for {email ?? 'your email address'}. Untick any that are not yours.</Lead>

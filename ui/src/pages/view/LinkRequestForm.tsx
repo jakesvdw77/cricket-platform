@@ -5,10 +5,13 @@ import { Alert, Box, MenuItem, Skeleton, Typography } from '@mui/material'
 import { Button } from '../../components/Button'
 import { Input } from '../../components/Input'
 import { useClubSections, useCreateLinkRequest, useMyClubs } from '../../api/meApi'
+import { currentClubSlug } from '../../utils/activeProfile'
 import { HUB, darkFieldSx, darkMenuProps, hubGoldButton } from './myPlayers/hubStyle'
 
 export interface LinkRequestPrefill {
   firstName?: string
+  // Only set for "I Am A Player": the surname of the signed-in account (docs/specs/169 rule 9).
+  lastName?: string
   // Only the first letter is known for a player found by the match; shown as a hint, never pre-filled.
   surnameInitial?: string
   clubId?: string
@@ -36,7 +39,7 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false, request
   const clubs = useMyClubs()
   const create = useCreateLinkRequest()
   const [firstName, setFirstName] = useState(prefill?.firstName ?? '')
-  const [lastName, setLastName] = useState('')
+  const [lastName, setLastName] = useState(prefill?.lastName ?? '')
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [clubId, setClubId] = useState('')
   const [contactNumber, setContactNumber] = useState('')
@@ -50,7 +53,10 @@ export function LinkRequestForm({ prefill, onSent, onBack, dark = false, request
     const byId = prefill?.clubId ? clubs.data.find((club) => club.id === prefill.clubId) : undefined
     const byName = prefill?.clubName ? clubs.data.find((club) => club.name === prefill.clubName) : undefined
     const only = clubs.data.length === 1 ? clubs.data[0] : undefined
-    const chosen = byId ?? byName ?? only
+    // The club of the address the person came from (irene.cricketlegend.co.za), so they never have to pick it (docs/specs/169 rule 9).
+    const slug = currentClubSlug()
+    const byAddress = slug ? clubs.data.find((club) => club.slug === slug) : undefined
+    const chosen = byId ?? byName ?? byAddress ?? only
     if (chosen) setClubId(chosen.id)
   }, [clubs.data, clubId, prefill?.clubName, prefill?.clubId])
 
