@@ -90,13 +90,13 @@ The consent screen (spec 168) ships off and is not in the video until the lawyer
 
 - A **demo player account** on a plus-address you create and verify, for example `jakesvdw77+player-demo@gmail.com` (suggested name **Jamie Cole**, shirt 10, already on the demo club's books with no email and a date of birth). The video types those details in the request form, so the account must not be signed up beforehand.
 - For chapter 7, a second adult on the books **with the demo email on file** (suggested **Pat Rivers**, shirt 11), so the email match fires.
-- Season results with scorecards for the stats videos (see the stats series).
+- **Season results for the stats videos: seeded 2026-12-09.** `tools/tutorials/demo/gen-stats-season.py` (fixed seed, re-runnable) writes `demo-seed-stats-season.sql`: nine more finished First XI matches (5 Sep to 31 Oct) with full scorecards, on top of the three from `demo-seed-p04.sql`. Five wins, three losses and a tie; three grounds (Oakfield Park, Hillcrest Ground, Riverbend Oval) so the home and away and venue cards have something to compare; both toss outcomes; batting positions 3 to 5 for Jamie Cole, who also bowls and takes a catch or two. Every innings reconciles (total = batting runs + extras; bowling runs + byes and leg byes = total; balls and wickets match). Not yet checked on screen (needs a Jamie or Casey login).
 - A reset script (like `demo-reset-p01b.sh`) that removes the demo player's login and link so the take can be repeated.
 
 ## Open questions and observations (from the planner)
 
 1. **Do the stats videos also go into the Parent course?** Proposed yes (a parent reads their child's stats). Confirm, and say where they sit among its steps.
-2. **Demo results data:** is a season of match results with full scorecards available on the demo club, or should one be seeded? Without it the stats cards are empty and cannot be recorded.
+2. **Demo results data: done** (owner said seed it, 2026-12-09); see Demo data above.
 3. **How long may each stats video be?** The plan allows 3 to 5 minutes for a section with 20 to 30 cards. Longer, or split into more videos?
 4. **Invite player email (decision 5):** needs its own spec before it is built (next free number 174), including what the email says, the guide link and who may send it.
 5. **P00p Welcome, players:** the Parent course has a long Welcome (step 0). Should the player one reuse its opening line and then speak to players only? The plan assumes a new, short one.
