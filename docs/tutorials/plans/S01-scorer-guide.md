@@ -1,6 +1,6 @@
 # Plan: S01 Scorer guide: from the invitation to Show Team
 
-**State:** Planned (2026-12-08)
+**State:** In review (2026-12-09), screens walked as Hannah Ellis on the demo club
 **Label (owner, 2026-12-08):** **Match Scorer** in the app and the video.
 **Series and chapter:** Team manager and scorer course (one course, owner 2026-12-08), step 2 after the Team Manager guide **Length target:** about 100 to 120 seconds **Viewport:** phone 390 x 844
 **Audience and starting point:** a parent or volunteer a club manager has made **Match Scorer** of one match (spec 165). They key the match into an external scoring application (CricClubs, Stumps) and need the teams, shirt numbers, captain, wicketkeeper and conditions. They have not watched the Team Manager guide and may not have an account.
@@ -28,7 +28,7 @@ The video follows the Team Manager guide's flow (video 01) so a person who is bo
 | Screen | Where | Check |
 |---|---|---|
 | Scorer invitation email | Demo club, assign a scorer to a match; the email in Mailpit | Wording, the guide link line, who and which match |
-| Choose Scorer after sign in | Account chooser with a scorer-only person | Is "Scorer" or "Match Scorer" the label you want? |
+| After sign in | A scorer-only person goes straight to Match Scorer, My Matches (no chooser); a person with several roles gets the chooser | Label is Match Scorer (decided) |
 | My Matches (scorer) | Hub, Scorer | Card shows both teams, date, access end; nothing else |
 | Match page | Open the card | Order of conditions, forecast, links, both teams; reads well on a phone |
 | Line-ups | Match page | Batting order, shirt numbers, C and W/K, 12th man; the not-announced state |
@@ -50,6 +50,17 @@ The video follows the Team Manager guide's flow (video 01) so a person who is bo
 3. **Scope line: decided.** The first scene says Cricket Legend has no scoring application of its own at present; this video is only to give the club's teams to the scorer in advance.
 4. **Overlap with the Team Manager guide: decided.** Someone who is also the team manager is told they already know the sign-in and match page and can skip to Show Team. The narration says so in one line.
 5. Coverage table (docs/standards/tutorials.md rule 1) to be filled in the script file when the screens are frozen.
+
+## Walk findings (2026-12-09, Hannah Ellis on the demo club, desktop-width window)
+
+- **Sign in:** Hannah has one profile, so she lands on Match Scorer, My Matches. No chooser, no Find Yourself screen.
+- **My Matches:** one card (Demo League, First XI v Northside CC, Sat 12 Dec 09:00, Oakfield Park, forecast chip, "Access ends Sun, 13 Dec, 09:00"). Reads well.
+- **Match page:** header buttons Show Team and Playing Conditions; Get Directions; the access-ends banner; Playing Conditions card (overs, powerplay, max overs, balls per over, free hit, substitutions, points, notes, **Download Summary**); Teams; forecast (collapsed); Scoring and Streaming (two links, Save Links).
+- **Line-ups:** our side shows Announced, batting order 1 to 12, shirt numbers on the right, C on Sam Taylor, W/K on Alex Morgan. The opposition shows "No line-up held for this team", which is the demo for the "ask them for their team sheet" line. Before the line-up was announced the page said "Team not announced yet": that is the state to mention in one line.
+- **Show Team:** one tab per side, large rows, C and W/K markers, Back to match.
+- **To confirm with the owner:** Download Summary is on the scorer's page (it prints the playing conditions, not contacts). Storyboard step 9 must not say "no print"; say "no phone numbers, plans or notes".
+- **Demo data added (local demo database only, what the club manager would do):** the First XI side for this match announced, with captain, wicketkeeper and a 12th man.
+- **Not yet walked:** the invitation email render, the links save and clear, the access-ended message.
 
 ## Review log (changes made, with PR numbers)
 
