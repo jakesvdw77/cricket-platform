@@ -15,7 +15,9 @@ The video follows the Team Manager guide's flow (video 01) so a person who is bo
 | 1 | Title card, then a short statement over the card | "Match Scorer Guide". Narration says Cricket Legend does not have its own scoring application yet; this guide is only to get the club's teams to the scorer in advance, to key into the scoring application the club uses | Scope (owner, 2026-12-08) |
 | 2 | The scorer invitation email, rendered from the template with demo values | Subject says who made them scorer and for which match; the Open button pulses; the guide line | Invitation email (who, match, date, access ends) |
 | 3 | Sign-in page, Create an account visible | Use the same email the invitation went to, or sign in | Account creation or sign in with the invited email |
-| 4 | Phone: after sign in, choose Scorer; My Matches | The match card with the time access ends | Scorer view of My Matches, access end |
+| 4a | Phone: sign in as a person who is only a Match Scorer | She goes straight to My Matches, no choice to make | Scorer-only sign in (owner, 2026-12-09: show both cases) |
+| 4b | Phone: sign in as a person who is also a parent | Choose Profile shows Player Hub and Match Scorer; tap Match Scorer (the tick "Remember my choice on this device" is mentioned) | Several roles: the profile chooser |
+| 4c | Phone: My Matches | The match card with the time access ends | Scorer view of My Matches, access end |
 | 5 | The match page, scrolling | Both teams, date, time, venue and Get Directions, forecast, playing conditions | Match info and conditions |
 | 6 | Line-up of each side in batting order | Names, shirt numbers, captain and wicketkeeper markers, 12th man last; a side not yet announced. Narration: the opposition may not use Cricket Legend, so ask them for their own team sheet | Both line-ups, Rules 5 and 14 of spec 165; opposition note |
 | 7 | Scoring and streaming links: type a link, Save, then clear | The scorer may set or clear the two links | Link editing (Rule 12) |
@@ -60,6 +62,7 @@ The video follows the Team Manager guide's flow (video 01) so a person who is bo
 - **Show Team:** one tab per side, large rows, C and W/K markers, Back to match.
 - **To confirm with the owner:** Download Summary is on the scorer's page (it prints the playing conditions, not contacts). Storyboard step 9 must not say "no print"; say "no phone numbers, plans or notes".
 - **Demo data added (local demo database only, what the club manager would do):** the First XI side for this match announced, with captain, wicketkeeper and a 12th man.
+- **Both sign-in cases (owner, 2026-12-09):** scorer only goes straight to My Matches (walked). Hannah also linked as a parent of a demo child gets Choose Profile with Player Hub and Match Scorer (walked). The second case is made with `tools/tutorials/demo/demo-s01-hannah-parent.sql`; `demo-s01-hannah-parent-undo.sql` puts her back to scorer only. Record 4a first, run the link, record 4b, then undo.
 - **Not yet walked:** the invitation email render, the links save and clear, the access-ended message.
 
 ## Review log (changes made, with PR numbers)
