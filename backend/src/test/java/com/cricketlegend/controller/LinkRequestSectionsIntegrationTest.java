@@ -66,6 +66,20 @@ class LinkRequestSectionsIntegrationTest extends AbstractLinkIntegrationTest {
         return "/api/v1/manage/clubs/" + club.getId() + "/link-requests/" + request.getId() + "/approve";
     }
 
+    // ---- the requester role (migration 082) ----
+
+    @Test
+    void theRequesterRoleIsStoredForAParentAndForAPlayerAndMayBeAbsent() throws Exception {
+        Club club = club("Hillcrest");
+        Person parent = account("Pat", "Parent");
+        Person player = account("Sam", "Self");
+        postRequest(parent, body(club, "Kid", null).replace("}", ",\"requesterRole\":\"PARENT\"}"), 200);
+        postRequest(player, body(club, "Self", null).replace("}", ",\"requesterRole\":\"PLAYER\"}"), 200);
+
+        List<LinkRequest> saved = linkRequestRepository.findAll().stream().filter(r -> r.getClubId().equals(club.getId())).toList();
+        assertThat(saved).extracting(r -> r.getRequesterRole().name()).containsExactlyInAnyOrder("PARENT", "PLAYER");
+    }
+
     // ---- the sections endpoint ----
 
     @Test

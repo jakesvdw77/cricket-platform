@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Box } from '@mui/material'
-import { MemoryRouter } from 'react-router-dom'
 import LandingPage from './LandingPage'
 import FindYourClubLogin from './FindYourClubLogin'
 
@@ -28,10 +27,8 @@ export const Mobile: Story = { globals: { viewport: { value: 'mobile', isRotated
 // The Log in dialog: open it from the header. The club finder is the same component inside a dark panel.
 export const LoginDialogContent: Story = {
   render: () => (
-    <MemoryRouter>
-      <Box sx={{ bgcolor: 'chrome.header', p: 3, maxWidth: 420 }}>
-        <FindYourClubLogin />
-      </Box>
-    </MemoryRouter>
+    <Box sx={{ bgcolor: 'chrome.header', p: 3, maxWidth: 420 }}>
+      <FindYourClubLogin />
+    </Box>
   ),
 }

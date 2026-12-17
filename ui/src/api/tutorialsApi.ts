@@ -333,11 +333,6 @@ export function compareGuides(a: Guide, b: Guide): number {
   return a.title.localeCompare(b.title)
 }
 
-// The guides shown for one role, in order: those whose primary audience it is, plus those that list it in alsoFor.
-export function guidesFor(guides: Guide[], audience: GuideAudience): Guide[] {
-  return guides.filter((guide) => guide.audience === audience || guide.alsoFor?.includes(audience)).sort(compareGuides)
-}
-
 // The guides whose primary audience is this one, in order (a shared guide is not repeated under its other audiences).
 export function guidesByPrimary(guides: Guide[], audience: GuideAudience): Guide[] {
   return guides.filter((guide) => guide.audience === audience).sort(compareGuides)

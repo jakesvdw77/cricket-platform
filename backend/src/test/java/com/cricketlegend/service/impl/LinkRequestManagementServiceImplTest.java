@@ -183,6 +183,29 @@ class LinkRequestManagementServiceImplTest {
     }
 
     @Test
+    void approvingAsMainUsesTheNumberOnTheRequestWhenTheRequesterHasNoneOnTheirAccount() {
+        Person kid = person("Sam", "Smith");
+        PlayerProfile profile = existingPlayer(kid);
+        when(personRepository.findById(requester.getId())).thenReturn(Optional.of(requester));
+
+        service.approve(auth, clubId, request.getId(), approveExisting(profile, MainAgentMode.ADD, true));
+
+        verify(parentContactDefaults).onBecomingMain(requester, kid.getId(), clubId, "0821234567");
+    }
+
+    @Test
+    void approvingAsMainPassesNoNumberWhenTheRequesterAlreadyHasOneOnTheirAccount() {
+        Person kid = person("Sam", "Smith");
+        PlayerProfile profile = existingPlayer(kid);
+        requester.setPhone("0831112222");
+        when(personRepository.findById(requester.getId())).thenReturn(Optional.of(requester));
+
+        service.approve(auth, clubId, request.getId(), approveExisting(profile, MainAgentMode.ADD, true));
+
+        verify(parentContactDefaults).onBecomingMain(requester, kid.getId(), clubId, null);
+    }
+
+    @Test
     void approvingAnExistingPlayerWithNoMainAgentMakesTheRequesterMainAndRecordsTheDecision() {
         Person kid = person("Sam", "Smith");
         PlayerProfile profile = existingPlayer(kid);
