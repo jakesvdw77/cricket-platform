@@ -224,6 +224,29 @@ class AgentInvitationServiceImplTest {
     }
 
     @Test
+    void acceptingAsTheNewMainContactPassesThePhoneToTheParentContactDefaults() {
+        PersonLink invitation = openInvitationForMe(false);
+        when(personLinkRepository.findActiveBySubjectAndClub(child.getId(), clubId)).thenReturn(List.of());
+
+        service.accept(auth, jwt(true), invitation.getId(), "0821234567");
+
+        verify(parentContactDefaults).onBecomingMain(me, child.getId(), clubId, "0821234567");
+        verify(parentContactDefaults, never()).savePhone(any(), any());
+    }
+
+    @Test
+    void aSecondGuardianWhoIsNotMainStillKeepsTheirPhoneOnTheirAccount() {
+        PersonLink invitation = openInvitationForMe(false);
+        PersonLink main = linkOf(Person.builder().id(UUID.randomUUID()).build(), PersonLinkStatus.ACTIVE, true);
+        when(personLinkRepository.findActiveBySubjectAndClub(child.getId(), clubId)).thenReturn(List.of(main));
+
+        service.accept(auth, jwt(true), invitation.getId(), "0821234567");
+
+        verify(parentContactDefaults).savePhone(me, "0821234567");
+        verify(parentContactDefaults, never()).onBecomingMain(any(), any(), any(), any());
+    }
+
+    @Test
     void acceptingAnAddForAPlayerWithNoMainAgentMakesTheCallerMain() {
         PersonLink invitation = openInvitationForMe(false);
         when(personLinkRepository.findActiveBySubjectAndClub(child.getId(), clubId)).thenReturn(List.of());

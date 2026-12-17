@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
  * docs/specs/164 rule 8: for a junior the stored player phone and email are the parent or guardian's (the team manager calls
  * the number on match day). When a person becomes a junior's main contact, the number they gave on accepting (kept on their own
  * account) and their account email are copied into the junior's profile, only into fields that are still blank, once. Nothing
- * already entered by the club or a parent is overwritten, and the copy is never repeated for a later main contact. Ids only in the log.
+ * already entered by the club or a parent is overwritten, and a later main contact only fills fields that are blank again. Ids only in the log.
  */
 @Component
 public class ParentContactDefaults {
@@ -34,11 +34,7 @@ public class ParentContactDefaults {
 
     /** Saves the phone on the caller's account when one was given (blank means none), then fills the junior's blank phone and email. */
     public void onBecomingMain(Person caller, UUID subjectPersonId, UUID clubId, String phoneGiven) {
-        String phone = phoneGiven == null || phoneGiven.isBlank() ? null : phoneGiven.trim();
-        if (phone != null && !phone.equals(caller.getPhone())) {
-            caller.setPhone(phone);
-            personRepository.save(caller);
-        }
+        savePhone(caller, phoneGiven);
         Person subject = personRepository.findById(subjectPersonId).orElse(null);
         if (subject == null || !isJunior(subject.getDateOfBirth())) {
             return;
@@ -61,6 +57,15 @@ public class ParentContactDefaults {
                 playerProfileRepository.save(profile);
                 log.info("Parent contact defaults applied: actor={} profile={} club={}", caller.getId(), profile.getId(), clubId);
             }
+        }
+    }
+
+    /** Keeps the phone on the caller's own account when one was given (blank means none); used by every contact, main or not. */
+    public void savePhone(Person caller, String phoneGiven) {
+        String phone = phoneGiven == null || phoneGiven.isBlank() ? null : phoneGiven.trim();
+        if (phone != null && !phone.equals(caller.getPhone())) {
+            caller.setPhone(phone);
+            personRepository.save(caller);
         }
     }
 

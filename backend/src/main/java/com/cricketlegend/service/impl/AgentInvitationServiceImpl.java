@@ -193,6 +193,9 @@ public class AgentInvitationServiceImpl implements AgentInvitationService {
         }
         if (becomesMain) {
             parentContactDefaults.onBecomingMain(caller, link.getSubjectPersonId(), link.getClubId(), phone);
+        } else if (link.getLevel() == PersonLinkLevel.CONTACT) {
+            // a second guardian's number is kept on their own account too, as the card promised
+            parentContactDefaults.savePhone(caller, phone);
         }
         log.info("Invitation accepted: actor={} link={} subject={} club={} level={} main={} steppedDown={}",
                 caller.getId(), link.getId(), link.getSubjectPersonId(), link.getClubId(), link.getLevel(), becomesMain,

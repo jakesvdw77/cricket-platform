@@ -67,6 +67,13 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
     onWatched()
   }
 
+  // Playing again after the end (a replay) starts afresh: no stale Up next, no stale Cancel.
+  const handlePlay = () => {
+    setEndedId(null)
+    setCancelledId(null)
+    setCount(UP_NEXT_SECONDS)
+  }
+
   const handleTimeUpdate = () => {
     const video = videoRef.current
     if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return
@@ -96,6 +103,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
           src={guideUrl(guide.video)}
           aria-label={guide.title}
           data-testid="guide-video"
+          onPlay={handlePlay}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={() => {

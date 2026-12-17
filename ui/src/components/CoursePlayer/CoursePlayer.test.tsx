@@ -49,6 +49,17 @@ describe('CoursePlayer', () => {
     expect(props.onPlayNext).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }))
   })
 
+  it('a replay after Cancel starts afresh: Up next goes away on play and comes back when it ends again', () => {
+    setup()
+    const video = screen.getByTestId('guide-video')
+    fireEvent.ended(video)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    fireEvent.play(video)
+    fireEvent.ended(video)
+    expect(screen.getByRole('alertdialog', { name: 'Up next' })).toBeInTheDocument()
+  })
+
   it('keeps the same video element when the lesson changes, so a phone lets the next one start by itself', () => {
     const props: CoursePlayerProps = { guide: guide('a'), autoPlay: true, startAt: 0, nextGuide: guide('b'), autoplayNext: true, onAutoplayNextChange: vi.fn(), onProgress: vi.fn(), onWatched: vi.fn(), onPlayNext: vi.fn() }
     const { rerender } = render(<MemoryRouter><CoursePlayer {...props} /></MemoryRouter>)

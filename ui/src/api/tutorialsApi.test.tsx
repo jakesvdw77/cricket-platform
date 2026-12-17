@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { audienceFromParam, buildCourses, courseForAudience, courseForGuide, formatGuideLength, getTranscript, nextStep, parseCourseDefinitions, parseTranscript, getGuides, groupGuides, guideAudienceLabel, guidesFor, guideUrl, paramForAudience, parseGuides, useGuides } from './tutorialsApi'
+import { audienceFromParam, buildCourses, courseForAudience, courseForGuide, formatGuideLength, getTranscript, nextStep, parseCourseDefinitions, parseTranscript, getGuides, groupGuides, guideAudienceLabel, guideUrl, paramForAudience, parseGuides, useGuides } from './tutorialsApi'
 import type { Guide } from './tutorialsApi'
 
 const entry = (id: string, audience: string, extra: Record<string, unknown> = {}) => ({ id, title: `T ${id}`, audience, video: `${id}.mp4`, durationSeconds: 60, ...extra })
@@ -61,10 +61,7 @@ describe('tutorialsApi', () => {
     expect(groupGuides(guides)[0].guides.map((guide) => guide.id)).toEqual(['first', 'a', 'b', 'bad', 'z'])
   })
 
-  it('guidesFor returns one audience in order, and the audience labels and url params match the role choices', () => {
-    const guides = parseGuides({ guides: [entry('s', 'SCORER'), entry('t2', 'TEAM_MANAGER', { order: 2 }), entry('t1', 'TEAM_MANAGER', { order: 1 })] })
-    expect(guidesFor(guides, 'TEAM_MANAGER').map((guide) => guide.id)).toEqual(['t1', 't2'])
-    expect(guidesFor(guides, 'PARENT')).toEqual([])
+  it('the audience labels and url params match the role choices', () => {
     expect(guideAudienceLabel('PARENT')).toBe('Parent')
     expect(guideAudienceLabel('PLAYER')).toBe('Player')
     expect(audienceFromParam('parent')).toBe('PARENT')
@@ -83,12 +80,10 @@ describe('tutorialsApi', () => {
     expect(guides[2].alsoFor).toBeUndefined()
   })
 
-  it('guidesFor includes guides that list the audience in alsoFor, while groupGuides uses the primary audience only', () => {
+  it('groupGuides uses the primary audience only, so a shared guide appears once', () => {
     const guides = parseGuides({
       guides: [entry('shared', 'PARENT', { order: 2, alsoFor: ['PLAYER'] }), entry('player', 'PLAYER', { order: 1 }), entry('later', 'PLAYER'), entry('parent', 'PARENT', { order: 1 })],
     })
-    expect(guidesFor(guides, 'PARENT').map((guide) => guide.id)).toEqual(['parent', 'shared'])
-    expect(guidesFor(guides, 'PLAYER').map((guide) => guide.id)).toEqual(['player', 'shared', 'later'])
     const groups = groupGuides(guides)
     expect(groups.map((group) => group.label)).toEqual(['Parent', 'Player'])
     expect(groups.flatMap((group) => group.guides).filter((guide) => guide.id === 'shared')).toHaveLength(1)
