@@ -347,3 +347,11 @@ The full list, with where each comes from, is `deploy/.env.example`; it is copie
 `false` until the lawyer-approved text has replaced every placeholder in
 `backend/src/main/resources/consent/platform-terms-v1.md` (the backend logs a WARN at startup if it
 is enabled while placeholders remain). When switched on, existing users see the screen at their next sign-in.
+
+## Logs: Loki and Grafana
+
+`deploy/docker-compose.prod.yml` runs Loki (stores the backend's logs, kept 14 days, memory cap 512 MB) and Grafana (search and dashboards, cap 256 MB). The backend ships its logs to `http://loki:3100` (`LOKI_URL`). Neither is on the internet: Grafana listens on the server's `127.0.0.1:3000` only.
+
+- **First time:** add `GRAFANA_ADMIN_PASSWORD=<a long random password>` to `deploy/.env` on the server (the stack will not start without it), then `docker compose -f docker-compose.prod.yml up -d loki grafana backend`.
+- **Open Grafana from your Mac:** `ssh -L 3000:127.0.0.1:3000 root@<server>`, then browse `http://localhost:3000` (user `admin`). Explore, pick the Loki data source, and search by the `app`, `level` and `logger` labels.
+- **A public address** (for example `grafana.<domain>`) needs a DNS record and a Caddy block with its own login in front; not set up on purpose.

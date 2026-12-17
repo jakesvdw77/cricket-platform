@@ -1,4 +1,4 @@
-# Production stack: Caddy + UI + backend + Keycloak + ONE Postgres (separate databases inside).
+# Production stack: Caddy + UI + backend + Keycloak + ONE Postgres (separate databases inside) + Loki and Grafana for logs.
 # Run from the deploy/ folder on the server:  docker compose -f docker-compose.prod.yml up -d
 # Secrets live in deploy/.env on the server only (copy .env.example), never in git.
 services:
@@ -56,6 +56,7 @@ services:
       WELCOME_ENABLED: ${WELCOME_ENABLED:-true}
       TZ: Africa/Johannesburg   # club time zone (docs/specs/151 slice H); the code reads the server zone
       JAVA_TOOL_OPTIONS: -Xmx512m -Duser.timezone=Africa/Johannesburg
+      LOKI_URL: http://loki:3100   # the app ships its logs here (docs/specs/013)
     volumes:
       - ${MEDIA_HOST_DIR}:/data/media   # uploaded logos/photos: a real folder on the server, backed up
     depends_on:
@@ -102,7 +103,36 @@ services:
       interval: 10s
       retries: 5
 
+  # Logs (docs/specs/013): Loki stores them, Grafana searches them. Neither is reachable from the internet:
+  # Grafana listens on the server's own 127.0.0.1:3000 only. Open it from your Mac with an SSH tunnel:
+  #   ssh -L 3000:127.0.0.1:3000 root@<server>   then browse http://localhost:3000
+  loki:
+    image: grafana/loki:3.2.1
+    restart: unless-stopped
+    command: -config.file=/etc/loki/config.yml
+    mem_limit: 512m
+    volumes:
+      - ./loki-config.yml:/etc/loki/config.yml:ro
+      - loki_data:/loki
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    mem_limit: 256m
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in deploy/.env}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ../ops/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [loki]
+
 volumes:
   pg_data:
+  loki_data:
+  grafana_data:
   caddy_data:
   caddy_config:
