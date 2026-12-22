@@ -148,11 +148,30 @@ read the last `Caused by:` line). A misspelled From domain gives `550 Sender add
 SSL on with port 587 gives `Unsupported or unrecognized SSL message`; StartTLS with port 465, or SSL with
 the wrong port, can end in `Read timed out`. Port 587 goes with StartTLS only.
 
-**Open items.** The domain's MX record points at the production server, which runs no mail server, so mail
-sent *to* `support@` is not delivered there; check with the mail host where incoming mail should go. SPF,
-DKIM and DMARC DNS records for `cricketlegend.co.za` are not yet set up (needed for good deliverability).
-Sending limits of the mail host are not documented here. Until those are settled email is never a blocker:
-the app shows every status in the app regardless of email (spec 119, Decision 13).
+**DNS records for the mail domain (set 2026-12-22 in the HostAfrica DNS zone editor for `cricketlegend.co.za`).**
+The mailbox is HostAfrica's HMailPlus (an Open-Xchange platform); its panel lists the records it expects.
+Do not touch the A, `www`, `auth` and other CNAME rows: they serve the site and Keycloak.
+
+| Type | Name | Value |
+|---|---|---|
+| MX (four rows) | `@` | preference 10, `mx001`, `mx002`, `mx003` and `mx004.hostafrica.xion.oxcs.net` |
+| TXT (SPF) | `@` | `v=spf1 include:spf.cloudeu.oxcs.net ~all` (only one SPF record may exist; a new sender's `include:` goes into this same line) |
+| CNAME (DKIM) | `mail1._domainkey` | `mail1._domainkey.hostafrica.xion.oxcs.net` (the host publishes the key) |
+| TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:support@cricketlegend.co.za` |
+
+Verified live on 2026-12-22 with `dig` against `ns1.host-ww.net`, and incoming mail reached the mailbox from two
+Gmail accounts. Before the change the domain had one MX record pointing at the production server, which runs no
+mail server, so mail sent to `support@` was lost.
+
+**Open items.**
+- Confirm SPF, DKIM and DMARC all read PASS on a mail the app sends (Gmail: open the mail, three dots, Show original).
+- DMARC is in monitor mode (`p=none`). After a week or two of clean sending, tighten it to `p=quarantine`.
+- Deliverability still depends on sender reputation, which a new domain has to earn. Keep the From address
+  consistent (`support@cricketlegend.co.za`) and keep bulk mail off this mailbox; use a sending service for that.
+- The mail host's sending limits are not documented here.
+
+Until those are settled email is never a blocker: the app shows every status in the app regardless of email
+(spec 119, Decision 13).
 
 **Locally without sending real mail:** a Mailpit or MailHog sink on port 1025
 (`docker run -p 1025:1025 -p 8025:8025 axllent/mailpit`). The backend's defaults already point at
