@@ -40,26 +40,34 @@ class ClubRepositoryTest {
     @Autowired
     private ClubRepository clubRepository;
 
+    // The non-transactional integration tests share this Postgres and commit their own clubs, so a search must
+    // never assume the table is empty. Every club here carries a unique tag in its slug and every query includes it.
+    private static String tag() {
+        return "t" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
     @Test
     void searchMatchesActiveClubsByNameOrSlugCaseInsensitively() {
-        clubRepository.save(Club.builder().name("Riverside CC").slug("riverside").status(ClubStatus.ACTIVE).build());
-        clubRepository.save(Club.builder().name("Hillside CC").slug("hillside").status(ClubStatus.ACTIVE).build());
-        clubRepository.save(Club.builder().name("Onboarding Oaks").slug("onboarding-oaks").status(ClubStatus.ONBOARDING).build());
-        clubRepository.save(Club.builder().name("Suspended Swifts").slug("suspended-swifts").status(ClubStatus.SUSPENDED).build());
+        String tag = tag();
+        clubRepository.save(Club.builder().name("Riverside CC").slug(tag + "-riverside").status(ClubStatus.ACTIVE).build());
+        clubRepository.save(Club.builder().name("Hillside CC").slug(tag + "-hillside").status(ClubStatus.ACTIVE).build());
+        clubRepository.save(Club.builder().name("Onboarding Oaks").slug(tag + "-onboarding-oaks").status(ClubStatus.ONBOARDING).build());
+        clubRepository.save(Club.builder().name("Suspended Swifts").slug(tag + "-suspended-swifts").status(ClubStatus.SUSPENDED).build());
 
-        List<Club> byName = clubRepository.searchActiveByNameOrSlug("RIVER");
-        assertThat(byName).extracting(Club::getSlug).containsExactly("riverside");
+        List<Club> byName = clubRepository.searchActiveByNameOrSlug(tag.toUpperCase() + "-RIVER");
+        assertThat(byName).extracting(Club::getSlug).containsExactly(tag + "-riverside");
 
-        List<Club> bySlug = clubRepository.searchActiveByNameOrSlug("hill");
-        assertThat(bySlug).extracting(Club::getSlug).containsExactly("hillside");
+        List<Club> bySlug = clubRepository.searchActiveByNameOrSlug(tag + "-hill");
+        assertThat(bySlug).extracting(Club::getSlug).containsExactly(tag + "-hillside");
     }
 
     @Test
     void searchExcludesNonActiveClubs() {
-        clubRepository.save(Club.builder().name("Onboarding Oaks").slug("onboarding-oaks").status(ClubStatus.ONBOARDING).build());
-        clubRepository.save(Club.builder().name("Suspended Swifts").slug("suspended-swifts").status(ClubStatus.SUSPENDED).build());
+        String tag = tag();
+        clubRepository.save(Club.builder().name("Onboarding Oaks").slug(tag + "-onboarding-oaks").status(ClubStatus.ONBOARDING).build());
+        clubRepository.save(Club.builder().name("Suspended Swifts").slug(tag + "-suspended-swifts").status(ClubStatus.SUSPENDED).build());
 
-        List<Club> results = clubRepository.searchActiveByNameOrSlug("o");
+        List<Club> results = clubRepository.searchActiveByNameOrSlug(tag);
 
         assertThat(results).isEmpty();
     }
@@ -99,37 +107,44 @@ class ClubRepositoryTest {
 
     @Test
     void adminSearchMatchesNameOrSlugSubstringCaseInsensitivelyRegardlessOfStatus() {
-        clubRepository.save(Club.builder().name("Riverside CC").slug("riverside-cc").status(ClubStatus.ACTIVE).build());
-        clubRepository.save(Club.builder().name("Hillside CC").slug("hillside").status(ClubStatus.SUSPENDED).build());
-        clubRepository.save(Club.builder().name("Onboarding Oaks").slug("onboarding-oaks").status(ClubStatus.ONBOARDING).build());
+        String tag = tag();
+        clubRepository.save(Club.builder().name("Riverside CC").slug(tag + "-riverside-cc").status(ClubStatus.ACTIVE).build());
+        clubRepository.save(Club.builder().name("Hillside CC").slug(tag + "-hillside").status(ClubStatus.SUSPENDED).build());
+        clubRepository.save(Club.builder().name("Onboarding Oaks").slug(tag + "-onboarding-oaks").status(ClubStatus.ONBOARDING).build());
 
-        Page<Club> byName = clubRepository.search("RIVER", PageRequest.of(0, 20));
-        assertThat(byName.getContent()).extracting(Club::getSlug).containsExactly("riverside-cc");
+        Page<Club> byName = clubRepository.search(tag.toUpperCase() + "-RIVER", PageRequest.of(0, 20));
+        assertThat(byName.getContent()).extracting(Club::getSlug).containsExactly(tag + "-riverside-cc");
 
-        Page<Club> bySlug = clubRepository.search("hill", PageRequest.of(0, 20));
-        assertThat(bySlug.getContent()).extracting(Club::getSlug).containsExactly("hillside");
+        Page<Club> bySlug = clubRepository.search(tag + "-hill", PageRequest.of(0, 20));
+        assertThat(bySlug.getContent()).extracting(Club::getSlug).containsExactly(tag + "-hillside");
     }
 
     @Test
     void adminSearchReturnsClubsOfEveryStatusUnlikeSearchActiveByNameOrSlug() {
-        clubRepository.save(Club.builder().name("Onboarding Oaks").slug("onboarding-oaks").status(ClubStatus.ONBOARDING).build());
-        clubRepository.save(Club.builder().name("Suspended Swifts").slug("suspended-swifts").status(ClubStatus.SUSPENDED).build());
-        clubRepository.save(Club.builder().name("Active Aces").slug("active-aces").status(ClubStatus.ACTIVE).build());
+        String tag = tag();
+        clubRepository.save(Club.builder().name("Onboarding Oaks").slug(tag + "-onboarding-oaks").status(ClubStatus.ONBOARDING).build());
+        clubRepository.save(Club.builder().name("Suspended Swifts").slug(tag + "-suspended-swifts").status(ClubStatus.SUSPENDED).build());
+        clubRepository.save(Club.builder().name("Active Aces").slug(tag + "-active-aces").status(ClubStatus.ACTIVE).build());
 
-        Page<Club> results = clubRepository.search(null, PageRequest.of(0, 20, Sort.by("name").ascending()));
+        Page<Club> results = clubRepository.search(tag, PageRequest.of(0, 20, Sort.by("name").ascending()));
 
         assertThat(results.getContent()).extracting(Club::getSlug)
-                .containsExactlyInAnyOrder("onboarding-oaks", "suspended-swifts", "active-aces");
+                .containsExactlyInAnyOrder(tag + "-onboarding-oaks", tag + "-suspended-swifts", tag + "-active-aces");
+        assertThat(clubRepository.searchActiveByNameOrSlug(tag)).extracting(Club::getSlug)
+                .containsExactly(tag + "-active-aces");
     }
 
     @Test
     void adminSearchWithNullOrBlankReturnsEveryClub() {
-        clubRepository.save(Club.builder().name("Riverside CC").slug("riverside-cc").status(ClubStatus.ACTIVE).build());
-        clubRepository.save(Club.builder().name("Hillside CC").slug("hillside").status(ClubStatus.SUSPENDED).build());
-
         Pageable pageable = PageRequest.of(0, 20);
-        assertThat(clubRepository.search(null, pageable).getContent()).hasSize(2);
-        assertThat(clubRepository.search("", pageable).getContent()).hasSize(2);
+        long before = clubRepository.search(null, pageable).getTotalElements();
+
+        String tag = tag();
+        clubRepository.save(Club.builder().name("Riverside CC").slug(tag + "-riverside-cc").status(ClubStatus.ACTIVE).build());
+        clubRepository.save(Club.builder().name("Hillside CC").slug(tag + "-hillside").status(ClubStatus.SUSPENDED).build());
+
+        assertThat(clubRepository.search(null, pageable).getTotalElements()).isEqualTo(before + 2);
+        assertThat(clubRepository.search("", pageable).getTotalElements()).isEqualTo(before + 2);
     }
 
     @Test

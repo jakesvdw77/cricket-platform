@@ -135,13 +135,15 @@ class PersonRepositoryTest {
 
     @Test
     void searchWithNullOrBlankReturnsEveryPerson() {
+        // Other integration tests commit people into this shared database, so count the difference, not the total.
+        Pageable pageable = PageRequest.of(0, 20);
+        long before = personRepository.search(null, pageable).getTotalElements();
+
         personRepository.save(person("Jane", "Doe", "jane.doe@example.com", null));
         personRepository.save(person("John", "Smith", "john.smith@example.com", null));
 
-        Pageable pageable = PageRequest.of(0, 20);
-
-        assertThat(personRepository.search(null, pageable).getContent()).hasSize(2);
-        assertThat(personRepository.search("", pageable).getContent()).hasSize(2);
+        assertThat(personRepository.search(null, pageable).getTotalElements()).isEqualTo(before + 2);
+        assertThat(personRepository.search("", pageable).getTotalElements()).isEqualTo(before + 2);
     }
 
     @Test
