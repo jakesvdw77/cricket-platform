@@ -112,45 +112,66 @@ header change. **No Security Defenses/Headers change is required for this, on an
 If a `frame-ancestors`/`X-Frame-Options` change is ever made for some other reason in the future,
 re-check this section first — it's very likely unrelated to auth.
 
-### Email / SMTP — Google account SMTP, for testing only
+### Email / SMTP: the club mailbox `support@cricketlegend.co.za`
 
-Two separate consumers send email, and **both currently use the owner's Google account SMTP
-server. That is a testing setup, not a production one.**
+Two separate consumers send email, and **both send through the club's own mailbox, `support@cricketlegend.co.za`,
+on the mail host `smtp.hmailplus.com` (switched from the owner's Google account on 2026-12-22).**
 
 1. **Keycloak** sends verify email, forgot password and the manager invite
    (`016-keycloak-account-provisioning.md`'s `execute-actions-email` with `VERIFY_EMAIL` and
    `UPDATE_PASSWORD`). Configured by hand in the realm: **Realm settings, Email** (per realm, per
-   environment; it is not in the repo).
+   environment; it is not in the repo). Settings in use: host `smtp.hmailplus.com`, port **587**,
+   **Enable StartTLS on, Enable SSL off**, Authentication on, From `support@cricketlegend.co.za`.
 2. **The backend** sends the Subscription welcome email (`017`) and, from spec 119 slice 3, the
    link-request outcome and hand-over invitation emails, through `EmailService` and Thymeleaf.
-   Configured by environment variables read in `backend/src/main/resources/application.properties`:
+   Configured by environment variables read in `backend/src/main/resources/application.properties`
+   (on the server they live in `deploy/.env`, never in git):
 
-   | Variable | Default | For Google account SMTP |
+   | Variable | Default | Production value |
    |---|---|---|
-   | `SMTP_HOST` | `localhost` | `smtp.gmail.com` |
+   | `SMTP_HOST` | `localhost` | `smtp.hmailplus.com` |
    | `SMTP_PORT` | `1025` | `587` |
-   | `SMTP_USERNAME` | empty | the Google account address |
-   | `SMTP_PASSWORD` | empty | a Google **app password** (needs 2-Step Verification on the account), never the account password |
-   | `SMTP_AUTH` | `false` | `true` |
-   | `SMTP_STARTTLS` | `false` | `true` |
-   | `MAIL_FROM_ADDRESS` | `no-reply@cricketlegend.co.za` | the account's own address (Google rewrites any other From to it) |
+   | `SMTP_USERNAME` | empty | `support@cricketlegend.co.za` |
+   | `SMTP_PASSWORD` | empty | the mailbox password (server `.env` only) |
+   | `SMTP_AUTH` | `false` | `true` (set in the compose file) |
+   | `SMTP_STARTTLS` | `false` | `true` (set in the compose file) |
+   | `MAIL_FROM_ADDRESS` | `no-reply@cricketlegend.co.za` | `support@cricketlegend.co.za` (the From address must belong to the authenticated mailbox) |
    | `MAIL_FROM_NAME` | `Cricket Legend` | unchanged |
    | `WELCOME_ENABLED` | `true` | optional (spec 170): `false` stops the welcome email at a first sign-in and marks nobody as welcomed, so switching it on later welcomes only people who first sign in after that |
 
-   In the Keycloak realm Email tab use the same host, port 587, Enable StartTLS, Enable
-   Authentication, the same username and app password, and From = the account address.
+   Changing a value: edit `deploy/.env` on the server, then `docker compose -f docker-compose.prod.yml up -d backend`
+   (about 75 seconds while it starts). Keycloak's settings are changed in its admin console and need no restart.
 
-**Limits to know about (why this is testing only):** a personal Google account sends about 500
-messages a day (a Workspace account about 2,000; check Google's current figures), Google may throttle or block a
-burst, it rewrites the From address to the account's own, and deliverability is weaker than a club
-domain sender. Reset and verify mails from a personal address are likelier to land in spam.
-Keycloak and the backend share the one account's daily allowance.
+**Pitfalls seen on 2026-12-22.** Keycloak's "email failed" popup hides the cause; the log has it
+(`docker compose -f docker-compose.prod.yml logs --since 30m keycloak | grep -i -E "smtp|Failed to send email"`,
+read the last `Caused by:` line). A misspelled From domain gives `550 Sender address rejected: Domain not found`.
+SSL on with port 587 gives `Unsupported or unrecognized SSL message`; StartTLS with port 465, or SSL with
+the wrong port, can end in `Read timed out`. Port 587 goes with StartTLS only.
 
-**Open before real users: a proper transactional provider plus SPF, DKIM and DMARC DNS records for
-`cricketlegend.co.za`**, for both consumers. Moving is a configuration change only (the same
-variables for the backend, the realm's Email tab for Keycloak); no code changes. Until then email
-is never a blocker: the app shows every status in the app regardless of email (spec 119,
-Decision 13).
+**DNS records for the mail domain (set 2026-12-22 in the HostAfrica DNS zone editor for `cricketlegend.co.za`).**
+The mailbox is HostAfrica's HMailPlus (an Open-Xchange platform); its panel lists the records it expects.
+Do not touch the A, `www`, `auth` and other CNAME rows: they serve the site and Keycloak.
+
+| Type | Name | Value |
+|---|---|---|
+| MX (four rows) | `@` | preference 10, `mx001`, `mx002`, `mx003` and `mx004.hostafrica.xion.oxcs.net` |
+| TXT (SPF) | `@` | `v=spf1 include:spf.cloudeu.oxcs.net ~all` (only one SPF record may exist; a new sender's `include:` goes into this same line) |
+| CNAME (DKIM) | `mail1._domainkey` | `mail1._domainkey.hostafrica.xion.oxcs.net` (the host publishes the key) |
+| TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:support@cricketlegend.co.za` |
+
+Verified live on 2026-12-22 with `dig` against `ns1.host-ww.net`, and incoming mail reached the mailbox from two
+Gmail accounts. Before the change the domain had one MX record pointing at the production server, which runs no
+mail server, so mail sent to `support@` was lost.
+
+**Open items.**
+- Confirm SPF, DKIM and DMARC all read PASS on a mail the app sends (Gmail: open the mail, three dots, Show original).
+- DMARC is in monitor mode (`p=none`). After a week or two of clean sending, tighten it to `p=quarantine`.
+- Deliverability still depends on sender reputation, which a new domain has to earn. Keep the From address
+  consistent (`support@cricketlegend.co.za`) and keep bulk mail off this mailbox; use a sending service for that.
+- The mail host's sending limits are not documented here.
+
+Until those are settled email is never a blocker: the app shows every status in the app regardless of email
+(spec 119, Decision 13).
 
 **Locally without sending real mail:** a Mailpit or MailHog sink on port 1025
 (`docker run -p 1025:1025 -p 8025:8025 axllent/mailpit`). The backend's defaults already point at
