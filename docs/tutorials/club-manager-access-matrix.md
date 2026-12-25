@@ -76,7 +76,7 @@ The permission column is what the screen's controller checks for the action the 
 | C11 | Who is in, out or unsure | Availability view | M C T V | Scorer has no Availability menu. |
 | C12 | Choose the XI | Selection manage | M C T | V sees the XI. Scorer cannot open it. |
 | C13 | Announce the team | Selection manage | M C T | |
-| C14 | Team sheets and the bowling plan | Selection view to print; manage for the plan | Print: M C T S V. Plan: M C T | The print comes from the match's Share menu, which shows on Matches view. Owner confirmed 2026-12-25 that a Scorer can print. |
+| C14 | Team sheets and the bowling plan | Matches view to print; Selection manage for the plan | Print: M C T S V. Plan: M C T | The print comes from the match's Share menu, which shows on Matches view. Owner confirmed 2026-12-25 that a Scorer can print. |
 | C15 | Assign a team manager and a scorer | Menu item shows for Selection manage or Matches edit; the server accepts any grant on the club | M C T | Already published (tutorial 02), and its "Needs" line stays correct. The server is looser than the menu; the team manager list needs Selection view. |
 | C16 | Match day from the club's side | Matches view | all | |
 | C17 | Who can do what | Access view; add, change and remove need Access manage | See: M C. Do: M | A Coordinator sees the Access page read-only and only inside their section. |
