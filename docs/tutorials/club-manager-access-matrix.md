@@ -76,7 +76,7 @@ The permission column is what the screen's controller checks for the action the 
 | C11 | Who is in, out or unsure | Availability view | M C T V | Scorer has no Availability menu. |
 | C12 | Choose the XI | Selection manage | M C T | V sees the XI. Scorer cannot open it. |
 | C13 | Announce the team | Selection manage | M C T | |
-| C14 | Team sheets and the bowling plan | Selection view to print; manage for the plan | Print: M C T V. Plan: M C T | The print comes from the match's Share menu, which shows on Matches view, and no separate check was found, so a Scorer may be able to print. Confirm by logging in as a Scorer before recording; until then say "Manager, Coordinator or Team Manager". |
+| C14 | Team sheets and the bowling plan | Selection view to print; manage for the plan | Print: M C T S V. Plan: M C T | The print comes from the match's Share menu, which shows on Matches view. Owner confirmed 2026-12-25 that a Scorer can print. |
 | C15 | Assign a team manager and a scorer | Menu item shows for Selection manage or Matches edit; the server accepts any grant on the club | M C T | Already published (tutorial 02), and its "Needs" line stays correct. The server is looser than the menu; the team manager list needs Selection view. |
 | C16 | Match day from the club's side | Matches view | all | |
 | C17 | Who can do what | Access view; add, change and remove need Access manage | See: M C. Do: M | A Coordinator sees the Access page read-only and only inside their section. |
@@ -100,7 +100,7 @@ The permission column is what the screen's controller checks for the action the 
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | C14: can a Scorer print a team sheet? | Probably yes, unconfirmed. The print is in the match Share menu (Matches view) and no separate check was found. Test as a Scorer before recording. |
+| 1 | C14: can a Scorer print a team sheet? | Yes. The print is in the match Share menu (Matches view); the owner confirmed 2026-12-25 that a Scorer can print. |
 | 2 | C24: which permission does the invite button check? | Player accounts manage (Manager only). The earlier "Players edit" was wrong. |
 | 3 | C15: which check gates the assign dialog? | The menu item needs Selection manage or Matches edit; the server accepts any grant. The published video's "Needs" line stays. |
 | 4 | C04: does the player list import need Imports run? | There is no player list import. The only import type is the league schedule. C04 no longer mentions an import. |
