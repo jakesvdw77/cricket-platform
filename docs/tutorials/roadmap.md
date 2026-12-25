@@ -22,7 +22,7 @@ Chapters follow the order a club works through a season. Each video lists what i
 | C01 | Find your way around | 90 s | Sign in, the Overview ("what needs you today"), the side menu groups (Schedule, People, Club, Help), the header bell, switching club or profile, Tutorials | Signed in, knows where things are |
 | C02 | Your club profile | 120 s | Club details, logo and colours, contacts, sponsors, social links, the Player Hub settings (what players and parents see), team manager and scorer access hours | Club looks like the club |
 | C03 | Teams and sections | 120 s | Club structure (sections), creating a team, abbreviation and home ground, linking a field from the Fields directory | First XI exists |
-| C04 | Add your players | 150 s | Adding a player, profile fields, junior details and parent contacts, shirt numbers, putting a player in a section and a squad, importing a list | 14 players in the First XI squad |
+| C04 | Add your players | 150 s | Adding a player, profile fields, junior details and parent contacts, shirt numbers, putting a player in a section and a squad | 14 players in the First XI squad |
 | C05 | Fields | 90 s | The Fields directory, adding or linking a field, directions point, access notes, verified fields | Oakfield Park linked |
 
 ### Chapter 2: Plan the season (about 8 minutes)
