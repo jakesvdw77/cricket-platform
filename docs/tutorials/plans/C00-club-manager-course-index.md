@@ -41,10 +41,9 @@ Total about 51 minutes.
 3. **Order:** Fields (C03) comes before Teams and sections (C04), then Add your players (C05).
 4. **Colours and social links** (C02): out of scope for v1.
 5. **Match day (C16):** the demo match is dated 2027-01-03.
-6. **Media on camera:** made-up cartoon characters and made-up names; the owner provides nothing (see below).
+6. **Media on camera:** made-up cartoon characters and made-up names; the owner provides nothing. Made-up scorecard files are approved for C19 (owner, 2026-12-25): built from a real sample's format with invented teams and players, and tested against the importer before recording.
 
 ## Still open
 
 1. Where the bowling plan is entered (C14).
 2. C15 is already published (tutorial 02): decide whether it gets the series intro and close cards.
-3. Whether any real scorecard sample can be used for C19, or a made-up file is built (made-up is the default).
