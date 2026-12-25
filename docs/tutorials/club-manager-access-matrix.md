@@ -65,12 +65,13 @@ The permission column is what the screen's controller checks for the action the 
 |---|---|---|---|---|
 | C01 | Find your way around | none | all | The menu in the video is the **Manager's**; other roles see fewer entries (section 3). Say so once. |
 | C02 | Your club profile | Club setup edit | M | Others see the page without Edit. Includes Hub settings and share settings. |
-| C03 | Teams and sections | Teams edit; sections need Club setup edit | Teams: M C T. Sections: M | Split the video: "create a team" works for C and T, "club structure" is Manager only. |
-| C04 | Add your players | Players edit | M C | Squad membership needs Teams edit (M C T). There is no player list import in the product (checked 2026-12-25), so the video shows adding players one by one. |
-| C05 | Fields | Matches edit | M C T | Fields use the Matches permission; every role can read them. |
+| C03 | Fields | Matches edit | M C T | Fields use the Matches permission; every role can read them. |
+| C04 | Teams and sections | Teams edit; sections need Club setup edit | Teams: M C T. Sections: M | Split the video: "create a team" works for C and T, "club structure" is Manager only. |
+| C05 | Add your players | Players edit | M C | Squad membership needs Teams edit (M C T). There is no player list import in the product (checked 2026-12-25), so the video shows adding players one by one. |
 | C06 | Seasons | Leagues edit | M | Club-wide Manager only; a section Manager cannot. |
 | C07 | Leagues and playing conditions | Leagues edit | M | Same. Play-offs and stages need Matches edit. |
 | C08 | Fixtures: creating matches | Matches edit | M C T | Section grants limit which teams appear. |
+| C08a | Import your fixtures | Imports run | M | Schedule import for a league: a club-wide Manager only. New video, owner 2026-12-25. |
 | C09 | Opening a match | Matches view; edit and cancel need Matches edit | View: all. Edit: M C T | |
 | C10 | Ask who is available | Availability manage | M C T | V sees responses only. |
 | C11 | Who is in, out or unsure | Availability view | M C T V | Scorer has no Availability menu. |
@@ -104,4 +105,4 @@ The permission column is what the screen's controller checks for the action the 
 | 2 | C24: which permission does the invite button check? | Player accounts manage (Manager only). The earlier "Players edit" was wrong. |
 | 3 | C15: which check gates the assign dialog? | The menu item needs Selection manage or Matches edit; the server accepts any grant. The published video's "Needs" line stays. |
 | 4 | C04: does the player list import need Imports run? | There is no player list import. The only import type is the league schedule. C04 no longer mentions an import. |
-| 5 | One list of 24, or sub-chapters? | Owner: one list of 24 videos, each its own lesson, no sub-chapters. |
+| 5 | One list of 24, or sub-chapters? | Owner: one list of 25 videos (24 plus C08a), each its own lesson, no sub-chapters. |

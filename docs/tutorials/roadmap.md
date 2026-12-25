@@ -21,17 +21,18 @@ Chapters follow the order a club works through a season. Each video lists what i
 |---|---|---|---|---|
 | C01 | Find your way around | 90 s | Sign in, the Overview ("what needs you today"), the side menu groups (Schedule, People, Club, Help), the header bell, switching club or profile, Tutorials | Signed in, knows where things are |
 | C02 | Your club profile | 120 s | Club details, logo and colours, contacts, sponsors, social links, the Player Hub settings (what players and parents see), team manager and scorer access hours | Club looks like the club |
-| C03 | Teams and sections | 120 s | Club structure (sections), creating a team, abbreviation and home ground, linking a field from the Fields directory | First XI exists |
-| C04 | Add your players | 150 s | Adding a player, profile fields, junior details and parent contacts, shirt numbers, putting a player in a section and a squad | 14 players in the First XI squad |
-| C05 | Fields | 90 s | The Fields directory, adding or linking a field, directions point, access notes, verified fields | Oakfield Park linked |
+| C03 | Fields | 90 s | The Fields directory, adding or linking a field, directions point, access notes, verified fields | Oakfield Park linked |
+| C04 | Teams and sections | 120 s | Club structure (sections), creating a team, abbreviation and home ground, linking a field from the Fields directory | First XI exists |
+| C05 | Add your players | 150 s | Adding a player, profile fields, junior details and parent contacts, shirt numbers, putting a player in a section and a squad | 14 players in the First XI squad |
 
-### Chapter 2: Plan the season (about 8 minutes)
+### Chapter 2: Plan the season (about 10 minutes)
 
 | ID | Title | Length | Covers | End state |
 |---|---|---|---|---|
 | C06 | Seasons | 90 s | Creating a season, dates, the season picker used across the app | 2026/27 |
 | C07 | Leagues and playing conditions | 150 s | Creating a league, teams in a league, affiliation and host, the league's playing conditions (overs, powerplay, bowler limits, points), play-offs and stages | Demo League with conditions |
 | C08 | Fixtures: creating matches | 150 s | Create New Match, opposition (a league team or another club), date, time, field, the Matches list (List and Cards), filters and the counters | Three upcoming matches |
+| C08a | Import your fixtures | 120 s | Importing a league's fixture list from a file (Manager only): the template, upload, review and matching, confirm, import history and undo | The league's fixtures created from the file |
 | C09 | Opening a match | 90 s | The match page: facts, forecast, directions, the Manage Match menu, editing and cancelling | One match opened and understood |
 
 ### Chapter 3: Pick the team (about 10 minutes)
@@ -69,7 +70,7 @@ Chapters follow the order a club works through a season. Each video lists what i
 | C23 | Photo gallery | 90 s | Uploading and organising photos, visibility in the Hub | Gallery populated |
 | C24 | Invite parents and link players | 120 s | Parents and agents signing up, link requests, approving a link, the invitation and its guide link | Parent linked (feeds series P) |
 
-**Club manager total: 24 videos, about 47 minutes in 6 chapters.** Nobody has to watch it all: chapter 4 is enough to run a match day, chapters 1 to 3 to be ready for one.
+**Club manager total: 25 videos, about 49 minutes in 6 chapters** (C08a added 2026-12-25; Fields now comes before Teams). Nobody has to watch it all: chapter 4 is enough to run a match day, chapters 1 to 3 to be ready for one.
 
 ## 3. Parent and player journey (series P, phone)
 
