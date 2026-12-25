@@ -66,7 +66,7 @@ The permission column is what the screen's controller checks for the action the 
 | C01 | Find your way around | none | all | The menu in the video is the **Manager's**; other roles see fewer entries (section 3). Say so once. |
 | C02 | Your club profile | Club setup edit | M | Others see the page without Edit. Includes Hub settings and share settings. |
 | C03 | Teams and sections | Teams edit; sections need Club setup edit | Teams: M C T. Sections: M | Split the video: "create a team" works for C and T, "club structure" is Manager only. |
-| C04 | Add your players | Players edit | M C | Squad membership needs Teams edit (M C T). A list import is an import (Manager, see C19 note). |
+| C04 | Add your players | Players edit | M C | Squad membership needs Teams edit (M C T). There is no player list import in the product (checked 2026-12-25), so the video shows adding players one by one. |
 | C05 | Fields | Matches edit | M C T | Fields use the Matches permission; every role can read them. |
 | C06 | Seasons | Leagues edit | M | Club-wide Manager only; a section Manager cannot. |
 | C07 | Leagues and playing conditions | Leagues edit | M | Same. Play-offs and stages need Matches edit. |
@@ -76,8 +76,8 @@ The permission column is what the screen's controller checks for the action the 
 | C11 | Who is in, out or unsure | Availability view | M C T V | Scorer has no Availability menu. |
 | C12 | Choose the XI | Selection manage | M C T | V sees the XI. Scorer cannot open it. |
 | C13 | Announce the team | Selection manage | M C T | |
-| C14 | Team sheets and the bowling plan | Selection view to print; manage for the plan | Print: M C T V. Plan: M C T | Confirm Scorer cannot print before recording. |
-| C15 | Assign a team manager and a scorer | Teams edit or Selection manage (team manager); Matches edit or Selection manage (scorer) | M C T | Already published (tutorial 02). |
+| C14 | Team sheets and the bowling plan | Selection view to print; manage for the plan | Print: M C T V. Plan: M C T | The print comes from the match's Share menu, which shows on Matches view, and no separate check was found, so a Scorer may be able to print. Confirm by logging in as a Scorer before recording; until then say "Manager, Coordinator or Team Manager". |
+| C15 | Assign a team manager and a scorer | Menu item shows for Selection manage or Matches edit; the server accepts any grant on the club | M C T | Already published (tutorial 02), and its "Needs" line stays correct. The server is looser than the menu; the team manager list needs Selection view. |
 | C16 | Match day from the club's side | Matches view | all | |
 | C17 | Who can do what | Access view; add, change and remove need Access manage | See: M C. Do: M | A Coordinator sees the Access page read-only and only inside their section. |
 | C18 | Capture a result | Results edit | M C T S | |
@@ -86,7 +86,7 @@ The permission column is what the screen's controller checks for the action the 
 | C21 | Stats and leaderboards | Stats view | all | Leaderboard settings need Club setup edit. |
 | C22 | Messages and notifications | Communication send | Send: M C T. Read: V | Scorer has no Communication menu. |
 | C23 | Photo gallery | Club setup edit | M | The Gallery entry is hidden from everyone else. |
-| C24 | Invite parents and link players | Player accounts manage; inviting an agent from a player needs Players edit | Link requests: M. Invite from a player: M C | Confirm which one the invite button checks before recording. |
+| C24 | Invite parents and link players | Player accounts manage (link requests, and the invite from a player) | M | Checked in `PlayerAccountController`: the invite also needs Player accounts manage, so a Coordinator cannot follow this video. |
 
 ## 5. What this means for the course
 
@@ -96,12 +96,12 @@ The permission column is what the screen's controller checks for the action the 
 4. **C17 (Who can do what) is the course's key video.** It should use the section 2 table, reduced to five rows of plain words, and end on the safety rules from spec 150: you can only give what you hold, nobody removes their own access, a club keeps its last club-wide Manager.
 5. **Roles for follow-up videos.** A Scorer's menu has no Availability, Team selection or Communication. The match-day course should say so.
 
-## 6. Open questions before any recording
+## 6. Questions answered (2026-12-25)
 
-| # | Question | Why it matters |
+| # | Question | Answer |
 |---|---|---|
-| 1 | C14: can a Scorer print a team sheet? Selection view is the likely check and the Scorer role does not hold it. | One line in the lesson. |
-| 2 | C24: which permission does the "invite a parent" button check, Players edit or Player accounts manage? | The follow-along list. |
-| 3 | C15: the two assignment controllers each check two permissions. Which one is the real gate for the dialog in tutorial 02? | The "Needs" line of an already published video. |
-| 4 | C04: does the player list import need Imports run (Manager) or Players edit? | Whether a Coordinator can follow it. |
-| 5 | Should the course be one long list of 24, or four sub-chapters in the order of the roadmap? | Slice 3 of spec 173 and the course page layout. |
+| 1 | C14: can a Scorer print a team sheet? | Probably yes, unconfirmed. The print is in the match Share menu (Matches view) and no separate check was found. Test as a Scorer before recording. |
+| 2 | C24: which permission does the invite button check? | Player accounts manage (Manager only). The earlier "Players edit" was wrong. |
+| 3 | C15: which check gates the assign dialog? | The menu item needs Selection manage or Matches edit; the server accepts any grant. The published video's "Needs" line stays. |
+| 4 | C04: does the player list import need Imports run? | There is no player list import. The only import type is the league schedule. C04 no longer mentions an import. |
+| 5 | One list of 24, or sub-chapters? | Owner: one list of 24 videos, each its own lesson, no sub-chapters. |
