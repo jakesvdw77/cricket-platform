@@ -31,11 +31,15 @@ www.{$ROOT_DOMAIN} {
 	handle /tutorials/* {
 		uri strip_prefix /tutorials
 		root * /srv/tutorials
-		# The list is always rechecked (a new guide shows at once; an unchanged list is a tiny reply). The big files are cached for a day.
+		# The videos (only) come from S3 through CloudFront: same address for the app, a temporary redirect to the copy.
+		# A new video must be uploaded to the bucket before the list names it (tools/tutorials/README.md, Publishing).
+		@video path /tutorials/*.mp4
+		redir @video https://d3o74vknfs6xj9.cloudfront.net{uri} 302
+		# The list is always rechecked (a new guide shows at once; an unchanged list is a tiny reply). Posters and captions are cached for a day.
 		# (header rules run before the prefix is stripped, so the matcher uses the full path)
 		@list path /tutorials/index.json
 		header @list Cache-Control "no-cache"
-		@media path *.mp4 *.jpg *.vtt
+		@media path *.jpg *.vtt
 		header @media Cache-Control "public, max-age=86400"
 		file_server
 	}
