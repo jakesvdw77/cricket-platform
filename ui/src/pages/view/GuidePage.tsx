@@ -29,7 +29,7 @@ export default function GuidePage() {
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: BRAND.groundMid, color: BRAND.ink900, py: { xs: 3, md: 5 } }}>
-      <Container maxWidth={false} sx={{ maxWidth: 840 }}>
+      <Container maxWidth={false} sx={{ maxWidth: { xs: 840, lg: 960 } }}>
         <Box sx={{ mb: 2 }}>
           <Button variant="secondary" size="compact" component={RouterLink} to={backHref}>
             Back To Guides

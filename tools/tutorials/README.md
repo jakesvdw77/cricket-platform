@@ -37,7 +37,13 @@ The scripts that make a tutorial video from its script file (`docs/tutorials/NN-
 
 ## Publishing
 
-Copy `publish/<slug>.mp4`, `.jpg`, `.vtt` into `/srv/cricketlegend/app/tutorials/` on the server and add the guide's entry to the server's `index.json` (merge, do not overwrite: that file lists every guide). No app release is needed. The pages are `cricketlegend.co.za/#guides` and `/guides/<id>`.
+1. Upload the video to S3 (first, or the guide shows a video that does not play):
+   ```bash
+   aws s3 cp publish/<slug>.mp4 s3://cricketlegend-tutorial-20261231/tutorials/ --cache-control "public, max-age=86400"
+   ```
+2. Copy `publish/<slug>.jpg` and `.vtt` into `/srv/cricketlegend/app/tutorials/` on the server and add the guide's entry to the server's `index.json` (merge, do not overwrite: that file lists every guide). No app release is needed. The pages are `cricketlegend.co.za/#guides` and `/guides/<id>`.
+
+To replace a video, use a new file name and change `index.json`: the old copy of the same name stays cached for up to a day.
 
 ## Lessons learned (2026-12-05)
 

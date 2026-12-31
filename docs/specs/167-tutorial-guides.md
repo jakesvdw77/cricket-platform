@@ -1,4 +1,4 @@
-# 167: Tutorial guides (videos on our server, on the landing page and in the club manager area)
+# 167: Tutorial guides (videos on S3 and CloudFront, on the landing page and in the club manager area)
 
 **Depends on:** `004-landing-page.md` (the root-domain page), `docs/standards/tutorials.md` (how a tutorial is made; every function covered), `docs/tutorials/01-team-manager-guide.md` (the first guide, the test case).
 **Status:** draft, owner brief 2026-12-05 ("host these files on my server and link them from the landing page; also a Tutorials section in the club manager page"; "lighter one; set this one up as a test case and wire it to the home page"). Slice 1 is the landing page and the guide page; slice 2 is the club manager Tutorials page.
@@ -8,8 +8,8 @@
 New team managers, scorers and club managers need short how-to videos where they will look for them: on the landing page before they sign up, in the invitation email, and in the manager area. The videos are made by a repeatable pipeline (`docs/tutorials/README.md`) and must be published without an app release each time one is added.
 
 **Goals**
-- The video files live **on our own server**, served by Caddy at `/tutorials/...` on the root domain, public (no login).
-- A **list file** (`index.json`) beside the videos names every guide; the pages read it when they load, so adding a guide is a file copy, not a release.
+- The guides are public (no login) at `/tutorials/...` on the root domain. The **video files** are stored in S3 and delivered by CloudFront (changed 2026-12-31); the list, posters and captions stay on our own server, served by Caddy.
+- A **list file** (`index.json`) beside the videos names every guide; the pages read it when they load, so adding a guide is a file upload and copy, not a release.
 - The **landing page** has a **Guides** section (cards, playable in place); each guide has a **shareable page** `/guides/:id`; the **club manager area** has a **Tutorials** page and menu entry listing the same guides.
 
 ## Non-goals
@@ -24,7 +24,7 @@ New team managers, scorers and club managers need short how-to videos where they
 - As a visitor, I can watch a guide from the landing page without signing in.
 - As a team manager, I open the guide link in my invitation email and watch it on my phone.
 - As a club manager, I find all guides under Tutorials in my menu.
-- As the owner, I add a guide by copying three files and one list entry.
+- As the owner, I add a guide by uploading the video, copying two files and adding one list entry.
 
 ## Data Model Changes
 
@@ -39,7 +39,7 @@ None in the database. The list file `index.json`:
 
 ## API Contract
 
-No backend endpoint. Static files, same origin: `GET /tutorials/index.json`, `GET /tutorials/<file>` (MP4 with range requests, JPEG poster, WebVTT captions). Caddy serves `/srv/cricketlegend/app/tutorials` for `/tutorials/*` (a directory mount into the caddy container, the Caddyfile handles the path before the app), with `Cache-Control: no-cache` on `index.json` (always rechecked) and a day on the media files. In local development the files are copied to `ui/public/tutorials/` (git-ignored; `index.json` too).
+No backend endpoint. Static files, requested from the same origin: `GET /tutorials/index.json`, `GET /tutorials/<file>` (MP4 with range requests, JPEG poster, WebVTT captions). Caddy serves `/srv/cricketlegend/app/tutorials` for `/tutorials/*` (a directory mount into the caddy container, the Caddyfile handles the path before the app), with `Cache-Control: no-cache` on `index.json` (always rechecked) and a day on posters and captions. A request for `/tutorials/<name>.mp4` is answered with a `302` to `https://d3o74vknfs6xj9.cloudfront.net/tutorials/<name>.mp4` (private bucket `cricketlegend-tutorial-20261231`, `eu-west-1`, distribution `E1L9GS4MB5H0P9`; object key `tutorials/<name>.mp4`, uploaded with `Cache-Control: public, max-age=86400`). Posters and captions are not redirected: a caption track from another origin needs CORS and a `crossorigin` attribute on the player. In local development the files are copied to `ui/public/tutorials/` (git-ignored; `index.json` too).
 
 ## Rules
 
@@ -71,12 +71,14 @@ This feature is the tutorial home. The first guide is `docs/tutorials/01-team-ma
 1. With `index.json` and the files in place, the landing page shows a Guides section and the team manager guide plays in place, with captions.
 2. `https://cricketlegend.co.za/guides/team-manager` opens the guide on its own page.
 3. Removing the list file hides the landing section and does not break the page.
-4. A new guide appears after copying its files and one list entry, with no release.
+4. A new guide appears after uploading its video, copying its poster and captions and adding one list entry, with no release.
 5. The club manager Tutorials page lists the same guides (slice 2).
 
 ## Rollout Notes
 
 One-time server change (run by the owner): mount `/srv/cricketlegend/app/tutorials` into the caddy service (`deploy/docker-compose.prod.yml`), add the `/tutorials/*` file server to `deploy/Caddyfile`, restart the caddy container (a replaced single-file mount keeps the old file; a directory mount does not have that problem). Then the operator copies `index.json`, the MP4, poster and captions into that folder. Order: server folder and Caddy first, then deploy the UI.
+
+Moving the videos to CloudFront (2026-12-31): upload every `.mp4` to the bucket first, then put the new `deploy/Caddyfile` on the server and recreate the caddy container. To undo, remove the redirect; this works as long as the server folder still holds the videos.
 
 ## Open questions (defaults used)
 
