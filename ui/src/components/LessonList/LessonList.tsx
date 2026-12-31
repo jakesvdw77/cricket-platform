@@ -57,7 +57,7 @@ function Row({ guide, number, current, watched, onSelect }: { guide: Guide; numb
       <Box sx={{ minWidth: 0 }}>
         <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.25 }}>
           {number} {guide.title}
-          {watched && <Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> (watched)</Box>}
+          {watched && <Box component="span" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> (watched)</Box>}
         </Typography>
         <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}>{guide.durationSeconds > 0 ? formatGuideLength(guide.durationSeconds) : ''}</Typography>
       </Box>
