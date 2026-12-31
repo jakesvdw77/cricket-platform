@@ -99,7 +99,7 @@ function CourseView({ course }: { course: Course }) {
       )}
 
       {current && (
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.7fr) minmax(300px, 1fr)' }, gap: 3, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.7fr) minmax(300px, 1fr)', lg: 'minmax(0, 1fr) 360px' }, gap: 3, alignItems: 'start' }}>
           <Box sx={{ minWidth: 0 }}>
             <CoursePlayer
               guide={current}
@@ -164,7 +164,7 @@ export default function CoursePage() {
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: BRAND.groundMid, color: BRAND.ink900, py: { xs: 3, md: 5 } }}>
-      <Container maxWidth={false} sx={{ maxWidth: 1120 }}>
+      <Container maxWidth={false} sx={{ maxWidth: { xs: 1120, lg: 1320 } }}>
         {isLoading && <Typography color="text.secondary">Loading the course</Typography>}
         {!isLoading && !course && (
           <Box data-testid="course-not-found" sx={{ bgcolor: 'background.paper', border: `1px solid ${BRAND.cardLine}`, borderRadius: '6px', p: 3 }}>

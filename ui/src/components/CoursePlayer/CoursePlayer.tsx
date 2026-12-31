@@ -4,6 +4,7 @@ import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import { Button } from '../Button'
 import { CompactSwitch } from '../CompactSwitch'
+import { DeviceFrame, useVideoShape } from '../DeviceFrame'
 import { guideUrl } from '../../api/tutorialsApi'
 import type { Guide } from '../../api/tutorialsApi'
 import { BRAND } from '../../brandTokens'
@@ -50,6 +51,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
 
   const upNext = ended && !cancelled && autoplayNext && nextGuide !== null
   const complete = ended && nextGuide === null
+  const { wide, readShape } = useVideoShape(guide.video)
 
   useEffect(() => {
     if (!upNext || !nextGuide) return
@@ -90,8 +92,8 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
   }
 
   return (
-    <Box sx={{ bgcolor: BRAND.menu, borderRadius: '10px', overflow: 'hidden', boxShadow: 2 }}>
-      <Box sx={{ position: 'relative' }}>
+    <Box>
+      <DeviceFrame wide={wide}>
         <Box
           component="video"
           ref={videoRef}
@@ -105,12 +107,14 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
           data-testid="guide-video"
           onPlay={handlePlay}
           onTimeUpdate={handleTimeUpdate}
-          onLoadedMetadata={handleLoadedMetadata}
+          onLoadedMetadata={(event) => {
+            readShape(event)
+            handleLoadedMetadata()
+          }}
           onEnded={() => {
             markWatched()
             setEndedId(guide.id)
           }}
-          sx={{ display: 'block', width: '100%', maxHeight: '72vh', aspectRatio: '16 / 9', objectFit: 'contain', bgcolor: 'common.black' }}
         >
           {guide.captions && <track kind="captions" srcLang="en" label="English" src={guideUrl(guide.captions)} />}
         </Box>
@@ -146,8 +150,8 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
             )}
           </Box>
         )}
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', px: 1.75, py: 1, bgcolor: BRAND.green900, color: BRAND.cream }}>
+      </DeviceFrame>
+      <Box sx={{ mt: 1.5, mx: 'auto', maxWidth: wide ? '100%' : 420, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', px: 1.75, py: 1, borderRadius: '10px', bgcolor: BRAND.green900, color: BRAND.cream }}>
         <CompactSwitch checked={autoplayNext} onChange={onAutoplayNextChange} label="Autoplay next" />
         <Box sx={{ flex: 1 }} />
         {nextGuide && (
