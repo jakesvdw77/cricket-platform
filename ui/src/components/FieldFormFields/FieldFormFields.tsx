@@ -264,11 +264,11 @@ export function FieldFormFields({
     <Box sx={{ gridColumn: spanTwo }}>
       <Input
         label="Map link (optional)"
-        placeholder="https://maps.app.goo.gl/…"
+        placeholder="https://www.google.com/maps?q=-26.1234,28.0456"
         value={values.mapUrl}
         onChange={(event) => onChange({ mapUrl: event.target.value })}
         error={Boolean(errors.mapUrl)}
-        helperText={errors.mapUrl}
+        helperText={errors.mapUrl ?? 'A short maps.app.goo.gl link opens the map, but cannot fill in the coordinates'}
         disabled={disabled}
         inputProps={{ maxLength: MAX_MAP_URL_LENGTH }}
         InputLabelProps={{ shrink: true }}

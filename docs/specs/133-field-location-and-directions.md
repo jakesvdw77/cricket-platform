@@ -70,6 +70,9 @@ All Fields-page changes sit on the pages as revamped by `134` (page-anatomy, 6b)
 
 - A **Location** section (compact heading, 36 px fields, three columns from `md`) under the map URL: Latitude, Longitude and a **Read From Map Link** button (compact, text-only, outlined; Title Case).
 - Pasting a link never overwrites typed values. Reading happens only when the manager presses Read From Map Link; if coordinates already differ, a confirm says "Replace latitude and longitude with the ones in the link?". On a successful read the form shows the values and a text line "Read from the map link". Patterns: `/@lat,lng/` and `?q=lat,lng` (plus the existing `!3d!4d` and `ll=`), reusing `parseMapCoords`.
+- **Guidance (added 2027-01-01, owner):** a short note at the top of the Location section says how to get the exact spot: in Google Maps on a computer, right-click the pitch and click the numbers to copy them; on a phone, press and hold the pitch and copy the numbers shown; then paste them into Latitude.
+- **Pasting both numbers:** pasting a "latitude, longitude" pair (two decimal numbers separated by a comma, brackets allowed) into Latitude or Longitude fills both. Only a paste splits; typing never does.
+- **Map link example:** the placeholder is a full link that can be read, and the helper text says a short `maps.app.goo.gl` link cannot be read into the coordinates.
 - **Short links:** a recognised short link shows "This short link cannot be read. Type the coordinates, or use Find On Map." Never a guess.
 - **Find On Map:** geocodes the town (Open-Meteo geocoding, as `131`); shows up to five matches as a list; the manager picks one to fill the pair. Nothing fills without a confirmed pick. The result is the town centre, labelled approximate.
 - **Access point** (collapsed section "Entrance Or Parking"): Latitude, Longitude, Note, same validation. Inline errors; the both-or-neither error shows on the pair.
