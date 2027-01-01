@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import type { PlayingConditionsPayload } from '../api/leaguePlayingConditionsApi'
-import { describeBallsPerOver, describeFreeHit, resolveEffectiveMaxOversPerBowler } from './playingConditions'
+import { describeBallsPerOver, describeFreeHit, resolveEffectiveMaxOversPerBowler, describeValue } from './playingConditions'
 import { PLATFORM_PRIMARY_RGB } from '../brandTokens'
 
 // docs/specs/052-league-playing-conditions.md UI Requirements item 8 — mirrors
@@ -37,7 +37,7 @@ function buildSections(conditions: PlayingConditionsPayload): SummarySection[] {
       heading: 'Match Format',
       rows: [
         { label: 'Overs per innings', value: String(conditions.maxOversPerInnings) },
-        { label: 'Powerplay overs', value: String(conditions.powerplayOvers) },
+        { label: 'Powerplay overs', value: describeValue(conditions.powerplayOvers) },
         {
           label: 'Max overs per bowler',
           value: effectiveMaxOversPerBowler != null ? String(effectiveMaxOversPerBowler) : 'N/A',
@@ -49,11 +49,11 @@ function buildSections(conditions: PlayingConditionsPayload): SummarySection[] {
     {
       heading: 'Points',
       rows: [
-        { label: 'Win', value: String(conditions.pointsForWin) },
-        { label: 'Loss', value: String(conditions.pointsForLoss) },
-        { label: 'Draw', value: String(conditions.pointsForDraw) },
-        { label: 'No result', value: String(conditions.pointsForNoResult) },
-        { label: 'Forfeit win', value: String(conditions.pointsForForfeitWin) },
+        { label: 'Win', value: describeValue(conditions.pointsForWin) },
+        { label: 'Loss', value: describeValue(conditions.pointsForLoss) },
+        { label: 'Draw', value: describeValue(conditions.pointsForDraw) },
+        { label: 'No result', value: describeValue(conditions.pointsForNoResult) },
+        { label: 'Forfeit win', value: describeValue(conditions.pointsForForfeitWin) },
       ],
     },
   ]
