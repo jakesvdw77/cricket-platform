@@ -194,6 +194,8 @@ function NodeCard({ node, selectedId, onSelect, onAddChild, renderNodeToolbar }:
           sx={{
             position: 'absolute',
             bottom: -11,
+            // The child list below is positioned too and comes later in the page, so without this it covers the button.
+            zIndex: 1,
             left: '50%',
             transform: 'translateX(-50%)',
             width: 22,
