@@ -43,7 +43,13 @@ Total about 51 minutes.
 5. **Match day (C16):** the demo match is dated 2027-01-03.
 6. **Media on camera:** made-up cartoon characters and made-up names; the owner provides nothing. Made-up scorecard files are approved for C19 (owner, 2026-12-25): built from a real sample's format with invented teams and players, and tested against the importer before recording.
 
-7. **Two sizes (owner, 2026-12-31):** every video in this course is recorded for desktop and for phone (spec 173 rule 4b). Plans written before this that mention a short phone cut inside the desktop video drop it when next revised.
+7. **Which videos get a phone version (owner, 2027-01-01; replaces the 2026-12-31 decision that every video is recorded in both sizes):** only where a manager is likely to do the job on a phone, something quick or at the ground. Setting up and detailed work is desktop only. A desktop-only video plays on every screen with no size switch (spec 173 rule 4b).
+
+   | Desktop and phone (8) | Desktop only (17) |
+   |---|---|
+   | C01, C10, C11, C12, C13, C16, C22, C24 | C02 to C08, C08a, C09, C14, C15, C17 to C21, C23 |
+
+   C12 (choose the XI, detailed for a small screen) and C09 (opening a match, which may happen at the ground) are the closest calls; look at them again when their screens are reviewed. A desktop-only plan that mentions a short phone cut drops it when next revised.
 
 ## Still open
 
