@@ -387,3 +387,37 @@ describe('FieldFormFields', () => {
     })
   })
 })
+
+// docs/specs/133 (Guidance, pasting both numbers)
+describe('FieldFormFields, getting the exact spot', () => {
+  it('says how to copy the spot from Google Maps', () => {
+    renderFields()
+
+    expect(screen.getByText(/right-click the pitch/)).toBeInTheDocument()
+  })
+
+  it('splits a pasted pair into latitude and longitude', async () => {
+    const user = userEvent.setup()
+    renderFields()
+
+    await user.click(screen.getByRole('textbox', { name: /^Latitude/ }))
+    await user.paste('-26.204103, 28.047304')
+
+    expect(screen.getByRole('textbox', { name: /^Latitude/ })).toHaveValue('-26.204103')
+    expect(screen.getByRole('textbox', { name: /^Longitude/ })).toHaveValue('28.047304')
+  })
+
+  it('leaves a typed comma and a single pasted number alone', async () => {
+    const user = userEvent.setup()
+    renderFields()
+    const latitude = screen.getByRole('textbox', { name: /^Latitude/ })
+
+    await user.type(latitude, '-26.2,1')
+    expect(latitude).toHaveValue('-26.2,1')
+    await user.clear(latitude)
+    await user.paste('-26,1')
+
+    expect(latitude).toHaveValue('-26,1')
+    expect(screen.getByRole('textbox', { name: /^Longitude/ })).toHaveValue('')
+  })
+})

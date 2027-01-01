@@ -24,6 +24,18 @@ export function parseMapCoords(mapUrl: string | null | undefined): Coordinates |
   return null
 }
 
+// docs/specs/133: what Google Maps copies when you right-click a spot, "-26.204103, 28.047304". Both numbers need a decimal
+// point, so a decimal comma ("-26,1") is not taken for a pair.
+const PAIR = /^\s*\(?\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*\)?\s*$/
+
+export function parseCoordPair(text: string): Coordinates | null {
+  const found = PAIR.exec(text)
+  if (!found) return null
+  const lat = Number(found[1])
+  const lng = Number(found[2])
+  return inRange(lat, lng) ? { lat, lng } : null
+}
+
 // docs/specs/133: a short share link (maps.app.goo.gl, goo.gl/maps) hides its position behind a redirect the browser cannot follow.
 const SHORT_LINK = /^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)\b/i
 export const isShortMapLink = (mapUrl: string | null | undefined): boolean => Boolean(mapUrl) && SHORT_LINK.test((mapUrl as string).trim())

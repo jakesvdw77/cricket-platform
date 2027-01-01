@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ClipboardEvent } from 'react'
 import { Box, Collapse, Typography } from '@mui/material'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -11,11 +12,14 @@ import { searchPlaces } from '../../api/weatherApi'
 import type { PlaceMatch } from '../../api/weatherApi'
 import { coordinateText, MAX_ACCESS_NOTE_LENGTH } from '../../utils/fieldForm'
 import type { FieldFormErrors, FieldFormValues } from '../../utils/fieldForm'
-import { isShortMapLink, parseMapCoords, placeFromAddress } from '../../utils/weather/mapCoords'
+import { isShortMapLink, parseCoordPair, parseMapCoords, placeFromAddress } from '../../utils/weather/mapCoords'
 
 export const SHORT_LINK_MESSAGE = 'This short link cannot be read. Type the coordinates, or use Find On Map.'
 export const NO_POSITION_MESSAGE = 'No position found in this link. Type the coordinates, or use Find On Map.'
 export const READ_FROM_LINK_MESSAGE = 'Read from the map link'
+export const HOW_TO_MESSAGE =
+  'To get the exact spot, open Google Maps. On a computer, right-click the pitch and click the numbers to copy them. On a phone, press and hold the pitch and copy the numbers shown. Then paste into Latitude: both boxes fill in.'
+export const PASTED_MESSAGE = 'Latitude and longitude filled from what you pasted'
 export const APPROXIMATE_MESSAGE = 'Town centre only: approximate. Move the pin by typing the coordinates if you know them.'
 
 export interface FieldLocationSectionProps {
@@ -43,6 +47,15 @@ export function FieldLocationSection({ values, onChange, errors, disabled, compa
   const [accessOpen, setAccessOpen] = useState(() => values.accessLatitude !== '' || values.accessLongitude !== '' || values.accessNote !== '')
 
   const apply = (lat: number, lng: number) => onChange({ latitude: coordinateText(lat), longitude: coordinateText(lng) })
+
+  const pastePair = (event: ClipboardEvent) => {
+    const found = parseCoordPair(event.clipboardData.getData('text'))
+    if (!found) return
+    event.preventDefault()
+    apply(found.lat, found.lng)
+    setMatches(null)
+    setStatus({ text: PASTED_MESSAGE, tone: 'info' })
+  }
 
   const readFromLink = () => {
     setMatches(null)
@@ -87,11 +100,15 @@ export function FieldLocationSection({ values, onChange, errors, disabled, compa
     <>
       <FormSectionHeading compact={compact} icon={<ExploreOutlinedIcon />} title="Location" />
       <Box sx={gridSx}>
+        <Typography variant="caption" color="text.secondary" sx={{ gridColumn: '1 / -1' }}>
+          {HOW_TO_MESSAGE}
+        </Typography>
         <Input
           label="Latitude (optional)"
           placeholder="-26.1234"
           value={values.latitude}
           onChange={(event) => onChange({ latitude: event.target.value })}
+          onPaste={pastePair}
           error={Boolean(errors.latitude)}
           helperText={errors.latitude}
           disabled={disabled}
@@ -103,6 +120,7 @@ export function FieldLocationSection({ values, onChange, errors, disabled, compa
           placeholder="28.0456"
           value={values.longitude}
           onChange={(event) => onChange({ longitude: event.target.value })}
+          onPaste={pastePair}
           error={Boolean(errors.longitude)}
           helperText={errors.longitude}
           disabled={disabled}
