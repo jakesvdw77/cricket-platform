@@ -118,3 +118,17 @@ describe('playingAreaApi', () => {
     expect(playingAreasSummaryKey('club-1', { q: 'x' }).slice(0, 3)).toEqual(playingAreasKey('club-1'))
   })
 })
+
+describe('playingAreaApi, a field with no address', () => {
+  it('gives every screen an empty address instead of null', async () => {
+    const bare = { ...makeField(), address: null }
+    get.mockResolvedValueOnce({ data: fieldPage([bare as never]) }).mockResolvedValueOnce({ data: bare })
+
+    const page = await listPlayingAreas('club-1')
+    const single = await getPlayingArea('club-1', 'field-1')
+
+    const empty = { number: null, street: null, city: null, provinceState: null, country: null, postalCode: null }
+    expect(page.content[0].address).toEqual(empty)
+    expect(single.address).toEqual(empty)
+  })
+})

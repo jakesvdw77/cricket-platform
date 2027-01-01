@@ -84,6 +84,8 @@ A field is **not** owned by a club row: it is shared. It deliberately has no `cl
 | `merged_into_id` | uuid FK `playing_area`, nullable | Set when an admin merges this record away; such a row is hidden from search and resolves to its target |
 | `created_at`, `updated_at` | timestamptz, not null, default now() | As other entities |
 
+An older or imported field can have no address at all (added 2027-01-01): the response then carries `address: null`, and the UI treats it as an empty address, so lists, pickers and dialogs show the field without its town instead of failing.
+
 Indexes and constraints:
 - `ux_playing_area_identity` on `(area_type, lower(name), lower(address_city), address_country)` **where `merged_into_id is null`**: a hard stop on the exact duplicate, a functional unique index as `ux_league_team_name` is. A violation maps to `DuplicateFieldException extends ConflictException` (409) whose response carries the existing record's id (see API). This is the safety net; the softer "Did you mean" check is the first line of defence. A `DataIntegrityViolationException` from a race falls to the existing generic 409 handler.
 - `ix_playing_area_search` on `(address_country, lower(address_city))`; `ix_playing_area_status` on `(verification_status)`.
