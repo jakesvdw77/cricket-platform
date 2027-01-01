@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { configure, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AvailabilityCoveragePage from './AvailabilityCoveragePage'
 import { at, makeGame, makePlayer } from '../../playerAvailability/testData'
 import type { PlayerAvailability } from '../../../../api/playerAvailabilityApi'
@@ -56,6 +56,9 @@ function makeResult(overrides: Partial<PlayerAvailability> = {}): PlayerAvailabi
 }
 
 beforeEach(() => {
+  // SEASONS calls 2026 the current season, so "today" has to fall inside it. Only Date is faked: timers stay real.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
   vi.clearAllMocks()
   localStorage.clear()
   listPlayerAvailability.mockResolvedValue(makeResult())
@@ -71,6 +74,10 @@ beforeEach(() => {
     { id: 'team-1', name: 'Villagers 1' },
     { id: 'team-2', name: 'Villagers 2' },
   ])
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 function renderPage(clubId: string | null = 'test-club-id', path = '/manage/availability/coverage') {
