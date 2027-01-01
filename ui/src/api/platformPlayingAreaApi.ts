@@ -1,5 +1,6 @@
 import api from './axiosConfig'
 import type { FieldCategory, FieldVerificationStatus, PlayingArea, PlayingAreaLinkedClub, PlayingAreaPayload } from './playingAreaApi'
+import { withAddress } from './playingAreaApi'
 import type { Page } from './productApi'
 
 // docs/specs/099-fields-directory.md: the platform-admin moderation API under /api/v1/platform/playing-areas (gated to
@@ -37,7 +38,8 @@ const BASE = '/platform/playing-areas'
 
 // The server sends the clubs using a field as a list; the screens read a count.
 function withClubCount<T extends PlayingArea>(area: T): T {
-  return area.linkedClubs ? { ...area, linkedClubCount: area.linkedClubs.length } : area
+  const filled = withAddress(area)
+  return filled.linkedClubs ? { ...filled, linkedClubCount: filled.linkedClubs.length } : filled
 }
 
 export async function listPlatformPlayingAreas(params: ListPlatformPlayingAreasParams = {}): Promise<Page<PlayingArea>> {

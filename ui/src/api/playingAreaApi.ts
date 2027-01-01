@@ -123,6 +123,16 @@ export const playingAreasKey = (clubId: string) => ['managed-club', clubId, 'pla
 export const playingAreasSummaryKey = (clubId: string, filters: PlayingAreasSummaryFilters = {}) =>
   [...playingAreasKey(clubId), 'summary', filters] as const
 
+// An older or imported field can have no address at all, and the server then sends `address: null`. Every screen reads
+// `field.address.*`, so it is filled in here, where field data enters the app (docs/specs/099).
+const NO_ADDRESS: Address = { number: null, street: null, city: null, provinceState: null, country: null, postalCode: null }
+
+export function withAddress<T extends PlayingArea>(area: T): T {
+  return area.address ? area : { ...area, address: { ...NO_ADDRESS } }
+}
+
+const withAddresses = <T extends PlayingArea>(page: Page<T>): Page<T> => ({ ...page, content: page.content.map(withAddress) })
+
 function basePath(clubId: string): string {
   return `/manage/clubs/${clubId}/playing-areas`
 }
@@ -143,7 +153,7 @@ export async function listPlayingAreas(clubId: string, params: ListPlayingAreasP
   const { data } = await api.get<Page<PlayingArea>>(basePath(clubId), {
     params: { page, size, areaType: FIELD_AREA_TYPE, ...definedParams(filters) },
   })
-  return data
+  return withAddresses(data)
 }
 
 export async function getPlayingAreasSummary(clubId: string, filters: PlayingAreasSummaryFilters = {}): Promise<PlayingAreasSummary> {
@@ -168,12 +178,12 @@ export async function findSimilarPlayingAreas(clubId: string, params: SimilarPla
   const { data } = await api.get<PlayingArea[]>(`${basePath(clubId)}/similar`, {
     params: { areaType: FIELD_AREA_TYPE, ...definedParams(params) },
   })
-  return data
+  return data.map(withAddress)
 }
 
 export async function getPlayingArea(clubId: string, id: string): Promise<PlayingArea> {
   const { data } = await api.get<PlayingArea>(`${basePath(clubId)}/${id}`)
-  return data
+  return withAddress(data)
 }
 
 // 409 with a `existingPlayingAreaId` property when the same name, city and country already exist.
@@ -181,12 +191,12 @@ export async function getPlayingArea(clubId: string, id: string): Promise<Playin
 // the manager's choice and the match form's add-field dialog sends false.
 export async function createPlayingArea(clubId: string, payload: PlayingAreaPayload, linkHome = false): Promise<PlayingArea> {
   const { data } = await api.post<PlayingArea>(basePath(clubId), payload, { params: { linkHome } })
-  return data
+  return withAddress(data)
 }
 
 export async function updatePlayingArea(clubId: string, id: string, payload: PlayingAreaPayload): Promise<PlayingArea> {
   const { data } = await api.put<PlayingArea>(`${basePath(clubId)}/${id}`, payload)
-  return data
+  return withAddress(data)
 }
 
 export async function linkPlayingAreaHome(clubId: string, id: string): Promise<void> {
