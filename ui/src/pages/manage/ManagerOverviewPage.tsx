@@ -218,7 +218,7 @@ function ResultRow({ result, first }: { result: OverviewResult; first: boolean }
     <Box
       component={RouterLink}
       to={`/manage/fixtures/matches/${result.matchId}`}
-      sx={{ py: 1, color: 'text.primary', textDecoration: 'none', borderTop: first ? 0 : 1, borderColor: 'divider', fontSize: '0.86rem' }}
+      sx={{ display: 'block', py: 1, color: 'text.primary', textDecoration: 'none', borderTop: first ? 0 : 1, borderColor: 'divider', fontSize: '0.86rem' }}
     >
       {result.summary}
     </Box>
