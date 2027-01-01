@@ -13,7 +13,7 @@ interface GuideVideoProps {
 // The player: a plain video element with its poster and, when the guide has one, an English captions track.
 export function GuideVideo({ guide: listed, autoPlay = false }: GuideVideoProps) {
   const { guide, size, setSize, hasBothSizes } = useScreenGuide(listed)
-  const { wide, readShape } = useVideoShape(guide.video)
+  const { wide, readShape } = useVideoShape(guide.video, guide.wide)
   return (
     <>
     {hasBothSizes && <VideoSizeSwitch value={size} onChange={setSize} />}

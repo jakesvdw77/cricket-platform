@@ -60,7 +60,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
 
   const upNext = ended && !cancelled && autoplayNext && nextGuide !== null
   const complete = ended && nextGuide === null
-  const { wide, readShape } = useVideoShape(guide.video)
+  const { wide, readShape } = useVideoShape(guide.video, guide.wide)
 
   useEffect(() => {
     if (!upNext || !nextGuide) return

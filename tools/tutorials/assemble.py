@@ -22,6 +22,17 @@ os.makedirs(out, exist_ok=True); os.makedirs(pub, exist_ok=True)
 def probe(path):
     return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], capture_output=True, text=True).stdout)
 
+# The output shape follows the recording, so a desktop recording is never squeezed into the phone size. VIDEO_SIZE overrides it.
+def video_size():
+    if os.environ.get("VIDEO_SIZE"):
+        return os.environ["VIDEO_SIZE"]
+    first = os.path.join(dr, "clips", f"scene{scenes[0]['id']}.webm")
+    found = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", first],
+        capture_output=True, text=True, check=True).stdout.strip().split(",")
+    return f"{found[0]}:{found[1]}" if int(found[0]) > int(found[1]) else "780:1688"
+
+SIZE = video_size()
+
 for s in scenes:
     i = s["id"]
     clip = json.load(open(os.path.join(dr, "clips", f"scene{i}.json")))
@@ -30,7 +41,7 @@ for s in scenes:
     length = clip.get("length") or dur[str(i)] + PAD
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-i", os.path.join(dr, "clips", f"scene{i}.webm"),
         "-i", os.path.join(dr, "audio", f"scene{i}.wav"), "-t", f"{length:.2f}",
-        "-vf", f"fps=30,scale={os.environ.get('VIDEO_SIZE', '780:1688')}:flags=lanczos,format=yuv420p", "-af", "adelay=300|300,apad,aresample=44100",
+        "-vf", f"fps=30,scale={SIZE}:flags=lanczos,format=yuv420p", "-af", "adelay=300|300,apad,aresample=44100",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
         os.path.join(out, f"scene{i}.mp4")], check=True)
 open(os.path.join(out, "list.txt"), "w").write("".join(f"file 'scene{s['id']}.mp4'\n" for s in scenes))
@@ -61,6 +72,10 @@ for s in scenes:
 open(os.path.join(pub, f"{slug}.vtt"), "w").write("\n".join(lines))
 entry = {"id": slug.replace("-guide", ""), "title": title, "summary": summary, "audience": audience, "durationSeconds": round(probe(final)),
          "video": f"{slug}.mp4", "poster": f"{slug}.jpg", "captions": f"{slug}.vtt", "lastChecked": __import__("datetime").date.today().isoformat()}
+# A wide (desktop) recording says so, so the player has its shape before the video loads (spec 173 rule 4a).
+width, height = (int(part) for part in SIZE.split(":"))
+if width > height:
+    entry["wide"] = True
 idx_path = os.path.join(pub, "index.json")
 idx = json.load(open(idx_path)) if os.path.exists(idx_path) else {"guides": []}
 old = next((g for g in idx["guides"] if g["id"] == entry["id"]), None)
