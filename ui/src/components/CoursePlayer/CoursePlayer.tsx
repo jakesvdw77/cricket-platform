@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Box, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
@@ -21,6 +22,8 @@ export interface CoursePlayerProps {
   onProgress: (seconds: number) => void
   onWatched: () => void
   onPlayNext: (guide: Guide) => void
+  // Shown above the video, where a tall frame cannot push it out of view (the video size switch).
+  aboveVideo?: ReactNode
 }
 
 const UP_NEXT_SECONDS = 5
@@ -30,7 +33,7 @@ const WATCHED_AT = 0.9
 // docs/specs/173-guides-as-courses.md rules 4 and 5: the video, the Autoplay next switch and the 5 second Up next overlay. The SAME
 // <video> element plays every lesson (only its source changes): a phone browser lets an element the person started with a tap carry on
 // with the next source, but blocks a brand-new element that starts by itself. The per-lesson state below is keyed by the guide id.
-export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext, onAutoplayNextChange, onProgress, onWatched, onPlayNext }: CoursePlayerProps) {
+export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext, onAutoplayNextChange, onProgress, onWatched, onPlayNext, aboveVideo }: CoursePlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const lastSaved = useRef(startAt)
   const startAtRef = useRef(startAt)
@@ -48,6 +51,12 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
     watchedSent.current = false
     lastSaved.current = startAtRef.current
   }, [guide.id])
+
+  // Another recording of the same lesson (the size switch) starts over, so an Up next from the one before goes away.
+  useEffect(() => {
+    setEndedId(null)
+    setCount(UP_NEXT_SECONDS)
+  }, [guide.video])
 
   const upNext = ended && !cancelled && autoplayNext && nextGuide !== null
   const complete = ended && nextGuide === null
@@ -93,6 +102,7 @@ export function CoursePlayer({ guide, autoPlay, startAt, nextGuide, autoplayNext
 
   return (
     <Box>
+      {aboveVideo}
       <DeviceFrame wide={wide}>
         <Box
           component="video"

@@ -43,6 +43,8 @@ The scripts that make a tutorial video from its script file (`docs/tutorials/NN-
    ```
 2. Copy `publish/<slug>.jpg` and `.vtt` into `/srv/cricketlegend/app/tutorials/` on the server and add the guide's entry to the server's `index.json` (merge, do not overwrite: that file lists every guide). No app release is needed. The pages are `cricketlegend.co.za/#guides` and `/guides/<id>`.
 
+**A second size for phones** (Club Manager videos only, spec 173 rule 4b): record the guide a second time on a phone screen, upload `<slug>-phone.mp4` to S3 the same way, copy `<slug>-phone.jpg` and `<slug>-phone.vtt` to the server, and add to the guide's entry: `"phone": { "video": "<slug>-phone.mp4", "poster": "<slug>-phone.jpg", "captions": "<slug>-phone.vtt" }`. The main `video` stays the desktop recording.
+
 To replace a video, use a new file name and change `index.json`: the old copy of the same name stays cached for up to a day.
 
 ## Lessons learned (2026-12-05)
