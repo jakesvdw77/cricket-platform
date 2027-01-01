@@ -1,0 +1,38 @@
+[
+ {
+  "id": 1,
+  "text": "This is guide five: adding your players."
+ },
+ {
+  "id": 2,
+  "text": "Open Players from the menu. You see everyone at your club, with their section and shirt number. Choose Add New Player."
+ },
+ {
+  "id": 3,
+  "text": "Start with the section. It is required, and the player can only be picked for teams and matches in that section. Then give their name, date of birth and gender. A photo, membership number, jersey number and medical aid details are optional."
+ },
+ {
+  "id": 4,
+  "text": "Under Contact Info, add their phone and email, and another person to contact."
+ },
+ {
+  "id": 5,
+  "text": "Cricket Info records how they bat and bowl, and whether they keep wicket. Then choose Add Player."
+ },
+ {
+  "id": 6,
+  "text": "Juniors are added the same way. Choose their age group as the section, and use the alternative contact for a parent or guardian."
+ },
+ {
+  "id": 7,
+  "text": "To put a player in a team, open the team and choose Add Player. Tick the players you want, and add them to this season's squad."
+ },
+ {
+  "id": 8,
+  "text": "In the squad you can give each player a number, and choose a captain."
+ },
+ {
+  "id": 9,
+  "text": "Next, we set up your season."
+ }
+]

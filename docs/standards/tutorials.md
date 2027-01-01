@@ -43,3 +43,5 @@ A spec that changes a screen named in a tutorial updates that tutorial's script 
 ## 5. Format
 
 Portrait phone video for Hub roles (a phone is where a parent or volunteer uses it), about 2 minutes or less per task (several short videos beat one long one), voice-over from the pipeline in `docs/tutorials/README.md` (voice-agnostic: only the audio files change when the voice does), captions when available, and plain wording with no jargon.
+
+**Desktop manager videos (owner, 2027-01-01):** show the side menu while going to a page, then shrink it with **Collapse menu** and keep it collapsed while working there, so the page is as large as possible. The first video that does it says so in one line. Phone recordings are not affected.

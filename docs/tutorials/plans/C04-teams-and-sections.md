@@ -1,25 +1,28 @@
 # Plan: C04 Teams and sections
 
-**State:** Planned (written 2026-12-25 from the screens in the code; not yet reviewed by the owner)
-**Series and chapter:** Club manager series, Chapter 1 "Set up your club", video 4 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 120 seconds **Viewport:** desktop 1280 x 720 (a short phone cut where noted)
+**State:** Planned (written 2026-12-25; revised 2027-01-01 from the real screens; narration approved by the owner 2027-01-01)
+**Series and chapter:** Club manager series, Chapter 1 "Set up your club", video 4 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 120 seconds **Viewport:** desktop 1280 x 720 only (`C00-club-manager-course-index.md` decision 7)
 **Audience and starting point:** a manager with a profile (C02) and a home field (C03) who now builds the structure and the first team.
 **Needs:** Teams edit to create a team (Manager, Coordinator, Team Manager); Club setup edit for sections (Manager). Who can follow along: Teams: M C T. Sections: M.
 **End state:** the club structure exists and the First XI team is created.
 **Wording:** narration and written steps say club, academy or school wherever they name the organisation; product labels (for example "Club Profile") are named as they appear (owner, 2026-12-25).
 
-## Storyboard (what the video will show, in order)
+## Storyboard and narration (2027-01-01)
 
-| # | Screen or step | What the viewer sees | Function shown |
-|---|---|---|---|
-| 1 | Intro card | "Club Manager Guide, 4 of 25: Teams and sections", about 4 seconds, same style as the parent videos | Series intro |
-| 2 | Why structure | One sentence: sections group teams (a school has years or sports, a club has senior and junior) | Idea of sections |
-| 3 | Manage Structure | Club Structure: the starting choices School, Simple club, Traditional club, Adults only; pick one, see the org chart | Club Structure (Manager only) |
-| 4 | Add a section | Add a section under another, name it, a contact for it (link an existing contact or New contact) | Sections |
-| 5 | The org chart | Expand the chart full screen on a computer; divisions are the lowest sections | Org chart |
-| 6 | Teams list | Teams under People: list, filters, Create New Team | Teams list |
-| 7 | Create a team | The team form: Details, Season, Team sections, Squad, Captain, Contacts, Sponsors. Save the First XI | Create a team |
-| 8 | Home ground | Link the field added in the Fields video (C03) as the team's home ground. Verify where in the form | Field link |
-| 9 | Close | "Next: Add your players" card | Hand-over |
+The audio is made from `tools/tutorials/scenes/C04-teams-and-sections.json`; change both places together.
+
+| Scene | Screen | Narration |
+|---|---|---|
+| 1 | Intro card | This is guide four: your club structure, and your first team. |
+| 2 | Club profile, Club Structure card | Sections group your teams. A club might have open sides, juniors and veterans. A school might have age groups. Only a manager can change them. |
+| 3 | Manage Structure, Traditional club template | From Club profile, choose Manage Structure. With no sections yet, you can start from a template: Traditional club, Simple club, Adults only, or School. We choose Traditional club. |
+| 4 | Remove Over 40, Over 50, then Vets | The template is only a starting point. Remove what you don't need: click a section, then the bin. Here we have no veterans, so we remove Over 40 and Over 50 first, and then Vets. A section with others under it can only be removed after them. If a section is already in use, it is made inactive, and you can reactivate it. |
+| 5 | Edit a section (name, ages, gender) | Click a section to edit its name, age range and gender. Changes save as you go. You can also link a contact who looks after that section. |
+| 6 | Add a section under Boys | The plus button under a section adds another beneath it. It is created straight away, so give it a name. |
+| 7 | Club profile, View Full Screen | To see the whole club at once, go to Club profile and choose View Full Screen. Zoom in or out, or choose Fit to screen. Press Close when you are done. |
+| 8 | Teams, Add New Team, home ground | Now open Teams from the menu and choose Add New Team. Pick its section, give it a name and a short abbreviation, and choose its home ground. You can add a logo and social links. Then choose Add Team. |
+| 9 | The new team's page | Open the team to see its page. That is where you find its squad, captain, contacts and sponsors. |
+| 10 | Close card: Add your players | Next, we add your players. |
 
 ## Review checklist for the owner (the real screens, on the demo club)
 
@@ -45,7 +48,7 @@
 
 ## Review log (changes made, with PR numbers)
 
-None yet.
+- 2027-01-01: storyboard rewritten from the real screens; removing a section and the full-screen view added at the owner's request.
 
 ## Freeze
 

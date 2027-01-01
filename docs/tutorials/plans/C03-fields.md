@@ -1,24 +1,32 @@
 # Plan: C03 Fields
 
-**State:** Planned (written 2026-12-25 from the screens in the code; not yet reviewed by the owner)
-**Series and chapter:** Club manager series, Chapter 1 "Set up your club", video 3 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 90 seconds **Viewport:** desktop 1280 x 720 (a short phone cut where noted)
+**State:** Planned (written 2026-12-25; revised 2027-01-01 from the real screens; narration awaits approval)
+**Series and chapter:** Club manager series, Chapter 1 "Set up your club", video 3 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 90 seconds **Viewport:** desktop 1280 x 720 only (`C00-club-manager-course-index.md` decision 7); the side menu is collapsed
 **Audience and starting point:** a manager who needs the places the club, academy or school plays.
 **Needs:** Matches edit (Manager, Coordinator, Team Manager). Everyone can read fields. Who can follow along: M C T.
 **End state:** a home field is in "Our Fields".
 **Wording:** narration and written steps say club, academy or school wherever they name the organisation; product labels (for example "Club Profile") are named as they appear (owner, 2026-12-25).
 
-## Storyboard (what the video will show, in order)
+## Storyboard and narration (2027-01-01)
 
-| # | Screen or step | What the viewer sees | Function shown |
-|---|---|---|---|
-| 1 | Intro card | "Club Manager Guide, 3 of 25: Fields", about 4 seconds, same style as the parent videos | Series intro |
-| 2 | Fields page | Fixtures, Fields: the directory, search, filters (City, Province, Country, Type), sort, the Our Fields Only switch | Fields directory |
-| 3 | Find before you add | Search for the field first; many already exist from other clubs, academies and schools | Directory search |
-| 4 | Add To Our Fields | Mark an existing field as one of ours (we play home games here or manage it) | Our Fields |
-| 5 | Create New Field | When it does not exist: the field form with name, address, coordinates, owner type, contact, access note | Create a field |
-| 6 | Field page | The field page: directions, Open In Maps, entrance or parking, access note, clubs using it | Field detail |
-| 7 | Housekeeping | Edit, Duplicate, Merge Into, Change Status (one sentence each; the status is verified or not) | Field menu |
-| 8 | Close | "Next: Teams and sections" card | Hand-over |
+The audio is made from `tools/tutorials/scenes/C03-fields.json`; change both places together.
+
+| Scene | Screen | Narration |
+|---|---|---|
+| 1 | Intro card | This is guide three: the fields your club, academy or school plays on. |
+| 2 | Fields page, Collapse menu | Open Fields from the menu. You start with your own fields. The numbers at the top show how many are yours, and how many are in the shared directory. |
+| 3 | Our Fields Only off, search | Before you add a field, look for it. Turn off Our Fields Only and search by name or city. Other clubs and schools may already have listed it. |
+| 4 | Row menu: Add To Our Fields | If you find it, open its menu and choose Add To Our Fields. |
+| 5 | Create New Field form | If it isn't listed, choose Create New Field. Give its name, type and owner, then the address. Add notes about the location, a contact person and number, and a photo if you have one. |
+| 6 | Location section: paste the coordinates; an illustration of the right-click in Google Maps (drawn, not Google's map) | The exact location helps players find the field. In Google Maps, right-click the pitch and click the numbers to copy them, then paste them into Latitude. Find On Map only gets you to the town. If the gate or parking is somewhere else, add it under Entrance Or Parking. |
+| 7 | Our fields switch, Create Field | Switch on This is one of our fields, then choose Create Field. |
+| 8 | Field page, Manage Field menu | Open a field to see its address and notes. Under Manage Field you can get directions, copy the field, or take it off your list. Matches already there keep it. |
+| 9 | Field page, Verified | Once a field is verified, only a platform admin can change it. |
+| 10 | Close card: Teams and sections | That's your fields sorted. In the next guide, we set up your teams and sections. |
+
+Dropped from the first plan: Merge Into and Change Status (managers do not have them).
+
+Needs the field location help (branch `feat/field-location-help`) on the live site before publishing.
 
 ## Review checklist for the owner (the real screens, on the demo club)
 
@@ -44,7 +52,7 @@
 
 ## Review log (changes made, with PR numbers)
 
-None yet.
+- 2027-01-01: storyboard rewritten from the real screens; location scene added at the owner's request.
 
 ## Freeze
 
