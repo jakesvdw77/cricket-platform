@@ -31,7 +31,10 @@ beforeEach(() => {
   window.localStorage.clear()
   window.scrollTo = vi.fn()
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  delete (window as { matchMedia?: unknown }).matchMedia
+})
 
 describe('CoursePage', () => {
   it('opens on the first lesson with the lessons in order and Bonus last', async () => {
@@ -122,5 +125,21 @@ describe('CoursePage', () => {
     renderAt('/guides/course/scorer')
     expect(await screen.findByTestId('course-not-found')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See All Guides' })).toHaveAttribute('href', '/guides')
+  })
+
+  it('on a phone screen plays a lesson that has a phone recording in that size, with its captions', async () => {
+    window.matchMedia = ((query: string) => ({ matches: query.includes('max-width'), media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
+    list.guides.push(g('m', { course: 'parent', step: 3, phone: { video: 'm-phone.mp4', captions: 'm-phone.vtt' } }))
+    try {
+      renderAt('/guides/course/parent?lesson=m')
+      const video = await screen.findByTestId('guide-video')
+      expect(video).toHaveAttribute('src', '/tutorials/m-phone.mp4')
+      expect(video.querySelector('track')).toHaveAttribute('src', '/tutorials/m-phone.vtt')
+      // The switch above the player swaps to the other recording.
+      fireEvent.click(screen.getByRole('button', { name: 'Desktop' }))
+      expect(screen.getByTestId('guide-video')).toHaveAttribute('src', '/tutorials/m.mp4')
+    } finally {
+      list.guides.pop()
+    }
   })
 })

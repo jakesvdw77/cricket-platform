@@ -6,7 +6,7 @@ Wording rule (owner, 2026-12-25): narration and written steps say **club, academ
 
 | ID | Plan | Needs | Length |
 |---|---|---|---|
-| C01 | [Find your way around](C01-find-your-way-around.md) | none | 90 s |
+| C01 | [Find your way around](C01-find-your-way-around.md) | none | 120 s |
 | C02 | [Your club profile](C02-your-club-profile.md) | Club setup edit | 120 s |
 | C03 | [Fields](C03-fields.md) | Matches edit | 90 s |
 | C04 | [Teams and sections](C04-teams-and-sections.md) | Teams edit; sections Club setup edit | 120 s |
@@ -42,6 +42,8 @@ Total about 51 minutes.
 4. **Colours and social links** (C02): out of scope for v1.
 5. **Match day (C16):** the demo match is dated 2027-01-03.
 6. **Media on camera:** made-up cartoon characters and made-up names; the owner provides nothing. Made-up scorecard files are approved for C19 (owner, 2026-12-25): built from a real sample's format with invented teams and players, and tested against the importer before recording.
+
+7. **Two sizes (owner, 2026-12-31):** every video in this course is recorded for desktop and for phone (spec 173 rule 4b). Plans written before this that mention a short phone cut inside the desktop video drop it when next revised.
 
 ## Still open
 

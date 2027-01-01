@@ -18,6 +18,13 @@ describe('tutorialsApi', () => {
     expect(guides[1].audience).toBe('GENERAL')
   })
 
+  it('keeps a phone recording that names a video, and ignores one that does not', () => {
+    const guides = parseGuides({ guides: [entry('a', 'CLUB_MANAGER', { phone: { video: 'a-phone.mp4' } }), entry('b', 'CLUB_MANAGER', { phone: { captions: 'b.vtt' } }), entry('c', 'CLUB_MANAGER', { phone: 'c.mp4' })] })
+    expect(guides[0].phone).toEqual({ video: 'a-phone.mp4', poster: null, captions: null })
+    expect(guides[1]).not.toHaveProperty('phone')
+    expect(guides[2]).not.toHaveProperty('phone')
+  })
+
   it('drops entries without an id, title or video, and repeated ids', () => {
     expect(parseGuides({ guides: [{ id: 'x' }, null, 'text', entry('a', 'SCORER'), entry('a', 'PARENT')] })).toHaveLength(1)
     expect(parseGuides(null)).toEqual([])

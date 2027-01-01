@@ -1,0 +1,30 @@
+[
+ {
+  "id": 1,
+  "text": "Welcome. This is the first guide for managers of a club, academy or school. In about two minutes, you will know where everything is."
+ },
+ {
+  "id": 2,
+  "text": "Open your club, academy or school's own web address, and sign in with your email and password. You land on the Overview."
+ },
+ {
+  "id": 3,
+  "text": "The Overview tells you what needs you today. The Actions button starts the common jobs: a new match, a new poll, a new player, or a message to the squad. The four cards count this week's matches, teams not yet announced, poll answers you are waiting for, and active players. Each card opens the page behind it. Further down are your upcoming matches, polls that need an answer, recent results, and anyone waiting for your approval."
+ },
+ {
+  "id": 4,
+  "text": "Everything else is in the menu on the left, in four groups. Schedule is for seasons, leagues, matches, availability, picking teams and results. People is for your teams, your players and your messages. Club is for your club profile, fields, photo gallery, and who has access. Help has these guides. If your menu is shorter than this one, that is because of your role."
+ },
+ {
+  "id": 5,
+  "text": "At the top, the bell opens Communication, where you send and read messages. Your picture opens your profile, and logs you out. If you also have players of your own, you will find the Player Hub there, and if your login has more than one profile, you can switch between them."
+ },
+ {
+  "id": 6,
+  "text": "To watch a guide again, choose Tutorials under Help. The ones meant for you are at the top."
+ },
+ {
+  "id": 7,
+  "text": "That is your way around. Next, we set up your club profile."
+ }
+]

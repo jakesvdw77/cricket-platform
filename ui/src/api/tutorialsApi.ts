@@ -36,6 +36,14 @@ export interface Guide {
   resources?: GuideResource[]
   // Other courses that also show this guide, each with its own place there (a video shared between the Parent and Player courses).
   alsoIn?: GuideAlsoIn[]
+  // A second recording for phone screens (spec 173 rule 4b).
+  phone?: GuidePhoneVideo
+}
+
+export interface GuidePhoneVideo {
+  video: string
+  poster: string | null
+  captions: string | null
 }
 
 export interface GuideAlsoIn {
@@ -73,6 +81,13 @@ export const guideAudienceLabel = (audience: GuideAudience): string => GUIDE_AUD
 export const guideUrl = (file: string): string => `${TUTORIALS_BASE}/${file}`
 
 const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.trim() : null)
+
+function parsePhone(raw: unknown): GuidePhoneVideo | null {
+  if (!raw || typeof raw !== 'object') return null
+  const entry = raw as Record<string, unknown>
+  const video = text(entry.video)
+  return video ? { video, poster: text(entry.poster), captions: text(entry.captions) } : null
+}
 
 function parseGuide(raw: unknown): Guide | null {
   if (!raw || typeof raw !== 'object') return null
@@ -115,6 +130,7 @@ function parseGuide(raw: unknown): Guide | null {
   const course = text(entry.course)
   const alternativeTo = text(entry.alternativeTo)
   const transcript = text(entry.transcript)
+  const phone = parsePhone(entry.phone)
   return {
     id,
     title,
@@ -135,6 +151,7 @@ function parseGuide(raw: unknown): Guide | null {
     ...(transcript ? { transcript } : {}),
     ...(resources.length > 0 ? { resources } : {}),
     ...(alsoIn.length > 0 ? { alsoIn } : {}),
+    ...(phone ? { phone } : {}),
   }
 }
 

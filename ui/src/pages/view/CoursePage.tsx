@@ -5,12 +5,15 @@ import { useQuery } from '@tanstack/react-query'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { CoursePlayer } from '../../components/CoursePlayer'
+import { VideoSizeSwitch } from '../../components/VideoSizeSwitch'
 import { LessonList } from '../../components/LessonList'
 import { getTranscript, nextStep, useCourses } from '../../api/tutorialsApi'
 import type { Course, Guide } from '../../api/tutorialsApi'
 import { isStepWatched, useAutoplayPreference, useGuideProgress } from '../../hooks/useGuideProgress'
 import { BRAND, FONT_DISPLAY } from '../../brandTokens'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useScreenGuide } from '../../hooks/useScreenGuide'
+import type { VideoSize } from '../../hooks/useScreenGuide'
 
 // docs/specs/173-guides-as-courses.md rule 2: a course on its own public page: the player, the lessons in order, and the tabs.
 type TabName = 'overview' | 'resources' | 'transcript'
@@ -58,6 +61,13 @@ function CourseView({ course }: { course: Course }) {
   })
   const current = requested ?? course.guides.find((guide) => guide.id === openingId)
   const next = current ? nextStep(course, current.id) : null
+  // The recording that suits this screen (rule 4b); the player and the transcript both use it.
+  const { guide: playing, size, setSize, hasBothSizes } = useScreenGuide(current)
+  // The two recordings are not the same length, so a saved position means nothing in the other one: it starts from the beginning.
+  const switchSize = (next: VideoSize) => {
+    setSize(next)
+    setFromStartId(current?.id ?? null)
+  }
 
   useDocumentTitle(`${course.title} | Cricket Legend`)
   // Opening a course starts at the top, so the video is in view (the page otherwise keeps the scroll position of the page it came from).
@@ -98,11 +108,11 @@ function CourseView({ course }: { course: Course }) {
         </Typography>
       )}
 
-      {current && (
+      {current && playing && (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.7fr) minmax(300px, 1fr)', lg: 'minmax(0, 1fr) 360px' }, gap: 3, alignItems: 'start' }}>
           <Box sx={{ minWidth: 0 }}>
             <CoursePlayer
-              guide={current}
+              guide={playing}
               autoPlay={autoStart}
               startAt={fromStartId === current.id || progress[current.id]?.watched ? 0 : (progress[current.id]?.seconds ?? 0)}
               nextGuide={next?.guides[0] ?? null}
@@ -111,6 +121,7 @@ function CourseView({ course }: { course: Course }) {
               onProgress={(seconds) => saveSeconds(current.id, seconds)}
               onWatched={() => markWatched(current.id)}
               onPlayNext={(guide) => select(guide, true, true)}
+              aboveVideo={hasBothSizes && <VideoSizeSwitch value={size} onChange={switchSize} />}
             />
             <Typography component="h2" sx={{ mt: 2, fontWeight: 700, fontSize: 20 }}>
               {current.title}
@@ -135,7 +146,7 @@ function CourseView({ course }: { course: Course }) {
               ) : (
                 <Typography color="text.secondary">No resources yet.</Typography>
               ))}
-            {tab === 'transcript' && <Transcript guide={current} />}
+            {tab === 'transcript' && <Transcript guide={playing} />}
           </Box>
           <LessonList course={course} currentId={current.id} progress={progress} onSelect={(guide) => select(guide)} />
         </Box>
