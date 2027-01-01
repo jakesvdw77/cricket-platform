@@ -1,0 +1,42 @@
+[
+ {
+  "id": 1,
+  "text": "This is guide four: your club structure, and your first team."
+ },
+ {
+  "id": 2,
+  "text": "Sections group your teams. A club might have open sides, juniors and veterans. A school might have age groups. Only a manager can change them."
+ },
+ {
+  "id": 3,
+  "text": "From Club profile, choose Manage Structure. With no sections yet, you can start from a template: Traditional club, Simple club, Adults only, or School. We choose Traditional club."
+ },
+ {
+  "id": 4,
+  "text": "The template is only a starting point. Remove what you don't need: click a section, then the bin. Here we have no veterans, so we remove Over 40 and Over 50 first, and then Vets. A section with others under it can only be removed after them. If a section is already in use, it is made inactive, and you can reactivate it."
+ },
+ {
+  "id": 5,
+  "text": "Click a section to edit its name, age range and gender. Changes save as you go. You can also link a contact who looks after that section."
+ },
+ {
+  "id": 6,
+  "text": "The plus button under a section adds another beneath it. It is created straight away, so give it a name."
+ },
+ {
+  "id": 7,
+  "text": "To see the whole club at once, go to Club profile and choose View Full Screen. Zoom in or out, or choose Fit to screen. Press Close when you are done."
+ },
+ {
+  "id": 8,
+  "text": "Now open Teams from the menu and choose Add New Team. Pick its section, give it a name and a short abbreviation, and choose its home ground. You can add a logo and social links. Then choose Add Team."
+ },
+ {
+  "id": 9,
+  "text": "Open the team to see its page. That is where you find its squad, captain, contacts and sponsors."
+ },
+ {
+  "id": 10,
+  "text": "Next, we add your players."
+ }
+]

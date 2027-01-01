@@ -1,25 +1,27 @@
 # Plan: C05 Add your players
 
-**State:** Planned (written 2026-12-25 from the screens in the code; not yet reviewed by the owner)
-**Series and chapter:** Club manager series, Chapter 1 "Set up your club", video 5 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 150 seconds **Viewport:** desktop 1280 x 720 (a short phone cut where noted)
+**State:** Planned (written 2026-12-25; revised 2027-01-01 from the real screens; narration approved by the owner 2027-01-01)
+**Series and chapter:** Club manager series, Chapter 1 "Set up your club", video 5 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 150 seconds **Viewport:** desktop 1280 x 720 only (`C00-club-manager-course-index.md` decision 7)
 **Audience and starting point:** a manager with the First XI team (C04) and a list of people to add.
 **Needs:** Players edit (Manager, Coordinator). Squad membership needs Teams edit (also Team Manager). Who can follow along: M C.
-**End state:** 14 players are in the First XI squad.
+**End state:** a new adult is in the First XI squad and a new junior is in the U11 section.
 **Wording:** narration and written steps say club, academy or school wherever they name the organisation; product labels (for example "Club Profile") are named as they appear (owner, 2026-12-25).
 
-## Storyboard (what the video will show, in order)
+## Storyboard and narration (2027-01-01)
 
-| # | Screen or step | What the viewer sees | Function shown |
-|---|---|---|---|
-| 1 | Intro card | "Club Manager Guide, 5 of 25: Add your players", about 4 seconds, same style as the parent videos | Series intro |
-| 2 | Players list | People, Players: the list, the counters, Add New Player | Players list |
-| 3 | Basic Info | The player form, Basic Info: name, date of birth, gender, a junior is a player under the age the club sets | Add a player |
-| 4 | Contact Info | Contact Info: the player's phone and email; for a junior, the parent or guardian contacts | Junior and parent contacts |
-| 5 | Cricket Info | Cricket Info: batting and bowling, wicketkeeper | Cricket info |
-| 6 | Player sections | Which section or sections the player belongs to | Sections |
-| 7 | The squad | Open the First XI team, Squad: add players, the Squad # shirt number | Squad and shirt numbers |
-| 8 | Fourteen in | The squad list with 14 names (cut to a fast montage) | End state |
-| 9 | Close | "Next: Seasons" card | Hand-over |
+The audio is made from `tools/tutorials/scenes/C05-add-your-players.json`; change both places together.
+
+| Scene | Screen | Narration |
+|---|---|---|
+| 1 | Intro card | This is guide five: adding your players. |
+| 2 | Players list | Open Players from the menu. You see everyone at your club, with their section and shirt number. Choose Add New Player. |
+| 3 | Add New Player: section, Basic Info | Start with the section. It is required, and the player can only be picked for teams and matches in that section. Then give their name, date of birth and gender. A photo, membership number, jersey number and medical aid details are optional. |
+| 4 | Contact Info | Under Contact Info, add their phone and email, and another person to contact. |
+| 5 | Cricket Info, Add Player | Cricket Info records how they bat and bowl, and whether they keep wicket. Then choose Add Player. |
+| 6 | A junior, section U11 | Juniors are added the same way. Choose their age group as the section, and use the alternative contact for a parent or guardian. |
+| 7 | First XI, Edit Team, Squad: Add Player | To put a player in a team, open the team and choose Add Player. Tick the players you want, and add them to this season's squad. |
+| 8 | Squad number and captain | In the squad you can give each player a number, and choose a captain. |
+| 9 | Close card: Seasons | Next, we set up your season. |
 
 ## Review checklist for the owner (the real screens, on the demo club)
 
@@ -41,11 +43,11 @@
 
 ## Obscured screens (docs/standards/tutorials.md rule 3a)
 
-- Date of birth, phone, email of every player and parent: blurred, even though they are made up (rule 3a).
+- Nothing is blurred (owner, 2027-01-01): every date of birth, phone and email shown is made up, and viewers need to see what goes in each box.
 
 ## Review log (changes made, with PR numbers)
 
-None yet.
+- 2027-01-01: storyboard rewritten from the real screens; two players added on camera instead of fourteen.
 
 ## Freeze
 

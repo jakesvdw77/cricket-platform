@@ -1,0 +1,34 @@
+[
+ {
+  "id": 1,
+  "text": "This is guide seven: leagues and playing conditions."
+ },
+ {
+  "id": 2,
+  "text": "A league is a competition your teams play in. Open Leagues from the menu. The season picker shows which season you are looking at."
+ },
+ {
+  "id": 3,
+  "text": "Choose Create New League. Give it a name and a format, such as T20 or T50, and the number of players in a side. Age limits, contacts and logos are optional. Then choose Create League."
+ },
+ {
+  "id": 4,
+  "text": "On the Teams tab, add the teams for this season. Our Team picks one of your own. Opponent Team adds a side you play against. Copy Teams brings teams over from another league or season."
+ },
+ {
+  "id": 5,
+  "text": "On Playing Conditions, set the overs, powerplay and bowler limits, and the points for each result. Add your own notes, then save."
+ },
+ {
+  "id": 6,
+  "text": "When the league reaches its play-offs, choose Manage Schedule, then Add Playoff Games."
+ },
+ {
+  "id": 7,
+  "text": "To tell others about the league, choose Share."
+ },
+ {
+  "id": 8,
+  "text": "Next, creating your fixtures."
+ }
+]

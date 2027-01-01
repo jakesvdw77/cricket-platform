@@ -1,24 +1,26 @@
 # Plan: C07 Leagues and playing conditions
 
-**State:** Planned (written 2026-12-25 from the screens in the code; not yet reviewed by the owner)
-**Series and chapter:** Club manager series, Chapter 2 "Plan the season", video 7 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 150 seconds **Viewport:** desktop 1280 x 720 (a short phone cut where noted)
+**State:** Planned (written 2026-12-25; revised 2027-01-01 from the real screens; narration approved by the owner 2027-01-01)
+**Series and chapter:** Club manager series, Chapter 2 "Plan the season", video 7 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 150 seconds **Viewport:** desktop 1280 x 720 only (`C00-club-manager-course-index.md` decision 7)
 **Audience and starting point:** a manager with a season (C06).
 **Needs:** Leagues edit (Manager). Play-offs and stages need Matches edit. Who can follow along: M.
 **End state:** a league exists with its teams and its playing conditions.
 **Wording:** narration and written steps say club, academy or school wherever they name the organisation; product labels (for example "Club Profile") are named as they appear (owner, 2026-12-25).
 
-## Storyboard (what the video will show, in order)
+## Storyboard and narration (2027-01-01)
 
-| # | Screen or step | What the viewer sees | Function shown |
-|---|---|---|---|
-| 1 | Intro card | "Club Manager Guide, 7 of 25: Leagues and playing conditions", about 4 seconds, same style as the parent videos | Series intro |
-| 2 | Leagues list | Schedule, Leagues: the list, Create New League, Show inactive | Leagues list |
-| 3 | Create a league | The league form: name, format, the season it runs in | Create a league |
-| 4 | Teams in the league | The league page, Teams: add our teams and the opposition teams; affiliation and host | League teams |
-| 5 | Playing conditions | The Conditions view: overs, powerplay, bowler limits, points | Playing conditions |
-| 6 | Play-offs and stages | Stages and play-offs, who can edit them (Matches edit) | Play-offs |
-| 7 | Share the league | One line: the league menu offers sharing (the schedule poster comes in C20) | League share |
-| 8 | Close | "Next: Fixtures: creating matches" card | Hand-over |
+The audio is made from `tools/tutorials/scenes/C07-leagues.json`; change both places together.
+
+| Scene | Screen | Narration |
+|---|---|---|
+| 1 | Intro card | This is guide seven: leagues and playing conditions. |
+| 2 | Leagues list, season picker | A league is a competition your teams play in. Open Leagues from the menu. The season picker shows which season you are looking at. |
+| 3 | Create New League (Demo T20 Cup) | Choose Create New League. Give it a name and a format, such as T20 or T50, and the number of players in a side. Age limits, contacts and logos are optional. Then choose Create League. |
+| 4 | Teams tab: Our Team, Opponent Team | On the Teams tab, add the teams for this season. Our Team picks one of your own. Opponent Team adds a side you play against. Copy Teams brings teams over from another league or season. |
+| 5 | Playing Conditions editor, save | On Playing Conditions, set the overs, powerplay and bowler limits, and the points for each result. Add your own notes, then save. |
+| 6 | Demo League: Manage Schedule, Add Playoff Games | When the league reaches its play-offs, choose Manage Schedule, then Add Playoff Games. |
+| 7 | Demo League: Share | To tell others about the league, choose Share. |
+| 8 | Close card: Fixtures | Next, creating your fixtures. |
 
 ## Review checklist for the owner (the real screens, on the demo club)
 
@@ -44,7 +46,7 @@
 
 ## Review log (changes made, with PR numbers)
 
-None yet.
+- 2027-01-01: storyboard rewritten from the real screens (no season on the league form; play-offs are under Manage Schedule).
 
 ## Freeze
 

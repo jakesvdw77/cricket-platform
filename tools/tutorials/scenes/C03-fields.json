@@ -1,0 +1,42 @@
+[
+ {
+  "id": 1,
+  "text": "This is guide three: the fields your club, academy or school plays on."
+ },
+ {
+  "id": 2,
+  "text": "Open Fields from the menu. You start with your own fields. The numbers at the top show how many are yours, and how many are in the shared directory."
+ },
+ {
+  "id": 3,
+  "text": "Before you add a field, look for it. Turn off Our Fields Only and search by name or city. Other clubs and schools may already have listed it."
+ },
+ {
+  "id": 4,
+  "text": "If you find it, open its menu and choose Add To Our Fields."
+ },
+ {
+  "id": 5,
+  "text": "If it isn't listed, choose Create New Field. Give its name, type and owner, then the address. Add notes about the location, a contact person and number, and a photo if you have one."
+ },
+ {
+  "id": 6,
+  "text": "The exact location helps players find the field. In Google Maps, right-click the pitch and click the numbers to copy them, then paste them into Latitude. Find On Map only gets you to the town. If the gate or parking is somewhere else, add it under Entrance Or Parking."
+ },
+ {
+  "id": 7,
+  "text": "Switch on This is one of our fields, then choose Create Field."
+ },
+ {
+  "id": 8,
+  "text": "Open a field to see its address and notes. Under Manage Field you can get directions, copy the field, or take it off your list. Matches already there keep it."
+ },
+ {
+  "id": 9,
+  "text": "Once a field is verified, only a platform admin can change it."
+ },
+ {
+  "id": 10,
+  "text": "That's your fields sorted. In the next guide, we set up your teams and sections."
+ }
+]

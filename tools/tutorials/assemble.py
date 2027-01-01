@@ -24,9 +24,12 @@ def probe(path):
 
 for s in scenes:
     i = s["id"]
-    start = json.load(open(os.path.join(dr, "clips", f"scene{i}.json")))["start"]
+    clip = json.load(open(os.path.join(dr, "clips", f"scene{i}.json")))
+    start = clip["start"]
+    # A scene whose actions take longer than its narration records its own "length"; the audio is padded with silence.
+    length = clip.get("length") or dur[str(i)] + PAD
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-i", os.path.join(dr, "clips", f"scene{i}.webm"),
-        "-i", os.path.join(dr, "audio", f"scene{i}.wav"), "-t", f"{dur[str(i)] + PAD:.2f}",
+        "-i", os.path.join(dr, "audio", f"scene{i}.wav"), "-t", f"{length:.2f}",
         "-vf", f"fps=30,scale={os.environ.get('VIDEO_SIZE', '780:1688')}:flags=lanczos,format=yuv420p", "-af", "adelay=300|300,apad,aresample=44100",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
         os.path.join(out, f"scene{i}.mp4")], check=True)

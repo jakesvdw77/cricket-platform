@@ -1,24 +1,26 @@
 # Plan: C06 Seasons
 
-**State:** Planned (written 2026-12-25 from the screens in the code; not yet reviewed by the owner)
-**Series and chapter:** Club manager series, Chapter 2 "Plan the season", video 6 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 90 seconds **Viewport:** desktop 1280 x 720 (a short phone cut where noted)
+**State:** Planned (written 2026-12-25; revised 2027-01-01 from the real screens; narration approved by the owner 2027-01-01)
+**Series and chapter:** Club manager series, Chapter 2 "Plan the season", video 6 of 25 (`docs/tutorials/roadmap.md` section 2). **Length target:** 90 seconds **Viewport:** desktop 1280 x 720 only (`C00-club-manager-course-index.md` decision 7)
 **Audience and starting point:** a manager with players and a squad, planning the year.
 **Needs:** Leagues edit (club-wide Manager only). Who can follow along: M.
-**End state:** the 2026/27 season exists.
+**End state:** next season, 2027/28, exists beside the current 2026/27.
 **Wording:** narration and written steps say club, academy or school wherever they name the organisation; product labels (for example "Club Profile") are named as they appear (owner, 2026-12-25).
 
-## Storyboard (what the video will show, in order)
+## Storyboard and narration (2027-01-01)
 
-| # | Screen or step | What the viewer sees | Function shown |
-|---|---|---|---|
-| 1 | Intro card | "Club Manager Guide, 6 of 25: Seasons", about 4 seconds, same style as the parent videos | Series intro |
-| 2 | Seasons list | Schedule, Seasons: the list, sort (Newest First, Oldest First), Show Inactive, Create New Season | Seasons list |
-| 3 | Create a season | Label, Start Date, End Date, Status; Save | Create a season |
-| 4 | A season card | The season badges, Leagues, Teams Entered, Matches | Season card |
-| 5 | Manage Season | Edit Season, View Leagues, View Matches | Season menu |
-| 6 | The season picker | The season control in the header used across the app: choose a season and the lists follow | Season picker |
-| 7 | What a season holds | Season page: In This Season (leagues, teams entered, matches) | Season page |
-| 8 | Close | "Next: Leagues and playing conditions" card | Hand-over |
+The audio is made from `tools/tutorials/scenes/C06-seasons.json`; change both places together.
+
+| Scene | Screen | Narration |
+|---|---|---|
+| 1 | Intro card | This is guide six: your seasons. |
+| 2 | Seasons menu item | A season holds your leagues, teams and matches for a period of time. Only a club-wide manager can create one. |
+| 3 | Seasons list | Open Seasons from the menu. You can see which season is current, how far along it is, and what is in it. |
+| 4 | Create New Season | To plan ahead, choose Create New Season. Give it a label, such as 2027/28, with a start and end date. A season can cross two years. Then choose Create Season. |
+| 5 | The new Upcoming season | Whether a season is upcoming, current or past comes from its dates. You do not set it yourself. |
+| 6 | Season page, Manage Season, edit page | Open a season to see its dates, progress, leagues, teams and matches. Choose Manage Season to edit it. On the edit page you can also deactivate a season. |
+| 7 | Leagues, season picker | Pages such as Leagues have a season picker. Choose a season, and the list follows. |
+| 8 | Close card: Leagues and playing conditions | Next, your leagues and playing conditions. |
 
 ## Review checklist for the owner (the real screens, on the demo club)
 
@@ -30,7 +32,7 @@
 ## Demo data and accounts needed
 
 - The demo club (Demo Cricket Club) signed in as a club-wide **Manager**, in the state the previous video leaves it (`docs/tutorials/roadmap.md` section 4, staged seeds in `tools/tutorials/demo/`).
-- Demo club with last season ("2025/26") already there, so the picker has two entries.
+- Demo club with 2026/27; 2027/28 is created on camera and removed again by the recording script.
 
 ## Open questions and observations (from the planner)
 
@@ -42,7 +44,7 @@
 
 ## Review log (changes made, with PR numbers)
 
-None yet.
+- 2027-01-01: storyboard rewritten from the real screens (no Status field; the picker is on the page).
 
 ## Freeze
 
