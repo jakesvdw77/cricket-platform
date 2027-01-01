@@ -71,6 +71,9 @@ function setViewport(wide: boolean) {
 }
 
 beforeEach(() => {
+  // SEASONS calls 2026 the current season, so "today" has to fall inside it. Only Date is faked: timers stay real.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
   vi.clearAllMocks()
   localStorage.clear()
   setViewport(true)
@@ -108,6 +111,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   delete window.matchMedia
 })
 

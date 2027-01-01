@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes, useLocation, useOutletContext } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AvailabilityHubLayout from './AvailabilityHubLayout'
 import PlayerAvailabilityRedirect from './PlayerAvailabilityRedirect'
 import SectionAvailabilityRedirect from '../SectionAvailabilityRedirect'
@@ -47,6 +47,9 @@ vi.mock('../../../api/availabilitySummaryApi', async () => {
 const summary: AvailabilitySummary = { openPolls: 3, playersResponded: 12, playersInAudience: 20, playersStillToAnswer: 8.5, closingSoon: 0 }
 
 beforeEach(() => {
+  // SEASONS calls 2026 the current season, so "today" has to fall inside it. Only Date is faked: timers stay real.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
   getAvailabilitySummary.mockReset()
   getAvailabilitySummary.mockResolvedValue(summary)
   listAvailabilitySummaryPlayers.mockReset()
@@ -59,6 +62,10 @@ beforeEach(() => {
   listSeasons.mockReset()
   listSeasons.mockResolvedValue(SEASONS)
   localStorage.clear()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 function View({ name }: { name: string }) {
