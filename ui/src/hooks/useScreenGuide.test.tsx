@@ -63,6 +63,12 @@ describe('useScreenGuide', () => {
     expect(result.current.guide.video).toBe('b-phone.mp4')
   })
 
+  it('lists the phone recording as upright, whatever the main video is', () => {
+    screenIs(true)
+    const { result } = renderHook(() => useScreenGuide({ ...both('a'), wide: true }))
+    expect(result.current.guide.wide).toBe(false)
+  })
+
   it('offers no choice for a guide with one recording', () => {
     screenIs(false)
     const { result } = renderHook(() => useScreenGuide(guide('a')))

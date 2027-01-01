@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { DeviceFrame } from './DeviceFrame'
 import { useVideoShape } from './useVideoShape'
 
-function Player({ src }: { src: string }) {
-  const { wide, readShape } = useVideoShape(src)
+function Player({ src, listedWide }: { src: string; listedWide?: boolean }) {
+  const { wide, readShape } = useVideoShape(src, listedWide)
   return (
     <DeviceFrame wide={wide}>
       <video data-testid="video" src={src} onLoadedMetadata={readShape} />
@@ -31,5 +31,17 @@ describe('DeviceFrame', () => {
     expect(screen.getByTestId('video')).toBe(video)
     load(780, 1688)
     expect(screen.getByTestId('device-frame')).toHaveAttribute('data-shape', 'upright')
+  })
+
+  it('takes the listed shape before the video loads, and the measured one after', () => {
+    const { rerender } = render(<Player src="a.mp4" listedWide />)
+    const frame = () => screen.getByTestId('device-frame')
+    expect(frame()).toHaveAttribute('data-shape', 'wide')
+    load(0, 0)
+    expect(frame()).toHaveAttribute('data-shape', 'wide')
+    load(780, 1688)
+    expect(frame()).toHaveAttribute('data-shape', 'upright')
+    rerender(<Player src="b.mp4" listedWide />)
+    expect(frame()).toHaveAttribute('data-shape', 'wide')
   })
 })

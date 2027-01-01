@@ -16,6 +16,8 @@ export interface Guide {
   video: string
   poster: string | null
   captions: string | null
+  // The video is a wide (desktop) recording: the player takes the tablet shape before it loads (spec 173 rule 4a).
+  wide?: boolean
   // yyyy-mm-dd
   lastChecked: string | null
   // Position within its audience; the lowest is "Start here". Unset sorts after every numbered guide.
@@ -140,6 +142,7 @@ function parseGuide(raw: unknown): Guide | null {
     video,
     poster: text(entry.poster),
     captions: text(entry.captions),
+    ...(entry.wide === true ? { wide: true } : {}),
     lastChecked: text(entry.lastChecked),
     order: typeof entry.order === 'number' && Number.isFinite(entry.order) ? entry.order : null,
     topic: text(entry.topic),

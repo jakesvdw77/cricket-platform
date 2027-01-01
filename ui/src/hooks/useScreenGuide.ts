@@ -25,7 +25,7 @@ export function useScreenGuide<T extends Guide | undefined>(guide: T): ScreenGui
   const auto: VideoSize = (opened.id === guide?.id ? opened.phone : phoneScreen) ? 'phone' : 'desktop'
   const size = picked ?? auto
   return {
-    guide: guide && size === 'phone' && guide.phone ? { ...guide, ...guide.phone } : guide,
+    guide: guide && size === 'phone' && guide.phone ? { ...guide, ...guide.phone, wide: false } : guide,
     size,
     setSize: setPicked,
     hasBothSizes: Boolean(guide?.phone),
