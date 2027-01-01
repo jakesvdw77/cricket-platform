@@ -61,6 +61,11 @@ export function describeBallsPerOver(maxBallsPerOver: number | null | undefined)
   return maxBallsPerOver != null ? `At most ${maxBallsPerOver}, wides and no balls included` : 'No limit'
 }
 
+// An older record can hold no value for a points field or the powerplay: show a dash, never the word "null".
+export function describeValue(value: number | null | undefined): string {
+  return value != null ? String(value) : '–'
+}
+
 export function describeFreeHit(freeHitOnNoBall: boolean | null | undefined): string {
   return freeHitOnNoBall === false ? 'No' : 'Yes'
 }

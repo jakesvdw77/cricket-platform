@@ -112,3 +112,15 @@ describe('generatePlayingConditionsWhatsAppText balls per over and free hit (doc
     expect(text).toContain('Free hit after a no ball: No')
   })
 })
+
+describe('generatePlayingConditionsWhatsAppText, a value never saved', () => {
+  it('shows a dash, not the word null', () => {
+    const text = generatePlayingConditionsWhatsAppText('Riverside T20 League', '2026', {
+      ...baseConditions,
+      pointsForForfeitWin: null as unknown as number,
+    })
+
+    expect(text).toContain('Forfeit win: –')
+    expect(text).not.toContain('null')
+  })
+})

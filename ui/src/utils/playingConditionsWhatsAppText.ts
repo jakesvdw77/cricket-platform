@@ -1,5 +1,5 @@
 import type { PlayingConditionsPayload } from '../api/leaguePlayingConditionsApi'
-import { describeBallsPerOver, describeFreeHit, resolveEffectiveMaxOversPerBowler } from './playingConditions'
+import { describeBallsPerOver, describeFreeHit, describeValue, resolveEffectiveMaxOversPerBowler } from './playingConditions'
 
 // docs/specs/052-league-playing-conditions.md UI Requirements item 8 — the captain-friendly
 // summary's WhatsApp-formatted (*bold*) counterpart to teamSheetWhatsAppText.ts's own
@@ -23,7 +23,7 @@ export function generatePlayingConditionsWhatsAppText(
   blocks.push([
     '*Match Format*',
     `Overs per innings: ${conditions.maxOversPerInnings}`,
-    `Powerplay overs: ${conditions.powerplayOvers}`,
+    `Powerplay overs: ${describeValue(conditions.powerplayOvers)}`,
     `Max overs per bowler: ${effectiveMaxOversPerBowler ?? 'N/A'}`,
     `Balls per over: ${describeBallsPerOver(conditions.maxBallsPerOver)}`,
     `Free hit after a no ball: ${describeFreeHit(conditions.freeHitOnNoBall)}`,
@@ -31,11 +31,11 @@ export function generatePlayingConditionsWhatsAppText(
 
   blocks.push([
     '*Points*',
-    `Win: ${conditions.pointsForWin}`,
-    `Loss: ${conditions.pointsForLoss}`,
-    `Draw: ${conditions.pointsForDraw}`,
-    `No result: ${conditions.pointsForNoResult}`,
-    `Forfeit win: ${conditions.pointsForForfeitWin}`,
+    `Win: ${describeValue(conditions.pointsForWin)}`,
+    `Loss: ${describeValue(conditions.pointsForLoss)}`,
+    `Draw: ${describeValue(conditions.pointsForDraw)}`,
+    `No result: ${describeValue(conditions.pointsForNoResult)}`,
+    `Forfeit win: ${describeValue(conditions.pointsForForfeitWin)}`,
   ])
 
   if (

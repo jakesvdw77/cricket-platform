@@ -10,7 +10,7 @@ import StarOutlineOutlinedIcon from '@mui/icons-material/StarOutlineOutlined'
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
 import { InfoCard } from '../../../components/InfoCard'
 import { getPlayingConditions } from '../../../api/leaguePlayingConditionsApi'
-import { describeBallsPerOver, describeFreeHit, resolveEffectiveMaxOversPerBowler, resolvePlayingConditionsPayload } from '../../../utils/playingConditions'
+import { describeBallsPerOver, describeFreeHit, resolveEffectiveMaxOversPerBowler, resolvePlayingConditionsPayload, describeValue } from '../../../utils/playingConditions'
 import { LeagueTabMenu } from './LeagueTabMenu'
 import { currentOrigin, withReturnTo } from '../../../utils/returnTo'
 import { useLeagueView } from './leagueViewContext'
@@ -102,7 +102,7 @@ export default function LeagueConditionsView() {
               icon={<TimerOutlinedIcon />}
               fields={[
                 { label: 'Max overs per innings', value: String(payload.maxOversPerInnings) },
-                { label: 'Powerplay overs', value: String(payload.powerplayOvers) },
+                { label: 'Powerplay overs', value: describeValue(payload.powerplayOvers) },
                 { label: 'Max overs per bowler', value: maxOversPerBowler },
                 { label: 'Balls per over', value: describeBallsPerOver(payload.maxBallsPerOver) },
                 { label: 'Free hit after a no ball', value: describeFreeHit(payload.freeHitOnNoBall) },
@@ -116,11 +116,11 @@ export default function LeagueConditionsView() {
               title="Points"
               icon={<EmojiEventsOutlinedIcon />}
               fields={[
-                { label: 'Win', value: String(payload.pointsForWin) },
-                { label: 'Loss', value: String(payload.pointsForLoss) },
-                { label: 'Draw', value: String(payload.pointsForDraw) },
-                { label: 'No result', value: String(payload.pointsForNoResult) },
-                { label: 'Forfeit win', value: String(payload.pointsForForfeitWin) },
+                { label: 'Win', value: describeValue(payload.pointsForWin) },
+                { label: 'Loss', value: describeValue(payload.pointsForLoss) },
+                { label: 'Draw', value: describeValue(payload.pointsForDraw) },
+                { label: 'No result', value: describeValue(payload.pointsForNoResult) },
+                { label: 'Forfeit win', value: describeValue(payload.pointsForForfeitWin) },
                 ...(payload.bonusPointsEnabled
                   ? [
                       { label: 'Bonus — early chase', value: `Before over ${payload.bonusBattingOversThreshold}` },
