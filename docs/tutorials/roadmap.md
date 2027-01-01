@@ -8,7 +8,7 @@ The plan for every tutorial, in the order a person meets the product. Written 20
 2. **One story, told in the order it happens.** All club videos follow a single demo club through one season (Demo Cricket Club, First XI): set up, schedule, pick, play, record, share. Parent and player videos follow one family through the same season. The next video begins where the last one ended, so the watcher sees the same names and the same match.
 3. **Show, then name it.** Each video opens with the result ("by the end, your match has a team manager"), shows it once at a natural pace, and ends with the next video named. No theory, no feature lists.
 4. **Cover everything, but not everything in one video.** The coverage rule (`docs/standards/tutorials.md` rule 1) still applies: every function of every screen appears in exactly one tutorial's coverage table. The roadmap below assigns each area to a video so nothing is dropped and nothing is repeated.
-5. **Phone for parents and volunteers, desktop for managers.** Hub videos are portrait phone recordings (390 x 844); `/manage` videos are 1280 x 720. The club manager series is recorded a second time on a phone screen (2026-12-31, spec 173 rule 4b).
+5. **Phone for parents and volunteers, desktop for managers.** Hub videos are portrait phone recordings (390 x 844); `/manage` videos are 1280 x 720. Some club manager videos are also recorded on a phone screen, the ones a manager is likely to use there (`plans/C00-club-manager-course-index.md`, decision 7; spec 173 rule 4b).
 6. **Every tutorial is a test** (section 4).
 
 ## 2. Club manager journey (series C, desktop)
